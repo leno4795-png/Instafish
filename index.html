@@ -39,7 +39,12 @@ nav .pl::before{left:-4px;right:6px;background:#2bc0d0}
 nav .pl::after{left:6px;right:-4px;background:#f08a24}
 nav .pl b{position:absolute;inset:0;background:#fff;border-radius:9px;z-index:1;display:grid;place-items:center;color:#082230;font-size:24px;line-height:1;font-weight:700}
 #sv{position:fixed;inset:0;z-index:40;background:#000;max-width:480px;margin:auto;color:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-#sv img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#sv>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#sv .av{flex:none;width:42px;height:42px;border:2px solid #fff;box-shadow:0 0 0 2px var(--ac),0 2px 8px #000a}
+#sv .av img{position:static;width:100%;height:100%;object-fit:cover;border-radius:50%}
+#sv .who .nom{text-shadow:0 1px 4px #000;font-weight:700}
+#sv .tm{background:rgba(0,0,0,.45);border:1px solid #ffffff40;border-radius:20px;padding:3px 10px;font-size:13px;white-space:nowrap;backdrop-filter:blur(4px)}
+#sv .who>span:last-child{margin-left:auto;font-size:26px;cursor:pointer;padding:0 6px;text-shadow:0 1px 4px #000}
 #sv .tap{position:absolute;top:90px;bottom:70px;width:40%;z-index:2}
 #sv .top{position:absolute;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 28px;background:linear-gradient(#000b,transparent);z-index:3}
 #sv .bars{display:flex;gap:4px}
@@ -746,8 +751,8 @@ function pintaSV(){
   $("sv").innerHTML = `<img src="${esc(x.f)}" alt="">` +
     `<div class="tap" style="left:0" onpointerdown="pausaSV(1)" onpointerup="pausaSV(0)" onpointerleave="pausaSV(0)" onclick="antSV()"></div><div class="tap" style="right:0" onpointerdown="pausaSV(1)" onpointerup="pausaSV(0)" onpointerleave="pausaSV(0)" onclick="sigSV()"></div>` +
     `<div class="top"><div class="bars">${HI.map((_, k) => `<div class="bar"><i id="sb${k}" style="width:${k < hi ? 100 : 0}%"></i></div>`).join("")}</div>` +
-    `<div class="who"><div class="av" data-u="${esc(x.uid)}" style="width:38px;height:38px;font-size:18px">🎣</div><b class="nom" data-u="${esc(x.uid)}" style="font-size:17px;cursor:pointer" onclick="cierraSV();verPerfil('${esc(x.uid)}')">${esc(x.u || "")}</b><span style="opacity:.85;font-size:14px">${hace(x.c.seconds)}</span><span style="margin-left:auto;font-size:28px;cursor:pointer;padding:0 6px" onclick="cierraSV()" aria-label="Cerrar">✕</span></div></div>` +
-    (mio ? `<div class="bot"><div style="cursor:pointer;font-size:17px" onclick="verVistas()">👁 <b>${n}</b> ${n === 1 ? "visualización" : "visualizaciones"} ▸</div><span style="cursor:pointer;font-size:16px" onclick="borrarHist('${esc(x.id)}')">🗑 Borrar</span></div>` : "");
+    `<div class="who"><div class="av" data-u="${esc(x.uid)}" style="font-size:20px">🎣</div><b class="nom" data-u="${esc(x.uid)}" style="font-size:17px;cursor:pointer" onclick="cierraSV();verPerfil('${esc(x.uid)}')">${esc(x.u || "")}</b><span class="tm">🕒 ${hace(x.c.seconds)}</span><span onclick="cierraSV()" aria-label="Cerrar">✕</span></div></div>` +
+    (mio ? `<div class="bot"><div style="cursor:pointer;font-size:17px" onclick="verVistas()">👁 <b>${n}</b> ${n === 1 ? "visualización" : "visualizaciones"} ▸</div><span class="tm" style="font-size:12px">⏳ caduca en ${Math.max(0, Math.ceil(24 - (Date.now() / 1000 - x.c.seconds) / 3600))} h</span><span style="cursor:pointer;font-size:16px" onclick="borrarHist('${esc(x.id)}')">🗑 Borrar</span></div>` : "");
   nombres(); SV.trans = 0; SV.pausa = false; bucleSV();
 }
 function bucleSV(){
