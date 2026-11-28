@@ -38,6 +38,16 @@ nav .pl::before,nav .pl::after{content:"";position:absolute;top:0;bottom:0;borde
 nav .pl::before{left:-4px;right:6px;background:#2bc0d0}
 nav .pl::after{left:6px;right:-4px;background:#f08a24}
 nav .pl b{position:absolute;inset:0;background:#fff;border-radius:9px;z-index:1;display:grid;place-items:center;color:#082230;font-size:24px;line-height:1;font-weight:700}
+#sv{position:fixed;inset:0;z-index:40;background:#000;max-width:480px;margin:auto;color:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#sv img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#sv .tap{position:absolute;top:90px;bottom:70px;width:40%;z-index:2}
+#sv .top{position:absolute;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 28px;background:linear-gradient(#000b,transparent);z-index:3}
+#sv .bars{display:flex;gap:4px}
+#sv .bar{flex:1;height:3px;background:#ffffff55;border-radius:2px;overflow:hidden}
+#sv .bar i{display:block;height:100%;width:0;background:#fff}
+#sv .who{display:flex;align-items:center;gap:10px;margin-top:10px}
+#sv .bot{position:absolute;bottom:0;left:0;right:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,#000d);z-index:3;display:flex;justify-content:space-between;align-items:center}
+#svp{position:absolute;left:0;right:0;bottom:0;max-height:70%;overflow:auto;background:var(--card);border-radius:18px 18px 0 0;z-index:5;padding:16px}
 .dot{position:absolute;top:-3px;right:-7px;width:11px;height:11px;border-radius:50%;background:#ff3b3b;border:2px solid #04141c;box-sizing:border-box}
 #nb{position:absolute;top:-6px;right:-14px;line-height:1.3;background:#ff3b3b;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700}
 .pill{display:inline-block;background:#fff;color:#082230;font-weight:600;border-radius:8px;padding:5px 12px;font-size:15px;margin-bottom:8px;text-shadow:none}
@@ -169,6 +179,7 @@ body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:
   </nav>
 </div>
 
+<div id="sv" class="hidden"></div>
 <div id="ov" class="hidden" style="position:fixed;inset:0;background:rgba(3,15,20,.97);z-index:20;overflow:auto;max-width:480px;margin:auto"><button class="btn s" style="margin:12px" onclick="cerrar()">✕ Cerrar</button><div id="ovc" class="box"></div></div>
 
 <div id="mnb" class="hidden" style="position:fixed;z-index:30;background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden;box-shadow:0 6px 20px #0008"></div>
@@ -518,31 +529,72 @@ async function listaGente(id, tipo){
   const us = await Promise.all(s.docs.map(d => db.collection("users").doc(d.id).get()));
   mostrar(`<h3>${tipo === "followers" ? "Seguidores" : "Siguiendo"}</h3>` + (us.map(u => { const d = u.exists ? u.data() : {}; return `<div class="card pad" style="cursor:pointer;display:flex;gap:10px;align-items:center" onclick="cerrar();verPerfil('${u.id}')"><div style="width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--bd);display:grid;place-items:center;flex:none">${d.av ? `<img src="${esc(d.av)}" style="width:100%;height:100%;object-fit:cover">` : "🎣"}</div><div><b>${esc(d.n || "Pescador")}</b><div class="mu">${esc(d.t || "")}</div></div></div>`; }).join("") || '<p class="mu">Nadie todavía.</p>'));
 }
-let HI = [], hi = 0;
-function pintaHist(){
-  const x = HI[hi];
-  mostrar(`<p class="mu">${esc(x.u || "")} · ${hi + 1}/${HI.length}${x.uid === uid() ? ` · <span style="cursor:pointer" onclick="borrarHist('${x.id}')">🗑 Borrar</span>` : ""}</p><img src="${esc(x.f)}" style="width:100%;border-radius:12px;cursor:pointer" onclick="sigHist()"><p class="mu">Toca la imagen para ver la siguiente</p>`);
+let HI = [], hi = 0, SV = {raf: 0, trans: 0, dur: 5000, pausa: false, dn: 0};
+const hace = sec => { const m = Math.max(0, Math.floor((Date.now() / 1000 - sec) / 60)); return m < 1 ? "ahora" : m < 60 ? `hace ${m} min` : `hace ${Math.floor(m / 60)} h`; };
+async function verHist(id){
+  const s = await db.collection("stories").where("uid", "==", id).get();
+  HI = s.docs.map(d => ({id: d.id, ...d.data()})).filter(x => x.c && Date.now() - x.c.seconds * 1000 < 864e5).sort((a, b) => a.c.seconds - b.c.seconds);
+  if (!HI.length) return;
+  hi = 0; STSEEN[id] = HI[HI.length - 1].c.seconds; ls.set("if_seen", STSEEN);
+  if (!$("ov").classList.contains("hidden")) cerrar();
+  $("sv").classList.remove("hidden"); document.body.style.overflow = "hidden"; pintaSV();
 }
-function sigHist(){
+function pintaSV(){
+  const x = HI[hi]; if (!x) { cierraSV(); return; }
+  const mio = x.uid === uid(), n = (x.vistas || []).length;
+  if (!mio && !(x.vistas || []).includes(uid())) { x.vistas = [...(x.vistas || []), uid()]; db.collection("stories").doc(x.id).update({vistas: firebase.firestore.FieldValue.arrayUnion(uid())}).catch(() => {}); }
+  $("sv").innerHTML = `<img src="${esc(x.f)}" alt="">` +
+    `<div class="tap" style="left:0" onpointerdown="pausaSV(1)" onpointerup="pausaSV(0)" onpointerleave="pausaSV(0)" onclick="antSV()"></div><div class="tap" style="right:0" onpointerdown="pausaSV(1)" onpointerup="pausaSV(0)" onpointerleave="pausaSV(0)" onclick="sigSV()"></div>` +
+    `<div class="top"><div class="bars">${HI.map((_, k) => `<div class="bar"><i id="sb${k}" style="width:${k < hi ? 100 : 0}%"></i></div>`).join("")}</div>` +
+    `<div class="who"><div class="av" data-u="${esc(x.uid)}" style="width:38px;height:38px;font-size:18px">🎣</div><b class="nom" data-u="${esc(x.uid)}" style="font-size:17px;cursor:pointer" onclick="cierraSV();verPerfil('${esc(x.uid)}')">${esc(x.u || "")}</b><span style="opacity:.85;font-size:14px">${hace(x.c.seconds)}</span><span style="margin-left:auto;font-size:28px;cursor:pointer;padding:0 6px" onclick="cierraSV()" aria-label="Cerrar">✕</span></div></div>` +
+    (mio ? `<div class="bot"><div style="cursor:pointer;font-size:17px" onclick="verVistas()">👁 <b>${n}</b> ${n === 1 ? "visualización" : "visualizaciones"} ▸</div><span style="cursor:pointer;font-size:16px" onclick="borrarHist('${esc(x.id)}')">🗑 Borrar</span></div>` : "");
+  nombres(); SV.trans = 0; SV.pausa = false; bucleSV();
+}
+function bucleSV(){
+  cancelAnimationFrame(SV.raf);
+  let ult = performance.now();
+  const f = ahora => {
+    if ($("sv").classList.contains("hidden")) return;
+    if (!SV.pausa) SV.trans += ahora - ult;
+    ult = ahora;
+    const b = $("sb" + hi); if (b) b.style.width = Math.min(100, SV.trans / SV.dur * 100) + "%";
+    if (SV.trans >= SV.dur) { sigSV(); return; }
+    SV.raf = requestAnimationFrame(f);
+  };
+  SV.raf = requestAnimationFrame(f);
+}
+function pausaSV(v){ if (v) SV.dn = Date.now(); SV.pausa = !!v; }
+function antSV(){ if (Date.now() - SV.dn > 250) return; hi = Math.max(0, hi - 1); pintaSV(); }
+function sigSV(){
+  if (SV.dn && Date.now() - SV.dn > 250 && SV.trans < SV.dur) { SV.dn = 0; return; }
   hi++;
   if (hi >= HI.length) {
     const i = STG.findIndex(g => g.uid === HI[0].uid), nx = i >= 0 ? STG[i + 1] : STG[0];
-    cerrar(); pintaBarra(); if (nx) verHist(nx.uid); return;
+    cierraSV(); if (nx) verHist(nx.uid); return;
   }
-  pintaHist();
+  pintaSV();
 }
-async function verHist(id){
-  const s = await db.collection("stories").where("uid","==",id).get();
-  HI = s.docs.map(d => ({id:d.id, ...d.data()})).filter(x => x.c && Date.now() - x.c.seconds * 1000 < 864e5).sort((a, b) => a.c.seconds - b.c.seconds);
-  if (!HI.length) return; hi = 0; STSEEN[id] = HI[HI.length - 1].c.seconds; ls.set("if_seen", STSEEN); pintaHist();
+function cierraSV(){ cancelAnimationFrame(SV.raf); $("sv").classList.add("hidden"); $("sv").innerHTML = ""; document.body.style.overflow = ""; pintaBarra(); }
+async function verVistas(){
+  SV.pausa = true; const x = HI[hi]; if (!x) return;
+  let v = x.vistas || [];
+  try { const d = await db.collection("stories").doc(x.id).get(); if (d.exists) { v = d.data().vistas || []; x.vistas = v; } } catch(e){}
+  const p = document.createElement("div"); p.id = "svp";
+  p.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:18px">👁 ${v.length} ${v.length === 1 ? "visualización" : "visualizaciones"}</b><span style="cursor:pointer;font-size:26px" onclick="cierraVistas()">✕</span></div>` +
+    (v.length ? v.map(i => `<div class="card pad" style="margin:6px 0;display:flex;gap:10px;align-items:center;cursor:pointer" onclick="cierraSV();verPerfil('${esc(i)}')"><div class="av" data-u="${esc(i)}" style="width:42px;height:42px">🎣</div><b class="nom" data-u="${esc(i)}">Pescador</b></div>`).join("") : '<p class="mu">Todavía nadie ha visto tu historia.</p>');
+  $("sv").appendChild(p); nombres();
 }
+function cierraVistas(){ const p = $("svp"); if (p) p.remove(); SV.pausa = false; }
 async function subirHist(inp){
   const f = inp.files[0]; if (!f) return;
-  await db.collection("stories").add({uid:uid(), u:miNombre(), f:await reducir(f, 600), c:firebase.firestore.FieldValue.serverTimestamp()});
+  await db.collection("stories").add({uid: uid(), u: miNombre(), f: await reducir(f, 1080), vistas: [], c: firebase.firestore.FieldValue.serverTimestamp()});
   inp.value = "";
   if ($("v-feed").classList.contains("hidden")) verPerfil(); else cargarHistorias();
 }
-async function borrarHist(id){ await db.collection("stories").doc(id).delete(); cerrar(); if ($("v-feed").classList.contains("hidden")) verPerfil(); else cargarHistorias(); }
+async function borrarHist(id){
+  await db.collection("stories").doc(id).delete(); cierraSV();
+  if ($("v-feed").classList.contains("hidden")) verPerfil(); else cargarHistorias();
+}
 // ===== Seguridad: bloquear, denunciar y normas =====
 let bloq = new Set();
 let notifsAll = [], chatsAll = [];
