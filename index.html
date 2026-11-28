@@ -369,13 +369,18 @@ function dibujar(todos, vacio){
   if (usaFB) { todos.forEach(p => p.id && pintarCom(p.id)); nombres(); }
 }
 let AC = null;
-function clic(){
+function clic(){ carrete(.55); }
+function carrete(dur){
   if (ls.get("if_snd", 1) === 0) return;
   try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    [0, .06, .12].forEach((t, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = "square"; o.frequency.value = 900 + i * 140;
-      g.gain.setValueAtTime(.025, AC.currentTime + t); g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + t + .05);
-      o.connect(g); g.connect(AC.destination); o.start(AC.currentTime + t); o.stop(AC.currentTime + t + .06); });
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume();
+    const t0 = AC.currentTime + .02, sr = AC.sampleRate, n = Math.floor(sr * .02), buf = AC.createBuffer(1, n, sr), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sr * .004));
+    let t = 0, gap = .011;
+    while (t < dur) { const so = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); so.buffer = buf; f.type = "bandpass"; f.frequency.value = 2000 + Math.random() * 900; f.Q.value = 1.1; g.gain.value = .55 * (1 - t / dur * .55);
+      so.connect(f); f.connect(g); g.connect(AC.destination); so.start(t0 + t); t += gap; gap *= 1.07; }
+    const o = AC.createOscillator(), og = AC.createGain(); o.type = "sawtooth"; o.frequency.setValueAtTime(300, t0); o.frequency.exponentialRampToValueAtTime(80, t0 + dur);
+    og.gain.setValueAtTime(.012, t0); og.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(og); og.connect(AC.destination); o.start(t0); o.stop(t0 + dur);
   } catch(e){}
 }
 function like(id, b){
@@ -1052,7 +1057,7 @@ function alternaSnd(){ ls.set("if_snd", ls.get("if_snd", 1) === 0 ? 1 : 0); if (
 function miId(){ mostrar('<h3>🆔 Mi identificador</h3><p class="mu">Cópialo y envíaselo a quien te lo pida.</p><div class="card pad" style="word-break:break-all;user-select:all"><b>' + uid() + '</b></div><button class="btn" onclick="navigator.clipboard.writeText(\'' + uid() + '\').then(() => alert(\'Copiado\'))">Copiar</button>'); }
 function menu(){
   const it = (e, t, f) => `<div class="card pad" style="cursor:pointer;font-size:17px" onclick="${f}">${e} ${t}</div>`;
-  mostrar('<h3>☰ Menú</h3>' + it("🌙", "Pesca Pro", "cerrar();ir(\'premium\')") + (usaFB ? it("🔔", "Avisos en el móvil", "ajustesNotif()") + it("🚫", "Usuarios bloqueados", "listaBloq()") + it("🔧", "Probar avisos", "diagPush()") : "") + it("🔴", "Modo noche (luz roja): " + (ls.get("if_rojo", 0) ? "SÍ" : "no"), "alternaRojo()") + it("🔊", "Sonido de picada: " + (ls.get("if_snd", 1) === 0 ? "no" : "SÍ"), "alternaSnd()") + it("📜", "Normas de la comunidad", "normas()") + (usaFB ? it("🎣", "¿Hoy pica?", "hoyPica()") + it("🏆", "Retos de la semana", "retos('t')") + it("👥", "Invitar a un amigo", "invitar()") + it("✉️", "Contacto y sugerencias", "contacto()") : "") + (esAdmin() ? it("🛡️", 'Panel de moderación <b id="mcnt"></b>', "modPanel('p')") : "") + (usaFB && !ADMIN_UID ? it("🆔", "Mi identificador (para el administrador)", "miId()") : "") + it("🔒", "Política de privacidad", "window.open('privacidad.html','_blank')") + (usaFB ? it("🗑", "Eliminar mi cuenta", "borrarCuenta()") : "")); modCuenta();
+  mostrar('<h3>☰ Menú</h3>' + it("🌙", "Pesca Pro", "cerrar();ir(\'premium\')") + (usaFB ? it("🔔", "Avisos en el móvil", "ajustesNotif()") + it("🚫", "Usuarios bloqueados", "listaBloq()") + it("🔧", "Probar avisos", "diagPush()") : "") + it("🔴", "Modo noche (luz roja): " + (ls.get("if_rojo", 0) ? "SÍ" : "no"), "alternaRojo()") + it("🔊", "Sonido de carrete: " + (ls.get("if_snd", 1) === 0 ? "no" : "SÍ"), "alternaSnd()") + it("📜", "Normas de la comunidad", "normas()") + (usaFB ? it("🎣", "¿Hoy pica?", "hoyPica()") + it("🏆", "Retos de la semana", "retos('t')") + it("👥", "Invitar a un amigo", "invitar()") + it("✉️", "Contacto y sugerencias", "contacto()") : "") + (esAdmin() ? it("🛡️", 'Panel de moderación <b id="mcnt"></b>', "modPanel('p')") : "") + (usaFB && !ADMIN_UID ? it("🆔", "Mi identificador (para el administrador)", "miId()") : "") + it("🔒", "Política de privacidad", "window.open('privacidad.html','_blank')") + (usaFB ? it("🗑", "Eliminar mi cuenta", "borrarCuenta()") : "")); modCuenta();
 }
 function normas(){
   mostrar('<h3>📜 Normas de la comunidad</h3><div class="card pad"><p><b>Respeto.</b> Nada de insultos, acoso ni odio.</p><p style="margin-top:8px"><b>Solo pesca.</b> Comparte tus capturas y tu experiencia. Sin spam ni publicidad engañosa.</p><p style="margin-top:8px"><b>Pesca responsable.</b> No se admiten especies protegidas, piezas fuera de talla, zonas vedadas ni maltrato animal.</p><p style="margin-top:8px"><b>Contenido adecuado.</b> Nada sexual, violento ni ilegal. No publiques fotos de otras personas sin su permiso.</p><p style="margin-top:8px"><b>Tu seguridad.</b> Puedes denunciar 🚩 o bloquear 🚫 a cualquiera. Retiramos lo que incumple estas normas y podemos suspender cuentas.</p></div>');
@@ -1064,9 +1069,10 @@ async function notif(to, t, pid){
   try { await db.collection("users").doc(to).collection("notifs").add({t, from:uid(), fn:miNombre(), pid:pid || "", c:firebase.firestore.FieldValue.serverTimestamp()}); } catch(e){}
   pushTo(to, t, pid);
 }
+let NS = null;
 function escucharNotifs(){
-  if (unN) unN(); if (unC) unC();
-  unN = db.collection("users").doc(uid()).collection("notifs").orderBy("c","desc").limit(30).onSnapshot(s => { notifsAll = s.docs.map(d => ({id:d.id, ...d.data()})); aplicaBloq(); }, () => {});
+  NS = null; if (unN) unN(); if (unC) unC();
+  unN = db.collection("users").doc(uid()).collection("notifs").orderBy("c","desc").limit(30).onSnapshot(s => { const ids = new Set(s.docs.map(d => d.id)); if (NS && s.docs.some(d => !NS.has(d.id))) carrete(.9); NS = ids; notifsAll = s.docs.map(d => ({id:d.id, ...d.data()})); aplicaBloq(); }, () => {});
   unC = db.collection("chats").where("members","array-contains",uid()).onSnapshot(s => { chatsAll = s.docs.map(d => ({id:d.id, ...d.data()})).filter(c => c.lastAt).sort((a, b) => b.lastAt.seconds - a.lastAt.seconds); aplicaBloq(); }, () => {});
 }
 const TXT = {like:"🐟 ha picado tu captura", follow:"👤 empezó a seguirte", comment:"💬 comentó tu captura", share:"🔗 compartió tu captura", mention:"🏷️ te etiquetó"};
