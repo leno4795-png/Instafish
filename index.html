@@ -166,6 +166,18 @@ body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:
 .edf canvas,.edf img{display:block;width:64px;height:64px;object-fit:cover;border-radius:8px}
 .mrow{display:flex;align-items:center;gap:10px;padding:9px;border-radius:10px;border:1px solid var(--bd);margin-bottom:6px;cursor:pointer;background:rgba(8,34,48,.8)}.mrow.on{border-color:var(--ac);background:#14465e}
 .mchip{display:inline-block;background:rgba(0,0,0,.55);border:1px solid #ffffff55;border-radius:20px;padding:3px 10px;font-size:13px;margin:4px 0;cursor:pointer}
+.epc{padding:18px;margin:14px 0 0;background:linear-gradient(160deg,#134056,#0c2c3c);border:1px solid var(--pr);box-shadow:0 10px 30px #0009}
+.eph{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.epav{position:relative;flex:none;width:76px;height:76px;border-radius:50%;border:3px solid var(--pr);background:var(--bd);display:grid;place-items:center;font-size:34px;cursor:pointer}
+.epav img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.epcam{position:absolute;right:-4px;bottom:-4px;width:28px;height:28px;border-radius:50%;background:var(--ac);display:grid;place-items:center;font-size:14px;border:2px solid #0c2c3c}
+.eft{display:block;font-family:'Barlow Condensed',system-ui,sans-serif;font-weight:700;font-size:17px;letter-spacing:.03em;margin-top:10px}
+.epc input:not(.sw),.epc textarea{background:rgba(8,34,48,.85);border:1px solid #2b6177;border-radius:12px;margin:5px 0 2px}
+.epc input:focus,.epc textarea:focus{outline:none;border-color:var(--pr);box-shadow:0 0 0 3px rgba(43,192,208,.2)}
+.swr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px;border-radius:14px;background:rgba(8,34,48,.6);border:1px solid var(--bd);cursor:pointer}
+.sw{appearance:none;-webkit-appearance:none;flex:none;width:48px!important;height:28px;padding:0!important;margin:0!important;border-radius:20px!important;background:#355b6d!important;border:0!important;position:relative;cursor:pointer;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw:checked{background:var(--pr)!important}.sw:checked::after{left:23px}
 </style>
 </head>
 <body>
@@ -689,12 +701,23 @@ async function verPerfil(id, tab){
   const tb = (k, ic) => `<button onclick="verPerfil('${id}','${k}')" style="background:none;border:0;padding:10px 22px;font-size:20px;color:var(--tx);cursor:pointer;border-bottom:2px solid ${pTab === k ? "var(--pr)" : "transparent"}">${ic}</button>`;
   const st = (n, t, k) => `<div style="cursor:pointer" onclick="listaGente('${id}','${k}')"><b style="font-size:22px">${n}</b><div class="mu">${t}</div></div>`;
   el.innerHTML = `<input type="file" id="avi" accept="image/*" class="hidden" onchange="cambiarAvatar(this)"><input type="file" id="his" accept="image/*" class="hidden" onchange="subirHist(this)">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h2 style="font-size:28px">${esc(d.n||"Pescador")}</h2><p class="mu">${d.nh ? "@" + esc(d.nh) + " · " : ""}🎣 ${esc(d.t||"Sin especificar")}</p><span class="rg" style="cursor:pointer" onclick="verRango()">${rg.r[0]} ${rg.r[1]} ›</span></div>${av}</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h2 style="font-size:28px">${esc(d.n||"Pescador")}</h2><p class="mu">${d.nh ? "@" + esc(d.nh) : ""}${d.z ? (d.nh ? " · " : "") + "📍 " + esc(d.z) : ""}</p><span class="rg" style="cursor:pointer" onclick="verRango()">${rg.r[0]} ${rg.r[1]} ›</span></div>${av}</div>
   <div>${rg.B.map(b => `<span class="ins">${b}</span>`).join("")}</div>
   <div style="display:flex;gap:26px;margin:14px 0">${st(nf,"Siguiendo","following")}${st(fs.size,"Seguidores","followers")}${st(likes,"Picadas","")}</div>
   <p style="margin:8px 0">${fmt(d.b||"")}</p>` +
   (me ? `<button class="btn s" onclick="$('ep').classList.toggle('hidden')">✏️ Editar perfil</button>
-    <div id="ep" class="card pad hidden"><input id="pn" placeholder="Nombre" value="${esc(d.n||"")}"><input id="pt" placeholder="Tipo de pesca (ej. Spinning, surfcasting)" value="${esc(d.t||"")}"><textarea id="pb" data-mn rows="3" placeholder="Descripción">${esc(d.b||"")}</textarea><label class="mu"><input type="checkbox" id="pp" ${d.pub?"checked":""} style="width:auto"> Perfil público: mis capturas se pueden compartir con un enlace</label><br><button class="btn s" onclick="$('avi').click()">📷 Cambiar foto</button> <button class="btn" onclick="guardarPerfil()">Guardar</button></div>`
+    <div id="ep" class="card epc hidden">
+      <div class="eph"><div class="epav" onclick="$('avi').click()">${d.av ? `<img src="${esc(d.av)}" alt="">` : "🎣"}<span class="epcam">📷</span></div><div><b style="font-size:18px">Tu perfil</b><div class="mu">Toca la foto para cambiarla</div></div></div>
+      <label class="eft">👤 Nombre de usuario</label>
+      <input id="pn" maxlength="30" placeholder="Cómo te verán los demás" value="${esc(d.n||"")}">
+      <label class="eft">📍 Zona o localidad <span class="mu">· opcional</span></label>
+      <input id="pz" maxlength="40" placeholder="Ej. Tarifa, Cádiz" value="${esc(d.z||"")}">
+      <label class="eft">✍️ Descripción</label>
+      <textarea id="pb" data-mn rows="3" maxlength="150" oninput="$('pbc').textContent=this.value.length+'/150'" placeholder="Cuéntanos qué pescas, tus modalidades favoritas…">${esc(d.b||"")}</textarea>
+      <div id="pbc" class="mu" style="text-align:right">${(d.b||"").length}/150</div>
+      <label class="swr"><span><b>🌐 Perfil público</b><br><span class="mu">Mis capturas se pueden compartir con un enlace</span></span><input type="checkbox" id="pp" class="sw" ${d.pub?"checked":""}></label>
+      <div style="display:flex;gap:8px;margin-top:14px"><button class="btn s" onclick="$('ep').classList.add('hidden')">Cancelar</button><button class="btn" style="flex:1;background:linear-gradient(90deg,#f08a24,#ffb04d)" onclick="guardarPerfil()">💾 Guardar cambios</button></div>
+    </div>`
       : `<button class="btn${sigo?" s":""}" onclick="seguir('${id}',${sigo})">${sigo?"Siguiendo ✓":"Seguir"}</button> <button class="btn s" onclick="abrirChat('${id}')">✉ Mensaje</button> <button class="btn s" onclick="menuPerfil('${id}')" aria-label="Más opciones">⋯</button>`) +
   `<div style="display:flex;justify-content:space-around;border-bottom:1px solid var(--bd);margin:14px -16px 0">${tb("grid","▦")}${tb("cua","📓")}${me ? tb("sav","🔖") + tb("lik", pez(true)) : ""}</div>
   ${pTab === "cua" ? albumHtml(posts, me) : `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:0 -16px">${lista.map(p => `<div style="position:relative;aspect-ratio:3/4;background:var(--bd);cursor:pointer" onclick="abrirPost('${p.id}')">${p.f ? `<img src="${esc(p.f)}" style="width:100%;height:100%;object-fit:cover">` : `<div style="display:grid;place-items:center;height:100%;font-size:34px">🐟</div>`}${p.v ? '<span style="position:absolute;right:6px;top:4px;color:#fff;text-shadow:0 1px 3px #000">▶</span>' : ""}<span style="position:absolute;left:6px;bottom:4px;color:#fff;font-size:13px;text-shadow:0 1px 3px #000">${pez(true)} ${p.likes ? p.likes.length : 0}</span></div>`).join("")}</div>`}` +
@@ -855,15 +878,15 @@ async function buscar(){
   const q = $("bq").value.trim().toLowerCase();
   if (!q || !usaFB) { $("busq").innerHTML = ""; return; }
   const s = await db.collection("users").where("nl", ">=", q).where("nl", "<=", q + "\uf8ff").limit(10).get();
-  $("busq").innerHTML = s.docs.filter(d => !bloq.has(d.id)).map(d => `<div class="card pad" style="cursor:pointer" onclick="$('bbox').classList.add('hidden');verPerfil('${d.id}')"><b>${esc(d.data().n)}</b> <span class="mu">🎣 ${esc(d.data().t||"")}</span></div>`).join("") || '<p class="mu box">No encontré a nadie con ese nombre.</p>';
+  $("busq").innerHTML = s.docs.filter(d => !bloq.has(d.id)).map(d => `<div class="card pad" style="cursor:pointer" onclick="$('bbox').classList.add('hidden');verPerfil('${d.id}')"><b>${esc(d.data().n)}</b> <span class="mu">${d.data().z ? "📍 " + esc(d.data().z) : ""}</span></div>`).join("") || '<p class="mu box">No encontré a nadie con ese nombre.</p>';
 }
 const pid = new URLSearchParams(location.search).get("post");
 if (usaFB && pid) db.collection("posts").doc(pid).get().then(d => { if (d.exists) { const p = d.data(); $("comp").innerHTML = `<div class="card">${p.f ? `<img src="${esc(p.f)}" alt="">` : ""}<div class="pad"><b>@${esc(p.u)}</b> ${p.e ? `<span class="tag">${esc(p.e)}</span>` : ""}<p>${esc(p.t||"")}</p><p class="mu">Crea tu cuenta o entra para seguir a @${esc(p.u)}.</p></div></div>`; } }).catch(() => {});
 async function guardarPerfil(){
-  const n = $("pn").value.trim(), pub = $("pp").checked; delete nomCache[uid()];
+  const n = $("pn").value.trim(), pub = $("pp").checked; if (!n) { alert("Pon un nombre de usuario."); return; } delete nomCache[uid()];
   const h = hn(n);
   if (h) { const q = await db.collection("users").where("nh","==",h).limit(2).get(); if (q.docs.some(x => x.id !== uid())) { alert("Ese nombre ya lo usa otra persona. Prueba con otro."); return; } }
-  await db.collection("users").doc(uid()).set({n, nl:n.toLowerCase(), nh:h, t:$("pt").value.trim(), b:$("pb").value.trim(), pub}, {merge:true});
+  await db.collection("users").doc(uid()).set({n, nl:n.toLowerCase(), nh:h, z:$("pz").value.trim(), b:$("pb").value.trim(), pub}, {merge:true});
   const ps = await db.collection("posts").where("uid","==",uid()).get(), bt = db.batch();
   ps.docs.forEach(d => bt.update(d.ref, {pub})); await bt.commit(); verPerfil();
 }
@@ -891,7 +914,7 @@ async function listaGente(id, tipo){
   if (!tipo) return;
   const s = await db.collection("users").doc(id).collection(tipo).limit(50).get();
   const us = await Promise.all(s.docs.map(d => db.collection("users").doc(d.id).get()));
-  mostrar(`<h3>${tipo === "followers" ? "Seguidores" : "Siguiendo"}</h3>` + (us.map(u => { const d = u.exists ? u.data() : {}; return `<div class="card pad" style="cursor:pointer;display:flex;gap:10px;align-items:center" onclick="cerrar();verPerfil('${u.id}')"><div style="width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--bd);display:grid;place-items:center;flex:none">${d.av ? `<img src="${esc(d.av)}" style="width:100%;height:100%;object-fit:cover">` : "🎣"}</div><div><b>${esc(d.n || "Pescador")}</b><div class="mu">${esc(d.t || "")}</div></div></div>`; }).join("") || '<p class="mu">Nadie todavía.</p>'));
+  mostrar(`<h3>${tipo === "followers" ? "Seguidores" : "Siguiendo"}</h3>` + (us.map(u => { const d = u.exists ? u.data() : {}; return `<div class="card pad" style="cursor:pointer;display:flex;gap:10px;align-items:center" onclick="cerrar();verPerfil('${u.id}')"><div style="width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--bd);display:grid;place-items:center;flex:none">${d.av ? `<img src="${esc(d.av)}" style="width:100%;height:100%;object-fit:cover">` : "🎣"}</div><div><b>${esc(d.n || "Pescador")}</b><div class="mu">${d.z ? "📍 " + esc(d.z) : ""}</div></div></div>`; }).join("") || '<p class="mu">Nadie todavía.</p>'));
 }
 let HI = [], hi = 0, SV = {raf: 0, trans: 0, dur: 5000, pausa: false, dn: 0};
 const hace = sec => { const m = Math.max(0, Math.floor((Date.now() / 1000 - sec) / 60)); return m < 1 ? "ahora" : m < 60 ? `hace ${m} min` : `hace ${Math.floor(m / 60)} h`; };
