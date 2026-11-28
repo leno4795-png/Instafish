@@ -27,10 +27,23 @@ input,textarea,select{width:100%;padding:11px;border-radius:10px;border:1px soli
 .card img{width:100%;display:block;max-height:420px;object-fit:cover}
 .pad{padding:12px}
 .mu{color:var(--mu);font-size:13px}
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);border-top:1px solid var(--bd);display:flex}
-nav button{flex:1;background:none;border:0;padding:12px 0;font-size:13px;color:var(--mu);cursor:pointer}
-nav button.on{color:var(--pr);font-weight:700}
-nav span{display:block;font-size:20px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#04141c;border-top:1px solid #12303f;display:flex;align-items:center}
+nav button{flex:1;background:none;border:0;padding:8px 0 10px;font-size:11.5px;color:#94b3c0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button.on{color:#fff;font-weight:700}
+nav .ic{position:relative;display:inline-block;height:26px;line-height:0}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on svg.fl{fill:currentColor}
+nav .pl{position:relative;display:inline-block;width:46px;height:31px}
+nav .pl::before,nav .pl::after{content:"";position:absolute;top:0;bottom:0;border-radius:9px}
+nav .pl::before{left:-4px;right:6px;background:#2bc0d0}
+nav .pl::after{left:6px;right:-4px;background:#f08a24}
+nav .pl b{position:absolute;inset:0;background:#fff;border-radius:9px;z-index:1;display:grid;place-items:center;color:#082230;font-size:24px;line-height:1;font-weight:700}
+.dot{position:absolute;top:-3px;right:-7px;width:11px;height:11px;border-radius:50%;background:#ff3b3b;border:2px solid #04141c;box-sizing:border-box}
+#nb{position:absolute;top:-6px;right:-14px;line-height:1.3;background:#ff3b3b;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700}
+.pill{display:inline-block;background:#fff;color:#082230;font-weight:600;border-radius:8px;padding:5px 12px;font-size:15px;margin-bottom:8px;text-shadow:none}
+.cap{font-size:16px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
+.cap.open{display:block}
+.mt{font-size:14px;font-weight:700;cursor:pointer;margin-top:2px;opacity:.9}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .big{font-size:28px;font-weight:700}
 .tag{background:var(--ac);color:#082230;font-weight:700;border-radius:6px;padding:2px 8px;font-size:12px}
@@ -45,6 +58,7 @@ body.fv #ftop{display:flex;position:fixed;top:0;left:50%;transform:translateX(-5
 #hbar{display:none}
 body.fv.ha #hbar{display:flex;position:fixed;top:46px;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:82px;box-sizing:border-box;z-index:5;gap:12px;padding:4px 14px;overflow-x:auto;background:var(--bg);scrollbar-width:none}
 body.ha #ftop{background:var(--bg)}
+#ftop .dot{top:-2px;right:-9px;border-color:#000}
 body.ha #feed{margin-top:128px;height:calc(100dvh - 56px - 128px)}
 body.ha .vp{height:calc(100dvh - 56px - 128px)}
 #hbar::-webkit-scrollbar{display:none}
@@ -56,8 +70,13 @@ body.ha .vp{height:calc(100dvh - 56px - 128px)}
 .hc .ring .av{width:100%;height:100%;border:2px solid #082230;font-size:20px;box-sizing:border-box}
 .hc small{display:block;color:#fff;font-size:11px;text-shadow:0 1px 3px #000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
 .hc .plus{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:var(--ac);color:#082230;font-weight:700;line-height:18px;font-size:16px;border:2px solid #082230;text-align:center}
-#ftop span{color:#fff;opacity:.7;font-size:17px;cursor:pointer;text-shadow:0 1px 3px #000;padding-bottom:3px}
+#ftop span{position:relative;color:#fff;opacity:.7;font-size:17px;cursor:pointer;text-shadow:0 1px 3px #000;padding-bottom:3px}
 #ftop span.on{opacity:1;font-weight:700;border-bottom:2px solid #fff}
+#t-amigos{display:none}
+body.ha #t-amigos{display:inline-block}
+body.ha #t-sig,body.ha #t-todas{display:none}
+#ftop .lf{position:absolute;left:14px;top:10px;opacity:1;display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:700;padding:0;border:0;line-height:1.1}
+#ftop .lf svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #ftop .lp{position:absolute;right:16px;opacity:1;font-size:20px;border:0}
 body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:7;background:var(--card)}
 #feed{height:calc(100dvh - 56px);overflow-y:auto;scroll-snap-type:y mandatory}
@@ -92,7 +111,7 @@ body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:
 <!-- APP -->
 <div id="app" class="hidden">
   <header><h1 style="display:flex;align-items:center;gap:8px"><img src="logo.png" alt="" style="width:36px;height:36px;object-fit:contain"><span class="marca" style="font-size:26px">La Picada</span></h1><div style="display:flex;gap:8px"><button class="btn s" onclick="lupa()" aria-label="Buscar">🔍</button><button class="btn s" onclick="menu()" aria-label="Menú">☰</button><button class="btn s" onclick="salir()">Salir</button></div></header>
-  <div id="ftop"><span id="t-amigos" onclick="modo('amigos')">Amigos</span><span id="t-sig" onclick="modo('sig')">Siguiendo</span><span id="t-todas" class="on" onclick="modo('todas')">Para ti</span><span class="lp" onclick="lupa()">🔍</span></div>
+  <div id="ftop"><span class="lf" onclick="ir('premium')" aria-label="Pesca Pro"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Pro</span><span id="t-amigos" onclick="modo('amigos')">Amigos</span><span id="t-sig" onclick="modo('sig')">Siguiendo<i class="dot hidden" id="dot-sig"></i></span><span id="t-todas" class="on" onclick="modo('todas')">Para ti</span><span class="lp" onclick="lupa()">🔍</span></div>
   <div id="bbox" class="hidden pad"><input id="bq" placeholder="Buscar pescadores por nombre" oninput="buscar()"><div id="busq"></div></div>
 
   <section id="v-feed"><div id="hbar"></div><input type="file" id="hf" accept="image/*" class="hidden" onchange="subirHist(this)"><div id="feed"></div></section>
@@ -142,11 +161,11 @@ body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:
   </section>
 
   <nav>
-    <button class="on" data-v="feed" onclick="ir('feed')"><span>🏠</span>Inicio</button>
-    <button data-v="premium" onclick="ir('premium')"><span>🌙</span>Pesca Pro</button>
-    <button data-v="nuevo" onclick="ir('nuevo')"><span style="background:var(--ac);color:#082230;font-weight:700;border-radius:10px;padding:0 16px;font-size:22px;line-height:30px">+</span></button>
-    <button data-v="msg" onclick="verMsgs()"><span>✉️<b id="nb" class="tag hidden" style="margin-left:2px">0</b></span>Mensajes</button>
-    <button data-v="perfil" onclick="verPerfil()"><span>👤</span>Perfil</button>
+    <button class="on" data-v="feed" onclick="modo(ULT)"><span class="ic"><svg class="fl" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Inicio</button>
+    <button data-v="amigos" onclick="modo('amigos')"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M17 14.2c2.8.2 4.5 2.2 4.5 5"/></svg><i class="dot hidden" id="dot-amigos"></i></span>Amigos</button>
+    <button data-v="nuevo" onclick="ir('nuevo')" aria-label="Nueva captura"><span class="pl"><b>+</b></span></button>
+    <button data-v="msg" onclick="verMsgs()"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 13h5"/></svg><b id="nb" class="hidden">0</b></span>Mensajes</button>
+    <button data-v="perfil" onclick="verPerfil()"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span>Perfil</button>
   </nav>
 </div>
 
@@ -201,12 +220,17 @@ async function auth(nuevo){
     ls.set("if_user", user); entrar();
   } catch(e){ $("msg").textContent = e.message; }
 }
-async function salir(){ try { await quitarPush(); } catch(e){} if (unN) { unN(); unN = null; } if (unC) { unC(); unC = null; } if (unsub) { unsub(); unsub = null; } if (usaFB) firebase.auth().signOut(); ls.set("if_user", null); user = null; bloq = new Set(); STG = []; STMIAS = []; if ($("hbar")) $("hbar").innerHTML = ""; $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
-function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { cargarBloqueos(); escucharNotifs(); refrescarPush(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else ir("feed"); }
+async function salir(){ try { await quitarPush(); } catch(e){} if (unN) { unN(); unN = null; } if (unC) { unC(); unC = null; } if (unsub) { unsub(); unsub = null; } if (usaFB) firebase.auth().signOut(); ls.set("if_user", null); user = null; clearInterval(avTm); bloq = new Set(); STG = []; STMIAS = []; if ($("hbar")) $("hbar").innerHTML = ""; $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
+function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else ir("feed"); }
 
+function navOn(v){
+  v = v || (!$("v-feed").classList.contains("hidden") ? "feed" : "");
+  const k = v === "feed" && modoFeed === "amigos" ? "amigos" : v;
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === k));
+}
 function ir(v, quieto){ document.body.classList.toggle("fv", v === "feed");
   ["feed","nuevo","premium","perfil","msg"].forEach(x => $("v-"+x).classList.toggle("hidden", x !== v));
-  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  navOn(v);
   if (v === "feed" && !quieto) pintarFeed(); if (v === "nuevo" && !$("fec").value) $("fec").value = new Date().toLocaleDateString("sv-SE"); if (v === "premium") pintarPro();
 }
 
@@ -221,12 +245,12 @@ function dibujar(todos, vacio){
     return `<div class="vp">${media}<div class="rc">
       ${u ? `<div style="position:relative;margin-bottom:10px"><div class="av" data-u="${u}" onclick="verPerfil('${u}')" style="cursor:pointer">🎣</div>${mio || misSig.has(p.uid) ? "" : `<span class="mas" onclick="seguir('${u}',false,true);this.remove()">+</span>`}</div>` : ""}
       <button onclick="like('${id}',this)" data-n="${lk}" data-y="${yo ? 1 : 0}" data-o="${u}">${pez(yo)}<small>${lk}</small></button>
-      <button onclick="verCom('${id}')">💬<small id="cn-${id}">0</small></button>
-      <button onclick="guardar('${id}',this)">${misGuard.has(p.id) ? "📌" : "🔖"}</button>
+      <button onclick="verCom('${id}')">${ICOCOM}<small id="cn-${id}">0</small></button>
+      <button onclick="guardar('${id}',this)">${icoSave(misGuard.has(p.id))}</button>
       <button onclick="compartir('${id}')"><svg viewBox="0 0 24 22"><path d="M23 9L14 1v5C6 7 2 12 1 21c3-4 7-6 13-6v5z" fill="#fff"/></svg><small>Compartir</small></button>
       ${mio ? `<button onclick="borrarPost('${id}')" aria-label="Borrar">🗑</button>` : ""}
       ${!mio && usaFB && u && id ? `<button onclick="menuPost('${id}','${u}')" aria-label="Más opciones">⋯</button>` : ""}
-    </div><div class="inf"><b class="nom" data-u="${u}" ${u ? `style="cursor:pointer;font-size:18px" onclick="verPerfil('${u}')"` : 'style="font-size:18px"'}>@${esc(p.u)}</b> ${p.e ? `<span class="tag">${esc(p.e)}</span>` : ""}<div style="margin-top:4px">${fmt(p.t || "")}</div><div style="font-size:12px;opacity:.85;margin-top:2px">${p.l ? "📍 " + esc(p.l) : ""}</div></div></div>`;
+    </div><div class="inf">${p.e ? `<span class="pill">${esc(p.e)}</span><br>` : ""}<b class="nom" data-u="${u}" ${u ? `style="cursor:pointer;font-size:22px" onclick="verPerfil('${u}')"` : 'style="font-size:22px"'}>@${esc(p.u)}</b><div class="cap">${fmt(p.t || "")}</div>${(p.t || "").length > 60 ? `<div class="mt" onclick="const c=this.previousElementSibling;c.classList.toggle('open');this.textContent=c.classList.contains('open')?'menos':'más'">más</div>` : ""}<div style="font-size:12px;opacity:.85;margin-top:2px">${p.l ? "📍 " + esc(p.l) : ""}</div></div></div>`;
   }).join("");
   $("feed").scrollTop = st;
   document.querySelectorAll(".vp").forEach(x => io.observe(x));
@@ -346,7 +370,44 @@ async function abrirPost(id){
 async function cambiarAvatar(inp){ const f = inp.files[0]; if (!f) return; delete nomCache[uid()]; await db.collection("users").doc(uid()).set({av: await reducir(f, 200)}, {merge:true}); verPerfil(); }
 let pidHecho = false;
 let modoFeed = "todas", misGuard = new Set(), misSig = new Set(), misSeg = new Set();
-function modo(m){ modoFeed = m; document.body.classList.toggle("ha", m === "amigos"); document.querySelectorAll("#ftop span[id]").forEach(x => x.classList.toggle("on", x.id === "t-" + m)); pintarFeed(); }
+let ULT = "todas", VIS = ls.get("if_vis", {});
+function modo(m){
+  modoFeed = m; document.body.classList.toggle("ha", m === "amigos");
+  if (m === "todas" || m === "sig") ULT = m;
+  if (m === "amigos" || m === "sig") { VIS[m] = Date.now(); ls.set("if_vis", VIS); ponPuntos(); }
+  document.querySelectorAll("#ftop span[id]").forEach(x => x.classList.toggle("on", x.id === "t-" + m));
+  if ($("v-feed").classList.contains("hidden")) ir("feed"); else { navOn("feed"); pintarFeed(); }
+}
+// puntito rojo cuando alguien sube algo nuevo
+let ULTIMO = {amigos: 0, sig: 0}, avTm = null;
+if (!VIS.amigos) VIS.amigos = Date.now(); if (!VIS.sig) VIS.sig = Date.now(); ls.set("if_vis", VIS);
+function ponPuntos(){
+  const en = !$("v-feed").classList.contains("hidden");
+  ["amigos", "sig"].forEach(k => {
+    const viendo = en && modoFeed === k, d = $("dot-" + k);
+    if (viendo) { VIS[k] = Date.now(); ls.set("if_vis", VIS); }
+    if (d) d.classList.toggle("hidden", viendo || !(ULTIMO[k] > (VIS[k] || 0)));
+  });
+}
+async function avisos(){
+  if (!usaFB || !user || !firebase.auth().currentUser) return;
+  try {
+    const u = {amigos: 0, sig: 0}, yo = uid();
+    (await db.collection("posts").orderBy("c", "desc").limit(40).get()).docs.forEach(d => {
+      const p = d.data(), t = p.c ? p.c.seconds * 1000 : 0;
+      if (!p.uid || p.uid === yo || bloq.has(p.uid) || !misSig.has(p.uid)) return;
+      u.sig = Math.max(u.sig, t); if (misSeg.has(p.uid)) u.amigos = Math.max(u.amigos, t);
+    });
+    const corte = firebase.firestore.Timestamp.fromMillis(Date.now() - 864e5);
+    (await db.collection("stories").where("c", ">", corte).get()).docs.forEach(d => {
+      const x = d.data(); if (x.uid && x.uid !== yo && x.c && !bloq.has(x.uid) && misSig.has(x.uid) && misSeg.has(x.uid)) u.amigos = Math.max(u.amigos, x.c.seconds * 1000);
+    });
+    ULTIMO = u; ponPuntos();
+  } catch(e){}
+}
+function iniAvisos(){ clearInterval(avTm); avTm = setInterval(avisos, 60000); avisos(); }
+const ICOCOM = '<svg viewBox="0 0 24 24" width="34" height="34"><path fill="#fff" d="M12 2C6.5 2 2 5.8 2 10.5c0 2.6 1.4 4.9 3.6 6.4L5 21l4.2-2.3c.9.2 1.8.3 2.8.3 5.5 0 10-3.8 10-8.5S17.5 2 12 2z"/><circle cx="7.5" cy="10.5" r="1.3" fill="#0009"/><circle cx="12" cy="10.5" r="1.3" fill="#0009"/><circle cx="16.5" cy="10.5" r="1.3" fill="#0009"/></svg>';
+const icoSave = on => `<svg viewBox="0 0 24 24" width="32" height="32"><path fill="${on ? "#f08a24" : "#fff"}" d="M6 2h12a1 1 0 0 1 1 1v19l-7-5-7 5V3a1 1 0 0 1 1-1z"/></svg>`;
 const VACIO = {
   amigos: "Todavía no tienes amigos. Los amigos son las personas que te siguen y a las que tú también sigues. Mira «Para ti» y empieza a seguir pescadores.",
   sig: "Aún no sigues a nadie. En «Para ti» pulsa el + junto a un pescador para seguirlo y verás aquí sus capturas.",
@@ -366,7 +427,7 @@ async function pintarFeed(){
     misGuard = new Set((await me.collection("saved").get()).docs.map(d => d.id));
     misSig = new Set((await me.collection("following").get()).docs.map(d => d.id));
     misSeg = new Set((await me.collection("followers").get()).docs.map(d => d.id));
-    await cargarBloqueos(); if (modoFeed === "amigos") cargarHistorias();
+    await cargarBloqueos(); if (modoFeed === "amigos") cargarHistorias(); avisos();
     if (modoFeed === "todas") {
       unsub = db.collection("posts").orderBy("c", "desc").limit(60).onSnapshot(sn => dibujar(sn.docs.map(d => ({id: d.id, ...d.data()})).filter(p => !p.uid || (p.uid !== uid() && !misSig.has(p.uid))), VACIO.todas), fallo);
     } else if (modoFeed === "guard") {
@@ -405,7 +466,7 @@ function pintaBarra(){
 async function guardar(id, b){
   if (!usaFB || !id) return; const r = db.collection("users").doc(uid()).collection("saved").doc(id);
   if (misGuard.has(id)) { await r.delete(); misGuard.delete(id); } else { await r.set({c:firebase.firestore.FieldValue.serverTimestamp()}); misGuard.add(id); }
-  if (modoFeed === "guard") pintarFeed(); else b.textContent = misGuard.has(id) ? "📌" : "🔖";
+  if (modoFeed === "guard") pintarFeed(); else b.innerHTML = icoSave(misGuard.has(id));
 }
 async function compartir(id){
   let pub = false;
@@ -533,7 +594,7 @@ function menuPerfil(id){
 }
 function menu(){
   const it = (e, t, f) => `<div class="card pad" style="cursor:pointer;font-size:17px" onclick="${f}">${e} ${t}</div>`;
-  mostrar('<h3>☰ Menú</h3>' + (usaFB ? it("🔔", "Avisos en el móvil", "ajustesNotif()") + it("🚫", "Usuarios bloqueados", "listaBloq()") + it("🔧", "Probar avisos", "diagPush()") : "") + it("📜", "Normas de la comunidad", "normas()"));
+  mostrar('<h3>☰ Menú</h3>' + it("🌙", "Pesca Pro", "cerrar();ir(\'premium\')") + (usaFB ? it("🔔", "Avisos en el móvil", "ajustesNotif()") + it("🚫", "Usuarios bloqueados", "listaBloq()") + it("🔧", "Probar avisos", "diagPush()") : "") + it("📜", "Normas de la comunidad", "normas()"));
 }
 function normas(){
   mostrar('<h3>📜 Normas de la comunidad</h3><div class="card pad"><p><b>Respeto.</b> Nada de insultos, acoso ni odio.</p><p style="margin-top:8px"><b>Solo pesca.</b> Comparte tus capturas y tu experiencia. Sin spam ni publicidad engañosa.</p><p style="margin-top:8px"><b>Pesca responsable.</b> No se admiten especies protegidas, piezas fuera de talla, zonas vedadas ni maltrato animal.</p><p style="margin-top:8px"><b>Contenido adecuado.</b> Nada sexual, violento ni ilegal. No publiques fotos de otras personas sin su permiso.</p><p style="margin-top:8px"><b>Tu seguridad.</b> Puedes denunciar 🚩 o bloquear 🚫 a cualquiera. Retiramos lo que incumple estas normas y podemos suspender cuentas.</p></div>');
@@ -729,9 +790,10 @@ async function pintarCom(id, todos){
   const s = await db.collection("posts").doc(id).collection("comments").orderBy("c").limit(100).get(), ds = s.docs.filter(d => !bloq.has(d.data().uid)), n = ds.length;
   if ($("cn-" + id)) $("cn-" + id).textContent = n;
   if (!el) return;
-  el.innerHTML = ds.slice(0, todos ? n : 3).map(d => `<p style="margin:4px 0"><b>@${esc(d.data().u)}</b> ${fmt(d.data().t)}${d.data().uid && d.data().uid !== uid() ? ` <span class="mu" style="cursor:pointer" title="Denunciar" onclick="denunciar('comment','${esc(id)}/${esc(d.id)}','${esc(d.data().uid)}')">🚩</span>` : ""}</p>`).join("") +
+  el.innerHTML = ds.slice(0, todos ? n : 3).map(d => `<p style="margin:4px 0"><b class="nom" data-u="${esc(d.data().uid || "")}" ${d.data().uid ? `style="cursor:pointer" onclick="cerrar();verPerfil('${esc(d.data().uid)}')"` : ""}>@${esc(d.data().u)}</b> ${fmt(d.data().t)}${d.data().uid && d.data().uid !== uid() ? ` <span class="mu" style="cursor:pointer" title="Denunciar" onclick="denunciar('comment','${esc(id)}/${esc(d.id)}','${esc(d.data().uid)}')">🚩</span>` : ""}</p>`).join("") +
     (n > 3 && !todos ? `<p class="mu" style="cursor:pointer" onclick="pintarCom('${id}',true)">Ver los ${n} comentarios</p>` : "") +
     `<input id="ci-${id}" data-mn placeholder="Añade un comentario… (@nombre para etiquetar)"><button class="btn s" onclick="enviarCom('${id}')">Enviar</button>`;
+  nombres();
 }
 async function enviarCom(id){
   const t = $("ci-"+id).value.trim(); if (!t) return;
