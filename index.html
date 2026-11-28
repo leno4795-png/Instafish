@@ -100,14 +100,28 @@ body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:
 .av{width:46px;height:46px;border-radius:50%;overflow:hidden;border:2px solid #fff;background:var(--bd);display:grid;place-items:center;font-size:22px}
 .mas{position:absolute;left:11px;bottom:-10px;width:24px;height:24px;border-radius:50%;background:var(--ac);color:#082230;font-size:18px;font-weight:700;line-height:24px;text-align:center;cursor:pointer}
 .inf{position:absolute;left:14px;right:80px;bottom:18px;color:#fff;text-shadow:0 1px 4px #000;z-index:2}
+
+.boya{display:inline-block;width:18px;height:18px;border-radius:50%;background:linear-gradient(180deg,#f08a24 50%,#fff 50%);border:2px solid #fff;vertical-align:middle;margin-right:8px;animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
+.pic svg{animation:pic .55s ease-out}
+@keyframes pic{0%{transform:scale(1)}35%{transform:scale(1.45)}100%{transform:scale(1)}}
+#rojo{position:fixed;inset:0;background:#c40000;mix-blend-mode:multiply;pointer-events:none;z-index:99999}
+.ini{position:relative;width:190px;height:190px;margin:28px auto 0}
+.ini img{position:relative;z-index:1;width:190px;height:190px;object-fit:contain;display:block}
+.ini i{position:absolute;inset:0;border:2px solid var(--pr);border-radius:50%;opacity:0;animation:ond 3s ease-out infinite}
+.ini i:nth-child(2){animation-delay:1s}.ini i:nth-child(3){animation-delay:2s}
+@keyframes ond{0%{transform:scale(.7);opacity:.7}100%{transform:scale(1.6);opacity:0}}
+.ins{display:inline-block;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:3px 10px;margin:3px 4px 0 0;font-size:13px}
+.rg{display:inline-block;background:var(--ac);color:#082230;font-weight:700;border-radius:20px;padding:2px 10px;font-size:13px;margin-left:6px;vertical-align:middle}
 </style>
 </head>
 <body>
+<div id="rojo" style="display:none"></div>
 
 <!-- LOGIN -->
 <section id="login" class="box">
   <div id="comp"></div>
-  <img src="logo.png" alt="La Picada" style="width:190px;height:190px;object-fit:contain;display:block;margin:28px auto 0">
+  <div class="ini"><i></i><i></i><i></i><img src="logo.png" alt="La Picada"></div>
   <h1 class="marca" style="font-size:50px;text-align:center;line-height:1.1;margin-top:4px">La Picada</h1>
   <p class="mu" style="margin-bottom:18px;text-align:center">La red de los que pescan</p>
   <input id="em" type="email" placeholder="Correo electrónico">
@@ -131,6 +145,7 @@ body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:
     <div class="card pad"><b>🌐 Público</b>
       <p class="mu" style="margin:4px 0">Foto o vídeo (máx. 60 MB)</p><input id="foto" type="file" accept="image/*,video/*">
       <input id="esp" placeholder="Especie (ej. Calamar)">
+      <div style="display:flex;gap:8px"><input id="kg" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Peso (kg)"><input id="cm" type="number" step="1" min="0" inputmode="numeric" placeholder="Medida (cm)"></div>
       <input id="lug" placeholder="Zona (ej. Tarifa)">
       <textarea id="txt" data-mn rows="3" placeholder="Descripción (usa @nombre para etiquetar a alguien)"></textarea></div>
     <div class="card pad"><b>🔒 Privado: solo para tu calendario</b>
@@ -249,7 +264,7 @@ function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt
 function dibujar(todos, vacio){
   todos = todos.filter(p => !p.uid || !bloq.has(p.uid));
   const st = $("feed").scrollTop;
-  if (!todos.length) { $("feed").innerHTML = '<p class="box mu" style="padding:120px 24px 0;text-align:center">' + (vacio || "Aún no hay capturas. ¡Sube la primera!") + '</p>'; return; }
+  if (!todos.length) { $("feed").innerHTML = '<p class="box mu" style="padding:120px 24px 0;text-align:center">' + (vacio || "Aquí no pica nada todavía… ¡Sube la primera captura!") + '</p>'; return; }
   $("feed").innerHTML = todos.map(p => {
     const lk = p.likes ? p.likes.length : (p.m || 0), yo = usaFB && p.likes && p.likes.includes(user), id = esc(p.id || ""), u = esc(p.uid || ""), mio = usaFB && p.uid === uid();
     const media = p.v ? `<video src="${esc(p.v)}" poster="${esc(p.f)}" controls playsinline loop muted preload="metadata"></video>` : p.f ? `<img src="${esc(p.f)}" alt="">` : `<div style="height:100%;display:grid;place-items:center;font-size:90px">🐟</div>`;
@@ -261,13 +276,24 @@ function dibujar(todos, vacio){
       <button onclick="compartir('${id}')"><svg viewBox="0 0 24 22"><path d="M23 9L14 1v5C6 7 2 12 1 21c3-4 7-6 13-6v5z" fill="#fff"/></svg><small>Compartir</small></button>
       ${mio ? `<button onclick="borrarPost('${id}')" aria-label="Borrar">🗑</button>` : ""}
       ${!mio && usaFB && u && id ? `<button onclick="menuPost('${id}','${u}')" aria-label="Más opciones">⋯</button>` : ""}
-    </div><div class="inf">${p.e ? `<span class="pill">${esc(p.e)}</span><br>` : ""}<b class="nom" data-u="${u}" ${u ? `style="cursor:pointer;font-size:22px" onclick="verPerfil('${u}')"` : 'style="font-size:22px"'}>@${esc(p.u)}</b><div class="cap">${fmt(p.t || "")}</div>${(p.t || "").length > 60 ? `<div class="mt" onclick="const c=this.previousElementSibling;c.classList.toggle('open');this.textContent=c.classList.contains('open')?'menos':'más'">más</div>` : ""}<div style="font-size:12px;opacity:.85;margin-top:2px">${p.l ? "📍 " + esc(p.l) : ""}</div></div></div>`;
+    </div><div class="inf">${p.e ? `<span class="pill">${esc(p.e)}${p.kg ? " · " + p.kg + " kg" : ""}${p.cm ? " · " + p.cm + " cm" : ""}</span><br>` : ""}<b class="nom" data-u="${u}" ${u ? `style="cursor:pointer;font-size:22px" onclick="verPerfil('${u}')"` : 'style="font-size:22px"'}>@${esc(p.u)}</b><div class="cap">${fmt(p.t || "")}</div>${(p.t || "").length > 60 ? `<div class="mt" onclick="const c=this.previousElementSibling;c.classList.toggle('open');this.textContent=c.classList.contains('open')?'menos':'más'">más</div>` : ""}<div style="font-size:12px;opacity:.85;margin-top:2px">${p.l ? "📍 " + esc(p.l) : ""}</div></div></div>`;
   }).join("");
   $("feed").scrollTop = st;
   document.querySelectorAll(".vp").forEach(x => io.observe(x));
   if (usaFB) { todos.forEach(p => p.id && pintarCom(p.id)); nombres(); }
 }
+let AC = null;
+function clic(){
+  if (ls.get("if_snd", 1) === 0) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    [0, .06, .12].forEach((t, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = "square"; o.frequency.value = 900 + i * 140;
+      g.gain.setValueAtTime(.025, AC.currentTime + t); g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + t + .05);
+      o.connect(g); g.connect(AC.destination); o.start(AC.currentTime + t); o.stop(AC.currentTime + t + .06); });
+  } catch(e){}
+}
 function like(id, b){
+  if (b.dataset.y !== "1") { clic(); b.classList.remove("pic"); void b.offsetWidth; b.classList.add("pic"); }
   if (usaFB && id) {
     const yo = b.dataset.y === "1", F = firebase.firestore.FieldValue;
     db.collection("posts").doc(id).update({likes: yo ? F.arrayRemove(user) : F.arrayUnion(user)}); if (!yo) notif(b.dataset.o, "like", id);
@@ -314,6 +340,7 @@ async function publicar0(){
   try { if (esVid) { const r = await subirVid(f); vid = r.v; img = r.p; } else if (f) img = await reducir(f); }
   catch(e){ alert("No se pudo subir el archivo: " + e.message); return; }
   const p = {u:(user || "yo").split("@")[0], e:esp, l:$("lug").value.trim(), t:$("txt").value.trim(), f:img, v:vid, d};
+  const kg = parseFloat($("kg").value), cm = parseFloat($("cm").value); if (kg > 0) p.kg = kg; if (cm > 0) p.cm = cm;
   try {
     if (usaFB) {
       p.uid = uid(); const pf = await db.collection("users").doc(p.uid).get();
@@ -322,10 +349,10 @@ async function publicar0(){
       const lp = $("lp").value.trim(), k = await condiciones(d, lp);
       const pid = pb ? (await db.collection("posts").add(p)).id : "";
       if (pid) menciones(p.t, pid);
-      await db.collection("users").doc(p.uid).collection("catches").add({d, e:esp, l:lp || p.l, egi:$("egi").value.trim(), t:p.t, n:$("npv").value.trim(), k, f: esVid ? img : (f ? await reducir(f, 300) : ""), pid});
+      await db.collection("users").doc(p.uid).collection("catches").add({d, e:esp, kg:p.kg || 0, cm:p.cm || 0, l:lp || p.l, egi:$("egi").value.trim(), t:p.t, n:$("npv").value.trim(), k, f: esVid ? img : (f ? await reducir(f, 300) : ""), pid});
     } else if (pb) { p.m = 0; const a = ls.get("if_posts", []); a.unshift(p); ls.set("if_posts", a.slice(0, 15)); }
   } catch(e){ alert("No se pudo guardar: " + e.message); return; }
-  ["foto","esp","lug","txt","fec","egi","lp","npv"].forEach(i => $(i).value = "");
+  ["foto","esp","kg","cm","lug","txt","fec","egi","lp","npv"].forEach(i => $(i).value = "");
   if (!pb) alert("Captura guardada en tu calendario privado.");
   ir("feed");
 }
@@ -347,6 +374,20 @@ function faseLuna(a){
 }
 const uid = () => firebase.auth().currentUser.uid;
 let pTab = "grid";
+function rangoDe(ps){
+  const n = ps.length, r = n >= 40 ? ["🐺","Lobo de mar"] : n >= 15 ? ["⚓","Patrón"] : n >= 5 ? ["🎣","Pescador"] : ["🪢","Grumete"];
+  const esp = new Set(ps.map(p => (p.e || "").trim().toLowerCase()).filter(Boolean)), zon = new Set(ps.map(p => (p.l || "").trim().toLowerCase()).filter(Boolean));
+  const cal = ps.filter(p => /calamar|sepia|choco|pulpo/i.test(p.e || "")).length;
+  const B = [[n >= 1,"🥇 Primera captura"],[n >= 10,"🔟 10 capturas"],[esp.size >= 5,"🐠 5 especies"],[esp.size >= 10,"🐡 10 especies"],[ps.some(p => p.kg >= 5),"🏆 Pieza grande (+5 kg)"],[cal >= 3,"🦑 Calamarero"],[zon.size >= 3,"🧭 Explorador"]].filter(b => b[0]).map(b => b[1]);
+  return {r, B};
+}
+function cuaderno(ps){
+  const m = {}; ps.forEach(p => { const k = (p.e || "?").trim(); const o = m[k.toLowerCase()] = m[k.toLowerCase()] || {e:k, n:0, kg:0, cm:0, d:"", z:new Set()};
+    o.n++; o.kg = Math.max(o.kg, p.kg || 0); o.cm = Math.max(o.cm, p.cm || 0); if ((p.d || "") > o.d) o.d = p.d || ""; if (p.l) o.z.add(p.l.trim()); });
+  const L = Object.values(m).sort((a, b) => b.n - a.n);
+  if (!L.length) return '<p class="mu" style="margin-top:16px">Tu cuaderno está en blanco. Aquí no pica nada todavía… 🎣</p>';
+  return '<div style="margin-top:12px">' + L.map(o => `<div class="card pad"><b style="font-size:18px">${esc(o.e)}</b> <span class="mu">· ${o.n} captura${o.n > 1 ? "s" : ""}</span><div class="mu" style="margin-top:4px">${o.kg ? "Mejor peso: " + String(o.kg).replace(".", ",") + " kg · " : ""}${o.cm ? "Más larga: " + o.cm + " cm · " : ""}${o.d ? "Última: " + o.d.split("-").reverse().join("/") : ""}</div>${o.z.size ? `<div class="mu">📍 ${[...o.z].slice(0, 5).map(esc).join(", ")}</div>` : ""}</div>`).join("") + '</div>';
+}
 async function verPerfil(id, tab){
   ir("perfil"); const el = $("v-perfil"); pTab = tab || "grid";
   if (!usaFB) { el.innerHTML = '<p class="mu">Los perfiles necesitan Firebase conectado.</p>'; return; }
@@ -361,18 +402,20 @@ async function verPerfil(id, tab){
   if (me && pTab === "sav") lista = (await Promise.all([...misGuard].map(i => db.collection("posts").doc(i).get()))).filter(x => x.exists).map(P);
   if (me && pTab === "lik") lista = (await db.collection("posts").where("likes","array-contains",user).limit(60).get()).docs.map(P);
   const av = `<div style="position:relative;flex:none"><div onclick="${hist.length ? `verHist('${id}')` : me ? "$('his').click()" : ""}" style="width:96px;height:96px;border-radius:50%;overflow:hidden;border:3px solid ${hist.length ? "var(--ac)" : "var(--pr)"};background:var(--bd);display:grid;place-items:center;font-size:40px;cursor:pointer">${d.av ? `<img src="${esc(d.av)}" style="width:100%;height:100%;object-fit:cover">` : "🎣"}</div>${me ? `<div onclick="$('his').click()" style="position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--pr);color:#fff;font-size:22px;display:grid;place-items:center;border:2px solid #0a2a38;cursor:pointer">+</div>` : ""}</div>`;
+  const rg = rangoDe(posts);
   const tb = (k, ic) => `<button onclick="verPerfil('${id}','${k}')" style="background:none;border:0;padding:10px 22px;font-size:20px;color:var(--tx);cursor:pointer;border-bottom:2px solid ${pTab === k ? "var(--pr)" : "transparent"}">${ic}</button>`;
   const st = (n, t, k) => `<div style="cursor:pointer" onclick="listaGente('${id}','${k}')"><b style="font-size:22px">${n}</b><div class="mu">${t}</div></div>`;
   el.innerHTML = `<input type="file" id="avi" accept="image/*" class="hidden" onchange="cambiarAvatar(this)"><input type="file" id="his" accept="image/*" class="hidden" onchange="subirHist(this)">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h2 style="font-size:28px">${esc(d.n||"Pescador")}</h2><p class="mu">${d.nh ? "@" + esc(d.nh) + " · " : ""}🎣 ${esc(d.t||"Sin especificar")}</p></div>${av}</div>
-  <div style="display:flex;gap:26px;margin:14px 0">${st(nf,"Siguiendo","following")}${st(fs.size,"Seguidores","followers")}${st(likes,"Me gusta","")}</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h2 style="font-size:28px">${esc(d.n||"Pescador")}</h2><p class="mu">${d.nh ? "@" + esc(d.nh) + " · " : ""}🎣 ${esc(d.t||"Sin especificar")}</p><span class="rg">${rg.r[0]} ${rg.r[1]}</span></div>${av}</div>
+  <div>${rg.B.map(b => `<span class="ins">${b}</span>`).join("")}</div>
+  <div style="display:flex;gap:26px;margin:14px 0">${st(nf,"Siguiendo","following")}${st(fs.size,"Seguidores","followers")}${st(likes,"Picadas","")}</div>
   <p style="margin:8px 0">${fmt(d.b||"")}</p>` +
   (me ? `<button class="btn s" onclick="$('ep').classList.toggle('hidden')">✏️ Editar perfil</button>
     <div id="ep" class="card pad hidden"><input id="pn" placeholder="Nombre" value="${esc(d.n||"")}"><input id="pt" placeholder="Tipo de pesca (ej. Spinning, surfcasting)" value="${esc(d.t||"")}"><textarea id="pb" data-mn rows="3" placeholder="Descripción">${esc(d.b||"")}</textarea><label class="mu"><input type="checkbox" id="pp" ${d.pub?"checked":""} style="width:auto"> Perfil público: mis capturas se pueden compartir con un enlace</label><br><button class="btn s" onclick="$('avi').click()">📷 Cambiar foto</button> <button class="btn" onclick="guardarPerfil()">Guardar</button></div>`
       : `<button class="btn${sigo?" s":""}" onclick="seguir('${id}',${sigo})">${sigo?"Siguiendo ✓":"Seguir"}</button> <button class="btn s" onclick="abrirChat('${id}')">✉ Mensaje</button> <button class="btn s" onclick="menuPerfil('${id}')" aria-label="Más opciones">⋯</button>`) +
-  `<div style="display:flex;justify-content:space-around;border-bottom:1px solid var(--bd);margin:14px -16px 0">${tb("grid","▦")}${me ? tb("sav","🔖") + tb("lik", pez(true)) : ""}</div>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:0 -16px">${lista.map(p => `<div style="position:relative;aspect-ratio:3/4;background:var(--bd);cursor:pointer" onclick="abrirPost('${p.id}')">${p.f ? `<img src="${esc(p.f)}" style="width:100%;height:100%;object-fit:cover">` : `<div style="display:grid;place-items:center;height:100%;font-size:34px">🐟</div>`}${p.v ? '<span style="position:absolute;right:6px;top:4px;color:#fff;text-shadow:0 1px 3px #000">▶</span>' : ""}<span style="position:absolute;left:6px;bottom:4px;color:#fff;font-size:13px;text-shadow:0 1px 3px #000">${pez(true)} ${p.likes ? p.likes.length : 0}</span></div>`).join("")}</div>` +
-  (lista.length ? "" : '<p class="mu" style="margin-top:16px">Aquí aún no hay capturas.</p>');
+  `<div style="display:flex;justify-content:space-around;border-bottom:1px solid var(--bd);margin:14px -16px 0">${tb("grid","▦")}${tb("cua","📓")}${me ? tb("sav","🔖") + tb("lik", pez(true)) : ""}</div>
+  ${pTab === "cua" ? cuaderno(posts) : `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:0 -16px">${lista.map(p => `<div style="position:relative;aspect-ratio:3/4;background:var(--bd);cursor:pointer" onclick="abrirPost('${p.id}')">${p.f ? `<img src="${esc(p.f)}" style="width:100%;height:100%;object-fit:cover">` : `<div style="display:grid;place-items:center;height:100%;font-size:34px">🐟</div>`}${p.v ? '<span style="position:absolute;right:6px;top:4px;color:#fff;text-shadow:0 1px 3px #000">▶</span>' : ""}<span style="position:absolute;left:6px;bottom:4px;color:#fff;font-size:13px;text-shadow:0 1px 3px #000">${pez(true)} ${p.likes ? p.likes.length : 0}</span></div>`).join("")}</div>`}` +
+  (lista.length || pTab === "cua" ? "" : '<p class="mu" style="margin-top:16px">Aquí no pica nada todavía… 🎣</p>');
 }
 async function abrirPost(id){
   const d = await db.collection("posts").doc(id).get(); if (!d.exists) return;
@@ -479,7 +522,11 @@ async function guardar(id, b){
   if (misGuard.has(id)) { await r.delete(); misGuard.delete(id); } else { await r.set({c:firebase.firestore.FieldValue.serverTimestamp()}); misGuard.add(id); }
   if (modoFeed === "guard") pintarFeed(); else b.innerHTML = icoSave(misGuard.has(id));
 }
-async function compartir(id){
+function compartir(id){
+  mostrar('<h3>Compartir</h3><div class="card pad" style="cursor:pointer;font-size:17px" onclick="compartirLink(\''+id+'\')">🔗 Enviar enlace</div><div class="card pad" style="cursor:pointer;font-size:17px" onclick="ficha(\''+id+'\')">🎴 Crear ficha de captura</div>');
+}
+async function compartirLink(id){
+  cerrar();
   let pub = false;
   try { const d = await db.collection("posts").doc(id).get(); if (d.exists) { pub = !!d.data().pub; notif(d.data().uid, "share", id); } } catch(e){}
   const url = location.origin + location.pathname + "?post=" + id;
@@ -487,6 +534,39 @@ async function compartir(id){
   try { if (navigator.share) { await navigator.share({title:"La Picada", url}); return; } await navigator.clipboard.writeText(url); alert(aviso); }
   catch(e){ if (e && e.name === "AbortError") return; prompt("Copia este enlace:", url); }
 }
+let FICHA = null;
+async function ficha(id){
+  mostrar('<h3>🎴 Ficha de captura</h3><p class="mu"><span class="boya"></span>Preparando tu ficha…</p>');
+  let p; try { const d = await db.collection("posts").doc(id).get(); if (!d.exists) throw 0; p = d.data(); } catch(e){ mostrar('<h3>Ficha</h3><p>No se pudo cargar la captura.</p>'); return; }
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0b2b3c"); g.addColorStop(1, "#061a26"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const cargaImg = src => new Promise(ok => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
+  const im = p.f ? await cargaImg(p.f) : null;
+  if (im) { const k = Math.max(W / im.width, 900 / im.height), w = im.width * k, h = im.height * k; x.save(); x.beginPath(); x.rect(0, 0, W, 900); x.clip(); x.drawImage(im, (W - w) / 2, (900 - h) / 2, w, h); x.restore(); }
+  else { x.fillStyle = "#0f3547"; x.fillRect(0, 0, W, 900); x.font = "300px serif"; x.textAlign = "center"; x.fillText("🐟", W / 2, 560); }
+  const sh = x.createLinearGradient(0, 600, 0, 900); sh.addColorStop(0, "rgba(8,34,48,0)"); sh.addColorStop(1, "rgba(8,34,48,.95)"); x.fillStyle = sh; x.fillRect(0, 600, W, 300);
+  x.textAlign = "left"; x.fillStyle = "#fff"; x.font = "800 96px 'Barlow Condensed',sans-serif"; x.fillText((p.e || "Captura").toUpperCase().slice(0, 22), 50, 860);
+  const dato = (t, v, px, py) => { x.fillStyle = "#94b3c0"; x.font = "600 30px 'Barlow Condensed',sans-serif"; x.fillText(t, px, py); x.fillStyle = "#fff"; x.font = "800 64px 'Barlow Condensed',sans-serif"; x.fillText(v, px, py + 66); };
+  const luna = faseLuna(edadLuna(new Date((p.d || new Date().toISOString().slice(0, 10)) + "T12:00")));
+  dato("PESO", p.kg ? String(p.kg).replace(".", ",") + " kg" : "—", 50, 960);
+  dato("MEDIDA", p.cm ? p.cm + " cm" : "—", 330, 960);
+  dato("FECHA", (p.d || "").split("-").reverse().join("/") || "—", 610, 960);
+  dato("ZONA", (p.l || "—").slice(0, 16), 50, 1090);
+  dato("LUNA", String(luna).slice(0, 18), 610, 1090);
+  x.fillStyle = "#f08a24"; x.fillRect(50, 1190, 980, 3);
+  x.fillStyle = "#fff"; x.font = "700 48px 'Fredoka',sans-serif"; x.fillText("@" + (p.u || "pescador"), 50, 1270);
+  x.textAlign = "right"; x.fillStyle = "#5cc8f0"; x.font = "700 54px 'Fredoka',sans-serif"; x.fillText("La Picada", 1030, 1270);
+  x.fillStyle = "#94b3c0"; x.font = "600 28px 'Barlow Condensed',sans-serif"; x.fillText("La red de los que pescan", 1030, 1315);
+  let url = ""; try { FICHA = await new Promise(ok => c.toBlob(ok, "image/png")); url = URL.createObjectURL(FICHA); } catch(e){ FICHA = null; }
+  if (!FICHA) { mostrar('<h3>Ficha</h3><p>No se pudo crear la imagen con esta foto.</p>'); return; }
+  mostrar('<h3>🎴 Ficha de captura</h3><img src="' + url + '" style="width:100%;border-radius:12px"><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="flex:1" onclick="fichaCompartir()">📤 Compartir</button><button class="btn s" style="flex:1" onclick="fichaBajar()">⬇️ Descargar</button></div>');
+}
+async function fichaCompartir(){
+  const f = new File([FICHA], "captura-la-picada.png", {type:"image/png"});
+  try { if (navigator.canShare && navigator.canShare({files:[f]})) { await navigator.share({files:[f], title:"La Picada"}); return; } } catch(e){ if (e && e.name === "AbortError") return; }
+  fichaBajar();
+}
+function fichaBajar(){ const a = document.createElement("a"); a.href = URL.createObjectURL(FICHA); a.download = "captura-la-picada.png"; document.body.appendChild(a); a.click(); a.remove(); }
 async function buscar(){
   const q = $("bq").value.trim().toLowerCase();
   if (!q || !usaFB) { $("busq").innerHTML = ""; return; }
@@ -644,9 +724,12 @@ function menuPerfil(id){
   mostrar(`<h3>Opciones</h3><div class="card pad" style="cursor:pointer" onclick="denunciar('user','${esc(id)}','${esc(id)}')">🚩 Denunciar perfil</div>` +
     (bloq.has(id) ? `<div class="card pad" style="cursor:pointer" onclick="desbloquear('${esc(id)}','p')">✅ Desbloquear</div>` : `<div class="card pad" style="cursor:pointer" onclick="bloquear('${esc(id)}')">🚫 Bloquear a este usuario</div>`));
 }
+function aplicaRojo(){ $("rojo").style.display = ls.get("if_rojo", 0) ? "block" : "none"; }
+function alternaRojo(){ ls.set("if_rojo", ls.get("if_rojo", 0) ? 0 : 1); aplicaRojo(); menu(); }
+function alternaSnd(){ ls.set("if_snd", ls.get("if_snd", 1) === 0 ? 1 : 0); if (ls.get("if_snd", 1)) clic(); menu(); }
 function menu(){
   const it = (e, t, f) => `<div class="card pad" style="cursor:pointer;font-size:17px" onclick="${f}">${e} ${t}</div>`;
-  mostrar('<h3>☰ Menú</h3>' + it("🌙", "Pesca Pro", "cerrar();ir(\'premium\')") + (usaFB ? it("🔔", "Avisos en el móvil", "ajustesNotif()") + it("🚫", "Usuarios bloqueados", "listaBloq()") + it("🔧", "Probar avisos", "diagPush()") : "") + it("📜", "Normas de la comunidad", "normas()"));
+  mostrar('<h3>☰ Menú</h3>' + it("🌙", "Pesca Pro", "cerrar();ir(\'premium\')") + (usaFB ? it("🔔", "Avisos en el móvil", "ajustesNotif()") + it("🚫", "Usuarios bloqueados", "listaBloq()") + it("🔧", "Probar avisos", "diagPush()") : "") + it("🔴", "Modo noche (luz roja): " + (ls.get("if_rojo", 0) ? "SÍ" : "no"), "alternaRojo()") + it("🔊", "Sonido de picada: " + (ls.get("if_snd", 1) === 0 ? "no" : "SÍ"), "alternaSnd()") + it("📜", "Normas de la comunidad", "normas()"));
 }
 function normas(){
   mostrar('<h3>📜 Normas de la comunidad</h3><div class="card pad"><p><b>Respeto.</b> Nada de insultos, acoso ni odio.</p><p style="margin-top:8px"><b>Solo pesca.</b> Comparte tus capturas y tu experiencia. Sin spam ni publicidad engañosa.</p><p style="margin-top:8px"><b>Pesca responsable.</b> No se admiten especies protegidas, piezas fuera de talla, zonas vedadas ni maltrato animal.</p><p style="margin-top:8px"><b>Contenido adecuado.</b> Nada sexual, violento ni ilegal. No publiques fotos de otras personas sin su permiso.</p><p style="margin-top:8px"><b>Tu seguridad.</b> Puedes denunciar 🚩 o bloquear 🚫 a cualquiera. Retiramos lo que incumple estas normas y podemos suspender cuentas.</p></div>');
@@ -663,7 +746,7 @@ function escucharNotifs(){
   unN = db.collection("users").doc(uid()).collection("notifs").orderBy("c","desc").limit(30).onSnapshot(s => { notifsAll = s.docs.map(d => ({id:d.id, ...d.data()})); aplicaBloq(); }, () => {});
   unC = db.collection("chats").where("members","array-contains",uid()).onSnapshot(s => { chatsAll = s.docs.map(d => ({id:d.id, ...d.data()})).filter(c => c.lastAt).sort((a, b) => b.lastAt.seconds - a.lastAt.seconds); aplicaBloq(); }, () => {});
 }
-const TXT = {like:"🐟 dio me gusta a tu captura", follow:"👤 empezó a seguirte", comment:"💬 comentó tu captura", share:"🔗 compartió tu captura", mention:"🏷️ te etiquetó"};
+const TXT = {like:"🐟 ha picado tu captura", follow:"👤 empezó a seguirte", comment:"💬 comentó tu captura", share:"🔗 compartió tu captura", mention:"🏷️ te etiquetó"};
 function verNotifs(){
   ls.set("if_visto", Date.now()); badge(); pintarMsgs();
   mostrar('<h3>Notificaciones <span class="mu" style="cursor:pointer;font-size:14px" onclick="ajustesNotif()">⚙️ Ajustes</span></h3>' + (notifs.map(x => `<div class="card pad" style="cursor:pointer" onclick="cerrar();${x.t === "follow" ? `verPerfil('${esc(x.from)}')` : `abrirPost('${esc(x.pid)}')`}"><b>${esc(x.fn || "Alguien")}</b> ${TXT[x.t] || ""}<div class="mu">${x.c ? new Date(x.c.seconds * 1000).toLocaleString("es-ES") : ""}</div></div>`).join("") || '<p class="mu">Aún no tienes notificaciones.</p>'));
@@ -764,7 +847,7 @@ document.addEventListener("input", e => {
   }, 150);
 });
 document.addEventListener("focusout", () => setTimeout(ocultaMn, 250));
-const TIPOS_NP = {like:"🐟 Me gusta", follow:"👤 Seguidores nuevos", comment:"💬 Comentarios", mention:"🏷️ Etiquetas", share:"🔗 Compartidos", msg:"✉️ Mensajes privados"};
+const TIPOS_NP = {like:"🐟 Picadas", follow:"👤 Seguidores nuevos", comment:"💬 Comentarios", mention:"🏷️ Etiquetas", share:"🔗 Compartidos", msg:"✉️ Mensajes privados"};
 const swReg = () => navigator.serviceWorker.register("firebase-messaging-sw.js");
 const pushSoportado = () => "serviceWorker" in navigator && "Notification" in window && "PushManager" in window;
 async function pushTo(to, t, pid){
@@ -886,7 +969,7 @@ async function buscarZona(){
 async function cargarPro(){
   const z = ls.get("if_zona", null); if (!z) return;
   const t = $("tipo").value; ls.set("if_tipo", t); const L = LIM[t];
-  $("pronos").innerHTML = '<p class="mu box">Cargando…</p>';
+  $("pronos").innerHTML = '<p class="mu box"><span class="boya"></span>Cargando…</p>';
   try {
     const q = `latitude=${z.lat}&longitude=${z.lon}&timezone=auto&forecast_days=7`;
     const [w, m] = await Promise.all([
@@ -1048,7 +1131,7 @@ function borrarPunto(){
 async function cargarPunto(conservar){
   const p = SPPT, P = $("sppanel"); if (!P || !p) return;
   const antes = SPH;
-  P.innerHTML = '<p class="mu">Cargando el tiempo de este punto…</p>';
+  P.innerHTML = '<p class="mu"><span class="boya"></span>Cargando el tiempo de este punto…</p>';
   try {
     const q = `latitude=${p.lat}&longitude=${p.lon}&timezone=auto&forecast_days=3`;
     const [w, m] = await Promise.all([
@@ -1226,7 +1309,7 @@ function pintarMapa(z){
     '<div id="spmap" style="height:430px;border-radius:12px;position:relative;z-index:0;isolation:isolate;background:#0a2a38"></div>' +
     '<p class="mu" style="font-size:12px;margin:6px 0 0">Toca el mapa para elegir tu punto y arrastra la barra para cambiar la hora. Las rayitas se mueven hacia donde sopla el viento: pocas y cortas con poco aire, muchas y largas cuando sube. La flecha marca la dirección y el rótulo azul es la altura de las olas.</p>' +
     '<div id="sppanel" style="margin-top:10px"></div></div>' +
-    '<div class="card pad" id="cmcard"><div class="mu">Contraste de modelos en el punto elegido · viento en nudos</div><div id="cmod" class="mu" style="margin-top:8px">Cargando…</div></div>');
+    '<div class="card pad" id="cmcard"><div class="mu">Contraste de modelos en el punto elegido · viento en nudos</div><div id="cmod" class="mu" style="margin-top:8px"><span class="boya"></span>Cargando…</div></div>');
   iniPuntos(z);
 }
 async function contrasteModelos(z){
@@ -1266,6 +1349,7 @@ function dibCal(){
     (mes.map(x => `<div class="card pad"><div style="display:flex;justify-content:space-between"><b>${x.d} · ${esc(x.e)}</b><span style="cursor:pointer" onclick="borrarCap('${x.id}')">🗑</span></div>${x.f ? `<img src="${esc(x.f)}" style="width:100%;border-radius:10px;margin:6px 0">` : ""}<p class="mu">📍 ${esc(x.l || "—")}${x.egi ? " · egi " + esc(x.egi) : ""}</p><p class="mu">${esc(x.k || "")}</p>${x.t ? `<p>${esc(x.t)}</p>` : ""}${x.n ? `<p class="mu">🔒 ${esc(x.n)}</p>` : ""}</div>`).join("") || '<p class="mu">Sin capturas este mes.</p>');
 }
 
+aplicaRojo();
 // Recordar sesión
 if (usaFB) {
   firebase.auth().onAuthStateChanged(u => {
