@@ -310,8 +310,8 @@ async function auth(nuevo){
     ls.set("if_user", user); entrar();
   } catch(e){ $("msg").textContent = e.message; }
 }
-async function salir(){ try { await quitarPush(); } catch(e){} if (unN) { unN(); unN = null; } if (unC) { unC(); unC = null; } if (unsub) { unsub(); unsub = null; } if (usaFB) firebase.auth().signOut(); ls.set("if_user", null); user = null; clearInterval(avTm); bloq = new Set(); STG = []; STMIAS = []; if ($("hbar")) $("hbar").innerHTML = ""; $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
-function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else ir("feed"); }
+async function salir(){ try { await quitarPush(); } catch(e){} if (unN) { unN(); unN = null; } if (unC) { unC(); unC = null; } if (unsub) { unsub(); unsub = null; } if (usaFB) firebase.auth().signOut(); ls.set("if_user", null); user = null; clearInterval(avTm); bloq = new Set(); bloqMio = new Set(); BM = new Set(); STG = []; STMIAS = []; if ($("hbar")) $("hbar").innerHTML = ""; $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
+function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { comprobarBan(); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else ir("feed"); }
 
 function navOn(v){
   v = v || (!$("v-feed").classList.contains("hidden") ? "feed" : "");
@@ -671,6 +671,7 @@ function cuaderno(ps){
   return '<div style="margin-top:12px">' + L.map(o => `<div class="card pad"><b style="font-size:18px">${esc(o.e)}</b> <span class="mu">· ${o.n} captura${o.n > 1 ? "s" : ""}</span><div class="mu" style="margin-top:4px">${o.kg ? "Mejor peso: " + String(o.kg).replace(".", ",") + " kg · " : ""}${o.cm ? "Más larga: " + o.cm + " cm · " : ""}${o.d ? "Última: " + o.d.split("-").reverse().join("/") : ""}</div>${o.z.size ? `<div class="mu">📍 ${[...o.z].slice(0, 5).map(esc).join(", ")}</div>` : ""}</div>`).join("") + '</div>';
 }
 async function verPerfil(id, tab){
+  if (id && BM.has(id) && !bloqMio.has(id)) { ir("perfil"); $("v-perfil").innerHTML = '<p class="mu" style="padding:40px 0;text-align:center">Este perfil no está disponible.</p>'; return; }
   ir("perfil"); const el = $("v-perfil"); pTab = tab || "grid";
   if (!usaFB) { el.innerHTML = '<p class="mu">Los perfiles necesitan Firebase conectado.</p>'; return; }
   id = id || uid(); const me = id === uid(), R = db.collection("users").doc(id), P = x => ({id:x.id, ...x.data()});
@@ -959,7 +960,9 @@ async function borrarHist(id){
   if ($("v-feed").classList.contains("hidden")) verPerfil(); else cargarHistorias();
 }
 // ===== Seguridad: bloquear, denunciar y normas =====
-let bloq = new Set();
+let bloq = new Set(), bloqMio = new Set(), BM = new Set();
+const ADMIN_UID = "";
+const bloqUne = () => { bloq = new Set([...bloqMio, ...BM]); };
 let notifsAll = [], chatsAll = [];
 function aplicaBloq(){
   notifs = notifsAll.filter(x => !bloq.has(x.from));
@@ -968,8 +971,9 @@ function aplicaBloq(){
 }
 async function cargarBloqueos(){
   if (!usaFB) return;
-  try { bloq = new Set((await db.collection("users").doc(uid()).collection("blocks").get()).docs.map(d => d.id)); } catch(e){}
-  aplicaBloq();
+  try { bloqMio = new Set((await db.collection("users").doc(uid()).collection("blocks").get()).docs.map(d => d.id)); } catch(e){}
+  try { BM = new Set((await db.collection("users").doc(uid()).collection("blockedBy").get()).docs.map(d => d.id)); } catch(e){}
+  bloqUne(); aplicaBloq();
 }
 async function bloquear(id){
   if (!usaFB || !id || id === uid()) return;
@@ -977,16 +981,18 @@ async function bloquear(id){
   try {
     if (misSig.has(id)) { await seguir(id, true, true); misSig.delete(id); }
     await db.collection("users").doc(uid()).collection("blocks").doc(id).set({c: firebase.firestore.FieldValue.serverTimestamp()});
+    try { await db.collection("users").doc(id).collection("blockedBy").doc(uid()).set({c: firebase.firestore.FieldValue.serverTimestamp()}); } catch(e){}
   } catch(e){ alert("No se pudo bloquear: " + e.message); return; }
-  bloq.add(id); aplicaBloq(); cerrar(); ir("feed");
+  bloqMio.add(id); bloqUne(); aplicaBloq(); cerrar(); ir("feed");
 }
 async function desbloquear(id, vuelta){
   try { await db.collection("users").doc(uid()).collection("blocks").doc(id).delete(); } catch(e){ alert("No se pudo desbloquear: " + e.message); return; }
-  bloq.delete(id); aplicaBloq();
+  try { await db.collection("users").doc(id).collection("blockedBy").doc(uid()).delete(); } catch(e){}
+  bloqMio.delete(id); bloqUne(); aplicaBloq();
   if (vuelta === "p") { cerrar(); verPerfil(id); } else listaBloq();
 }
 async function listaBloq(){
-  const us = await Promise.all([...bloq].map(i => db.collection("users").doc(i).get()));
+  const us = await Promise.all([...bloqMio].map(i => db.collection("users").doc(i).get()));
   mostrar("<h3>🚫 Usuarios bloqueados</h3>" + (us.map(u => `<div class="card pad" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${esc((u.exists && u.data().n) || "Pescador")}</b><button class="btn s" onclick="desbloquear('${esc(u.id)}')">Desbloquear</button></div>`).join("") || '<p class="mu">No tienes a nadie bloqueado.</p>'));
 }
 const MOTIVOS = ["Contenido sexual o inapropiado", "Acoso, insultos u odio", "Spam o publicidad engañosa", "Pesca ilegal o maltrato animal", "Suplanta a otra persona", "Otro motivo"];
@@ -1005,14 +1011,15 @@ function menuPost(id, u){
 }
 function menuPerfil(id){
   mostrar(`<h3>Opciones</h3><div class="card pad" style="cursor:pointer" onclick="denunciar('user','${esc(id)}','${esc(id)}')">🚩 Denunciar perfil</div>` +
-    (bloq.has(id) ? `<div class="card pad" style="cursor:pointer" onclick="desbloquear('${esc(id)}','p')">✅ Desbloquear</div>` : `<div class="card pad" style="cursor:pointer" onclick="bloquear('${esc(id)}')">🚫 Bloquear a este usuario</div>`));
+    (bloqMio.has(id) ? `<div class="card pad" style="cursor:pointer" onclick="desbloquear('${esc(id)}','p')">✅ Desbloquear</div>` : `<div class="card pad" style="cursor:pointer" onclick="bloquear('${esc(id)}')">🚫 Bloquear a este usuario</div>`));
 }
 function aplicaRojo(){ $("rojo").style.display = ls.get("if_rojo", 0) ? "block" : "none"; }
 function alternaRojo(){ ls.set("if_rojo", ls.get("if_rojo", 0) ? 0 : 1); aplicaRojo(); menu(); }
 function alternaSnd(){ ls.set("if_snd", ls.get("if_snd", 1) === 0 ? 1 : 0); if (ls.get("if_snd", 1)) clic(); menu(); }
+function miId(){ mostrar('<h3>🆔 Mi identificador</h3><p class="mu">Cópialo y envíaselo a quien te lo pida.</p><div class="card pad" style="word-break:break-all;user-select:all"><b>' + uid() + '</b></div><button class="btn" onclick="navigator.clipboard.writeText(\'' + uid() + '\').then(() => alert(\'Copiado\'))">Copiar</button>'); }
 function menu(){
   const it = (e, t, f) => `<div class="card pad" style="cursor:pointer;font-size:17px" onclick="${f}">${e} ${t}</div>`;
-  mostrar('<h3>☰ Menú</h3>' + it("🌙", "Pesca Pro", "cerrar();ir(\'premium\')") + (usaFB ? it("🔔", "Avisos en el móvil", "ajustesNotif()") + it("🚫", "Usuarios bloqueados", "listaBloq()") + it("🔧", "Probar avisos", "diagPush()") : "") + it("🔴", "Modo noche (luz roja): " + (ls.get("if_rojo", 0) ? "SÍ" : "no"), "alternaRojo()") + it("🔊", "Sonido de picada: " + (ls.get("if_snd", 1) === 0 ? "no" : "SÍ"), "alternaSnd()") + it("📜", "Normas de la comunidad", "normas()") + it("🔒", "Política de privacidad", "window.open('privacidad.html','_blank')") + (usaFB ? it("🗑", "Eliminar mi cuenta", "borrarCuenta()") : ""));
+  mostrar('<h3>☰ Menú</h3>' + it("🌙", "Pesca Pro", "cerrar();ir(\'premium\')") + (usaFB ? it("🔔", "Avisos en el móvil", "ajustesNotif()") + it("🚫", "Usuarios bloqueados", "listaBloq()") + it("🔧", "Probar avisos", "diagPush()") : "") + it("🔴", "Modo noche (luz roja): " + (ls.get("if_rojo", 0) ? "SÍ" : "no"), "alternaRojo()") + it("🔊", "Sonido de picada: " + (ls.get("if_snd", 1) === 0 ? "no" : "SÍ"), "alternaSnd()") + it("📜", "Normas de la comunidad", "normas()") + (usaFB ? it("✉️", "Contacto y sugerencias", "contacto()") : "") + (esAdmin() ? it("🛡️", 'Panel de moderación <b id="mcnt"></b>', "modPanel('p')") : "") + (usaFB && !ADMIN_UID ? it("🆔", "Mi identificador (para el administrador)", "miId()") : "") + it("🔒", "Política de privacidad", "window.open('privacidad.html','_blank')") + (usaFB ? it("🗑", "Eliminar mi cuenta", "borrarCuenta()") : "")); modCuenta();
 }
 function normas(){
   mostrar('<h3>📜 Normas de la comunidad</h3><div class="card pad"><p><b>Respeto.</b> Nada de insultos, acoso ni odio.</p><p style="margin-top:8px"><b>Solo pesca.</b> Comparte tus capturas y tu experiencia. Sin spam ni publicidad engañosa.</p><p style="margin-top:8px"><b>Pesca responsable.</b> No se admiten especies protegidas, piezas fuera de talla, zonas vedadas ni maltrato animal.</p><p style="margin-top:8px"><b>Contenido adecuado.</b> Nada sexual, violento ni ilegal. No publiques fotos de otras personas sin su permiso.</p><p style="margin-top:8px"><b>Tu seguridad.</b> Puedes denunciar 🚩 o bloquear 🚫 a cualquiera. Retiramos lo que incumple estas normas y podemos suspender cuentas.</p></div>');
@@ -1082,6 +1089,7 @@ async function buscarMsg(){
 }
 async function abrirChat(o){
   if (!usaFB || !o) return;
+  if (BM.has(o) && !bloqMio.has(o)) { mostrar('<h3>No disponible</h3><p class="mu" style="margin:8px 0 14px">No puedes escribir a este usuario.</p>'); return; }
   if (bloq.has(o)) { mostrar(`<h3>Usuario bloqueado</h3><p class="mu" style="margin:8px 0 14px">Has bloqueado a este usuario, así que no puedes escribirle.</p><button class="btn" onclick="desbloquear('${esc(o)}','p')">Desbloquear</button>`); return; }
   const cid = cidOf(o), R = db.collection("chats").doc(cid);
   try { await R.set({members: [uid(), o].sort()}, {merge:true}); } catch(e){ alert("No se pudo abrir el chat: " + e.message); return; }
@@ -1276,6 +1284,45 @@ async function cargarPro(){
 }
 
 
+
+// ===== Contacto, moderación y expulsiones
+async function comprobarBan(){
+  try { const b = await db.collection("bans").doc(uid()).get(); if (b.exists) { alert("Tu cuenta ha sido suspendida por incumplir las normas de la comunidad. Si crees que es un error, escribe a Leno4795@gmail.com."); salir(); } } catch(e){}
+}
+const CTIPOS = ["Queja o reclamación","Problema técnico","Sugerencia","Mis datos / privacidad","Otro"];
+let CTSEL = 0;
+function contacto(){
+  mostrar('<h3>✉️ Contacto y sugerencias</h3><p class="mu">Cuéntanos tu queja, problema o idea. Te leemos personalmente.</p><div class="edg" style="margin:10px 0">' + CTIPOS.map((c, i) => `<button style="font-size:14px;padding:7px 10px;border-color:${i === CTSEL ? "var(--ac)" : "var(--bd)"}" onclick="CTSEL=${i};contacto()">${c}</button>`).join("") + '</div><textarea id="ctx" rows="6" maxlength="1000" placeholder="Escribe aquí…"></textarea><p id="ctm" class="mu"></p><button class="btn" style="width:100%" onclick="contactoEnviar()">Enviar</button><p class="mu" style="margin-top:10px">También puedes escribir a Leno4795@gmail.com</p>');
+}
+async function contactoEnviar(){
+  const t = $("ctx").value.trim(); if (t.length < 5) { $("ctm").textContent = "Escribe un mensaje un poco más largo."; return; }
+  try { await db.collection("reports").add({by: uid(), bn: miNombre(), tipo:"contacto", motivo: CTIPOS[CTSEL], txt: t.slice(0, 1000), c: firebase.firestore.FieldValue.serverTimestamp()}); }
+  catch(e){ $("ctm").textContent = "No se pudo enviar: " + e.message; return; }
+  mostrar('<h3>¡Gracias!</h3><p>Hemos recibido tu mensaje. Si hace falta, te contestaremos por mensaje privado aquí en La Picada.</p><button class="btn" style="margin-top:12px" onclick="cerrar()">Cerrar</button>');
+}
+let MOD = {L:[], ver:"p"};
+const esAdmin = () => usaFB && ADMIN_UID && uid() === ADMIN_UID;
+async function modPanel(ver){
+  if (!esAdmin()) return; MOD.ver = ver || MOD.ver;
+  mostrar('<h3>🛡️ Moderación</h3><p class="mu"><span class="boya"></span>Cargando…</p>');
+  try { MOD.L = (await db.collection("reports").orderBy("c","desc").limit(80).get()).docs.map(d => ({id:d.id, ...d.data()})); }
+  catch(e){ mostrar('<h3>🛡️ Moderación</h3><p>No se pudo leer: ' + esc(e.message) + '</p><p class="mu">¿Has pegado las reglas nuevas en Firebase?</p>'); return; }
+  const nom = {}; await Promise.all([...new Set(MOD.L.flatMap(r => [r.by, r.dueno]).filter(Boolean))].map(async i => { try { const d = await db.collection("users").doc(i).get(); nom[i] = d.exists && d.data().n || "Pescador"; } catch(e){ nom[i] = "?"; } }));
+  const pend = MOD.L.filter(r => !r.estado), L = MOD.L.filter(r => MOD.ver === "p" ? !r.estado : !!r.estado);
+  const ic = {post:"🖼️ Publicación", user:"👤 Perfil", contacto:"✉️ Contacto"};
+  mostrar('<h3>🛡️ Moderación</h3><div class="edg" style="margin-bottom:10px"><button style="font-size:14px;border-color:' + (MOD.ver === "p" ? "var(--ac)" : "var(--bd)") + '" onclick="modPanel(\'p\')">Pendientes (' + pend.length + ')</button><button style="font-size:14px;border-color:' + (MOD.ver === "r" ? "var(--ac)" : "var(--bd)") + '" onclick="modPanel(\'r\')">Resueltas</button></div>' +
+    (L.length ? L.map(r => `<div class="card pad"><b>${ic[r.tipo] || "🚩"}</b> · <span class="mu">${r.c ? hace(r.c.seconds) : ""}</span><div style="margin:4px 0"><b>${esc(r.motivo || "")}</b></div>${r.txt ? `<div style="white-space:pre-wrap;margin-bottom:6px">${esc(r.txt)}</div>` : ""}<div class="mu">De: ${esc(r.bn || nom[r.by] || "?")}${r.dueno ? " · Contra: " + esc(nom[r.dueno] || "?") : ""}</div><div class="edg" style="margin-top:8px">` +
+      (r.tipo === "post" ? `<button style="font-size:13px" onclick="cerrar();abrirPost('${esc(r.obj)}')">👁 Ver</button>` : "") +
+      (r.dueno ? `<button style="font-size:13px" onclick="cerrar();verPerfil('${esc(r.dueno)}')">👤 Perfil</button>` : "") +
+      `<button style="font-size:13px" onclick="cerrar();abrirChat('${esc(r.by)}')">💬 Responder</button>` +
+      (r.tipo === "post" ? `<button style="font-size:13px" onclick="modBorraPost('${esc(r.id)}','${esc(r.obj)}')">🗑 Borrar post</button>` : "") +
+      (r.dueno ? `<button style="font-size:13px" onclick="modBan('${esc(r.id)}','${esc(r.dueno)}')">⛔ Expulsar</button>` : "") +
+      (!r.estado ? `<button style="font-size:13px;background:#2e9d4f" onclick="modEstado('${esc(r.id)}','ok')">✅ Resuelta</button>` : `<button style="font-size:13px" onclick="modEstado('${esc(r.id)}','')">↩️ Reabrir</button>`) + '</div></div>').join("") : '<p class="mu">Nada por aquí 🎣</p>'));
+}
+async function modEstado(id, e){ try { await db.collection("reports").doc(id).update({estado: e}); } catch(x){ alert("Error: " + x.message); return; } modPanel(); }
+async function modBorraPost(rid, pid){ if (!confirm("¿Borrar esta publicación para siempre?")) return; try { await db.collection("posts").doc(pid).delete(); await db.collection("reports").doc(rid).update({estado:"ok"}); } catch(x){ alert("Error: " + x.message); return; } modPanel(); }
+async function modBan(rid, u){ if (!confirm("¿Expulsar a este usuario? No podrá volver a entrar ni publicar.")) return; try { await db.collection("bans").doc(u).set({c: firebase.firestore.FieldValue.serverTimestamp(), por: uid()}); await db.collection("reports").doc(rid).update({estado:"ok"}); } catch(x){ alert("Error: " + x.message); return; } modPanel(); }
+async function modCuenta(){ if (!esAdmin()) return; try { const n = (await db.collection("reports").get()).docs.filter(d => !d.data().estado).length; const e = $("mcnt"); if (e) e.textContent = n ? "(" + n + ")" : ""; } catch(e){} }
 // ===== Eliminar cuenta
 function borrarCuenta(){
   mostrar('<h3>🗑 Eliminar mi cuenta</h3><div class="card pad"><p>Se borrarán <b>para siempre</b> tu perfil, tus publicaciones, historias, calendario, seguidores, guardados, avisos y tus mensajes enviados.</p><p class="mu" style="margin-top:6px">No se puede deshacer.</p></div><input id="bcp" type="password" placeholder="Tu contraseña para confirmar"><p id="bcm" class="mu" style="color:#ff7b7b"></p><button class="btn" style="width:100%;background:#d33;color:#fff" onclick="borrarCuenta2()">Eliminar para siempre</button><button class="btn s" style="width:100%;margin-top:8px" onclick="cerrar()">Cancelar</button>');
