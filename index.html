@@ -178,6 +178,13 @@ body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:
 .sw{appearance:none;-webkit-appearance:none;flex:none;width:48px!important;height:28px;padding:0!important;margin:0!important;border-radius:20px!important;background:#355b6d!important;border:0!important;position:relative;cursor:pointer;transition:.2s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
 .sw:checked{background:var(--pr)!important}.sw:checked::after{left:23px}
+#toast{position:fixed;top:72px;left:50%;transform:translate(-50%,-30px);opacity:0;pointer-events:none;max-width:440px;width:calc(100% - 24px);background:linear-gradient(135deg,#14465e,#0c2c3c);border:1px solid var(--ac);border-radius:14px;padding:12px 14px;z-index:60;box-shadow:0 8px 24px #000a;transition:.3s;cursor:pointer}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.bar2{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--pr),var(--ac))}
+.stc{margin:8px 0}.stc .r{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px}.stc .r>span:first-child{width:118px;flex:none}
+.vd{display:inline-block;border-radius:20px;padding:2px 10px;font-weight:700;font-size:13px}
+.vd2{background:#2e9d4f;color:#fff}.vd1{background:#d4a017;color:#000}.vd0{background:#c0392b;color:#fff}
+.tw{background:#5a2d12;border:1px solid var(--ac);border-radius:12px;padding:9px 11px;margin:6px 0;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -219,13 +226,15 @@ body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:
       <div id="edtool"></div>
     </div>
     <div class="nc"><div class="nt">🐟 La pieza</div>
-      <div style="position:relative"><input id="esp" autocomplete="off" placeholder="Especie (ej. Lubina)" oninput="sugEsp()" onfocus="sugEsp()"><div id="sugs" class="hidden"></div></div>
+      <div style="position:relative"><input id="esp" autocomplete="off" placeholder="Especie (ej. Lubina)" oninput="sugEsp();tallaChk()" onfocus="sugEsp()"><div id="sugs" class="hidden"></div></div>
       <div id="sci" class="mu"></div>
-      <div style="display:flex;gap:10px"><div class="nm"><span>⚖️</span><input id="kg" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Peso kg"></div><div class="nm"><span>📏</span><input id="cm" type="number" step="1" min="0" inputmode="numeric" placeholder="Medida cm"></div></div>
+      <div style="display:flex;gap:10px"><div class="nm"><span>⚖️</span><input id="kg" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Peso kg"></div><div class="nm"><span>📏</span><input id="cm" type="number" step="1" min="0" inputmode="numeric" placeholder="Medida cm" oninput="tallaChk()"></div></div>
+      <div id="tallaw"></div>
+      <label class="swr" style="margin-top:8px"><span><b>💙 La he soltado</b><br><span class="mu">Captura y suelta: suma para tu insignia de pescador responsable</span></span><input type="checkbox" id="rl" class="sw"></label>
       <input id="lug" placeholder="📍 Zona (ej. Tarifa)">
       <textarea id="txt" data-mn rows="3" placeholder="Cuenta cómo fue… (usa @nombre para etiquetar)"></textarea></div>
     <div class="nc"><div class="nt">🔒 Solo para ti <span class="mu" style="font-weight:400">· tu calendario privado</span></div>
-      <input id="fec" type="date">
+      <div style="display:flex;gap:8px"><input id="fec" type="date"><input id="hor" type="time" style="max-width:130px"></div>
       <input id="egi" placeholder="🎯 Color del egi / señuelo">
       <input id="lp" placeholder="📌 Lugar exacto (tu spot)">
       <textarea id="npv" rows="2" placeholder="Notas privadas (hora, cebo, mar...)"></textarea>
@@ -246,7 +255,7 @@ body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:
       <button class="btn" style="margin-top:14px" onclick="activar()">Activar Premium (demo)</button>
     </div>
     <div id="pro" class="hidden">
-      <div style="display:flex;gap:8px;margin-bottom:10px"><button id="pt-t" class="btn" style="flex:1" onclick="proTab('t')">🌊 El tiempo</button><button id="pt-c" class="btn s" style="flex:1" onclick="proTab('c')">📅 Mi calendario</button></div>
+      <div style="display:flex;gap:8px;margin-bottom:10px"><button id="pt-t" class="btn" style="flex:1;padding:10px 4px" onclick="proTab('t')">🌊 Tiempo</button><button id="pt-c" class="btn s" style="flex:1;padding:10px 4px" onclick="proTab('c')">📅 Calendario</button><button id="pt-s" class="btn s" style="flex:1;padding:10px 4px" onclick="proTab('s')">📈 Stats</button></div>
       <div id="pro-t">
       <div class="card pad"><div class="mu">Tu zona y tipo de pesca</div>
         <input id="zona" placeholder="Localidad (ej. Tarifa)">
@@ -254,6 +263,7 @@ body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:
         <button class="btn" onclick="buscarZona()">Ver pronóstico</button><p class="mu" id="zn"></p></div>
       <div id="pronos"></div>
       </div>
+      <div id="pro-s" class="hidden"></div>
       <div id="pro-c" class="hidden">
       <div class="card pad"><h3>📅 Mi calendario de capturas</h3>
         <p class="mu">Tus capturas se guardan aquí solas cuando las subes desde ➕, con el tiempo y la luna de ese día.</p><div id="cal"></div></div>
@@ -323,7 +333,7 @@ async function auth(nuevo){
   } catch(e){ $("msg").textContent = e.message; }
 }
 async function salir(){ try { await quitarPush(); } catch(e){} if (unN) { unN(); unN = null; } if (unC) { unC(); unC = null; } if (unsub) { unsub(); unsub = null; } if (usaFB) firebase.auth().signOut(); ls.set("if_user", null); user = null; clearInterval(avTm); clearInterval(ulTm); bloq = new Set(); bloqMio = new Set(); BM = new Set(); STG = []; STMIAS = []; if ($("hbar")) $("hbar").innerHTML = ""; $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
-function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { comprobarBan(); latido(); clearInterval(ulTm); ulTm = setInterval(latido, 300000); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else ir("feed"); }
+function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { setTimeout(hoyAuto, 5000); comprobarBan(); latido(); clearInterval(ulTm); ulTm = setInterval(latido, 300000); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else ir("feed"); }
 
 function navOn(v){
   v = v || (!$("v-feed").classList.contains("hidden") ? "feed" : "");
@@ -333,7 +343,7 @@ function navOn(v){
 function ir(v, quieto){ if (v !== "nuevo") mStop(); document.body.classList.toggle("fv", v === "feed");
   ["feed","nuevo","premium","perfil","msg"].forEach(x => $("v-"+x).classList.toggle("hidden", x !== v));
   navOn(v);
-  if (v === "feed" && !quieto) pintarFeed(); if (v === "nuevo" && !$("fec").value) $("fec").value = new Date().toLocaleDateString("sv-SE"); if (v === "premium") pintarPro();
+  if (v === "feed" && !quieto) pintarFeed(); if (v === "nuevo" && !$("fec").value) $("fec").value = new Date().toLocaleDateString("sv-SE"); if (v === "nuevo" && !$("hor").value) $("hor").value = new Date().toTimeString().slice(0, 5); if (v === "premium") pintarPro();
 }
 
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
@@ -352,7 +362,7 @@ function dibujar(todos, vacio){
       <button onclick="compartir('${id}')"><svg viewBox="0 0 24 22"><path d="M23 9L14 1v5C6 7 2 12 1 21c3-4 7-6 13-6v5z" fill="#fff"/></svg><small>Compartir</small></button>
       ${mio ? `<button onclick="borrarPost('${id}')" aria-label="Borrar">🗑</button>` : ""}
       ${!mio && usaFB && u && id ? `<button onclick="menuPost('${id}','${u}')" aria-label="Más opciones">⋯</button>` : ""}
-    </div><div class="inf">${p.e ? `<span class="pill">${esc(p.e)}${p.kg ? " · " + p.kg + " kg" : ""}${p.cm ? " · " + p.cm + " cm" : ""}</span>${p.ci ? `<i style="display:block;font-size:12px;opacity:.85">${esc(p.ci)}</i>` : ""}${p.mj && p.mj.i ? `<br><span class="mchip" data-ji="${esc(p.mj.i)}" data-n="${esc(p.mj.n)}" data-a="${esc(p.mj.a)}" onclick="jTog(this)">🎵 ${esc(p.mj.n)} — ${esc(p.mj.a)} ▶</span> <a href="${esc(p.mj.s || "https://www.jamendo.com")}" target="_blank" rel="noopener" style="color:#fff;font-size:11px;opacity:.8">Jamendo</a>` : ""}${p.mu && MUSICA.find(m => m.id === p.mu) ? `<br><span class="mchip" data-m="${esc(p.mu)}" onclick="mTog('${esc(p.mu)}',this)">🎵 ${MUSICA.find(m => m.id === p.mu).n} ▶</span>` : ""}` : ""}<b class="nom" data-u="${u}" ${u ? `style="cursor:pointer;font-size:22px" onclick="verPerfil('${u}')"` : 'style="font-size:22px"'}>@${esc(p.u)}</b><div class="cap">${fmt(p.t || "")}</div>${(p.t || "").length > 60 ? `<div class="mt" onclick="const c=this.previousElementSibling;c.classList.toggle('open');this.textContent=c.classList.contains('open')?'menos':'más'">más</div>` : ""}<div style="font-size:12px;opacity:.85;margin-top:2px">${p.l ? "📍 " + esc(p.l) : ""}</div></div></div>`;
+    </div><div class="inf">${p.e ? `<span class="pill">${esc(p.e)}${p.kg ? " · " + p.kg + " kg" : ""}${p.cm ? " · " + p.cm + " cm" : ""}</span>${p.rl ? ' <span class="pill" style="background:#1d6fb8">💙 Lo suelto</span>' : ""}${p.ci ? `<i style="display:block;font-size:12px;opacity:.85">${esc(p.ci)}</i>` : ""}${p.mj && p.mj.i ? `<br><span class="mchip" data-ji="${esc(p.mj.i)}" data-n="${esc(p.mj.n)}" data-a="${esc(p.mj.a)}" onclick="jTog(this)">🎵 ${esc(p.mj.n)} — ${esc(p.mj.a)} ▶</span> <a href="${esc(p.mj.s || "https://www.jamendo.com")}" target="_blank" rel="noopener" style="color:#fff;font-size:11px;opacity:.8">Jamendo</a>` : ""}${p.mu && MUSICA.find(m => m.id === p.mu) ? `<br><span class="mchip" data-m="${esc(p.mu)}" onclick="mTog('${esc(p.mu)}',this)">🎵 ${MUSICA.find(m => m.id === p.mu).n} ▶</span>` : ""}` : ""}<b class="nom" data-u="${u}" ${u ? `style="cursor:pointer;font-size:22px" onclick="verPerfil('${u}')"` : 'style="font-size:22px"'}>@${esc(p.u)}</b><div class="cap">${fmt(p.t || "")}</div>${(p.t || "").length > 60 ? `<div class="mt" onclick="const c=this.previousElementSibling;c.classList.toggle('open');this.textContent=c.classList.contains('open')?'menos':'más'">más</div>` : ""}<div style="font-size:12px;opacity:.85;margin-top:2px">${p.l ? "📍 " + esc(p.l) : ""}</div></div></div>`;
   }).join("");
   $("feed").scrollTop = st;
   document.querySelectorAll(".vp").forEach(x => io.observe(x));
@@ -568,7 +578,7 @@ async function publicar0(){
   let img3 = ""; try { if (esVid) { const r = await subirVid(f); vid = r.v; img = r.p; } else if (f) { if (ED.img) { img = bake(900); img3 = bake(300); } else img = await reducir(f); } }
   catch(e){ alert("No se pudo subir el archivo: " + e.message); return; }
   const p = {u:(user || "yo").split("@")[0], e:esp, l:$("lug").value.trim(), t:$("txt").value.trim(), f:img, v:vid, d};
-  const kg = parseFloat($("kg").value), cm = parseFloat($("cm").value); if (kg > 0) p.kg = kg; if (cm > 0) p.cm = cm; const ci = sciDe(esp); if (ci) p.ci = ci; if (ED.music) p.mu = ED.music; if (ED.mj) p.mj = ED.mj;
+  const kg = parseFloat($("kg").value), cm = parseFloat($("cm").value); if (kg > 0) p.kg = kg; if (cm > 0) p.cm = cm; const ci = sciDe(esp); if (ci) p.ci = ci; if ($("rl").checked) p.rl = 1; if (ED.music) p.mu = ED.music; if (ED.mj) p.mj = ED.mj;
   try {
     if (usaFB) {
       p.uid = uid(); const pf = await db.collection("users").doc(p.uid).get();
@@ -577,10 +587,10 @@ async function publicar0(){
       const lp = $("lp").value.trim(), k = await condiciones(d, lp);
       const pid = pb ? (await db.collection("posts").add(p)).id : "";
       if (pid) menciones(p.t, pid);
-      await db.collection("users").doc(p.uid).collection("catches").add({d, e:esp, kg:p.kg || 0, cm:p.cm || 0, l:lp || p.l, egi:$("egi").value.trim(), t:p.t, n:$("npv").value.trim(), k, f: esVid ? img : (f ? (img3 || await reducir(f, 300)) : ""), pid});
+      await db.collection("users").doc(p.uid).collection("catches").add({d, h:$("hor").value || "", rl:p.rl || 0, e:esp, kg:p.kg || 0, cm:p.cm || 0, l:lp || p.l, egi:$("egi").value.trim(), t:p.t, n:$("npv").value.trim(), k, f: esVid ? img : (f ? (img3 || await reducir(f, 300)) : ""), pid});
     } else if (pb) { p.m = 0; const a = ls.get("if_posts", []); a.unshift(p); ls.set("if_posts", a.slice(0, 15)); }
   } catch(e){ alert("No se pudo guardar: " + e.message); return; }
-  ["foto","esp","kg","cm","lug","txt","fec","egi","lp","npv"].forEach(i => $(i).value = ""); edReset(); $("fprev").classList.add("hidden"); $("fph").classList.remove("hidden"); $("fph").innerHTML = '<div style="font-size:44px">📷</div><b>Añade tu foto o vídeo</b><span class="mu">Toca aquí · máx. 60 MB</span>'; $("sci").innerHTML = "";
+  ["foto","esp","kg","cm","lug","txt","fec","hor","egi","lp","npv"].forEach(i => $(i).value = ""); $("rl").checked = false; $("tallaw").innerHTML = ""; edReset(); $("fprev").classList.add("hidden"); $("fph").classList.remove("hidden"); $("fph").innerHTML = '<div style="font-size:44px">📷</div><b>Añade tu foto o vídeo</b><span class="mu">Toca aquí · máx. 60 MB</span>'; $("sci").innerHTML = "";
   if (!pb) alert("Captura guardada en tu calendario privado.");
   ir("feed");
 }
@@ -609,7 +619,7 @@ function verRango(){
   const pct = sig ? Math.round((n - ini) / (sig[0] - ini) * 100) : 100;
   const esp = new Set(RGP.map(p => (p.e || "").trim().toLowerCase()).filter(Boolean)).size, zon = new Set(RGP.map(p => (p.l || "").trim().toLowerCase()).filter(Boolean)).size;
   const cal = RGP.filter(p => /calamar|sepia|choco|pulpo/i.test(p.e || "")).length, gr = RGP.some(p => p.kg >= 5);
-  const M = [["🥇 Primera captura", Math.min(n, 1), 1],["🔟 10 capturas", Math.min(n, 10), 10],["🐠 5 especies", Math.min(esp, 5), 5],["🐡 10 especies", Math.min(esp, 10), 10],["🏆 Pieza grande (+5 kg)", gr ? 1 : 0, 1],["🦑 Calamarero (3 cefalópodos)", Math.min(cal, 3), 3],["🧭 Explorador (3 zonas)", Math.min(zon, 3), 3]];
+  const M = [["🥇 Primera captura", Math.min(n, 1), 1],["🔟 10 capturas", Math.min(n, 10), 10],["🐠 5 especies", Math.min(esp, 5), 5],["🐡 10 especies", Math.min(esp, 10), 10],["🏆 Pieza grande (+5 kg)", gr ? 1 : 0, 1],["💙 Pescador responsable (3 sueltas)", Math.min(RGP.filter(p => p.rl).length, 3), 3],["🦑 Calamarero (3 cefalópodos)", Math.min(cal, 3), 3],["🧭 Explorador (3 zonas)", Math.min(zon, 3), 3]];
   mostrar('<h3>' + RANGOS[k][1] + ' ' + RANGOS[k][2] + '</h3><p class="mu">' + RANGOS[k][3] + '</p>' +
     '<div class="card pad"><div style="display:flex;justify-content:space-between"><b>' + n + ' captura' + (n === 1 ? "" : "s") + '</b><span class="mu">' + (sig ? 'Siguiente: ' + sig[1] + ' ' + sig[2] : "¡Rango máximo!") + '</span></div>' +
     '<div style="height:12px;background:var(--bd);border-radius:8px;margin:10px 0;overflow:hidden"><div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#2bc0d0,#f08a24)"></div></div>' +
@@ -621,7 +631,7 @@ function rangoDe(ps){
   const n = ps.length, r = n >= 40 ? ["🐺","Lobo de mar"] : n >= 15 ? ["⚓","Patrón"] : n >= 5 ? ["🎣","Pescador"] : ["🪢","Grumete"];
   const esp = new Set(ps.map(p => (p.e || "").trim().toLowerCase()).filter(Boolean)), zon = new Set(ps.map(p => (p.l || "").trim().toLowerCase()).filter(Boolean));
   const cal = ps.filter(p => /calamar|sepia|choco|pulpo/i.test(p.e || "")).length;
-  const B = [[n >= 1,"🥇 Primera captura"],[n >= 10,"🔟 10 capturas"],[esp.size >= 5,"🐠 5 especies"],[esp.size >= 10,"🐡 10 especies"],[ps.some(p => p.kg >= 5),"🏆 Pieza grande (+5 kg)"],[cal >= 3,"🦑 Calamarero"],[zon.size >= 3,"🧭 Explorador"]].filter(b => b[0]).map(b => b[1]);
+  const B = [[n >= 1,"🥇 Primera captura"],[n >= 10,"🔟 10 capturas"],[esp.size >= 5,"🐠 5 especies"],[esp.size >= 10,"🐡 10 especies"],[ps.some(p => p.kg >= 5),"🏆 Pieza grande (+5 kg)"],[ps.filter(p => p.rl).length >= 3,"💙 Pescador responsable"],[cal >= 3,"🦑 Calamarero"],[zon.size >= 3,"🧭 Explorador"]].filter(b => b[0]).map(b => b[1]);
   return {r, B};
 }
 let ALB = {L:[], i:0, me:false};
@@ -1042,7 +1052,7 @@ function alternaSnd(){ ls.set("if_snd", ls.get("if_snd", 1) === 0 ? 1 : 0); if (
 function miId(){ mostrar('<h3>🆔 Mi identificador</h3><p class="mu">Cópialo y envíaselo a quien te lo pida.</p><div class="card pad" style="word-break:break-all;user-select:all"><b>' + uid() + '</b></div><button class="btn" onclick="navigator.clipboard.writeText(\'' + uid() + '\').then(() => alert(\'Copiado\'))">Copiar</button>'); }
 function menu(){
   const it = (e, t, f) => `<div class="card pad" style="cursor:pointer;font-size:17px" onclick="${f}">${e} ${t}</div>`;
-  mostrar('<h3>☰ Menú</h3>' + it("🌙", "Pesca Pro", "cerrar();ir(\'premium\')") + (usaFB ? it("🔔", "Avisos en el móvil", "ajustesNotif()") + it("🚫", "Usuarios bloqueados", "listaBloq()") + it("🔧", "Probar avisos", "diagPush()") : "") + it("🔴", "Modo noche (luz roja): " + (ls.get("if_rojo", 0) ? "SÍ" : "no"), "alternaRojo()") + it("🔊", "Sonido de picada: " + (ls.get("if_snd", 1) === 0 ? "no" : "SÍ"), "alternaSnd()") + it("📜", "Normas de la comunidad", "normas()") + (usaFB ? it("✉️", "Contacto y sugerencias", "contacto()") : "") + (esAdmin() ? it("🛡️", 'Panel de moderación <b id="mcnt"></b>', "modPanel('p')") : "") + (usaFB && !ADMIN_UID ? it("🆔", "Mi identificador (para el administrador)", "miId()") : "") + it("🔒", "Política de privacidad", "window.open('privacidad.html','_blank')") + (usaFB ? it("🗑", "Eliminar mi cuenta", "borrarCuenta()") : "")); modCuenta();
+  mostrar('<h3>☰ Menú</h3>' + it("🌙", "Pesca Pro", "cerrar();ir(\'premium\')") + (usaFB ? it("🔔", "Avisos en el móvil", "ajustesNotif()") + it("🚫", "Usuarios bloqueados", "listaBloq()") + it("🔧", "Probar avisos", "diagPush()") : "") + it("🔴", "Modo noche (luz roja): " + (ls.get("if_rojo", 0) ? "SÍ" : "no"), "alternaRojo()") + it("🔊", "Sonido de picada: " + (ls.get("if_snd", 1) === 0 ? "no" : "SÍ"), "alternaSnd()") + it("📜", "Normas de la comunidad", "normas()") + (usaFB ? it("🎣", "¿Hoy pica?", "hoyPica()") + it("🏆", "Retos de la semana", "retos('t')") + it("👥", "Invitar a un amigo", "invitar()") + it("✉️", "Contacto y sugerencias", "contacto()") : "") + (esAdmin() ? it("🛡️", 'Panel de moderación <b id="mcnt"></b>', "modPanel('p')") : "") + (usaFB && !ADMIN_UID ? it("🆔", "Mi identificador (para el administrador)", "miId()") : "") + it("🔒", "Política de privacidad", "window.open('privacidad.html','_blank')") + (usaFB ? it("🗑", "Eliminar mi cuenta", "borrarCuenta()") : "")); modCuenta();
 }
 function normas(){
   mostrar('<h3>📜 Normas de la comunidad</h3><div class="card pad"><p><b>Respeto.</b> Nada de insultos, acoso ni odio.</p><p style="margin-top:8px"><b>Solo pesca.</b> Comparte tus capturas y tu experiencia. Sin spam ni publicidad engañosa.</p><p style="margin-top:8px"><b>Pesca responsable.</b> No se admiten especies protegidas, piezas fuera de talla, zonas vedadas ni maltrato animal.</p><p style="margin-top:8px"><b>Contenido adecuado.</b> Nada sexual, violento ni ilegal. No publiques fotos de otras personas sin su permiso.</p><p style="margin-top:8px"><b>Tu seguridad.</b> Puedes denunciar 🚩 o bloquear 🚫 a cualquiera. Retiramos lo que incumple estas normas y podemos suspender cuentas.</p></div>');
@@ -1265,10 +1275,10 @@ function pintarPro(){
   proTab(ls.get("if_ptab", "t"));
 }
 function proTab(k){
-  if (k !== "t" && k !== "c") k = "t";
+  if (k !== "t" && k !== "c" && k !== "s") k = "t";
   ls.set("if_ptab", k);
-  $("pro-t").classList.toggle("hidden", k !== "t"); $("pro-c").classList.toggle("hidden", k !== "c");
-  $("pt-t").className = "btn" + (k === "t" ? "" : " s"); $("pt-c").className = "btn" + (k === "c" ? "" : " s");
+  ["t","c","s"].forEach(x => { $("pro-" + x).classList.toggle("hidden", k !== x); $("pt-" + x).className = "btn" + (k === x ? "" : " s"); $("pt-" + x).style.cssText = "flex:1;padding:10px 4px"; });
+  if (k === "s") pintaStats();
   if (k === "t" && typeof SPMAP !== "undefined" && SPMAP) setTimeout(() => SPMAP.invalidateSize(), 50);
 }
 async function buscarZona(){
@@ -1376,6 +1386,102 @@ async function modCuenta(){ if (!esAdmin()) return; let a = "", b = "";
   try { const n = (await db.collection("reports").get()).docs.filter(d => !d.data().estado).length; if (n) a = n + " pendiente" + (n > 1 ? "s" : ""); } catch(e){}
   try { const v = ls.get("if_adm_seen", 0); if (v) { const n = (await db.collection("users").where("cr", ">", firebase.firestore.Timestamp.fromMillis(v)).get()).size; if (n) b = n + " nuevo" + (n > 1 ? "s" : ""); } } catch(e){}
   const e = $("mcnt"); if (e) e.textContent = [a, b].filter(Boolean).join(" · ") ? "(" + [a, b].filter(Boolean).join(" · ") + ")" : ""; }
+
+// ===== Utilidades: toast y caché sin conexión
+function toast(t, f){ let e = $("toast"); if (!e) { e = document.createElement("div"); e.id = "toast"; document.body.appendChild(e); }
+  e.innerHTML = t; e.onclick = () => { e.classList.remove("on"); if (f) f(); }; e.classList.add("on"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("on"), 9000); }
+const OFF = {ts:0};
+async function fj(url){
+  try { const r = await fetch(url); if (!r.ok) throw new Error("http " + r.status); const j = await r.json(), c = ls.get("if_wc", {}); c[url] = {t:Date.now(), j};
+    const k = Object.keys(c).sort((a, b) => c[b].t - c[a].t); k.slice(10).forEach(x => delete c[x]); ls.set("if_wc", c); return j; }
+  catch(e){ const c = ls.get("if_wc", {})[url]; if (c) { OFF.ts = OFF.ts ? Math.min(OFF.ts, c.t) : c.t; return c.j; } throw e; }
+}
+const haceMs = t => { const h = Math.round((Date.now() - t) / 36e5); return h < 1 ? "menos de 1 h" : h < 48 ? h + " h" : Math.round(h / 24) + " días"; };
+
+// ===== ¿Hoy pica?
+async function hoyEval(pt){
+  const L = LIM[ls.get("if_tipo", "spinning")] || LIM.spinning, q = `latitude=${pt.lat}&longitude=${pt.lon}&timezone=auto&forecast_days=2`;
+  const [w, m] = await Promise.all([fj(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_speed_10m,wind_gusts_10m,pressure_msl,precipitation&wind_speed_unit=kmh`), fj(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=wave_height`).catch(() => ({}))]);
+  const H = w.hourly, M = (m && m.hourly) || {}; if (!H || !H.time) throw new Error("sin datos");
+  const mi = {}; (M.time || []).forEach((t, k) => mi[t] = k);
+  const ahora = new Date(Date.now() + (w.utc_offset_seconds || 0) * 1000).toISOString().slice(0, 13); let k0 = H.time.findIndex(t => t.slice(0, 13) >= ahora); if (k0 < 0) k0 = 0;
+  const hs = []; for (let i = k0; i < Math.min(k0 + 24, H.time.length); i++) { const v = H.wind_speed_10m[i] || 0, g = H.wind_gusts_10m[i] || v, wv = (M.wave_height && mi[H.time[i]] != null ? M.wave_height[mi[H.time[i]]] : 0) || 0, pr = H.precipitation[i] || 0, hh = +H.time[i].slice(11, 13);
+    hs.push({h:hh, v, wv, ok: v <= L[0] && g <= L[0] * 1.6 && wv <= L[1] && pr < 1, dorada: (hh >= 5 && hh <= 10) || (hh >= 17 && hh <= 22)}); }
+  let best = null, i = 0; while (i < hs.length) { if (!hs[i].ok) { i++; continue; } let j = i; while (j + 1 < hs.length && hs[j + 1].ok) j++; const run = hs.slice(i, j + 1), sc = run.length + 2 * run.filter(x => x.dorada).length; if (!best || sc > best.sc) best = {sc, i, j, len: run.length, run}; i = j + 1; }
+  const p = H.pressure_msl || [], dp = p[k0 + 6] != null && p[k0] != null ? p[k0 + 6] - p[k0] : 0;
+  const verdict = best && best.len >= 3 ? 2 : best ? 1 : 0;
+  return {n:pt.n, verdict, ini: best ? hs[best.i].h : null, fin: best ? hs[best.j].h + 1 : null, v: best ? Math.round(best.run.reduce((a, x) => a + x.v, 0) / best.len) : null, wv: best ? (best.run.reduce((a, x) => a + x.wv, 0) / best.len) : null, dp};
+}
+const hoyTxt = r => r.ini == null ? "Viento u olas fuera de tu límite en las próximas 24 h." : `Mejor ventana: <b>${String(r.ini).padStart(2, "0")}–${String(r.fin % 24).padStart(2, "0")} h</b> · viento ${r.v} km/h${r.wv ? " · olas " + r.wv.toFixed(1) + " m" : ""}${Math.abs(r.dp) >= 4 ? "<br>⚠️ La presión cambia rápido (" + (r.dp > 0 ? "+" : "") + Math.round(r.dp) + " hPa en 6 h)" : ""}`;
+async function hoyPica(){
+  const L = ls.get("if_sp", []);
+  if (!L.length) { mostrar('<h3>🎣 ¿Hoy pica?</h3><p>Aún no tienes puntos de pesca guardados.</p><p class="mu" style="margin:8px 0 12px">Ve a 🌙 Pesca Pro, abre el mapa, toca tu spot y pulsa «Guardar punto». Aquí te diré cuándo hay buen día.</p><button class="btn" onclick="cerrar();ir(\'premium\')">Ir a Pesca Pro</button>'); return; }
+  mostrar('<h3>🎣 ¿Hoy pica?</h3><p class="mu"><span class="boya"></span>Mirando el mar y el viento de tus puntos…</p>');
+  OFF.ts = 0; const R = await Promise.all(L.slice(0, 8).map(async p => { try { return await hoyEval(p); } catch(e){ return {n:p.n, err:1}; } }));
+  const tp = ls.get("if_tipo", "spinning"), V = ["🔴 Mejor no", "🟡 Regular", "✅ Buen día"];
+  mostrar('<h3>🎣 ¿Hoy pica?</h3><p class="mu">Para <b>' + esc(TIPOS[tp] || tp) + '</b> en las próximas 24 h. Cambia la modalidad en Pesca Pro.</p>' + (OFF.ts ? `<div class="tw">📴 Sin conexión: datos guardados de hace ${haceMs(OFF.ts)}.</div>` : "") +
+    R.map(r => `<div class="card pad"><div style="display:flex;justify-content:space-between;gap:8px"><b>📍 ${esc(r.n)}</b>${r.err ? '<span class="mu">sin datos</span>' : `<span class="vd vd${r.verdict}">${V[r.verdict]}</span>`}</div>${r.err ? '<p class="mu">No se pudo consultar. Prueba con conexión.</p>' : `<p style="margin-top:6px">${hoyTxt(r)}</p>`}</div>`).join("") +
+    '<p class="mu" style="margin-top:8px">Es una guía basada en viento, olas y lluvia según tus límites. Mira siempre el parte oficial y usa el sentido común en el mar.</p>');
+}
+async function hoyAuto(){
+  const L = ls.get("if_sp", []); if (!L.length || Date.now() - ls.get("if_hp_t", 0) < 6 * 36e5) return; ls.set("if_hp_t", Date.now());
+  try { const R = (await Promise.all(L.slice(0, 6).map(p => hoyEval(p).catch(() => null)))).filter(r => r && r.verdict === 2);
+    if (R.length) toast(`🎣 <b>¡Hoy pica!</b> ${esc(R[0].n)} · ${String(R[0].ini).padStart(2, "0")}–${String(R[0].fin % 24).padStart(2, "0")} h${R.length > 1 ? " y " + (R.length - 1) + " punto" + (R.length > 2 ? "s" : "") + " más" : ""}<br><span class="mu">Toca para ver</span>`, hoyPica); } catch(e){}
+}
+
+// ===== Estadísticas de pesca
+async function pintaStats(){
+  const E = $("pro-s"); if (!usaFB) { E.innerHTML = '<p class="mu">Necesita Firebase conectado.</p>'; return; }
+  E.innerHTML = '<p class="mu"><span class="boya"></span>Calculando…</p>';
+  if (!caps.length) { try { const q = await db.collection("users").doc(uid()).collection("catches").orderBy("d","desc").limit(500).get(); caps = q.docs.map(d => ({id:d.id, ...d.data()})); } catch(e){} }
+  const C = caps; if (!C.length) { E.innerHTML = '<div class="card pad"><h3>📈 Tus estadísticas</h3><p class="mu">Todavía no hay capturas. Sube la primera desde ➕ y aquí verás tus patrones: mejor luna, mejor hora, mejores días…</p></div>'; return; }
+  const cuenta = (f) => { const m = {}; C.forEach(x => { const k = f(x); if (k) m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  const luna = cuenta(x => ((x.k || "").split(" · ").find(t => /^[🌑🌒🌓🌔🌕🌖🌗🌘]/u.test(t))) || ""),
+    hora = cuenta(x => { if (!x.h) return ""; const h = +x.h.slice(0, 2); return h < 5 ? "🌌 Madrugada (0–5)" : h < 9 ? "🌅 Amanecer (5–9)" : h < 13 ? "☀️ Mañana (9–13)" : h < 19 ? "🌤️ Tarde (13–19)" : "🌇 Anochecer (19–24)"; }),
+    dia = cuenta(x => x.d ? ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"][new Date(x.d + "T12:00").getDay()] : ""),
+    mes = cuenta(x => x.d ? ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][+x.d.slice(5, 7) - 1] : ""),
+    esp = cuenta(x => (x.e || "").trim()), sue = C.filter(x => x.rl).length;
+  const vi = C.map(x => (/viento (\d+) km\/h/.exec(x.k || "") || [])[1]).filter(Boolean).map(Number), vm = vi.length ? Math.round(vi.reduce((a, b) => a + b, 0) / vi.length) : null;
+  const kgs = C.map(x => x.kg || 0), rec = Math.max(0, ...kgs), recC = C.find(x => x.kg === rec);
+  const bloque = (t, L) => L.length ? `<div class="card pad"><b>${t}</b><div class="stc">${L.slice(0, 5).map(([k, n]) => `<div class="r"><span>${esc(k)}</span><div class="bar2" style="width:${Math.max(6, n / L[0][1] * 100)}%"></div><b>${n}</b></div>`).join("")}</div></div>` : "";
+  const frase = (L, nom) => L.length && C.length >= 5 ? `${nom}: <b>${esc(L[0][0])}</b> (${Math.round(L[0][1] / C.length * 100)} % de tus capturas)` : "";
+  E.innerHTML = `<div class="card pad"><h3>📈 Tus estadísticas</h3><div style="display:flex;gap:14px;flex-wrap:wrap;margin:8px 0"><div><b style="font-size:26px">${C.length}</b><div class="mu">capturas</div></div><div><b style="font-size:26px">${esp.length}</b><div class="mu">especies</div></div><div><b style="font-size:26px">${sue}</b><div class="mu">💙 sueltas</div></div>${rec ? `<div><b style="font-size:26px">${String(rec).replace(".", ",")} kg</b><div class="mu">🏆 ${esc(recC.e || "récord")}</div></div>` : ""}${vm != null ? `<div><b style="font-size:26px">${vm}</b><div class="mu">km/h viento medio</div></div>` : ""}</div>` +
+    (C.length >= 5 ? '<p style="line-height:1.7">' + [frase(luna, "🌙 Tu mejor luna"), frase(hora, "⏰ Tu mejor momento"), frase(dia, "📅 Tu mejor día"), frase(mes, "🗓️ Tu mejor mes")].filter(Boolean).join("<br>") + '</p>' : '<p class="mu">Con 5 o más capturas empiezan a verse tus patrones.</p>') + '</div>' +
+    bloque("🌙 Por fase lunar", luna) + bloque("⏰ Por hora del día", hora) + bloque("📅 Por día de la semana", dia) + bloque("🗓️ Por mes", mes) + bloque("🐟 Tus especies", esp) +
+    '<p class="mu">La hora se guarda desde esta versión; las capturas antiguas no la tienen.</p>';
+}
+
+// ===== Tallas mínimas (orientativas)
+const TALLAS = {"Dicentrarchus labrax":[[25,"Mediterráneo"],[36,"Atlántico"]],"Sparus aurata":[[20,"Mediterráneo"]],"Diplodus sargus":[[23,"Mediterráneo"]],"Pagellus bogaraveo":[[33,"Atlántico y Mediterráneo"]],"Pagrus pagrus":[[18,"Mediterráneo"]],"Epinephelus marginatus":[[45,"Mediterráneo"]],"Merluccius merluccius":[[20,"Mediterráneo"],[27,"Atlántico"]],"Sardina pilchardus":[[11,"Mediterráneo y Atlántico"]],"Engraulis encrasicolus":[[9,"Mediterráneo"],[12,"Atlántico"]],"Thunnus thynnus":[[115,"todas las zonas (o 30 kg)"]],"Mullus surmuletus":[[11,"Mediterráneo"]],"Solea solea":[[20,"Mediterráneo"],[24,"Atlántico"]],"Trachurus trachurus":[[15,"Mediterráneo"]]};
+function tallaChk(){
+  const c = sciDe($("esp").value.trim()), cm = parseFloat($("cm").value), W = $("tallaw"), T = TALLAS[c];
+  if (!T || !(cm > 0)) { W.innerHTML = ""; return; }
+  const bajo = T.filter(t => cm < t[0]);
+  W.innerHTML = bajo.length ? `<div class="tw">⚠️ <b>Por debajo de la talla mínima</b>: ${bajo.map(t => t[0] + " cm (" + t[1] + ")").join(" · ")}. Si es la talla de tu zona, devuélvelo al agua 💙<br><span class="mu">Orientativo. Consulta la normativa de tu comunidad autónoma o de la <a href="https://www.mapa.gob.es/es/pesca/temas/pesca-recreativa/" target="_blank" rel="noopener" style="color:var(--pr)">pesca recreativa del Ministerio</a>.</span></div>` : "";
+}
+
+// ===== Retos de la semana
+let RT = {f:"t", P:[]};
+async function retos(f){
+  RT.f = f || RT.f; mostrar('<h3>🏆 Retos de la semana</h3><p class="mu"><span class="boya"></span>Contando capturas…</p>');
+  if (!RT.P.length || !f) { try { RT.P = (await db.collection("posts").where("c", ">=", firebase.firestore.Timestamp.fromMillis(Date.now() - 7 * 864e5)).orderBy("c", "desc").limit(400).get()).docs.map(d => ({id:d.id, ...d.data()})); }
+    catch(e){ mostrar('<h3>🏆 Retos</h3><p>No se pudo cargar: ' + esc(e.message) + '</p>'); return; } }
+  const P = RT.P.filter(p => p.uid && !bloq.has(p.uid) && (RT.f === "t" || misSig.has(p.uid) || p.uid === uid())), U = {};
+  P.forEach(p => { const o = U[p.uid] = U[p.uid] || {id:p.uid, u:p.u, n:0, esp:new Set(), sue:0, kg:0, cm:0, e:"", pid:""}; o.n++; if (p.e) o.esp.add(p.e.trim().toLowerCase()); if (p.rl) o.sue++; if ((p.kg || 0) > o.kg || ((p.kg || 0) === o.kg && (p.cm || 0) > o.cm)) { o.kg = p.kg || 0; o.cm = p.cm || 0; o.e = p.e; o.pid = p.id; } });
+  const L = Object.values(U), med = ["🥇", "🥈", "🥉", "4º", "5º"];
+  const tabla = (t, arr, fmt) => `<div class="card pad"><b>${t}</b>` + (arr.length ? arr.slice(0, 5).map((o, i) => `<div style="display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointer;${o.id === uid() ? "color:var(--ac)" : ""}" onclick="cerrar();verPerfil('${esc(o.id)}')"><span style="width:28px">${med[i]}</span><b style="flex:1">${esc(o.u || "Pescador")}</b><span class="mu" style="color:inherit">${fmt(o)}</span></div>`).join("") : '<p class="mu">Aún nadie. ¡Sé el primero! 🎣</p>') + '</div>';
+  mostrar('<h3>🏆 Retos de la semana</h3><div class="edg" style="margin-bottom:10px"><button style="font-size:14px;border-color:' + (RT.f === "t" ? "var(--ac)" : "var(--bd)") + '" onclick="retos(\'t\')">🌍 Todos</button><button style="font-size:14px;border-color:' + (RT.f === "s" ? "var(--ac)" : "var(--bd)") + '" onclick="retos(\'s\')">👥 Mis seguidos</button></div><p class="mu">Últimos 7 días · cuentan las capturas que publicas en el inicio.</p>' +
+    tabla("🏆 Pieza más grande", L.filter(o => o.kg > 0).sort((a, b) => b.kg - a.kg || b.cm - a.cm), o => String(o.kg).replace(".", ",") + " kg · " + (o.e || "")) +
+    tabla("🎣 Más capturas", [...L].sort((a, b) => b.n - a.n), o => o.n) + tabla("🐠 Más especies distintas", [...L].sort((a, b) => b.esp.size - a.esp.size), o => o.esp.size) +
+    tabla("💙 Pescador responsable (más sueltas)", L.filter(o => o.sue > 0).sort((a, b) => b.sue - a.sue), o => o.sue) + '<p class="mu" style="margin-top:8px">Se reinicia cada semana móvil. Sube tus capturas con peso y medida para entrar en la pieza más grande.</p>');
+}
+
+// ===== Invitar
+async function invitar(){
+  const url = location.origin + location.pathname, t = "Únete a La Picada, la red social de los que pescan 🎣";
+  try { if (navigator.share) { await navigator.share({title:"La Picada", text:t, url}); return; } await navigator.clipboard.writeText(t + " " + url); alert("Enlace copiado. ¡Pásaselo a tus colegas de pesca!"); }
+  catch(e){ if (e && e.name === "AbortError") return; prompt("Copia este mensaje:", t + " " + url); }
+}
 // ===== Eliminar cuenta
 function borrarCuenta(){
   mostrar('<h3>🗑 Eliminar mi cuenta</h3><div class="card pad"><p>Se borrarán <b>para siempre</b> tu perfil, tus publicaciones, historias, calendario, seguidores, guardados, avisos y tus mensajes enviados.</p><p class="mu" style="margin-top:6px">No se puede deshacer.</p></div><input id="bcp" type="password" placeholder="Tu contraseña para confirmar"><p id="bcm" class="mu" style="color:#ff7b7b"></p><button class="btn" style="width:100%;background:#d33;color:#fff" onclick="borrarCuenta2()">Eliminar para siempre</button><button class="btn s" style="width:100%;margin-top:8px" onclick="cerrar()">Cancelar</button>');
@@ -1539,12 +1645,13 @@ function borrarPunto(){
 async function cargarPunto(conservar){
   const p = SPPT, P = $("sppanel"); if (!P || !p) return;
   const antes = SPH;
-  P.innerHTML = '<p class="mu"><span class="boya"></span>Cargando el tiempo de este punto…</p>';
+  OFF.ts = 0; P.innerHTML = '<p class="mu"><span class="boya"></span>Cargando el tiempo de este punto…</p>';
   try {
     const q = `latitude=${p.lat}&longitude=${p.lon}&timezone=auto&forecast_days=3`;
     const [w, m] = await Promise.all([
-      fetch(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=kn&models=${SPMOD}`).then(r => r.json()),
-      fetch(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=wave_height,wave_period,wave_direction,sea_level_height_msl,sea_surface_temperature`).then(r => r.json()).catch(() => ({}))]);
+      fj(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=kn&models=${SPMOD}`),
+      fj(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=wave_height,wave_period,wave_direction,sea_level_height_msl,sea_surface_temperature`).catch(() => ({}))]);
+    if (OFF.ts) toast("📴 Sin conexión · datos guardados de hace " + haceMs(OFF.ts));
     if (p !== SPPT || !$("sppanel")) return;
     const H = w.hourly, M = (m && m.hourly) || {}, mi = {};
     if (!H || !H.time) throw new Error("sin datos");
@@ -1758,6 +1865,7 @@ function dibCal(){
 }
 
 aplicaRojo();
+if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Recordar sesión
 if (usaFB) {
   firebase.auth().onAuthStateChanged(u => {
