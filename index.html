@@ -185,6 +185,19 @@ body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:
 .vd{display:inline-block;border-radius:20px;padding:2px 10px;font-weight:700;font-size:13px}
 .vd2{background:#2e9d4f;color:#fff}.vd1{background:#d4a017;color:#000}.vd0{background:#c0392b;color:#fff}
 .tw{background:#5a2d12;border:1px solid var(--ac);border-radius:12px;padding:9px 11px;margin:6px 0;font-size:13.5px}
+/* botones del feed más pequeños e integrados */
+.rc{right:8px;bottom:22px;gap:11px}
+.rc button{font-size:20px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.rc svg{width:22px!important;height:22px!important;padding:9px;box-sizing:content-box;background:rgba(8,34,48,.42);border:1px solid rgba(255,255,255,.16);border-radius:50%;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.rc small{font-size:12px;font-weight:600;text-shadow:0 1px 3px #000}
+.rc button[aria-label]{width:38px;height:38px;border-radius:50%;background:rgba(8,34,48,.42);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(5px);justify-content:center;font-size:18px}
+.rc .av{width:40px;height:40px;border-width:2px}
+.rc .mas{left:8px;bottom:-9px;width:22px;height:22px;line-height:22px;font-size:16px;border:2px solid #082230}
+.inf{right:70px;bottom:16px}
+.inf .nom{font-size:17px!important;font-weight:700;letter-spacing:.01em}
+.inf .pill{font-size:13px;padding:3px 10px;margin-bottom:6px;border-radius:7px;background:rgba(255,255,255,.92)}
+.inf .cap{font-size:14.5px}
+.inf .mt{font-size:12.5px}
 </style>
 </head>
 <body>
@@ -359,7 +372,7 @@ function dibujar(todos, vacio){
       <button onclick="like('${id}',this)" data-n="${lk}" data-y="${yo ? 1 : 0}" data-o="${u}">${pez(yo)}<small>${lk}</small></button>
       <button onclick="verCom('${id}')">${ICOCOM}<small id="cn-${id}">0</small></button>
       <button onclick="guardar('${id}',this)">${icoSave(misGuard.has(p.id))}</button>
-      <button onclick="compartir('${id}')"><svg viewBox="0 0 24 22"><path d="M23 9L14 1v5C6 7 2 12 1 21c3-4 7-6 13-6v5z" fill="#fff"/></svg><small>Compartir</small></button>
+      <button onclick="compartir('${id}')"><svg viewBox="0 0 24 22"><path d="M23 9L14 1v5C6 7 2 12 1 21c3-4 7-6 13-6v5z" fill="#fff"/></svg></button>
       ${mio ? `<button onclick="borrarPost('${id}')" aria-label="Borrar">🗑</button>` : ""}
       ${!mio && usaFB && u && id ? `<button onclick="menuPost('${id}','${u}')" aria-label="Más opciones">⋯</button>` : ""}
     </div><div class="inf">${p.e ? `<span class="pill">${esc(p.e)}${p.kg ? " · " + p.kg + " kg" : ""}${p.cm ? " · " + p.cm + " cm" : ""}</span>${p.rl ? ' <span class="pill" style="background:#1d6fb8">💙 Lo suelto</span>' : ""}${p.ci ? `<i style="display:block;font-size:12px;opacity:.85">${esc(p.ci)}</i>` : ""}${p.mj && p.mj.i ? `<br><span class="mchip" data-ji="${esc(p.mj.i)}" data-n="${esc(p.mj.n)}" data-a="${esc(p.mj.a)}" onclick="jTog(this)">🎵 ${esc(p.mj.n)} — ${esc(p.mj.a)} ▶</span> <a href="${esc(p.mj.s || "https://www.jamendo.com")}" target="_blank" rel="noopener" style="color:#fff;font-size:11px;opacity:.8">Jamendo</a>` : ""}${p.mu && MUSICA.find(m => m.id === p.mu) ? `<br><span class="mchip" data-m="${esc(p.mu)}" onclick="mTog('${esc(p.mu)}',this)">🎵 ${MUSICA.find(m => m.id === p.mu).n} ▶</span>` : ""}` : ""}<b class="nom" data-u="${u}" ${u ? `style="cursor:pointer;font-size:22px" onclick="verPerfil('${u}')"` : 'style="font-size:22px"'}>@${esc(p.u)}</b><div class="cap">${fmt(p.t || "")}</div>${(p.t || "").length > 60 ? `<div class="mt" onclick="const c=this.previousElementSibling;c.classList.toggle('open');this.textContent=c.classList.contains('open')?'menos':'más'">más</div>` : ""}<div style="font-size:12px;opacity:.85;margin-top:2px">${p.l ? "📍 " + esc(p.l) : ""}</div></div></div>`;
