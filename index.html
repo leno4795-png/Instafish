@@ -198,6 +198,14 @@ body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:
 .inf .pill{font-size:13px;padding:3px 10px;margin-bottom:6px;border-radius:7px;background:rgba(255,255,255,.92)}
 .inf .cap{font-size:14.5px}
 .inf .mt{font-size:12.5px}
+#sv .rep{gap:10px;justify-content:stretch}
+#sv .rep input{flex:1;min-width:0;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.45);border-radius:24px;color:#fff;padding:11px 16px;font-size:16px;margin:0}
+#sv .rep input::placeholder{color:#ffffffb0}
+#sv .rep button{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.45);color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}
+#sv .rep button.on{border-color:#ff4d6d}
+#sv .rep button.go{background:var(--ac);border-color:var(--ac);color:#082230}
+.mst{display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.25);border-radius:10px;padding:6px;margin-bottom:6px;font-size:12px}
+.mst img{width:38px;height:56px;object-fit:cover;border-radius:6px;flex:none}
 </style>
 </head>
 <body>
@@ -962,7 +970,8 @@ function pintaSV(){
     `<div class="tap" style="left:0" onpointerdown="pausaSV(1)" onpointerup="pausaSV(0)" onpointerleave="pausaSV(0)" onclick="antSV()"></div><div class="tap" style="right:0" onpointerdown="pausaSV(1)" onpointerup="pausaSV(0)" onpointerleave="pausaSV(0)" onclick="sigSV()"></div>` +
     `<div class="top"><div class="bars">${HI.map((_, k) => `<div class="bar"><i id="sb${k}" style="width:${k < hi ? 100 : 0}%"></i></div>`).join("")}</div>` +
     `<div class="who"><div class="av" data-u="${esc(x.uid)}" style="font-size:20px">🎣</div><b class="nom" data-u="${esc(x.uid)}" style="font-size:17px;cursor:pointer" onclick="cierraSV();verPerfil('${esc(x.uid)}')">${esc(x.u || "")}</b><span class="tm">🕒 ${hace(x.c.seconds)}</span><span onclick="cierraSV()" aria-label="Cerrar">✕</span></div></div>` +
-    (mio ? `<div class="bot"><div style="cursor:pointer;font-size:17px" onclick="verVistas()">👁 <b>${n}</b> ${n === 1 ? "visualización" : "visualizaciones"} ▸</div><span class="tm" style="font-size:12px">⏳ caduca en ${Math.max(0, Math.ceil(24 - (Date.now() / 1000 - x.c.seconds) / 3600))} h</span><span style="cursor:pointer;font-size:16px" onclick="borrarHist('${esc(x.id)}')">🗑 Borrar</span></div>` : "");
+    (!mio ? `<div class="bot rep"><input id="svi" placeholder="Escribe a ${esc(x.u || "esta persona")}…" maxlength="500" autocomplete="off" onfocus="SV.pausa=true" onblur="if(!this.value)SV.pausa=false" onkeydown="if(event.key===\'Enter\')svEnviar()"><button id="svl" class="${(x.likes || []).includes(uid()) ? "on" : ""}" onclick="svLike()" aria-label="Picada">${pez((x.likes || []).includes(uid())).replace(/#fff/g, "#fff")}</button><button class="go" onclick="svEnviar()" aria-label="Enviar">${LIN("send", 20)}</button></div>` : "") +
+    (mio ? `<div class="bot"><div style="cursor:pointer;font-size:17px" onclick="verVistas()">👁 <b>${n}</b> ${n === 1 ? "visualización" : "visualizaciones"}${(x.likes || []).length ? " · ❤️ <b>" + x.likes.length + "</b>" : ""} ▸</div><span class="tm" style="font-size:12px">⏳ caduca en ${Math.max(0, Math.ceil(24 - (Date.now() / 1000 - x.c.seconds) / 3600))} h</span><span style="cursor:pointer;font-size:16px" onclick="borrarHist('${esc(x.id)}')">🗑 Borrar</span></div>` : "");
   nombres(); SV.trans = 0; SV.pausa = false; bucleSV();
 }
 function bucleSV(){
@@ -990,13 +999,36 @@ function sigSV(){
   pintaSV();
 }
 function cierraSV(){ cancelAnimationFrame(SV.raf); $("sv").classList.add("hidden"); $("sv").innerHTML = ""; document.body.style.overflow = ""; pintaBarra(); }
+
+// ===== Responder y dar picada a una historia
+async function svLike(){
+  const x = HI[hi]; if (!x || !usaFB) return; const F = firebase.firestore.FieldValue, yo = (x.likes || []).includes(uid()), b = $("svl");
+  x.likes = yo ? x.likes.filter(i => i !== uid()) : [...(x.likes || []), uid()];
+  if (b) { b.className = x.likes.includes(uid()) ? "on" : ""; b.innerHTML = pez(!yo); b.classList.remove("pic"); void b.offsetWidth; b.classList.add("pic"); }
+  if (!yo) clic();
+  try { await db.collection("stories").doc(x.id).update({likes: yo ? F.arrayRemove(uid()) : F.arrayUnion(uid())}); }
+  catch(e){ x.likes = yo ? [...x.likes, uid()] : x.likes.filter(i => i !== uid()); if (b) { b.className = x.likes.includes(uid()) ? "on" : ""; b.innerHTML = pez(yo); } return; }
+  if (!yo) { try { await db.collection("users").doc(x.uid).collection("notifs").add({t:"slike", from:uid(), fn:miNombre(), pid:x.id, c:F.serverTimestamp()}); } catch(e){} }
+}
+async function svEnviar(){
+  const x = HI[hi], i = $("svi"); if (!x || !i) return; const t = i.value.trim(); if (!t) return;
+  if (bloq.has(x.uid)) { toast("No puedes escribir a este usuario."); return; }
+  const o = x.uid, cid = cidOf(o), F = firebase.firestore.FieldValue, th = (x.f || "").replace("/upload/", "/upload/w_200,h_300,c_fill/");
+  i.value = ""; i.blur();
+  try {
+    await db.collection("chats").doc(cid).set({members: [uid(), o].sort(), last: "📷 Historia: " + t.slice(0, 70), ls: uid(), lastAt: F.serverTimestamp()}, {merge:true});
+    await db.collection("chats").doc(cid).collection("messages").add({from: uid(), t: t.slice(0, 1000), st:{id:x.id, f:th, u:x.u || ""}, c: F.serverTimestamp()});
+    pushTo(o, "msg", ""); toast("✓ Mensaje enviado a " + esc(x.u || ""));
+  } catch(e){ i.value = t; toast("No se pudo enviar: " + esc(e.message)); }
+  SV.pausa = false;
+}
 async function verVistas(){
   SV.pausa = true; const x = HI[hi]; if (!x) return;
   let v = x.vistas || [];
-  try { const d = await db.collection("stories").doc(x.id).get(); if (d.exists) { v = d.data().vistas || []; x.vistas = v; } } catch(e){}
+  try { const d = await db.collection("stories").doc(x.id).get(); if (d.exists) { v = d.data().vistas || []; x.vistas = v; x.likes = d.data().likes || []; } } catch(e){}
   const p = document.createElement("div"); p.id = "svp";
   p.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:18px">👁 ${v.length} ${v.length === 1 ? "visualización" : "visualizaciones"}</b><span style="cursor:pointer;font-size:26px" onclick="cierraVistas()">✕</span></div>` +
-    (v.length ? v.map(i => `<div class="card pad" style="margin:6px 0;display:flex;gap:10px;align-items:center;cursor:pointer" onclick="cierraSV();verPerfil('${esc(i)}')"><div class="av" data-u="${esc(i)}" style="width:42px;height:42px">🎣</div><b class="nom" data-u="${esc(i)}">Pescador</b></div>`).join("") : '<p class="mu">Todavía nadie ha visto tu historia.</p>');
+    (v.length ? v.map(i => `<div class="card pad" style="margin:6px 0;display:flex;gap:10px;align-items:center;cursor:pointer" onclick="cierraSV();verPerfil('${esc(i)}')"><div class="av" data-u="${esc(i)}" style="width:42px;height:42px">🎣</div><b class="nom" data-u="${esc(i)}" style="flex:1">Pescador</b>${(x.likes || []).includes(i) ? "<span>❤️</span>" : ""}</div>`).join("") : '<p class="mu">Todavía nadie ha visto tu historia.</p>');
   $("sv").appendChild(p); nombres();
 }
 function cierraVistas(){ const p = $("svp"); if (p) p.remove(); SV.pausa = false; }
@@ -1088,10 +1120,10 @@ function escucharNotifs(){
   unN = db.collection("users").doc(uid()).collection("notifs").orderBy("c","desc").limit(30).onSnapshot(s => { const ids = new Set(s.docs.map(d => d.id)); if (NS && s.docs.some(d => !NS.has(d.id))) carrete(.9); NS = ids; notifsAll = s.docs.map(d => ({id:d.id, ...d.data()})); aplicaBloq(); }, () => {});
   unC = db.collection("chats").where("members","array-contains",uid()).onSnapshot(s => { chatsAll = s.docs.map(d => ({id:d.id, ...d.data()})).filter(c => c.lastAt).sort((a, b) => b.lastAt.seconds - a.lastAt.seconds); aplicaBloq(); }, () => {});
 }
-const TXT = {like:"🐟 ha picado tu captura", follow:"👤 empezó a seguirte", comment:"💬 comentó tu captura", share:"🔗 compartió tu captura", mention:"🏷️ te etiquetó"};
+const TXT = {slike:"🐟 ha picado tu historia", like:"🐟 ha picado tu captura", follow:"👤 empezó a seguirte", comment:"💬 comentó tu captura", share:"🔗 compartió tu captura", mention:"🏷️ te etiquetó"};
 function verNotifs(){
   ls.set("if_visto", Date.now()); badge(); pintarMsgs();
-  mostrar('<h3>Notificaciones <span class="mu" style="cursor:pointer;font-size:14px" onclick="ajustesNotif()">⚙️ Ajustes</span></h3>' + (notifs.map(x => `<div class="card pad" style="cursor:pointer" onclick="cerrar();${x.t === "follow" ? `verPerfil('${esc(x.from)}')` : `abrirPost('${esc(x.pid)}')`}"><b>${esc(x.fn || "Alguien")}</b> ${TXT[x.t] || ""}<div class="mu">${x.c ? new Date(x.c.seconds * 1000).toLocaleString("es-ES") : ""}</div></div>`).join("") || '<p class="mu">Aún no tienes notificaciones.</p>'));
+  mostrar('<h3>Notificaciones <span class="mu" style="cursor:pointer;font-size:14px" onclick="ajustesNotif()">⚙️ Ajustes</span></h3>' + (notifs.map(x => `<div class="card pad" style="cursor:pointer" onclick="cerrar();${x.t === "follow" || x.t === "slike" ? `verPerfil('${esc(x.from)}')` : `abrirPost('${esc(x.pid)}')`}"><b>${esc(x.fn || "Alguien")}</b> ${TXT[x.t] || ""}<div class="mu">${x.c ? new Date(x.c.seconds * 1000).toLocaleString("es-ES") : ""}</div></div>`).join("") || '<p class="mu">Aún no tienes notificaciones.</p>'));
 }
 const hn = n => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9_]/g, "");
 const fmt = t => esc(t).replace(/@([\p{L}\p{N}_]+)/gu, (m, h) => `<a style="color:var(--pr);cursor:pointer" onclick="irHandle('${hn(h)}')">@${h}</a>`);
@@ -1150,7 +1182,7 @@ async function abrirChat(o){
   ls.set("if_chat_" + cid, Date.now()); badge();
   unChat = R.collection("messages").orderBy("c").limitToLast(100).onSnapshot(s => {
     const el = $("msgs"); if (!el) return;
-    el.innerHTML = s.docs.map(d => { const m = d.data(), yo = m.from === uid(); return `<div style="align-self:${yo ? "flex-end" : "flex-start"};max-width:80%;background:${yo ? "var(--pr)" : "var(--card)"};color:${yo ? "#fff" : "var(--tx)"};padding:8px 12px;border-radius:14px">${esc(m.t)}</div>`; }).join("") || '<p class="mu">Escribe el primer mensaje 👋</p>';
+    el.innerHTML = s.docs.map(d => { const m = d.data(), yo = m.from === uid(); return `<div style="align-self:${yo ? "flex-end" : "flex-start"};max-width:80%;background:${yo ? "var(--pr)" : "var(--card)"};color:${yo ? "#fff" : "var(--tx)"};padding:8px 12px;border-radius:14px">${m.st ? `<div class="mst"><img src="${esc(m.st.f)}" alt=""><span>${yo ? "Respondiste a la historia de " + esc(m.st.u || "") : "Respondió a tu historia"}</span></div>` : ""}${esc(m.t)}</div>`; }).join("") || '<p class="mu">Escribe el primer mensaje 👋</p>';
     el.scrollTop = el.scrollHeight; ls.set("if_chat_" + cid, Date.now()); badge();
   }, () => {});
 }
@@ -1453,6 +1485,7 @@ const LP = {
   shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
   lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  send:'<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
   edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
   user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
 };
