@@ -21,6 +21,24 @@ h1{font-size:20px;color:var(--pr)}
 h2,h3,.big{font-family:'Barlow Condensed',system-ui,sans-serif;letter-spacing:.02em}
 .btn{background:var(--ac);color:#082230;font-weight:700;border:0;border-radius:10px;padding:10px 14px;font-size:15px;cursor:pointer}
 .btn.s{background:transparent;color:var(--pr);border:1px solid var(--pr)}
+select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232BC0D0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding:12px 40px 12px 14px;border-radius:12px;font-weight:500;cursor:pointer}
+select:focus{outline:none;border-color:var(--pr)}select option{background:#0f3547;color:#eaf6fa}
+#ov.hoja:not(.hidden){display:flex;flex-direction:column;justify-content:flex-end;background:rgba(3,15,20,.72);overflow:hidden;backdrop-filter:blur(3px)}
+#ov.hoja>button{display:none}
+#ov.hoja #ovc{background:var(--bg);border-top:1px solid var(--bd);border-radius:22px 22px 0 0;max-height:88vh;overflow:auto;padding:10px 16px calc(22px + env(safe-area-inset-bottom,0px));animation:hj .22s ease-out;box-shadow:0 -12px 40px rgba(0,0,0,.45)}
+@keyframes hj{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.hd{width:38px;height:4px;border-radius:4px;background:var(--bd);margin:0 auto 14px}
+.hj-t{font-family:'Fredoka',sans-serif;font-size:20px;font-weight:600;margin:0 2px 12px;color:var(--tx)}
+.gt{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin:16px 4px 7px;font-weight:600}
+.lst{background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:13px;padding:12px 14px;cursor:pointer;font-size:15px;border-bottom:1px solid rgba(31,74,94,.7);-webkit-tap-highlight-color:transparent;transition:background .15s}
+.row:last-child{border-bottom:0}.row:active{background:rgba(43,192,208,.1)}
+.row .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(43,192,208,.12);color:var(--pr);flex:none}
+.row .tx{flex:1;min-width:0}.row .ch{color:var(--mu);display:grid;place-items:center}
+.row.neg{color:#ff8a7a}.row.neg .ic{background:rgba(224,80,60,.14);color:#ff8a7a}
+.row .sw{width:42px;height:24px;border-radius:14px;background:#1f4a5e;position:relative;flex:none;transition:background .2s}
+.row .sw:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#eaf6fa;transition:transform .2s}
+.row .sw.on{background:var(--pr)}.row .sw.on:after{transform:translateX(18px)}
 input,textarea,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:15px;margin:6px 0}
 .box{padding:16px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;margin:12px;overflow:hidden}
@@ -272,8 +290,8 @@ body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:
     <h2>Pesca Pro <span class="tag">PREMIUM</span></h2>
     <div id="bloqueo" class="card lock">
       <p style="font-size:40px">🔒</p>
-      <p>Meteorología, mareas, ciclos lunares y los mejores días para pescar.</p>
-      <button class="btn" style="margin-top:14px" onclick="activar()">Activar Premium (demo)</button>
+      <p id="lkt">Meteorología, mareas, ciclos lunares y los mejores días para pescar.</p>
+      <button id="lkb" class="btn" style="margin-top:14px" onclick="activar()">Activar Premium (demo)</button>
     </div>
     <div id="pro" class="hidden">
       <div style="display:flex;gap:8px;margin-bottom:10px"><button id="pt-t" class="btn" style="flex:1;padding:10px 4px" onclick="proTab('t')">🌊 Tiempo</button><button id="pt-c" class="btn s" style="flex:1;padding:10px 4px" onclick="proTab('c')">📅 Calendario</button><button id="pt-s" class="btn s" style="flex:1;padding:10px 4px" onclick="proTab('s')">📈 Stats</button></div>
@@ -354,7 +372,7 @@ async function auth(nuevo){
   } catch(e){ $("msg").textContent = e.message; }
 }
 async function salir(){ try { await quitarPush(); } catch(e){} if (unN) { unN(); unN = null; } if (unC) { unC(); unC = null; } if (unsub) { unsub(); unsub = null; } if (usaFB) firebase.auth().signOut(); ls.set("if_user", null); user = null; clearInterval(avTm); clearInterval(ulTm); bloq = new Set(); bloqMio = new Set(); BM = new Set(); STG = []; STMIAS = []; if ($("hbar")) $("hbar").innerHTML = ""; $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
-function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { setTimeout(hoyAuto, 5000); comprobarBan(); latido(); clearInterval(ulTm); ulTm = setInterval(latido, 300000); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else ir("feed"); }
+function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { setTimeout(hoyAuto, 5000); comprobarBan(); cargaPro(); latido(); clearInterval(ulTm); ulTm = setInterval(latido, 300000); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else ir("feed"); }
 
 function navOn(v){
   v = v || (!$("v-feed").classList.contains("hidden") ? "feed" : "");
@@ -630,7 +648,15 @@ async function borrarCap(id){
   await db.collection("users").doc(uid()).collection("catches").doc(id).delete(); pintarCal();
 }
 
-function activar(){ ls.set("if_premium", true); pintarPro(); }
+let PRO = false;
+const esPro = () => !usaFB ? ls.get("if_premium", false) : (esAdmin() || PRO);
+async function cargaPro(){
+  if (!usaFB) return;
+  try { PRO = !!ls.get("if_pro_" + uid(), false); } catch(e){}
+  try { const d = await db.collection("pro").doc(uid()).get(); const x = d.exists ? d.data() : null; PRO = !!x && (!x.hasta || x.hasta.toMillis() > Date.now()); ls.set("if_pro_" + uid(), PRO); } catch(e){}
+  if (!$("v-premium").classList.contains("hidden")) pintarPro();
+}
+function activar(){ if (!usaFB) { ls.set("if_premium", true); pintarPro(); } else contacto(); }
 function edadLuna(d){ return (((d.getTime() - Date.UTC(2000,0,6,18,14)) / 864e5) % 29.530588853 + 29.530588853) % 29.530588853; }
 function faseLuna(a){
   const n = ["🌑 Nueva","🌒 Creciente","🌓 Cuarto creciente","🌔 Gibosa creciente","🌕 Llena","🌖 Gibosa menguante","🌗 Cuarto menguante","🌘 Menguante"];
@@ -943,8 +969,10 @@ async function nombres(){
   els.forEach(e => { if (nomCache[e.dataset.u]) e.textContent = nomCache[e.dataset.u]; });
   document.querySelectorAll(".av[data-u]").forEach(e => { const a = avCache[e.dataset.u]; if (a) e.innerHTML = '<img src="' + esc(a) + '" style="width:100%;height:100%;object-fit:cover">'; });
 }
-const mostrar = h => { $("ovc").innerHTML = h; $("ov").classList.remove("hidden"); };
-const cerrar = () => { if (unChat) { unChat(); unChat = null; } $("ov").classList.add("hidden"); };
+const mostrar = h => { $("ov").classList.remove("hoja"); $("ovc").innerHTML = h; $("ov").classList.remove("hidden"); };
+const hoja = h => { $("ovc").innerHTML = '<div class="hd"></div>' + h; $("ov").classList.add("hoja"); $("ov").classList.remove("hidden"); };
+const cerrar = () => { if (unChat) { unChat(); unChat = null; } $("ov").classList.add("hidden"); $("ov").classList.remove("hoja"); };
+$("ov").addEventListener("click", e => { if (e.target === $("ov") && $("ov").classList.contains("hoja")) cerrar(); });
 const miNombre = () => nomCache[uid()] || user.split("@")[0];
 async function listaGente(id, tipo){
   if (!tipo) return;
@@ -1089,20 +1117,26 @@ async function enviarDenuncia(tipo, obj, dueno, i){
   mostrar('<h3>Gracias</h3><p>Hemos recibido tu denuncia.</p><p class="mu" style="margin:8px 0 14px">Si quieres dejar de ver a esta persona, puedes bloquearla.</p>' +
     (dueno && dueno !== uid() ? `<button class="btn" onclick="bloquear('${esc(dueno)}')">🚫 Bloquear usuario</button> ` : "") + '<button class="btn s" onclick="cerrar()">Cerrar</button>');
 }
+const FILA = (ic, t, f, o) => { o = o || {}; return `<div class="row${o.neg ? " neg" : ""}" onclick="${f}"><span class="ic">${LIN(ic, 19)}</span><span class="tx">${t}</span>${o.sw !== undefined ? `<span class="sw${o.sw ? " on" : ""}"></span>` : `<span class="ch">${LIN("chev", 18)}</span>`}</div>`; };
 function menuPost(id, u){
-  mostrar(`<h3>Opciones</h3><div class="card pad" style="cursor:pointer" onclick="denunciar('post','${esc(id)}','${esc(u)}')">🚩 Denunciar publicación</div><div class="card pad" style="cursor:pointer" onclick="bloquear('${esc(u)}')">🚫 Bloquear a este usuario</div>`);
+  hoja(`<div class="hj-t">Opciones</div><div class="lst">${FILA("flag", "Denunciar publicación", `denunciar('post','${esc(id)}','${esc(u)}')`)}${FILA("ban", "Bloquear a este usuario", `bloquear('${esc(u)}')`, {neg: 1})}</div>`);
 }
 function menuPerfil(id){
-  mostrar(`<h3>Opciones</h3><div class="card pad" style="cursor:pointer" onclick="denunciar('user','${esc(id)}','${esc(id)}')">🚩 Denunciar perfil</div>` +
-    (bloqMio.has(id) ? `<div class="card pad" style="cursor:pointer" onclick="desbloquear('${esc(id)}','p')">✅ Desbloquear</div>` : `<div class="card pad" style="cursor:pointer" onclick="bloquear('${esc(id)}')">🚫 Bloquear a este usuario</div>`));
+  hoja(`<div class="hj-t">Opciones</div><div class="lst">${FILA("flag", "Denunciar perfil", `denunciar('user','${esc(id)}','${esc(id)}')`)}` +
+    (bloqMio.has(id) ? FILA("check", "Desbloquear", `desbloquear('${esc(id)}','p')`) : FILA("ban", "Bloquear a este usuario", `bloquear('${esc(id)}')`, {neg: 1})) + '</div>');
 }
 function aplicaRojo(){ $("rojo").style.display = ls.get("if_rojo", 0) ? "block" : "none"; }
 function alternaRojo(){ ls.set("if_rojo", ls.get("if_rojo", 0) ? 0 : 1); aplicaRojo(); menu(); }
 function alternaSnd(){ ls.set("if_snd", ls.get("if_snd", 1) === 0 ? 1 : 0); if (ls.get("if_snd", 1)) clic(); menu(); }
 function miId(){ mostrar('<h3>🆔 Mi identificador</h3><p class="mu">Cópialo y envíaselo a quien te lo pida.</p><div class="card pad" style="word-break:break-all;user-select:all"><b>' + uid() + '</b></div><button class="btn" onclick="navigator.clipboard.writeText(\'' + uid() + '\').then(() => alert(\'Copiado\'))">Copiar</button>'); }
 function menu(){
-  const it = (e, t, f) => `<div class="card pad" style="cursor:pointer;font-size:16px;display:flex;align-items:center;gap:12px" onclick="${f}"><span style="color:var(--pr);display:grid;place-items:center">${EMO2LIN[e] ? LIN(EMO2LIN[e], 22) : e}</span><span style="flex:1">${t}</span><span class="mu">›</span></div>`;
-  mostrar('<h3>Menú</h3>' + it("🌙", "Pesca Pro", "cerrar();ir(\'premium\')") + (usaFB ? it("🔔", "Avisos en el móvil", "ajustesNotif()") + it("🚫", "Usuarios bloqueados", "listaBloq()") + it("🔧", "Probar avisos", "diagPush()") : "") + it("🔴", "Modo noche (luz roja): " + (ls.get("if_rojo", 0) ? "SÍ" : "no"), "alternaRojo()") + it("🔊", "Sonido de carrete: " + (ls.get("if_snd", 1) === 0 ? "no" : "SÍ"), "alternaSnd()") + it("📜", "Normas de la comunidad", "normas()") + (usaFB ? it("🎣", "¿Hoy pica?", "hoyPica()") + it("🏆", "Retos de la semana", "retos('t')") + it("👥", "Invitar a un amigo", "invitar()") + it("✉️", "Contacto y sugerencias", "contacto()") : "") + (esAdmin() ? it("🛡️", 'Panel de moderación <b id="mcnt"></b>', "modPanel('p')") : "") + (usaFB && !ADMIN_UID ? it("🆔", "Mi identificador (para el administrador)", "miId()") : "") + it("🔒", "Política de privacidad", "window.open('privacidad.html','_blank')") + (usaFB ? it("🗑", "Eliminar mi cuenta", "borrarCuenta()") : "")); modCuenta();
+  const F = FILA, rojo = !!ls.get("if_rojo", 0), snd = ls.get("if_snd", 1) !== 0, G = (t, x) => x ? `<div class="gt">${t}</div><div class="lst">${x}</div>` : "";
+  hoja('<div class="hj-t">Menú</div>' +
+    G("Pesca", F("moon", "Pesca Pro", "cerrar();ir('premium')") + (usaFB ? F("anchor", "¿Hoy pica?", "hoyPica()") + F("award", "Retos de la semana", "retos('t')") : "")) +
+    G("Comunidad", (usaFB ? F("users", "Invitar a un amigo", "invitar()") + F("mail", "Contacto y sugerencias", "contacto()") : "") + F("doc", "Normas de la comunidad", "normas()")) +
+    G("Ajustes", (usaFB ? F("bell", "Avisos en el móvil", "ajustesNotif()") + F("ban", "Usuarios bloqueados", "listaBloq()") : "") + F("eye", "Modo noche (luz roja)", "alternaRojo()", {sw: rojo}) + F("vol", "Sonido de carrete", "alternaSnd()", {sw: snd}) + (usaFB ? F("tool", "Probar avisos", "diagPush()") : "")) +
+    (esAdmin() ? G("Administración", F("shield", 'Panel de moderación <b id="mcnt"></b>', "modPanel('p')")) : "") +
+    G("Cuenta", (usaFB && !ADMIN_UID ? F("user", "Mi identificador (para el administrador)", "miId()") : "") + F("lock", "Política de privacidad", "window.open('privacidad.html','_blank')") + (usaFB ? F("trash", "Eliminar mi cuenta", "borrarCuenta()", {neg: 1}) : ""))); modCuenta();
 }
 function normas(){
   mostrar('<h3>📜 Normas de la comunidad</h3><div class="card pad"><p><b>Respeto.</b> Nada de insultos, acoso ni odio.</p><p style="margin-top:8px"><b>Solo pesca.</b> Comparte tus capturas y tu experiencia. Sin spam ni publicidad engañosa.</p><p style="margin-top:8px"><b>Pesca responsable.</b> No se admiten especies protegidas, piezas fuera de talla, zonas vedadas ni maltrato animal.</p><p style="margin-top:8px"><b>Contenido adecuado.</b> Nada sexual, violento ni ilegal. No publiques fotos de otras personas sin su permiso.</p><p style="margin-top:8px"><b>Tu seguridad.</b> Puedes denunciar 🚩 o bloquear 🚫 a cualquiera. Retiramos lo que incumple estas normas y podemos suspender cuentas.</p></div>');
@@ -1316,7 +1350,8 @@ async function enviarCom(id){
 const LIM = {spinning:[25,1.5], surfcasting:[30,2.5], eging:[20,1], bote:[20,1], rio:[30,99], mosca:[18,99]};
 let cal = new Date(), caps = [];
 function pintarPro(){
-  const p = ls.get("if_premium", false);
+  const p = esPro();
+  if (usaFB) { $("lkb").textContent = "Quiero probar Pesca Pro"; $("lkt").textContent = "Pesca Pro se abrirá pronto. Ahora lo estamos probando con un grupo reducido de pescadores: pídenos acceso y te lo activamos."; }
   $("bloqueo").classList.toggle("hidden", p); $("pro").classList.toggle("hidden", !p);
   if (!p) return;
   $("tipo").value = ls.get("if_tipo", "spinning");
@@ -1441,13 +1476,14 @@ async function modStats(){
 const FILT = {all:["Todos los usuarios", () => true], now:["Conectados ahora", (u, t, n) => n - t(u.ul) < 15 * 60000 && t(u.ul)], hoy:["Activos hoy", (u, t, n) => t(u.ul) && n - t(u.ul) < 864e5], a7:["Activos en 7 días", (u, t, n) => t(u.ul) && n - t(u.ul) < 7 * 864e5], n1:["Nuevos en 24 h", (u, t, n) => t(u.cr) && n - t(u.cr) < 864e5], n7:["Nuevos en 7 días", (u, t, n) => t(u.cr) && n - t(u.cr) < 7 * 864e5], n30:["Nuevos en 30 días", (u, t, n) => t(u.cr) && n - t(u.cr) < 30 * 864e5]};
 async function modLista(f, q){
   if (!esAdmin()) return; MOD.f = f || MOD.f || "all"; MOD.q = q == null ? "" : q;
-  if (!MOD.em) { mostrar('<h3>👥 Usuarios</h3><p class="mu"><span class="boya"></span>Cargando…</p>'); MOD.em = {}; MOD.bn = new Set();
+  if (!MOD.em) { mostrar('<h3>👥 Usuarios</h3><p class="mu"><span class="boya"></span>Cargando…</p>'); MOD.em = {}; MOD.bn = new Set(); MOD.pr = new Set();
     try { (await db.collection("emails").get()).docs.forEach(d => MOD.em[d.id] = d.data().e); } catch(e){}
-    try { (await db.collection("bans").get()).docs.forEach(d => MOD.bn.add(d.id)); } catch(e){} }
+    try { (await db.collection("bans").get()).docs.forEach(d => MOD.bn.add(d.id)); } catch(e){}
+    try { (await db.collection("pro").get()).docs.forEach(d => MOD.pr.add(d.id)); } catch(e){} }
   const now = Date.now(), t = MOD.t, F = FILT[MOD.f], qq = MOD.q.toLowerCase();
   const L = MOD.D.filter(u => F[1](u, t, now)).filter(u => !qq || [u.n, u.nh, MOD.em[u.id]].some(x => (x || "").toLowerCase().includes(qq))).sort((a, b) => (t(b.ul) || t(b.cr)) - (t(a.ul) || t(a.cr)));
   mostrar('<h3>👥 ' + F[0] + ' (' + L.length + ')</h3><div class="edg" style="margin-bottom:8px"><button style="font-size:14px" onclick="modStats()">‹ Volver</button></div><input id="mlq" placeholder="🔍 Buscar por nombre, usuario o correo" value="' + esc(MOD.q) + '" oninput="MOD.q=this.value;clearTimeout(MOD.tm);MOD.tm=setTimeout(()=>{const p=this.selectionStart;modLista(null,this.value);},350)">' +
-    (L.length ? L.slice(0, 150).map(u => { const ban = MOD.bn.has(u.id); return `<div class="card pad" style="${ban ? "border-color:#c0392b" : ""}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(u.n || "(sin nombre aún)")}</b>${ban ? '<span class="vd vd0">⛔ Expulsado</span>' : ""}</div><div class="mu">${u.nh ? "@" + esc(u.nh) + " · " : ""}${u.z ? "📍 " + esc(u.z) : ""}</div><div style="word-break:break-all">📧 ${MOD.em[u.id] ? esc(MOD.em[u.id]) : '<span class="mu">sin correo guardado todavía</span>'}</div><div class="mu">Registro: ${t(u.cr) ? new Date(t(u.cr)).toLocaleDateString("es-ES") : "?"} · Última vez: ${t(u.ul) ? "hace " + haceMs(t(u.ul)) : "—"}</div><div class="edg" style="margin-top:8px"><button style="font-size:13px" onclick="cerrar();verPerfil('${esc(u.id)}')">👤 Perfil</button><button style="font-size:13px" onclick="cerrar();abrirChat('${esc(u.id)}')">💬 Mensaje</button>${u.id === uid() ? "" : ban ? `<button style="font-size:13px;background:#2e9d4f" onclick="modUnban('${esc(u.id)}')">✅ Readmitir</button>` : `<button style="font-size:13px;background:#c0392b" onclick="modBan2('${esc(u.id)}')">⛔ Expulsar</button>`}</div></div>`; }).join("") : '<p class="mu" style="margin-top:10px">Nadie en esta lista.</p>') +
+    (L.length ? L.slice(0, 150).map(u => { const ban = MOD.bn.has(u.id); return `<div class="card pad" style="${ban ? "border-color:#c0392b" : ""}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(u.n || "(sin nombre aún)")}</b>${ban ? '<span class="vd vd0">⛔ Expulsado</span>' : MOD.pr.has(u.id) ? '<span class="vd">⭐ Pro</span>' : ""}</div><div class="mu">${u.nh ? "@" + esc(u.nh) + " · " : ""}${u.z ? "📍 " + esc(u.z) : ""}</div><div style="word-break:break-all">📧 ${MOD.em[u.id] ? esc(MOD.em[u.id]) : '<span class="mu">sin correo guardado todavía</span>'}</div><div class="mu">Registro: ${t(u.cr) ? new Date(t(u.cr)).toLocaleDateString("es-ES") : "?"} · Última vez: ${t(u.ul) ? "hace " + haceMs(t(u.ul)) : "—"}</div><div class="edg" style="margin-top:8px"><button style="font-size:13px" onclick="cerrar();verPerfil('${esc(u.id)}')">👤 Perfil</button><button style="font-size:13px" onclick="cerrar();abrirChat('${esc(u.id)}')">💬 Mensaje</button><button style="font-size:13px" onclick="modPro('${esc(u.id)}')">${MOD.pr.has(u.id) ? "⭐ Quitar Pro" : "⭐ Dar Pro"}</button>${u.id === uid() ? "" : ban ? `<button style="font-size:13px;background:#2e9d4f" onclick="modUnban('${esc(u.id)}')">✅ Readmitir</button>` : `<button style="font-size:13px;background:#c0392b" onclick="modBan2('${esc(u.id)}')">⛔ Expulsar</button>`}</div></div>`; }).join("") : '<p class="mu" style="margin-top:10px">Nadie en esta lista.</p>') +
     (L.length > 150 ? '<p class="mu">Mostrando los 150 primeros. Usa el buscador.</p>' : ""));
   const i = $("mlq"); if (i && MOD.q) { i.focus(); i.setSelectionRange(MOD.q.length, MOD.q.length); }
 }
@@ -1455,6 +1491,10 @@ async function modBan2(u){
   if (!confirm("¿Expulsar a este usuario? No podrá volver a entrar ni publicar.")) return;
   try { await db.collection("bans").doc(u).set({c: firebase.firestore.FieldValue.serverTimestamp(), por: uid()}); MOD.bn.add(u); } catch(e){ alert("Error: " + e.message); return; }
   if (confirm("¿Borrar también todas sus publicaciones e historias?")) { try { for (const c of ["posts", "stories"]) { const q = await db.collection(c).where("uid", "==", u).get(); for (const d of q.docs) await d.ref.delete(); } } catch(e){ alert("No se pudo borrar todo: " + e.message); } }
+  modLista();
+}
+async function modPro(u){
+  try { if (MOD.pr.has(u)) { await db.collection("pro").doc(u).delete(); MOD.pr.delete(u); } else { await db.collection("pro").doc(u).set({c: firebase.firestore.FieldValue.serverTimestamp(), por: uid()}); MOD.pr.add(u); } } catch(e){ alert("Error: " + e.message); return; }
   modLista();
 }
 async function modUnban(u){ if (!confirm("¿Readmitir a este usuario?")) return; try { await db.collection("bans").doc(u).delete(); MOD.bn.delete(u); } catch(e){ alert("Error: " + e.message); return; } modLista(); }
@@ -1487,7 +1527,10 @@ const LP = {
   trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
   send:'<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
   edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
-  user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
+  user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
+  check:'<polyline points="20 6 9 17 4 12"/>',
+  chev:'<polyline points="9 18 15 12 9 6"/>'
 };
 const LIN = (n, z) => `<svg viewBox="0 0 24 24" width="${z || 22}" height="${z || 22}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;flex:none">${LP[n]}</svg>`;
 const EMO2LIN = {"🌙":"moon","🔔":"bell","🚫":"ban","🔧":"tool","🔴":"eye","🔊":"vol","📜":"doc","🎣":"anchor","🏆":"award","👥":"users","✉️":"mail","🛡️":"shield","🆔":"user","🔒":"lock","🗑":"trash"};
