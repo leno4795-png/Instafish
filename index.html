@@ -34,8 +34,13 @@ select:focus{outline:none;border-color:var(--pr)}select option{background:#0f354
 .mis .tx{flex:1;min-width:0}.mis .bar,.rbn .bar{height:6px;background:var(--bd);border-radius:6px;margin-top:7px;overflow:hidden}
 .mis .bar i,.rbn .bar i{display:block;height:100%;background:linear-gradient(90deg,#2bc0d0,#f08a24);transition:width .4s}
 .mis .rt{text-align:right;font-weight:600;min-width:46px}.mis .rt small{display:block;color:var(--ac);font-weight:600;font-size:11px}
-.rbn{display:flex;align-items:center;gap:12px;margin:8px 12px 2px;padding:11px 12px;background:linear-gradient(135deg,#0f3547,#14465d);border:1px solid var(--bd);border-radius:14px;cursor:pointer}
-.rbn .tx{flex:1;min-width:0}.rbn .tx b{font-size:15px}.rbn .tx .mu{font-size:12.5px}.rbn .ch{color:var(--mu)}
+#rbn{display:none}
+body.fv #rbn{display:block;position:fixed;top:52px;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:5;box-sizing:border-box;padding:0 12px;pointer-events:none}
+body.fv.ha #rbn{top:136px}
+.rbn{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;background:rgba(15,53,71,.97);border:1px solid var(--bd);border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:pointer}
+.rbn .fl{width:34px!important;height:34px!important;border-radius:10px!important}
+.rbn .tx{flex:1;min-width:0}.rbn .tx b{font-size:14px}.rbn .tx .mu{font-size:12px;line-height:1.25}
+.rbn .x{background:none;border:0;color:var(--mu);font-size:17px;padding:6px 8px;cursor:pointer;line-height:1}
 .pk{background:var(--card);border:1px solid var(--bd);color:var(--tx);border-radius:20px;padding:6px 12px;font-size:13px;cursor:pointer}
 .chips{display:flex;gap:6px;margin:10px 0 2px;flex-wrap:wrap}.chips button{background:var(--card);border:1px solid var(--bd);color:var(--mu);border-radius:20px;padding:6px 12px;font-size:13px;cursor:pointer}.chips button.on{border-color:var(--pr);color:var(--pr)}
 .seg button small{opacity:.8;font-weight:500;font-size:12px}
@@ -1754,10 +1759,12 @@ function pintaBanner(){
   const E = $("rbn"); if (!E || !usaFB) return;
   let c = ls.get("if_rb", null);
   if ((!c || Date.now() - c.t > 6 * 36e5) && !rbBusy) { rbBusy = true; misCaps(true).then(() => { rbBusy = false; pintaBanner(); }).catch(() => { rbBusy = false; }); }
-  if (!c) { E.innerHTML = ""; return; }
+  if (!c || ls.get("if_rbx", "") === hoyS()) { E.innerHTML = ""; return; }
   const nueva = c.w !== semDe(Date.now()), n = nueva ? 0 : c.n, viva = nueva ? false : c.v, riesgo = c.r >= 2 && !viva;
-  E.innerHTML = `<div class="rbn" onclick="retos('m')"><span class="fl">${LIN(riesgo ? "flame" : "target", 22)}</span><div class="tx"><b>${riesgo ? "¡No pierdas tu racha de " + c.r + " semanas!" : "Retos de la semana"}</b><div class="mu">${riesgo ? "Publica una captura antes del domingo" : n + " de 4 completados"} · termina en ${finSem()}</div><div class="bar"><i style="width:${n * 25}%"></i></div></div><span class="ch">${LIN("chev", 18)}</span></div>`;
+  E.innerHTML = `<div class="rbn" onclick="retos('m')"><span class="fl">${LIN(riesgo ? "flame" : "target", 22)}</span><div class="tx"><b>${riesgo ? "¡No pierdas tu racha de " + c.r + " semanas!" : "Retos de la semana"}</b><div class="mu">${riesgo ? "Publica una captura antes del domingo" : n + " de 4 completados"} · termina en ${finSem()}</div><div class="bar"><i style="width:${n * 25}%"></i></div></div><button class="x" aria-label="Cerrar" onclick="event.stopPropagation();rbCierra()">✕</button></div>`;
 }
+const hoyS = () => new Date().toLocaleDateString("sv-SE");
+function rbCierra(){ ls.set("if_rbx", hoyS()); $("rbn").innerHTML = ""; }
 async function cargaP(){
   if (RT.P.length && Date.now() - RT.pt < 120000) return;
   RT.P = (await db.collection("posts").where("c", ">=", firebase.firestore.Timestamp.fromMillis(Date.now() - 7 * 864e5)).orderBy("c", "desc").limit(400).get()).docs.map(d => ({id:d.id, ...d.data()})); RT.pt = Date.now();
