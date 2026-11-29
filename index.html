@@ -24,6 +24,10 @@ h2,h3,.big{font-family:'Barlow Condensed',system-ui,sans-serif;letter-spacing:.0
 select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232BC0D0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding:12px 40px 12px 14px;border-radius:12px;font-weight:500;cursor:pointer}
 select:focus{outline:none;border-color:var(--pr)}select option{background:#0f3547;color:#eaf6fa}
 #ov.hoja:not(.hidden){display:flex;flex-direction:column;justify-content:flex-end;background:rgba(3,15,20,.72);overflow:hidden;backdrop-filter:blur(3px)}
+.solo-c.hidden,.solo-f.hidden{display:none!important}
+.seg{display:flex;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:4px;gap:4px;margin:0 0 14px}
+.seg button{flex:1;border:0;background:none;color:var(--mu);padding:11px 6px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+.seg button.on{background:var(--pr);color:#062030}
 #ov.hoja>button{display:none}
 #ov.hoja #ovc{background:var(--bg);border-top:1px solid var(--bd);border-radius:22px 22px 0 0;max-height:88vh;overflow:auto;padding:10px 16px calc(22px + env(safe-area-inset-bottom,0px));animation:hj .22s ease-out;box-shadow:0 -12px 40px rgba(0,0,0,.45)}
 @keyframes hj{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
@@ -253,8 +257,10 @@ body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:
   <section id="v-feed"><div id="hbar"></div><input type="file" id="hf" accept="image/*" class="hidden" onchange="subirHist(this)"><div id="feed"></div></section>
 
   <section id="v-nuevo" class="box hidden">
-    <h2 style="font-size:30px">Nueva captura</h2>
-    <p class="mu" style="margin-bottom:12px">Cuéntanos qué ha picado 🎣</p>
+    <h2 style="font-size:30px" id="nh2">Nueva captura</h2>
+    <p class="mu" style="margin-bottom:12px" id="nsub">Cuéntanos qué ha picado 🎣</p>
+    <div class="seg" id="seg"><button class="on" id="sg-c" onclick="tipoPub('c')">🐟 Captura</button><button id="sg-f" onclick="tipoPub('f')">📷 Foto o vídeo</button></div>
+    <p class="mu" id="nreg" style="margin:-4px 2px 12px;font-size:13px">Las capturas cuentan para tu rango, tus insignias, tu libro de especies y los retos. Necesitan foto o vídeo, especie y peso o medida.</p>
     <label for="foto" id="fdrop"><img id="fprev" class="hidden" alt=""><div id="fph"><div style="font-size:44px">📷</div><b>Añade tu foto o vídeo</b><span class="mu">Toca aquí · máx. 60 MB</span></div></label>
     <input id="foto" type="file" accept="image/*,video/*" class="hidden" onchange="prevFoto(this)">
     <div id="ed" class="hidden">
@@ -264,21 +270,21 @@ body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:
       <div class="edtabs"><button id="et-f" onclick="edTab('f')">✨<small>Filtro</small></button><button id="et-s" onclick="edTab('s')">😀<small>Stickers</small></button><button id="et-t" onclick="edTab('t')">🔤<small>Texto</small></button><label for="foto">🔄<small>Cambiar</small></label></div>
       <div id="edtool"></div>
     </div>
-    <div class="nc"><div class="nt">🐟 La pieza</div>
-      <div style="position:relative"><input id="esp" autocomplete="off" placeholder="Especie (ej. Lubina)" oninput="sugEsp();tallaChk()" onfocus="sugEsp()"><div id="sugs" class="hidden"></div></div>
-      <div id="sci" class="mu"></div>
-      <div style="display:flex;gap:10px"><div class="nm"><span>⚖️</span><input id="kg" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Peso kg"></div><div class="nm"><span>📏</span><input id="cm" type="number" step="1" min="0" inputmode="numeric" placeholder="Medida cm" oninput="tallaChk()"></div></div>
-      <div id="tallaw"></div>
-      <label class="swr" style="margin-top:8px"><span><b>💙 La he soltado</b><br><span class="mu">Captura y suelta: suma para tu insignia de pescador responsable</span></span><input type="checkbox" id="rl" class="sw"></label>
+    <div class="nc"><div class="nt solo-c">🐟 La pieza</div><div class="nt solo-f hidden">📷 Tu publicación</div>
+      <div style="position:relative" class="solo-c"><input id="esp" autocomplete="off" placeholder="Especie (ej. Lubina)" oninput="sugEsp();tallaChk()" onfocus="sugEsp()"><div id="sugs" class="hidden"></div></div>
+      <div id="sci" class="mu solo-c"></div>
+      <div style="display:flex;gap:10px" class="solo-c"><div class="nm"><span>⚖️</span><input id="kg" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Peso kg"></div><div class="nm"><span>📏</span><input id="cm" type="number" step="1" min="0" inputmode="numeric" placeholder="Medida cm" oninput="tallaChk()"></div></div>
+      <div id="tallaw" class="solo-c"></div>
+      <label class="swr solo-c" style="margin-top:8px"><span><b>💙 La he soltado</b><br><span class="mu">Captura y suelta: suma para tu insignia de pescador responsable</span></span><input type="checkbox" id="rl" class="sw"></label>
       <input id="lug" placeholder="📍 Zona (ej. Tarifa)">
       <textarea id="txt" data-mn rows="3" placeholder="Cuenta cómo fue… (usa @nombre para etiquetar)"></textarea></div>
-    <div class="nc"><div class="nt">🔒 Solo para ti <span class="mu" style="font-weight:400">· tu calendario privado</span></div>
+    <div class="nc solo-c"><div class="nt">🔒 Solo para ti <span class="mu" style="font-weight:400">· tu calendario privado</span></div>
       <div style="display:flex;gap:8px"><input id="fec" type="date"><input id="hor" type="time" style="max-width:130px"></div>
       <input id="egi" placeholder="🎯 Color del egi / señuelo">
       <input id="lp" placeholder="📌 Lugar exacto (tu spot)">
       <textarea id="npv" rows="2" placeholder="Notas privadas (hora, cebo, mar...)"></textarea>
       <p class="mu">El tiempo y la luna de ese día se guardan solos.</p></div>
-    <label class="nc" style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" id="pubf" checked style="width:20px;height:20px;margin:0"><span><b>🌐 Publicar también en el inicio</b><br><span class="mu">Si lo quitas, queda solo en tu calendario</span></span></label>
+    <label class="nc solo-c" style="display:flex;align-items:center;gap:10px;cursor:pointer"><input type="checkbox" id="pubf" checked style="width:20px;height:20px;margin:0"><span><b>🌐 Publicar también en el inicio</b><br><span class="mu">Si lo quitas, queda solo en tu calendario</span></span></label>
     <button class="btn" id="gbtn" onclick="publicar()" style="width:100%;margin-top:12px;padding:15px;font-size:17px;border-radius:14px;background:linear-gradient(90deg,#f08a24,#ffb04d)">🎣 Guardar captura</button>
   </section>
 
@@ -609,19 +615,36 @@ function mPlay(id){
   paso(); MP.t = setInterval(paso, ms); mChips();
 }
 function mTog(id, el){ if (MP.id === id && MP.chip === el) { mStop(); return; } mPlay(id); MP.chip = el; mChips(); }
+let TK = "c";
+const esCap = p => p.k !== "f";
+function tipoPub(k){
+  TK = k === "f" ? "f" : "c";
+  document.querySelectorAll("#v-nuevo .solo-c").forEach(e => e.classList.toggle("hidden", TK === "f"));
+  document.querySelectorAll("#v-nuevo .solo-f").forEach(e => e.classList.toggle("hidden", TK !== "f"));
+  $("sg-c").classList.toggle("on", TK === "c"); $("sg-f").classList.toggle("on", TK === "f");
+  $("nh2").textContent = TK === "f" ? "Nueva foto" : "Nueva captura";
+  $("nsub").textContent = TK === "f" ? "Comparte un momento, un paisaje o una anécdota 🌅" : "Cuéntanos qué ha picado 🎣";
+  $("nreg").textContent = TK === "f" ? "Las fotos y vídeos que no son una captura se publican en el inicio, pero no cuentan para rangos, insignias, libro de especies ni retos." : "Las capturas cuentan para tu rango, tus insignias, tu libro de especies y los retos. Necesitan foto o vídeo, especie y peso o medida.";
+  $("gbtn").textContent = TK === "f" ? "📷 Publicar" : "🎣 Guardar captura";
+}
 async function publicar(){
   const b = $("gbtn"); b.disabled = true; b.textContent = "Guardando… (un vídeo puede tardar)";
-  try { await publicar0(); } finally { b.disabled = false; b.textContent = "🎣 Guardar captura"; }
+  try { await publicar0(); } finally { b.disabled = false; b.textContent = TK === "f" ? "📷 Publicar" : "🎣 Guardar captura"; }
 }
 async function publicar0(){
-  const f = $("foto").files[0], d = $("fec").value || new Date().toLocaleDateString("sv-SE"), pb = $("pubf").checked, esp = $("esp").value.trim();
-  if (!esp) { alert("Pon la especie."); return; }
+  const f = $("foto").files[0], d = $("fec").value || new Date().toLocaleDateString("sv-SE"), foto = TK === "f", pb = foto ? true : $("pubf").checked, esp = foto ? "" : $("esp").value.trim();
+  if (foto) { if (!f && !$("txt").value.trim()) { alert("Añade una foto, un vídeo o escribe algo."); return; } }
+  else {
+    if (!esp) { alert("Pon la especie."); return; }
+    if (!f) { alert("Una captura necesita foto o vídeo. Si quieres compartir otra cosa, usa «Foto o vídeo»."); return; }
+    if (!(parseFloat($("kg").value) > 0) && !(parseFloat($("cm").value) > 0)) { alert("Pon el peso o la medida de la pieza para que cuente como captura."); return; }
+  }
   const esVid = !!f && f.type.startsWith("video/");
   if (esVid && f.size > 60e6) { alert("El vídeo pesa más de 60 MB. Prueba con uno más corto."); return; }
   let vid = "", img = "";
   let img3 = ""; try { if (esVid) { const r = await subirVid(f); vid = r.v; img = r.p; } else if (f) { if (ED.img) { img = bake(900); img3 = bake(300); } else img = await reducir(f); } }
   catch(e){ alert("No se pudo subir el archivo: " + e.message); return; }
-  const p = {u:(user || "yo").split("@")[0], e:esp, l:$("lug").value.trim(), t:$("txt").value.trim(), f:img, v:vid, d};
+  const p = {u:(user || "yo").split("@")[0], e:esp, l:$("lug").value.trim(), t:$("txt").value.trim(), f:img, v:vid, d}; if (foto) p.k = "f";
   const kg = parseFloat($("kg").value), cm = parseFloat($("cm").value); if (kg > 0) p.kg = kg; if (cm > 0) p.cm = cm; const ci = sciDe(esp); if (ci) p.ci = ci; if ($("rl").checked) p.rl = 1; if (ED.music) p.mu = ED.music; if (ED.mj) p.mj = ED.mj;
   try {
     if (usaFB) {
@@ -631,11 +654,11 @@ async function publicar0(){
       const lp = $("lp").value.trim(), k = await condiciones(d, lp);
       const pid = pb ? (await db.collection("posts").add(p)).id : "";
       if (pid) menciones(p.t, pid);
-      await db.collection("users").doc(p.uid).collection("catches").add({d, h:$("hor").value || "", rl:p.rl || 0, e:esp, kg:p.kg || 0, cm:p.cm || 0, l:lp || p.l, egi:$("egi").value.trim(), t:p.t, n:$("npv").value.trim(), k, f: esVid ? img : (f ? (img3 || await reducir(f, 300)) : ""), pid});
+      if (!foto) await db.collection("users").doc(p.uid).collection("catches").add({d, h:$("hor").value || "", rl:p.rl || 0, e:esp, kg:p.kg || 0, cm:p.cm || 0, l:lp || p.l, egi:$("egi").value.trim(), t:p.t, n:$("npv").value.trim(), k, f: esVid ? img : (f ? (img3 || await reducir(f, 300)) : ""), pid});
     } else if (pb) { p.m = 0; const a = ls.get("if_posts", []); a.unshift(p); ls.set("if_posts", a.slice(0, 15)); }
   } catch(e){ alert("No se pudo guardar: " + e.message); return; }
   ["foto","esp","kg","cm","lug","txt","fec","hor","egi","lp","npv"].forEach(i => $(i).value = ""); $("rl").checked = false; $("tallaw").innerHTML = ""; edReset(); $("fprev").classList.add("hidden"); $("fph").classList.remove("hidden"); $("fph").innerHTML = '<div style="font-size:44px">📷</div><b>Añade tu foto o vídeo</b><span class="mu">Toca aquí · máx. 60 MB</span>'; $("sci").innerHTML = "";
-  if (!pb) alert("Captura guardada en tu calendario privado.");
+  if (!pb) alert("Captura guardada en tu calendario privado."); tipoPub("c");
   ir("feed");
 }
 async function borrarPost(id){
@@ -759,7 +782,7 @@ async function verPerfil(id, tab){
   if (me && pTab === "sav") lista = (await Promise.all([...misGuard].map(i => db.collection("posts").doc(i).get()))).filter(x => x.exists).map(P);
   if (me && pTab === "lik") lista = (await db.collection("posts").where("likes","array-contains",user).limit(60).get()).docs.map(P);
   const av = `<div style="position:relative;flex:none"><div onclick="${hist.length ? `verHist('${id}')` : me ? "$('his').click()" : ""}" style="width:96px;height:96px;border-radius:50%;overflow:hidden;border:3px solid ${hist.length ? "var(--ac)" : "var(--pr)"};background:var(--bd);display:grid;place-items:center;font-size:40px;cursor:pointer">${d.av ? `<img src="${esc(d.av)}" style="width:100%;height:100%;object-fit:cover">` : "🎣"}</div>${me ? `<div onclick="$('his').click()" style="position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--pr);color:#fff;font-size:22px;display:grid;place-items:center;border:2px solid #0a2a38;cursor:pointer">+</div>` : ""}</div>`;
-  const rg = rangoDe(posts); RGP = posts;
+  const caps = posts.filter(esCap), rg = rangoDe(caps); RGP = caps;
   const tb = (k, ic) => `<button onclick="verPerfil('${id}','${k}')" style="background:none;border:0;padding:10px 22px;font-size:20px;color:${pTab === k ? "var(--tx)" : "var(--mu)"};cursor:pointer;border-bottom:2px solid ${pTab === k ? "var(--pr)" : "transparent"}">${ic}</button>`;
   const st = (n, t, k) => `<div style="cursor:pointer" onclick="listaGente('${id}','${k}')"><b style="font-size:22px">${n}</b><div class="mu">${t}</div></div>`;
   el.innerHTML = `<input type="file" id="avi" accept="image/*" class="hidden" onchange="cambiarAvatar(this)"><input type="file" id="his" accept="image/*" class="hidden" onchange="subirHist(this)">
@@ -782,7 +805,7 @@ async function verPerfil(id, tab){
     </div>`
       : `<button class="btn${sigo?" s":""}" onclick="seguir('${id}',${sigo})">${sigo?"Siguiendo ✓":"Seguir"}</button> <button class="btn s" onclick="abrirChat('${id}')">✉ Mensaje</button> <button class="btn s" onclick="menuPerfil('${id}')" aria-label="Más opciones">⋯</button>`) +
   `<div style="display:flex;justify-content:space-around;border-bottom:1px solid var(--bd);margin:14px -16px 0">${tb("grid", LIN("grid", 22))}${tb("cua", LIN("book", 22))}${me ? tb("sav", LIN("bookmark", 22)) + tb("lik", pez(false).replace('width="26" height="24"', 'width="24" height="22"').replace(/#fff/g, "currentColor")) : ""}</div>
-  ${pTab === "cua" ? albumHtml(posts, me) : `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:0 -16px">${lista.map(p => `<div style="position:relative;aspect-ratio:3/4;background:var(--bd);cursor:pointer" onclick="abrirPost('${p.id}')">${p.f ? `<img src="${esc(p.f)}" style="width:100%;height:100%;object-fit:cover">` : `<div style="display:grid;place-items:center;height:100%;font-size:34px">🐟</div>`}${p.v ? '<span style="position:absolute;right:6px;top:4px;color:#fff;text-shadow:0 1px 3px #000">▶</span>' : ""}<span style="position:absolute;left:6px;bottom:4px;color:#fff;font-size:13px;text-shadow:0 1px 3px #000">${pez(true)} ${p.likes ? p.likes.length : 0}</span></div>`).join("")}</div>`}` +
+  ${pTab === "cua" ? albumHtml(caps, me) : `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:0 -16px">${lista.map(p => `<div style="position:relative;aspect-ratio:3/4;background:var(--bd);cursor:pointer" onclick="abrirPost('${p.id}')">${p.f ? `<img src="${esc(p.f)}" style="width:100%;height:100%;object-fit:cover">` : `<div style="display:grid;place-items:center;height:100%;font-size:34px">🐟</div>`}${p.v ? '<span style="position:absolute;right:6px;top:4px;color:#fff;text-shadow:0 1px 3px #000">▶</span>' : ""}<span style="position:absolute;left:6px;bottom:4px;color:#fff;font-size:13px;text-shadow:0 1px 3px #000">${pez(true)} ${p.likes ? p.likes.length : 0}</span></div>`).join("")}</div>`}` +
   (lista.length || pTab === "cua" ? "" : '<p class="mu" style="margin-top:16px">Aquí no pica nada todavía… 🎣</p>')
   if (pTab === "cua") pintaAlb(0);
 }
@@ -1119,7 +1142,7 @@ async function enviarDenuncia(tipo, obj, dueno, i){
 }
 const FILA = (ic, t, f, o) => { o = o || {}; return `<div class="row${o.neg ? " neg" : ""}" onclick="${f}"><span class="ic">${LIN(ic, 19)}</span><span class="tx">${t}</span>${o.sw !== undefined ? `<span class="sw${o.sw ? " on" : ""}"></span>` : `<span class="ch">${LIN("chev", 18)}</span>`}</div>`; };
 function menuPost(id, u){
-  hoja(`<div class="hj-t">Opciones</div><div class="lst">${FILA("flag", "Denunciar publicación", `denunciar('post','${esc(id)}','${esc(u)}')`)}${FILA("ban", "Bloquear a este usuario", `bloquear('${esc(u)}')`, {neg: 1})}</div>`);
+  hoja(`<div class="hj-t">Opciones</div><div class="lst">${FILA("flag", "Denunciar publicación", `denunciar('post','${esc(id)}','${esc(u)}')`)}${esAdmin() ? FILA("tool", "Cambiar: captura ↔ foto normal", `modTipo('${esc(id)}')`) : ""}${FILA("ban", "Bloquear a este usuario", `bloquear('${esc(u)}')`, {neg: 1})}</div>`);
 }
 function menuPerfil(id){
   hoja(`<div class="hj-t">Opciones</div><div class="lst">${FILA("flag", "Denunciar perfil", `denunciar('user','${esc(id)}','${esc(id)}')`)}` +
@@ -1487,6 +1510,11 @@ async function modLista(f, q){
     (L.length > 150 ? '<p class="mu">Mostrando los 150 primeros. Usa el buscador.</p>' : ""));
   const i = $("mlq"); if (i && MOD.q) { i.focus(); i.setSelectionRange(MOD.q.length, MOD.q.length); }
 }
+async function modTipo(id){
+  try { const r = db.collection("posts").doc(id), d = await r.get(); if (!d.exists) return; const esF = d.data().k === "f";
+    await r.update({k: esF ? firebase.firestore.FieldValue.delete() : "f"}); cerrar(); toast(esF ? "Ahora cuenta como captura" : "Ahora es foto normal: ya no cuenta en rangos ni retos"); }
+  catch(e){ alert("Error: " + e.message); }
+}
 async function modBan2(u){
   if (!confirm("¿Expulsar a este usuario? No podrá volver a entrar ni publicar.")) return;
   try { await db.collection("bans").doc(u).set({c: firebase.firestore.FieldValue.serverTimestamp(), por: uid()}); MOD.bn.add(u); } catch(e){ alert("Error: " + e.message); return; }
@@ -1613,7 +1641,7 @@ async function retos(f){
   RT.f = f || RT.f; mostrar('<h3>🏆 Retos de la semana</h3><p class="mu"><span class="boya"></span>Contando capturas…</p>');
   if (!RT.P.length || !f) { try { RT.P = (await db.collection("posts").where("c", ">=", firebase.firestore.Timestamp.fromMillis(Date.now() - 7 * 864e5)).orderBy("c", "desc").limit(400).get()).docs.map(d => ({id:d.id, ...d.data()})); }
     catch(e){ mostrar('<h3>🏆 Retos</h3><p>No se pudo cargar: ' + esc(e.message) + '</p>'); return; } }
-  const P = RT.P.filter(p => p.uid && !bloq.has(p.uid) && (RT.f === "t" || misSig.has(p.uid) || p.uid === uid())), U = {};
+  const P = RT.P.filter(p => p.uid && esCap(p) && !bloq.has(p.uid) && (RT.f === "t" || misSig.has(p.uid) || p.uid === uid())), U = {};
   P.forEach(p => { const o = U[p.uid] = U[p.uid] || {id:p.uid, u:p.u, n:0, esp:new Set(), sue:0, kg:0, cm:0, e:"", pid:""}; o.n++; if (p.e) o.esp.add(p.e.trim().toLowerCase()); if (p.rl) o.sue++; if ((p.kg || 0) > o.kg || ((p.kg || 0) === o.kg && (p.cm || 0) > o.cm)) { o.kg = p.kg || 0; o.cm = p.cm || 0; o.e = p.e; o.pid = p.id; } });
   const L = Object.values(U), med = ["🥇", "🥈", "🥉", "4º", "5º"];
   const tabla = (t, arr, fmt) => `<div class="card pad"><b>${t}</b>` + (arr.length ? arr.slice(0, 5).map((o, i) => `<div style="display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointer;${o.id === uid() ? "color:var(--ac)" : ""}" onclick="cerrar();verPerfil('${esc(o.id)}')"><span style="width:28px">${med[i]}</span><b style="flex:1">${esc(o.u || "Pescador")}</b><span class="mu" style="color:inherit">${fmt(o)}</span></div>`).join("") : '<p class="mu">Aún nadie. ¡Sé el primero! 🎣</p>') + '</div>';
