@@ -25,6 +25,8 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 select:focus{outline:none;border-color:var(--pr)}select option{background:#0f3547;color:#eaf6fa}
 #ov.hoja:not(.hidden){display:flex;flex-direction:column;justify-content:flex-end;background:rgba(3,15,20,.72);overflow:hidden;backdrop-filter:blur(3px)}
 .solo-c.hidden,.solo-f.hidden{display:none!important}
+.chips{display:flex;gap:6px;margin:10px 0 2px;flex-wrap:wrap}.chips button{background:var(--card);border:1px solid var(--bd);color:var(--mu);border-radius:20px;padding:6px 12px;font-size:13px;cursor:pointer}.chips button.on{border-color:var(--pr);color:var(--pr)}
+.seg button small{opacity:.8;font-weight:500;font-size:12px}
 .seg{display:flex;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:4px;gap:4px;margin:0 0 14px}
 .seg button{flex:1;border:0;background:none;color:var(--mu);padding:11px 6px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
 .seg button.on{background:var(--pr);color:#062030}
@@ -273,6 +275,7 @@ body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:
     <div class="nc"><div class="nt solo-c">🐟 La pieza</div><div class="nt solo-f hidden">📷 Tu publicación</div>
       <div style="position:relative" class="solo-c"><input id="esp" autocomplete="off" placeholder="Especie (ej. Lubina)" oninput="sugEsp();tallaChk()" onfocus="sugEsp()"><div id="sugs" class="hidden"></div></div>
       <div id="sci" class="mu solo-c"></div>
+      <div class="seg solo-c" style="margin:6px 0 8px"><button class="on" id="ag-m" onclick="setAg(\'m\')">🌊 Mar</button><button id="ag-r" onclick="setAg(\'r\')">🏞️ Río o embalse</button></div>
       <div style="display:flex;gap:10px" class="solo-c"><div class="nm"><span>⚖️</span><input id="kg" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Peso kg"></div><div class="nm"><span>📏</span><input id="cm" type="number" step="1" min="0" inputmode="numeric" placeholder="Medida cm" oninput="tallaChk()"></div></div>
       <div id="tallaw" class="solo-c"></div>
       <label class="swr solo-c" style="margin-top:8px"><span><b>💙 La he soltado</b><br><span class="mu">Captura y suelta: suma para tu insignia de pescador responsable</span></span><input type="checkbox" id="rl" class="sw"></label>
@@ -463,11 +466,14 @@ async function condiciones(d, lugar){
     return [t != null ? Math.round(t) + "°C" : "", w != null ? "viento " + Math.round(w) + " km/h" : "", p != null ? Math.round(p) + " hPa" : "", "lluvia " + ll.toFixed(1) + " mm", luna].filter(Boolean).join(" · ");
   } catch(e){ return luna; }
 }
-const ESPECIES = [["Lubina","Dicentrarchus labrax"],["Dorada","Sparus aurata"],["Sargo","Diplodus sargus"],["Sargo picudo","Diplodus puntazzo"],["Mojarra","Diplodus vulgaris"],["Besugo","Pagellus bogaraveo"],["Pargo","Pagrus pagrus"],["Breca","Pagellus erythrinus"],["Dentón","Dentex dentex"],["Mero","Epinephelus marginatus"],["Cherna","Polyprion americanus"],["Corvina","Argyrosomus regius"],["Corvallo","Sciaena umbra"],["Lisa","Chelon labrosus"],["Mújol","Mugil cephalus"],["Pez limón","Seriola dumerili"],["Serviola","Seriola dumerili"],["Anchoa","Engraulis encrasicolus"],["Sardina","Sardina pilchardus"],["Caballa","Scomber scombrus"],["Estornino","Scomber colias"],["Jurel","Trachurus trachurus"],["Bonito","Sarda sarda"],["Bonito del norte","Thunnus alalunga"],["Atún rojo","Thunnus thynnus"],["Melva","Auxis rochei"],["Listado","Katsuwonus pelamis"],["Pez espada","Xiphias gladius"],["Barracuda","Sphyraena viridensis"],["Palometa","Trachinotus ovatus"],["Anjova","Pomatomus saltatrix"],["Lecha","Lichia amia"],["Pejerrey","Atherina presbyter"],["Salmonete","Mullus surmuletus"],["Rape","Lophius piscatorius"],["Merluza","Merluccius merluccius"],["Bacalao","Gadus morhua"],["Lenguado","Solea solea"],["Rodaballo","Scophthalmus maximus"],["Rubio","Chelidonichthys lucerna"],["Congrio","Conger conger"],["Morena","Muraena helena"],["Escorpora","Scorpaena scrofa"],["Araña","Trachinus draco"],["Pulpo","Octopus vulgaris"],["Calamar","Loligo vulgaris"],["Sepia","Sepia officinalis"],["Choco","Sepia officinalis"],["Pulpo blanco","Eledone cirrhosa"],["Trucha común","Salmo trutta"],["Trucha arcoíris","Oncorhynchus mykiss"],["Salmón","Salmo salar"],["Black bass","Micropterus salmoides"],["Lucio","Esox lucius"],["Lucioperca","Sander lucioperca"],["Perca","Perca fluviatilis"],["Carpa","Cyprinus carpio"],["Barbo","Luciobarbus bocagei"],["Siluro","Silurus glanis"],["Anguila","Anguilla anguilla"],["Tenca","Tinca tinca"],["Cangrejo rojo","Procambarus clarkii"],["Gamba","Palaemon serratus"],["Nécora","Necora puber"],["Bogavante","Homarus gammarus"],["Langosta","Palinurus elephas"],["Percebe","Pollicipes pollicipes"],["Almeja","Ruditapes decussatus"],["Mejillón","Mytilus galloprovincialis"],["Raya","Raja clavata"],["Tintorera","Prionace glauca"],["Marrajo","Isurus oxyrinchus"],["Gallo","Zeus faber"],["Maragota","Labrus bergylta"],["Fula","Chromis chromis"],["Obispo","Uranoscopus scaber"],["Boquerón","Engraulis encrasicolus"],["Sama","Dentex gibbosus"],["Pagel","Pagellus erythrinus"],["Aguja","Belone belone"],["Dorado (mahi)","Coryphaena hippurus"]];
+const ESPECIES = [["Lubina","Dicentrarchus labrax"],["Dorada","Sparus aurata"],["Sargo","Diplodus sargus"],["Sargo picudo","Diplodus puntazzo"],["Mojarra","Diplodus vulgaris"],["Besugo","Pagellus bogaraveo"],["Pargo","Pagrus pagrus"],["Breca","Pagellus erythrinus"],["Dentón","Dentex dentex"],["Mero","Epinephelus marginatus"],["Cherna","Polyprion americanus"],["Corvina","Argyrosomus regius"],["Corvallo","Sciaena umbra"],["Lisa","Chelon labrosus"],["Mújol","Mugil cephalus"],["Pez limón","Seriola dumerili"],["Serviola","Seriola dumerili"],["Anchoa","Engraulis encrasicolus"],["Sardina","Sardina pilchardus"],["Caballa","Scomber scombrus"],["Estornino","Scomber colias"],["Jurel","Trachurus trachurus"],["Bonito","Sarda sarda"],["Bonito del norte","Thunnus alalunga"],["Atún rojo","Thunnus thynnus"],["Melva","Auxis rochei"],["Listado","Katsuwonus pelamis"],["Pez espada","Xiphias gladius"],["Barracuda","Sphyraena viridensis"],["Palometa","Trachinotus ovatus"],["Anjova","Pomatomus saltatrix"],["Lecha","Lichia amia"],["Pejerrey","Atherina presbyter"],["Salmonete","Mullus surmuletus"],["Rape","Lophius piscatorius"],["Merluza","Merluccius merluccius"],["Bacalao","Gadus morhua"],["Lenguado","Solea solea"],["Rodaballo","Scophthalmus maximus"],["Rubio","Chelidonichthys lucerna"],["Congrio","Conger conger"],["Morena","Muraena helena"],["Escorpora","Scorpaena scrofa"],["Araña","Trachinus draco"],["Pulpo","Octopus vulgaris"],["Calamar","Loligo vulgaris"],["Sepia","Sepia officinalis"],["Choco","Sepia officinalis"],["Pulpo blanco","Eledone cirrhosa"],["Trucha común","Salmo trutta"],["Trucha arcoíris","Oncorhynchus mykiss"],["Salmón","Salmo salar"],["Black bass","Micropterus salmoides"],["Lucio","Esox lucius"],["Lucioperca","Sander lucioperca"],["Perca","Perca fluviatilis"],["Carpa","Cyprinus carpio"],["Barbo","Luciobarbus bocagei"],["Siluro","Silurus glanis"],["Anguila","Anguilla anguilla"],["Tenca","Tinca tinca"],["Cangrejo rojo","Procambarus clarkii"],["Gamba","Palaemon serratus"],["Nécora","Necora puber"],["Bogavante","Homarus gammarus"],["Langosta","Palinurus elephas"],["Percebe","Pollicipes pollicipes"],["Almeja","Ruditapes decussatus"],["Mejillón","Mytilus galloprovincialis"],["Raya","Raja clavata"],["Tintorera","Prionace glauca"],["Marrajo","Isurus oxyrinchus"],["Gallo","Zeus faber"],["Maragota","Labrus bergylta"],["Fula","Chromis chromis"],["Obispo","Uranoscopus scaber"],["Boquerón","Engraulis encrasicolus"],["Sama","Dentex gibbosus"],["Pagel","Pagellus erythrinus"],["Aguja","Belone belone"],["Dorado (mahi)","Coryphaena hippurus"],["Cacho","Squalius cephalus"],["Boga","Pseudochondrostoma polylepis"],["Madrilla","Parachondrostoma miegii"],["Gobio","Gobio lozanoi"],["Alburno","Alburnus alburnus"],["Rutilo","Rutilus rutilus"],["Carpín","Carassius auratus"],["Carpa herbívora","Ctenopharyngodon idella"],["Pez gato","Ameiurus melas"],["Pez sol","Lepomis gibbosus"]];
+const RIO = new Set(["trucha comun","trucha arcoiris","salmon","black bass","lucio","lucioperca","perca","carpa","barbo","siluro","anguila","tenca","cangrejo rojo","cacho","boga","madrilla","gobio","alburno","rutilo","carpin","carpa herbivora","pez gato","pez sol"]);
+const aguaDe = n => RIO.has(sinAc((n || "").trim())) ? "r" : "m";
+const agDe = p => p.ag || aguaDe(p.e);
 const sinAc = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 function sugEsp(){
   const v = sinAc($("esp").value.trim()), B = $("sugs"), ex = ESPECIES.find(e => sinAc(e[0]) === v);
-  $("sci").innerHTML = ex ? "🔬 <i>" + esc(ex[1]) + "</i>" : "";
+  $("sci").innerHTML = ex ? "🔬 <i>" + esc(ex[1]) + "</i>" : ""; if (ex) setAg(aguaDe(ex[0]));
   if (!v) { B.classList.add("hidden"); return; }
   const L = ESPECIES.filter(e => sinAc(e[0]).includes(v) || sinAc(e[1]).includes(v)).slice(0, 6);
   if (!L.length || (L.length === 1 && sinAc(L[0][0]) === v)) { B.classList.add("hidden"); return; }
@@ -615,7 +621,8 @@ function mPlay(id){
   paso(); MP.t = setInterval(paso, ms); mChips();
 }
 function mTog(id, el){ if (MP.id === id && MP.chip === el) { mStop(); return; } mPlay(id); MP.chip = el; mChips(); }
-let TK = "c";
+let TK = "c", AGN = "m";
+function setAg(a){ AGN = a === "r" ? "r" : "m"; $("ag-m").classList.toggle("on", AGN === "m"); $("ag-r").classList.toggle("on", AGN === "r"); }
 const esCap = p => p.k !== "f";
 function tipoPub(k){
   TK = k === "f" ? "f" : "c";
@@ -645,7 +652,7 @@ async function publicar0(){
   let img3 = ""; try { if (esVid) { const r = await subirVid(f); vid = r.v; img = r.p; } else if (f) { if (ED.img) { img = bake(900); img3 = bake(300); } else img = await reducir(f); } }
   catch(e){ alert("No se pudo subir el archivo: " + e.message); return; }
   const p = {u:(user || "yo").split("@")[0], e:esp, l:$("lug").value.trim(), t:$("txt").value.trim(), f:img, v:vid, d}; if (foto) p.k = "f";
-  const kg = parseFloat($("kg").value), cm = parseFloat($("cm").value); if (kg > 0) p.kg = kg; if (cm > 0) p.cm = cm; const ci = sciDe(esp); if (ci) p.ci = ci; if ($("rl").checked) p.rl = 1; if (ED.music) p.mu = ED.music; if (ED.mj) p.mj = ED.mj;
+  const kg = parseFloat($("kg").value), cm = parseFloat($("cm").value); if (kg > 0) p.kg = kg; if (cm > 0) p.cm = cm; const ci = sciDe(esp); if (ci) p.ci = ci; if ($("rl").checked) p.rl = 1; if (!foto) p.ag = AGN; if (ED.music) p.mu = ED.music; if (ED.mj) p.mj = ED.mj;
   try {
     if (usaFB) {
       p.uid = uid(); const pf = await db.collection("users").doc(p.uid).get();
@@ -654,11 +661,11 @@ async function publicar0(){
       const lp = $("lp").value.trim(), k = await condiciones(d, lp);
       const pid = pb ? (await db.collection("posts").add(p)).id : "";
       if (pid) menciones(p.t, pid);
-      if (!foto) await db.collection("users").doc(p.uid).collection("catches").add({d, h:$("hor").value || "", rl:p.rl || 0, e:esp, kg:p.kg || 0, cm:p.cm || 0, l:lp || p.l, egi:$("egi").value.trim(), t:p.t, n:$("npv").value.trim(), k, f: esVid ? img : (f ? (img3 || await reducir(f, 300)) : ""), pid});
+      if (!foto) await db.collection("users").doc(p.uid).collection("catches").add({ag:AGN, d, h:$("hor").value || "", rl:p.rl || 0, e:esp, kg:p.kg || 0, cm:p.cm || 0, l:lp || p.l, egi:$("egi").value.trim(), t:p.t, n:$("npv").value.trim(), k, f: esVid ? img : (f ? (img3 || await reducir(f, 300)) : ""), pid});
     } else if (pb) { p.m = 0; const a = ls.get("if_posts", []); a.unshift(p); ls.set("if_posts", a.slice(0, 15)); }
   } catch(e){ alert("No se pudo guardar: " + e.message); return; }
   ["foto","esp","kg","cm","lug","txt","fec","hor","egi","lp","npv"].forEach(i => $(i).value = ""); $("rl").checked = false; $("tallaw").innerHTML = ""; edReset(); $("fprev").classList.add("hidden"); $("fph").classList.remove("hidden"); $("fph").innerHTML = '<div style="font-size:44px">📷</div><b>Añade tu foto o vídeo</b><span class="mu">Toca aquí · máx. 60 MB</span>'; $("sci").innerHTML = "";
-  if (!pb) alert("Captura guardada en tu calendario privado."); tipoPub("c");
+  if (!pb) alert("Captura guardada en tu calendario privado."); tipoPub("c"); setAg("m");
   ir("feed");
 }
 async function borrarPost(id){
@@ -706,36 +713,51 @@ function rangoDe(ps){
   const n = ps.length, r = n >= 40 ? ["🐺","Lobo de mar"] : n >= 15 ? ["⚓","Patrón"] : n >= 5 ? ["🎣","Pescador"] : ["🪢","Grumete"];
   const esp = new Set(ps.map(p => (p.e || "").trim().toLowerCase()).filter(Boolean)), zon = new Set(ps.map(p => (p.l || "").trim().toLowerCase()).filter(Boolean));
   const cal = ps.filter(p => /calamar|sepia|choco|pulpo/i.test(p.e || "")).length;
-  const B = [[n >= 1,"🥇 Primera captura"],[n >= 10,"🔟 10 capturas"],[esp.size >= 5,"🐠 5 especies"],[esp.size >= 10,"🐡 10 especies"],[ps.some(p => p.kg >= 5),"🏆 Pieza grande (+5 kg)"],[ps.filter(p => p.rl).length >= 3,"💙 Pescador responsable"],[cal >= 3,"🦑 Calamarero"],[zon.size >= 3,"🧭 Explorador"]].filter(b => b[0]).map(b => b[1]);
+  const B = [[n >= 1,"🥇 Primera captura"],[n >= 10,"🔟 10 capturas"],[esp.size >= 5,"🐠 5 especies"],[esp.size >= 10,"🐡 10 especies"],[ps.some(p => p.kg >= 5),"🏆 Pieza grande (+5 kg)"],[ps.filter(p => p.rl).length >= 3,"💙 Pescador responsable"],[cal >= 3,"🦑 Calamarero"],[new Set(ps.filter(p => agDe(p) === "r").map(p => (p.e || "").trim().toLowerCase())).size >= 3,"🏞️ Pescador de río"],[ps.some(p => agDe(p) === "r") && ps.some(p => agDe(p) === "m"),"🌊 Mar y río"],[zon.size >= 3,"🧭 Explorador"]].filter(b => b[0]).map(b => b[1]);
   return {r, B};
 }
-let ALB = {L:[], i:0, me:false};
 const WK = ls.get("if_wk", {});
-function albumHtml(ps, me){
+let ALB = {ALL:[], L:[], i:0, me:false, ag:"m", fl:"t"}, AGP = "m";
+function albConstruye(ps){
   const vistos = new Set(), L = [];
-  ESPECIES.forEach(e => { if (vistos.has(e[1])) return; vistos.add(e[1]); L.push({n:e[0], c:e[1], ps:[]}); });
+  ESPECIES.forEach(e => { if (vistos.has(e[1])) return; vistos.add(e[1]); L.push({n:e[0], c:e[1], ag:aguaDe(e[0]), ps:[]}); });
   ps.forEach(p => { const nm = sinAc((p.e || "").trim()); if (!nm) return;
     let o = L.find(x => (p.ci && x.c === p.ci) || sinAc(x.n) === nm);
-    if (!o) { o = {n:(p.e || "").trim(), c:"", ps:[], extra:1}; L.push(o); }
+    if (!o) { o = {n:(p.e || "").trim(), c:"", ag:agDe(p), ps:[], extra:1}; L.push(o); }
     o.ps.push(p); });
   const base = L.filter(x => !x.extra).sort((a, b) => a.n.localeCompare(b.n, "es")), ext = L.filter(x => x.extra);
-  ALB = {L:[...base, ...ext], i:0, me};
-  const got = ALB.L.filter(x => x.ps.length).length;
+  return [...base, ...ext];
+}
+function albCuenta(ps){ const A = albConstruye(ps), r = {m:[0, 0], r:[0, 0]}; A.forEach(x => { r[x.ag][1]++; if (x.ps.length) r[x.ag][0]++; }); return r; }
+function albumHtml(ps, me){
+  ALB = {ALL:albConstruye(ps), L:[], i:0, me, ag:AGP, fl:"t"};
   return `<div style="margin-top:12px"><div class="lupa"><span>🔍</span><input id="albq" placeholder="Buscar especie en el álbum…" oninput="albBus()" autocomplete="off"></div><div id="alres" class="hidden"></div>
-  <div class="mu" style="margin:10px 0 4px">📖 Álbum de especies · <b style="color:var(--ac)">${got}/${ALB.L.length}</b> cromos conseguidos</div>
-  <div style="height:8px;background:var(--bd);border-radius:6px;overflow:hidden"><div style="height:100%;width:${Math.round(got / ALB.L.length * 100)}%;background:linear-gradient(90deg,#2bc0d0,#f08a24)"></div></div>
+  <div id="albw"></div>
   <div class="alb"><div id="pg"></div></div>
   <div class="anav"><button onclick="albIr(-1)" aria-label="Página anterior">‹</button><span class="mu" id="alpn"></span><button onclick="albIr(1)" aria-label="Página siguiente">›</button></div></div>`;
 }
+function albVista(){
+  ALB.L = ALB.ALL.filter(x => x.ag === ALB.ag && (ALB.fl === "t" || (ALB.fl === "c" ? x.ps.length : !x.ps.length)));
+  if (ALB.i >= ALB.L.length) ALB.i = 0;
+  const t = ag => { const A = ALB.ALL.filter(x => x.ag === ag); return [A.filter(x => x.ps.length).length, A.length]; }, m = t("m"), r = t("r"), cur = ALB.ag === "m" ? m : r;
+  const tb = (k, ic, n, v) => `<button class="${ALB.ag === k ? "on" : ""}" onclick="albTab('${k}')">${ic} ${n} <small>${v[0]}/${v[1]}</small></button>`;
+  const fb = (k, n) => `<button class="${ALB.fl === k ? "on" : ""}" onclick="albFil('${k}')">${n}</button>`;
+  $("albw").innerHTML = `<div class="seg" style="margin:12px 0 8px">${tb("m", "🌊", "Mar", m)}${tb("r", "🏞️", "Río", r)}</div>
+  <div class="mu" style="margin:6px 0 4px">📖 Álbum de ${ALB.ag === "m" ? "mar" : "río"} · <b style="color:var(--ac)">${cur[0]}/${cur[1]}</b> cromos conseguidos${cur[1] && cur[0] >= cur[1] ? " 🏅 ¡Completo!" : ""}</div>
+  <div style="height:8px;background:var(--bd);border-radius:6px;overflow:hidden"><div style="height:100%;width:${cur[1] ? Math.round(cur[0] / cur[1] * 100) : 0}%;background:linear-gradient(90deg,#2bc0d0,#f08a24)"></div></div>
+  <div class="chips">${fb("t", "Todas")}${fb("c", "✔ Capturadas")}${fb("f", "Me faltan")}</div>`;
+}
+function albTab(a){ ALB.ag = a; AGP = a; ALB.i = 0; albVista(); pintaAlb(0); }
+function albFil(f){ ALB.fl = f; ALB.i = 0; albVista(); pintaAlb(0); }
 function albBus(){
   const v = sinAc($("albq").value.trim()), R = $("alres");
   if (!v) { R.classList.add("hidden"); return; }
-  const r = ALB.L.map((x, i) => [x, i]).filter(a => sinAc(a[0].n).includes(v) || sinAc(a[0].c).includes(v)).slice(0, 8);
-  R.innerHTML = r.length ? r.map(a => `<div onclick="albSal(${a[1]})">${a[0].ps.length ? "✅" : "▫️"} <b>${esc(a[0].n)}</b><i>${esc(a[0].c)}</i></div>`).join("") : '<div class="mu">No encuentro esa especie 🎣</div>';
+  const r = ALB.ALL.map((x, i) => [x, i]).filter(a => sinAc(a[0].n).includes(v) || sinAc(a[0].c).includes(v)).slice(0, 8);
+  R.innerHTML = r.length ? r.map(a => `<div onclick="albSal(${a[1]})">${a[0].ps.length ? "✅" : "▫️"} <b>${esc(a[0].n)}</b><i>${a[0].ag === "r" ? "🏞️ " : "🌊 "}${esc(a[0].c)}</i></div>`).join("") : '<div class="mu">No encuentro esa especie 🎣</div>';
   R.classList.remove("hidden");
 }
-function albSal(i){ $("albq").value = ""; $("alres").classList.add("hidden"); const d = i - ALB.i; ALB.i = i; pintaAlb(d >= 0 ? 1 : -1); }
-function albIr(d){ ALB.i = (ALB.i + d + ALB.L.length) % ALB.L.length; pintaAlb(d); }
+function albSal(k){ $("albq").value = ""; $("alres").classList.add("hidden"); const x = ALB.ALL[k]; ALB.ag = x.ag; AGP = x.ag; ALB.fl = "t"; albVista(); ALB.i = Math.max(0, ALB.L.indexOf(x)); pintaAlb(1); }
+function albIr(d){ if (!ALB.L.length) return; ALB.i = (ALB.i + d + ALB.L.length) % ALB.L.length; pintaAlb(d); }
 async function wiki(c){
   if (!c) return null; if (WK[c]) return WK[c];
   for (const l of ["es", "en"]) {
@@ -745,7 +767,8 @@ async function wiki(c){
   return null;
 }
 async function pintaAlb(d){
-  const x = ALB.L[ALB.i], P = $("pg"); if (!x || !P) return;
+  const P = $("pg"); if (!P) return; if (!$("albw").innerHTML) albVista(); else albVista();
+  const x = ALB.L[ALB.i]; if (!x) { P.className = ""; P.innerHTML = '<div class="pg"><p class="ds" style="text-align:center;margin:30px 0">No hay nada en esta lista todavía 🎣</p></div>'; $("alpn").textContent = ""; return; }
   const ord = [...x.ps].sort((a, b) => (b.d || "").localeCompare(a.d || "")), u = ord.find(p => p.f) || ord[0];
   const kg = Math.max(0, ...x.ps.map(p => p.kg || 0)), cm = Math.max(0, ...x.ps.map(p => p.cm || 0));
   const slot = x.ps.length ? `<div class="slot ok"><span class="sello">✔ CAPTURADA</span>${u && u.f ? `<img src="${esc(u.f)}" onclick="abrirPost('${u.id}')" alt="">` : '<div style="font-size:48px">🐟</div>'}<div style="font-size:13px;margin-top:6px"><b>${x.ps.length}</b> captura${x.ps.length > 1 ? "s" : ""}${kg ? " · mejor " + String(kg).replace(".", ",") + " kg" : ""}${cm ? " · " + cm + " cm" : ""}${u && u.d ? "<br>Última: " + u.d.split("-").reverse().join("/") : ""}</div></div>`
@@ -757,7 +780,7 @@ async function pintaAlb(d){
   if (k !== ALB.i || !$("wkd")) return;
   if (w) { if (w.f) $("wki").innerHTML = `<img src="${esc(w.f)}" alt="">`; $("wkd").textContent = w.d || ""; } else if (x.c) $("wkd").textContent = "Sin ficha disponible ahora (necesita conexión).";
 }
-function nuevaDe(n){ cerrar(); ir("nuevo"); $("esp").value = n; sugEsp(); $("sugs").classList.add("hidden"); }
+function nuevaDe(n){ cerrar(); ir("nuevo"); $("esp").value = n; sugEsp(); setAg(aguaDe(n)); $("sugs").classList.add("hidden"); }
 (function(){ let x0 = null; document.addEventListener("touchstart", e => { x0 = e.target.closest("#pg") ? e.touches[0].clientX : null; }, {passive:true});
   document.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) albIr(dx < 0 ? 1 : -1); }, {passive:true}); })();
 function cuaderno(ps){
@@ -788,6 +811,7 @@ async function verPerfil(id, tab){
   el.innerHTML = `<input type="file" id="avi" accept="image/*" class="hidden" onchange="cambiarAvatar(this)"><input type="file" id="his" accept="image/*" class="hidden" onchange="subirHist(this)">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h2 style="font-size:28px">${esc(d.n||"Pescador")}</h2><p class="mu">${d.nh ? "@" + esc(d.nh) : ""}${d.z ? (d.nh ? " · " : "") + "📍 " + esc(d.z) : ""}</p><span class="rg" style="cursor:pointer" onclick="verRango()">${rg.r[0]} ${rg.r[1]} ›</span></div>${av}</div>
   <div>${rg.B.map(b => `<span class="ins">${b}</span>`).join("")}</div>
+  ${(() => { const a = albCuenta(caps); return `<div style="display:flex;gap:8px;margin:10px 0 2px"><span class="ins" style="cursor:pointer" onclick="AGP='m';verPerfil('${id}','cua')">🌊 Mar ${a.m[0]}/${a.m[1]}</span><span class="ins" style="cursor:pointer" onclick="AGP='r';verPerfil('${id}','cua')">🏞️ Río ${a.r[0]}/${a.r[1]}</span></div>`; })()}
   <div style="display:flex;gap:26px;margin:14px 0">${st(nf,"Siguiendo","following")}${st(fs.size,"Seguidores","followers")}${st(likes,"Picadas","")}</div>
   <p style="margin:8px 0">${fmt(d.b||"")}</p>` +
   (me ? `<button class="btn s" onclick="$('ep').classList.toggle('hidden')">${LIN("edit", 18)} Editar perfil</button>
