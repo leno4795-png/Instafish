@@ -1368,6 +1368,8 @@ async function latido(){
     const U = firebase.auth().currentUser, F = firebase.firestore.FieldValue, o = {ul: F.serverTimestamp()}, k = "if_cr_" + U.uid;
     if (U.metadata && U.metadata.creationTime && !ls.get(k, 0)) o.cr = firebase.firestore.Timestamp.fromDate(new Date(U.metadata.creationTime));
     await db.collection("users").doc(U.uid).set(o, {merge:true}); if (o.cr) ls.set(k, 1);
+    if (U.email) db.collection("emails").doc(U.uid).set({e:U.email}).catch(() => {});
+    comprobarBan();
   } catch(e){}
 }
 async function modStats(){
@@ -1380,14 +1382,37 @@ async function modStats(){
   const conCr = D.filter(u => t(u.cr)).length, sinUl = D.filter(u => !t(u.ul)).length;
   const dias = [...Array(14)].map((_, i) => { const ini = new Date(); ini.setHours(0, 0, 0, 0); ini.setDate(ini.getDate() - (13 - i)); const f = ini.getTime(); return {d:ini, n:D.filter(u => t(u.cr) >= f && t(u.cr) < f + DIA).length}; });
   const mx = Math.max(1, ...dias.map(d => d.n)), ult = D.filter(u => t(u.cr)).sort((x, y) => t(y.cr) - t(x.cr)).slice(0, 12);
-  const caja = (n, tx, col) => `<div class="card pad" style="flex:1;min-width:42%;margin:0;text-align:center"><div style="font-size:30px;font-weight:800;color:${col || "var(--tx)"}">${n}</div><div class="mu">${tx}</div></div>`;
+  MOD.D = D; MOD.t = t;
+  const caja = (n, tx, col, f) => `<div class="card pad" onclick="modLista('${f}')" style="cursor:pointer;flex:1;min-width:42%;margin:0;text-align:center"><div style="font-size:30px;font-weight:800;color:${col || "var(--tx)"}">${n}</div><div class="mu">${tx} ›</div></div>`;
   ls.set("if_adm_seen", now); const e = $("mcnt2"); if (e) e.textContent = "";
   mostrar('<h3>🛡️ Moderación</h3><div class="edg" style="margin-bottom:10px"><button style="font-size:14px" onclick="modPanel(\'p\')">Pendientes</button><button style="font-size:14px" onclick="modPanel(\'r\')">Resueltas</button><button style="font-size:14px;border-color:var(--ac)">📊 Usuarios</button></div>' +
-    '<div style="display:flex;flex-wrap:wrap;gap:8px">' + caja(D.length, "usuarios en total", "var(--ac)") + caja(a(15 * 60000), "conectados ahora", "#2e9d4f") + caja(a(DIA), "activos hoy") + caja(a(7 * DIA), "activos en 7 días") + caja(c(DIA), "nuevos en 24 h", "var(--pr)") + caja(c(7 * DIA), "nuevos en 7 días") + caja(c(30 * DIA), "nuevos en 30 días") + '</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:8px">' + caja(D.length, "usuarios en total", "var(--ac)", "all") + caja(a(15 * 60000), "conectados ahora", "#2e9d4f", "now") + caja(a(DIA), "activos hoy", "", "hoy") + caja(a(7 * DIA), "activos en 7 días", "", "a7") + caja(c(DIA), "nuevos en 24 h", "var(--pr)", "n1") + caja(c(7 * DIA), "nuevos en 7 días", "", "n7") + caja(c(30 * DIA), "nuevos en 30 días", "", "n30") + '</div>' +
     '<h3 style="margin-top:16px">Registros por día (14 días)</h3><div style="display:flex;align-items:flex-end;gap:4px;height:90px">' + dias.map(d => `<div style="flex:1;text-align:center"><div style="font-size:11px">${d.n || ""}</div><div style="background:var(--pr);border-radius:4px 4px 0 0;height:${Math.max(3, d.n / mx * 60)}px"></div></div>`).join("") + '</div><div style="display:flex;gap:4px">' + dias.map(d => `<div style="flex:1;text-align:center;font-size:10px" class="mu">${d.d.getDate()}</div>`).join("") + '</div>' +
-    '<h3 style="margin-top:16px">Últimos registrados</h3>' + (ult.map(u => `<div class="card pad" style="cursor:pointer" onclick="cerrar();verPerfil(\'${esc(u.id)}\')"><b>${esc(u.n || "(sin nombre aún)")}</b> <span class="mu">· ${hace(t(u.cr) / 1000)}</span></div>`).join("") || '<p class="mu">Aún no hay datos.</p>') +
+    '<p class="mu" style="margin-top:10px">👆 Toca cualquier cuadro para ver quiénes son.</p><h3 style="margin-top:16px">Últimos registrados</h3>' + (ult.map(u => `<div class="card pad" style="cursor:pointer" onclick="cerrar();verPerfil(\'${esc(u.id)}\')"><b>${esc(u.n || "(sin nombre aún)")}</b> <span class="mu">· ${hace(t(u.cr) / 1000)}</span></div>`).join("") || '<p class="mu">Aún no hay datos.</p>') +
     '<p class="mu" style="margin-top:12px">Los datos de actividad se empiezan a guardar desde esta versión: cada persona aparece la primera vez que vuelve a abrir la app (' + sinUl + ' aún no la han abierto). Para el total exacto de cuentas mira también Firebase → Authentication → Usuarios.</p>');
 }
+
+// ===== Lista de usuarios (solo administrador)
+const FILT = {all:["Todos los usuarios", () => true], now:["Conectados ahora", (u, t, n) => n - t(u.ul) < 15 * 60000 && t(u.ul)], hoy:["Activos hoy", (u, t, n) => t(u.ul) && n - t(u.ul) < 864e5], a7:["Activos en 7 días", (u, t, n) => t(u.ul) && n - t(u.ul) < 7 * 864e5], n1:["Nuevos en 24 h", (u, t, n) => t(u.cr) && n - t(u.cr) < 864e5], n7:["Nuevos en 7 días", (u, t, n) => t(u.cr) && n - t(u.cr) < 7 * 864e5], n30:["Nuevos en 30 días", (u, t, n) => t(u.cr) && n - t(u.cr) < 30 * 864e5]};
+async function modLista(f, q){
+  if (!esAdmin()) return; MOD.f = f || MOD.f || "all"; MOD.q = q == null ? "" : q;
+  if (!MOD.em) { mostrar('<h3>👥 Usuarios</h3><p class="mu"><span class="boya"></span>Cargando…</p>'); MOD.em = {}; MOD.bn = new Set();
+    try { (await db.collection("emails").get()).docs.forEach(d => MOD.em[d.id] = d.data().e); } catch(e){}
+    try { (await db.collection("bans").get()).docs.forEach(d => MOD.bn.add(d.id)); } catch(e){} }
+  const now = Date.now(), t = MOD.t, F = FILT[MOD.f], qq = MOD.q.toLowerCase();
+  const L = MOD.D.filter(u => F[1](u, t, now)).filter(u => !qq || [u.n, u.nh, MOD.em[u.id]].some(x => (x || "").toLowerCase().includes(qq))).sort((a, b) => (t(b.ul) || t(b.cr)) - (t(a.ul) || t(a.cr)));
+  mostrar('<h3>👥 ' + F[0] + ' (' + L.length + ')</h3><div class="edg" style="margin-bottom:8px"><button style="font-size:14px" onclick="modStats()">‹ Volver</button></div><input id="mlq" placeholder="🔍 Buscar por nombre, usuario o correo" value="' + esc(MOD.q) + '" oninput="MOD.q=this.value;clearTimeout(MOD.tm);MOD.tm=setTimeout(()=>{const p=this.selectionStart;modLista(null,this.value);},350)">' +
+    (L.length ? L.slice(0, 150).map(u => { const ban = MOD.bn.has(u.id); return `<div class="card pad" style="${ban ? "border-color:#c0392b" : ""}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(u.n || "(sin nombre aún)")}</b>${ban ? '<span class="vd vd0">⛔ Expulsado</span>' : ""}</div><div class="mu">${u.nh ? "@" + esc(u.nh) + " · " : ""}${u.z ? "📍 " + esc(u.z) : ""}</div><div style="word-break:break-all">📧 ${MOD.em[u.id] ? esc(MOD.em[u.id]) : '<span class="mu">sin correo guardado todavía</span>'}</div><div class="mu">Registro: ${t(u.cr) ? new Date(t(u.cr)).toLocaleDateString("es-ES") : "?"} · Última vez: ${t(u.ul) ? "hace " + haceMs(t(u.ul)) : "—"}</div><div class="edg" style="margin-top:8px"><button style="font-size:13px" onclick="cerrar();verPerfil('${esc(u.id)}')">👤 Perfil</button><button style="font-size:13px" onclick="cerrar();abrirChat('${esc(u.id)}')">💬 Mensaje</button>${u.id === uid() ? "" : ban ? `<button style="font-size:13px;background:#2e9d4f" onclick="modUnban('${esc(u.id)}')">✅ Readmitir</button>` : `<button style="font-size:13px;background:#c0392b" onclick="modBan2('${esc(u.id)}')">⛔ Expulsar</button>`}</div></div>`; }).join("") : '<p class="mu" style="margin-top:10px">Nadie en esta lista.</p>') +
+    (L.length > 150 ? '<p class="mu">Mostrando los 150 primeros. Usa el buscador.</p>' : ""));
+  const i = $("mlq"); if (i && MOD.q) { i.focus(); i.setSelectionRange(MOD.q.length, MOD.q.length); }
+}
+async function modBan2(u){
+  if (!confirm("¿Expulsar a este usuario? No podrá volver a entrar ni publicar.")) return;
+  try { await db.collection("bans").doc(u).set({c: firebase.firestore.FieldValue.serverTimestamp(), por: uid()}); MOD.bn.add(u); } catch(e){ alert("Error: " + e.message); return; }
+  if (confirm("¿Borrar también todas sus publicaciones e historias?")) { try { for (const c of ["posts", "stories"]) { const q = await db.collection(c).where("uid", "==", u).get(); for (const d of q.docs) await d.ref.delete(); } } catch(e){ alert("No se pudo borrar todo: " + e.message); } }
+  modLista();
+}
+async function modUnban(u){ if (!confirm("¿Readmitir a este usuario?")) return; try { await db.collection("bans").doc(u).delete(); MOD.bn.delete(u); } catch(e){ alert("Error: " + e.message); return; } modLista(); }
 async function modCuenta(){ if (!esAdmin()) return; let a = "", b = "";
   try { const n = (await db.collection("reports").get()).docs.filter(d => !d.data().estado).length; if (n) a = n + " pendiente" + (n > 1 ? "s" : ""); } catch(e){}
   try { const v = ls.get("if_adm_seen", 0); if (v) { const n = (await db.collection("users").where("cr", ">", firebase.firestore.Timestamp.fromMillis(v)).get()).size; if (n) b = n + " nuevo" + (n > 1 ? "s" : ""); } } catch(e){}
