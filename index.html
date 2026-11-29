@@ -36,6 +36,7 @@ select:focus{outline:none;border-color:var(--pr)}select option{background:#0f354
 .mis .rt{text-align:right;font-weight:600;min-width:46px}.mis .rt small{display:block;color:var(--ac);font-weight:600;font-size:11px}
 .rbn{display:flex;align-items:center;gap:12px;margin:8px 12px 2px;padding:11px 12px;background:linear-gradient(135deg,#0f3547,#14465d);border:1px solid var(--bd);border-radius:14px;cursor:pointer}
 .rbn .tx{flex:1;min-width:0}.rbn .tx b{font-size:15px}.rbn .tx .mu{font-size:12.5px}.rbn .ch{color:var(--mu)}
+.pk{background:var(--card);border:1px solid var(--bd);color:var(--tx);border-radius:20px;padding:6px 12px;font-size:13px;cursor:pointer}
 .chips{display:flex;gap:6px;margin:10px 0 2px;flex-wrap:wrap}.chips button{background:var(--card);border:1px solid var(--bd);color:var(--mu);border-radius:20px;padding:6px 12px;font-size:13px;cursor:pointer}.chips button.on{border-color:var(--pr);color:var(--pr)}
 .seg button small{opacity:.8;font-weight:500;font-size:12px}
 .fte{display:block;margin-top:6px;font-size:11px;color:#7a5a30;opacity:.85;text-decoration:underline}
@@ -1222,10 +1223,10 @@ function escucharNotifs(){
   unN = db.collection("users").doc(uid()).collection("notifs").orderBy("c","desc").limit(30).onSnapshot(s => { const ids = new Set(s.docs.map(d => d.id)); if (NS && s.docs.some(d => !NS.has(d.id))) carrete(.9); NS = ids; notifsAll = s.docs.map(d => ({id:d.id, ...d.data()})); aplicaBloq(); }, () => {});
   unC = db.collection("chats").where("members","array-contains",uid()).onSnapshot(s => { chatsAll = s.docs.map(d => ({id:d.id, ...d.data()})).filter(c => c.lastAt).sort((a, b) => b.lastAt.seconds - a.lastAt.seconds); aplicaBloq(); }, () => {});
 }
-const TXT = {slike:"🐟 ha picado tu historia", like:"🐟 ha picado tu captura", follow:"👤 empezó a seguirte", comment:"💬 comentó tu captura", share:"🔗 compartió tu captura", mention:"🏷️ te etiquetó"};
+const TXT = {slike:"🐟 ha picado tu historia", like:"🐟 ha picado tu captura", follow:"👤 empezó a seguirte", comment:"💬 comentó tu captura", share:"🔗 compartió tu captura", mention:"🏷️ te etiquetó", linv:"🏆 te ha invitado a una liga"};
 function verNotifs(){
   ls.set("if_visto", Date.now()); badge(); pintarMsgs();
-  mostrar('<h3>Notificaciones <span class="mu" style="cursor:pointer;font-size:14px" onclick="ajustesNotif()">⚙️ Ajustes</span></h3>' + (notifs.map(x => `<div class="card pad" style="cursor:pointer" onclick="cerrar();${x.t === "follow" || x.t === "slike" ? `verPerfil('${esc(x.from)}')` : `abrirPost('${esc(x.pid)}')`}"><b>${esc(x.fn || "Alguien")}</b> ${TXT[x.t] || ""}<div class="mu">${x.c ? new Date(x.c.seconds * 1000).toLocaleString("es-ES") : ""}</div></div>`).join("") || '<p class="mu">Aún no tienes notificaciones.</p>'));
+  mostrar('<h3>Notificaciones <span class="mu" style="cursor:pointer;font-size:14px" onclick="ajustesNotif()">⚙️ Ajustes</span></h3>' + (notifs.map(x => `<div class="card pad" style="cursor:pointer" onclick="cerrar();${x.t === "linv" ? "RT.lg='m';retos('l')" : x.t === "follow" || x.t === "slike" ? `verPerfil('${esc(x.from)}')` : `abrirPost('${esc(x.pid)}')`}"><b>${esc(x.fn || "Alguien")}</b> ${TXT[x.t] || ""}<div class="mu">${x.c ? new Date(x.c.seconds * 1000).toLocaleString("es-ES") : ""}</div></div>`).join("") || '<p class="mu">Aún no tienes notificaciones.</p>'));
 }
 const hn = n => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9_]/g, "");
 const fmt = t => esc(t).replace(/@([\p{L}\p{N}_]+)/gu, (m, h) => `<a style="color:var(--pr);cursor:pointer" onclick="irHandle('${hn(h)}')">@${h}</a>`);
@@ -1770,13 +1771,13 @@ async function retos(tab){
   if (tab === "t" || tab === "s") { RT.f = tab; tab = "r"; }
   RT.tab = tab || RT.tab || "m";
   mostrar('<h3>🏆 Retos</h3><p class="mu"><span class="boya"></span>Cargando…</p>');
-  try { await misCaps(); if (RT.tab !== "m") await cargaP(); }
+  try { await misCaps(); if (RT.tab === "r") await cargaP(); }
   catch(e){ mostrar('<h3>🏆 Retos</h3><p>No se pudo cargar: ' + esc(e.message) + '</p>'); return; }
   const tb = (k, n) => `<button class="${RT.tab === k ? "on" : ""}" onclick="retos('${k}')">${n}</button>`;
-  const head = '<h3>🏆 Retos</h3><div class="seg" style="margin:8px 0 12px">' + tb("m", "Mis retos") + tb("l", "Liga") + tb("r", "Récords") + '</div>';
+  const head = '<h3>🏆 Retos</h3><div class="seg" style="margin:8px 0 12px">' + tb("m", "Mis retos") + tb("l", "Ligas") + tb("r", "Récords") + '</div>';
   const fil = '<div class="chips" style="margin:0 0 10px"><button class="' + (RT.f === "t" ? "on" : "") + '" onclick="RT.f=\'t\';retos(\'' + RT.tab + '\')">🌍 Todos</button><button class="' + (RT.f === "s" ? "on" : "") + '" onclick="RT.f=\'s\';retos(\'' + RT.tab + '\')">👥 Mis seguidos</button></div>';
   if (RT.tab === "m") mostrar(head + retosMios());
-  else if (RT.tab === "l") mostrar(head + fil + retosLiga());
+  else if (RT.tab === "l") { try { mostrar(head + await ligasHtml()); } catch(e){ mostrar(head + '<p class="mu">No se pudo cargar: ' + esc(e.message) + "</p>"); } }
   else mostrar(head + fil + retosRec());
 }
 function retosMios(){
@@ -1790,19 +1791,113 @@ function retosMios(){
   <div class="gt">Tus trofeos</div><div class="lst" style="padding:12px 14px"><div style="display:flex;justify-content:space-around;text-align:center"><div><b style="font-size:22px">${H.hechos}</b><div class="mu">retos hechos</div></div><div><b style="font-size:22px">${H.perf}</b><div class="mu">semanas perfectas</div></div><div><b style="font-size:22px">${R.best}</b><div class="mu">mejor racha</div></div></div><div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">${meses.join("")}</div></div>
   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" style="flex:1" onclick="cerrar();ir('nuevo')">📸 Subir captura</button><button class="btn s" style="flex:1" onclick="compartirReto()">${LIN("send", 18)} Compartir</button></div>`;
 }
-function retosLiga(){
-  const w = semDe(Date.now()), a = semIni(w), G = {};
-  RT.P.filter(p => p.uid && esCap(p) && !bloq.has(p.uid) && tms(p) >= a && (RT.f === "t" || misSig.has(p.uid) || p.uid === uid())).forEach(p => { (G[p.uid] = G[p.uid] || {id:p.uid, u:p.u, ps:[]}).ps.push(p); });
-  const L = Object.values(G).map(o => ({...o, ...evalSem(o.ps, w)})).sort((x, y) => y.pts - x.pts || y.sub.length - x.sub.length);
-  const med = ["🥇", "🥈", "🥉"], yo = L.findIndex(o => o.id === uid());
-  const fila = (o, i) => `<div class="row" style="${o.id === uid() ? "background:rgba(240,138,36,.10)" : ""}" onclick="cerrar();verPerfil('${esc(o.id)}')"><span style="width:30px;text-align:center;font-weight:600">${med[i] || (i + 1) + "º"}</span><div class="tx"><b>${esc(o.u || "Pescador")}</b>${o.id === uid() ? ' <span class="mu">(tú)</span>' : ""}<div class="mu" style="font-size:12px">${o.sub.length} captura${o.sub.length === 1 ? "" : "s"} · ${o.n}/4 retos</div></div><b style="color:var(--ac)">${o.pts} pts</b></div>`;
-  let h = `<p class="mu" style="font-size:13px;margin:0 2px 10px">Puntos de esta semana: capturas, especies nuevas, sueltas y retos completados. Se reinicia cada lunes · termina en ${finSem()}.</p>`;
-  if (yo < 0) h += '<div class="card pad" style="margin:0 0 10px">Aún no tienes puntos esta semana. <b>Publica una captura y entras en la liga.</b></div>';
-  else if (yo > 0) h += `<div class="card pad" style="margin:0 0 10px">Vas <b>${yo + 1}º</b> con ${L[yo].pts} pts. Te faltan <b>${L[yo - 1].pts - L[yo].pts + 1} pts</b> para pasar a ${esc(L[yo - 1].u || "el siguiente")}.</div>`;
-  else h += '<div class="card pad" style="margin:0 0 10px">🥇 <b>¡Vas primero!</b> Defiende tu puesto hasta el domingo.</div>';
-  h += L.length ? '<div class="lst">' + L.slice(0, 10).map(fila).join("") + (yo >= 10 ? '<div class="mu" style="text-align:center;padding:4px">· · ·</div>' + fila(L[yo], yo) : "") + "</div>" : '<p class="mu">Aún nadie ha publicado esta semana. ¡Sé el primero! 🎣</p>';
-  return h + '<p class="mu" style="font-size:12px;margin-top:10px">Puntos: 10 por captura · +5 si la sueltas · +3 con peso y medida · +15 por especie distinta · +20/40/60/50 por reto completado.</p>';
+// ===== Ligas: pública (te apuntas cada mes) y privadas (con amigos que eliges)
+RT.lg = "p"; RT.per = "m"; RT.sel = {}; RT.add = "";
+const mesIni = k => new Date(Math.floor(k / 12), k % 12, 1).getTime();
+function ptsPer(ps, per){
+  const now = Date.now();
+  if (per === "s") { const e = evalSem(ps, semDe(now)); return {sub:e.sub, n:e.n, pts:e.pts}; }
+  const k = mesKey(now), a = mesIni(k), b = mesIni(k + 1), sub = ps.filter(p => { const t = tms(p); return t >= a && t < b; });
+  let pts = 0, n = 0; [...new Set(sub.map(p => semDe(tms(p))))].forEach(x => { const e = evalSem(sub, x); pts += e.pts; n += e.n; });
+  return {sub, n, pts};
 }
+function ligaRank(G){ return G.map(o => ({id:o.id, u:o.u, ...ptsPer(o.ps, RT.per)})).sort((x, y) => y.pts - x.pts || y.sub.length - x.sub.length); }
+function ligaFilas(L, todos){
+  const med = ["🥇", "🥈", "🥉"], yo = L.findIndex(o => o.id === uid());
+  const fila = (o, i) => `<div class="row" style="${o.id === uid() ? "background:rgba(240,138,36,.10)" : ""}" onclick="cerrar();verPerfil('${esc(o.id)}')"><span style="width:30px;text-align:center;font-weight:600">${med[i] || (i + 1) + "º"}</span><div class="tx"><b>${esc(o.u || "Pescador")}</b>${o.id === uid() ? ' <span class="mu">(tú)</span>' : ""}<div class="mu" style="font-size:12px">${o.sub.length} captura${o.sub.length === 1 ? "" : "s"} · ${o.n} reto${o.n === 1 ? "" : "s"}</div></div><b style="color:var(--ac)">${o.pts} pts</b></div>`;
+  const V = todos ? L : L.filter(o => o.pts > 0);
+  let h = "";
+  if (yo >= 0 && L[yo].pts > 0) { const k = V.findIndex(o => o.id === uid()); if (k === 0) h += '<div class="card pad" style="margin:0 0 10px">🥇 <b>¡Vas primero!</b> Defiende tu puesto.</div>'; else h += `<div class="card pad" style="margin:0 0 10px">Vas <b>${k + 1}º</b> con ${L[yo].pts} pts. Te faltan <b>${V[k - 1].pts - L[yo].pts + 1} pts</b> para pasar a ${esc(V[k - 1].u || "el siguiente")}.</div>`; }
+  else if (yo >= 0) h += '<div class="card pad" style="margin:0 0 10px">Aún no tienes puntos. <b>Publica una captura y entras en la clasificación.</b></div>';
+  return h + (V.length ? '<div class="lst">' + V.slice(0, 10).map(fila).join("") + (yo >= 0 && V.findIndex(o => o.id === uid()) >= 10 ? '<div class="mu" style="text-align:center;padding:4px">· · ·</div>' + fila(L[yo], V.findIndex(o => o.id === uid())) : "") + "</div>" : '<p class="mu">Aún nadie tiene puntos. ¡Sé el primero! 🎣</p>');
+}
+const ligaPer = () => `<div class="chips" style="margin:2px 0 10px"><button class="${RT.per === "m" ? "on" : ""}" onclick="RT.per='m';retos('l')">Este mes</button><button class="${RT.per === "s" ? "on" : ""}" onclick="RT.per='s';retos('l')">Esta semana</button></div>`;
+const LGPTS = '<p class="mu" style="font-size:12px;margin-top:10px">Puntos: 10 por captura · +5 si la sueltas · +3 con peso y medida · +15 por especie distinta · puntos extra por cada reto semanal completado. Solo cuentan capturas publicadas en el inicio.</p>';
+async function ligasHtml(){
+  const sg = k => `<button class="${(k === "p" ? RT.lg === "p" : RT.lg !== "p") ? "on" : ""}" onclick="RT.lg='${k}';retos('l')">${k === "p" ? "🌍 Pública" : "👥 Mis ligas"}</button>`;
+  const top = '<div class="seg" style="margin:0 0 12px">' + sg("p") + sg("m") + "</div>";
+  if (RT.lg === "p") return top + await ligaPubHtml();
+  if (RT.lg === "n") return top + ligaForm();
+  if (RT.lg === "d") return top + await ligaDetHtml();
+  return top + await ligaMiasHtml();
+}
+async function ligaPubHtml(){
+  const now = Date.now(), k = mesKey(now), mes = MESES[k % 12], a = Math.min(mesIni(k), semIni(semDe(now))), ins = {};
+  (await db.collection("ligaPub").where("k", "==", k).limit(500).get()).docs.forEach(d => { ins[d.data().uid] = d.data().u; });
+  const yoIn = !!ins[uid()], G = {};
+  Object.keys(ins).forEach(id => { G[id] = {id, u:ins[id], ps:[]}; });
+  if (Object.keys(ins).length) (await db.collection("posts").where("c", ">=", firebase.firestore.Timestamp.fromMillis(a)).orderBy("c", "desc").limit(500).get()).docs.map(d => ({id:d.id, ...d.data()})).filter(p => p.uid && G[p.uid] && esCap(p) && !bloq.has(p.uid)).forEach(p => G[p.uid].ps.push(p));
+  const L = ligaRank(Object.values(G).filter(o => !bloq.has(o.id)));
+  const cab = yoIn ? `<div class="card pad" style="margin:0 0 10px;display:flex;align-items:center;gap:10px"><span style="color:var(--pr)">${LIN("check", 20)}</span><div style="flex:1"><b>Estás apuntado a la liga de ${mes}</b><div class="mu" style="font-size:12px">${Object.keys(ins).length} participante${Object.keys(ins).length === 1 ? "" : "s"}</div></div><button class="btn s" style="padding:7px 12px;font-size:13px" onclick="ligaSalirPub()">Salir</button></div>`
+    : `<div class="card pad" style="margin:0 0 10px"><b>Liga pública de ${mes}</b><p class="mu" style="margin:4px 0 10px;font-size:13.5px">Es opcional: solo aparecen en la clasificación quienes se apuntan. Se renueva cada mes y puedes salir cuando quieras. Tu nombre y tus puntos serán visibles para todos los participantes.</p><button class="btn" style="width:100%" onclick="ligaUnirsePub()">Apuntarme a la liga de ${mes}</button></div>`;
+  return cab + ligaPer() + ligaFilas(L, false) + LGPTS;
+}
+async function ligaUnirsePub(){
+  const k = mesKey(Date.now()); try { await db.collection("ligaPub").doc(k + "_" + uid()).set({k, uid:uid(), u:miNombre(), c:firebase.firestore.FieldValue.serverTimestamp()}); } catch(e){ alert("No se pudo apuntar: " + e.message); return; }
+  toast("¡Apuntado a la liga de " + MESES[k % 12] + "!"); retos("l");
+}
+async function ligaSalirPub(){
+  if (!confirm("¿Salir de la liga pública de este mes?")) return;
+  try { await db.collection("ligaPub").doc(mesKey(Date.now()) + "_" + uid()).delete(); } catch(e){ alert("Error: " + e.message); return; } retos("l");
+}
+async function ligaMiasHtml(){
+  const [a, b] = await Promise.all([db.collection("ligas").where("m", "array-contains", uid()).get(), db.collection("ligas").where("inv", "array-contains", uid()).get()]);
+  const mias = a.docs.map(d => ({id:d.id, ...d.data()})), inv = b.docs.map(d => ({id:d.id, ...d.data()}));
+  let h = '<button class="btn" style="width:100%;margin-bottom:12px" onclick="RT.lg=\'n\';RT.add=\'\';RT.sel={};retos(\'l\')">＋ Crear una liga con mis amigos</button>';
+  if (inv.length) h += '<div class="gt">Invitaciones</div>' + inv.map(l => `<div class="card pad" style="margin:0 0 8px"><b>${esc(l.n)}</b><div class="mu" style="font-size:13px">${esc(l.ou || "Alguien")} te invita · ${l.m.length} participante${l.m.length === 1 ? "" : "s"}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="flex:1;padding:8px" onclick="ligaResp('${esc(l.id)}',true)">Unirme</button><button class="btn s" style="flex:1;padding:8px" onclick="ligaResp('${esc(l.id)}',false)">Rechazar</button></div></div>`).join("");
+  h += '<div class="gt">Mis ligas</div>' + (mias.length ? '<div class="lst">' + mias.map(l => `<div class="row" onclick="RT.lg='d';RT.lid='${esc(l.id)}';retos('l')"><span class="ic">${LIN("users", 19)}</span><div class="tx"><b>${esc(l.n)}</b><div class="mu" style="font-size:12px">${l.m.length} participante${l.m.length === 1 ? "" : "s"}${l.o === uid() ? " · la creaste tú" : ""}</div></div><span class="ch">${LIN("chev", 18)}</span></div>`).join("") + "</div>" : '<p class="mu">Todavía no estás en ninguna liga privada. Crea una, elige a quién invitar y competid entre vosotros.</p>');
+  return h;
+}
+async function ligaResp(id, ok){
+  const F = firebase.firestore.FieldValue; try { await db.collection("ligas").doc(id).update(ok ? {m:F.arrayUnion(uid()), inv:F.arrayRemove(uid())} : {inv:F.arrayRemove(uid())}); } catch(e){ alert("Error: " + e.message); return; }
+  if (ok) { RT.lg = "d"; RT.lid = id; } retos("l");
+}
+async function ligaDetHtml(){
+  const d = await db.collection("ligas").doc(RT.lid).get();
+  if (!d.exists || !(d.data().m || []).includes(uid())) { RT.lg = "m"; return await ligaMiasHtml(); }
+  const lg = {id:d.id, ...d.data()}, now = Date.now(), a = Math.min(mesIni(mesKey(now)), semIni(semDe(now))), names = {};
+  (await Promise.all(lg.m.map(id => db.collection("users").doc(id).get()))).forEach(u => { names[u.id] = u.exists ? u.data().n : "Pescador"; });
+  const G = await Promise.all(lg.m.map(async id => ({id, u:names[id], ps:(await db.collection("posts").where("uid", "==", id).limit(150).get()).docs.map(x => ({id:x.id, ...x.data()})).filter(esCap)})));
+  const L = ligaRank(G), dueno = lg.o === uid();
+  return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><button class="btn s" style="padding:6px 12px;font-size:13px" onclick="RT.lg='m';retos('l')">‹ Mis ligas</button></div><h3 style="margin:0">${esc(lg.n)}</h3><p class="mu" style="margin:2px 0 10px;font-size:13px">Liga privada · ${lg.m.length} participante${lg.m.length === 1 ? "" : "s"}${(lg.inv || []).length ? " · " + lg.inv.length + " invitación" + (lg.inv.length === 1 ? "" : "es") + " pendiente" + (lg.inv.length === 1 ? "" : "s") : ""}</p>` + ligaPer() + ligaFilas(L, true) + LGPTS +
+    `<div style="display:flex;gap:8px;margin-top:14px">${dueno ? `<button class="btn s" style="flex:1" onclick="RT.lg='n';RT.add='${esc(lg.id)}';RT.sel={};retos('l')">＋ Invitar a más gente</button><button class="btn s" style="flex:1;color:#ff8a7a" onclick="ligaBorrar('${esc(lg.id)}')">Eliminar liga</button>` : `<button class="btn s" style="flex:1;color:#ff8a7a" onclick="ligaSalir('${esc(lg.id)}')">Salir de la liga</button>`}</div>`;
+}
+async function ligaSalir(id){ if (!confirm("¿Salir de esta liga?")) return; try { await db.collection("ligas").doc(id).update({m:firebase.firestore.FieldValue.arrayRemove(uid())}); } catch(e){ alert("Error: " + e.message); return; } RT.lg = "m"; retos("l"); }
+async function ligaBorrar(id){ if (!confirm("¿Eliminar esta liga para todos los participantes?")) return; try { await db.collection("ligas").doc(id).delete(); } catch(e){ alert("Error: " + e.message); return; } RT.lg = "m"; retos("l"); }
+function ligaForm(){
+  setTimeout(() => { ligaSelPinta(); ligaAmigos().then(L => { const E = $("lgam"); if (!E) return; E.innerHTML = L.length ? L.map(u => `<button class="pk" onclick="ligaSel('${esc(u.id)}','${esc(u.n).replace(/'/g, "")}')">+ ${esc(u.n)}</button>`).join("") : '<span class="mu" style="font-size:13px">Aún no sigues a nadie. Usa el buscador de arriba.</span>'; }).catch(() => {}); }, 30);
+  return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><button class="btn s" style="padding:6px 12px;font-size:13px" onclick="RT.lg='m';retos('l')">‹ Atrás</button></div><h3 style="margin:0 0 8px">${RT.add ? "Invitar a más gente" : "Crear liga privada"}</h3>` +
+    (RT.add ? "" : '<input id="lgn" maxlength="30" placeholder="Nombre de la liga (ej. Los de la roca)">') +
+    '<div class="gt">Invitados</div><div id="lgsel"></div><input id="lgq" placeholder="🔍 Busca a cualquier pescador por su nombre" oninput="ligaBus()" autocomplete="off"><div id="lgres"></div><div class="gt">Gente cercana</div><div id="lgam" class="chips" style="margin:0"><span class="mu">Cargando…</span></div>' +
+    `<button class="btn" style="width:100%;margin-top:16px" onclick="${RT.add ? "ligaInvitar()" : "ligaCrear()"}">${RT.add ? "Enviar invitaciones" : "Crear liga y enviar invitaciones"}</button><p class="mu" style="font-size:12px;margin-top:8px">Hasta 12 participantes. Quien invites recibirá un aviso y podrá aceptar o rechazar.</p>`;
+}
+async function ligaAmigos(){
+  if (RT.am) return RT.am; const R = db.collection("users").doc(uid()), ids = new Set();
+  for (const c of ["following", "followers"]) (await R.collection(c).limit(30).get()).docs.forEach(d => ids.add(d.id));
+  const us = await Promise.all([...ids].slice(0, 40).map(id => db.collection("users").doc(id).get()));
+  RT.am = us.filter(u => u.exists && !bloq.has(u.id) && u.id !== uid()).map(u => ({id:u.id, n:u.data().n || "Pescador"})); return RT.am;
+}
+function ligaSel(id, n){ if (Object.keys(RT.sel).length >= 11) { toast("Máximo 12 participantes"); return; } RT.sel[id] = n; ligaSelPinta(); }
+function ligaQuita(id){ delete RT.sel[id]; ligaSelPinta(); }
+function ligaSelPinta(){ const E = $("lgsel"); if (!E) return; const k = Object.keys(RT.sel); E.innerHTML = k.length ? '<div class="chips" style="margin:0 0 8px">' + k.map(id => `<button class="on" onclick="ligaQuita('${esc(id)}')">${esc(RT.sel[id])} ✕</button>`).join("") + "</div>" : '<p class="mu" style="font-size:13px;margin:0 0 8px">Aún no has elegido a nadie.</p>'; }
+async function ligaBus(){
+  const q = $("lgq").value.trim().toLowerCase(), E = $("lgres"); if (!q) { E.innerHTML = ""; return; }
+  const s = await db.collection("users").where("nl", ">=", q).where("nl", "<=", q + "").limit(8).get();
+  E.innerHTML = s.docs.filter(d => d.id !== uid() && !bloq.has(d.id) && !RT.sel[d.id]).map(d => `<div class="card pad" style="margin:4px 0;cursor:pointer;display:flex;justify-content:space-between" onclick="ligaSel('${esc(d.id)}','${esc(d.data().n || "Pescador").replace(/'/g, "")}');$('lgq').value='';$('lgres').innerHTML=''"><b>${esc(d.data().n || "Pescador")}</b><span class="mu">${d.data().z ? "📍 " + esc(d.data().z) : "+ Invitar"}</span></div>`).join("") || '<p class="mu" style="font-size:13px">No encontré a nadie con ese nombre.</p>';
+}
+async function ligaAvisar(ids, lid){ const c = firebase.firestore.FieldValue.serverTimestamp(); for (const x of ids) { try { await db.collection("users").doc(x).collection("notifs").add({t:"linv", from:uid(), fn:miNombre(), pid:lid, c}); } catch(e){} } }
+async function ligaCrear(){
+  const n = ($("lgn").value || "").trim(); if (n.length < 3) { alert("Ponle un nombre a la liga (mínimo 3 letras)."); return; }
+  const inv = Object.keys(RT.sel); let ref;
+  try { ref = await db.collection("ligas").add({n, o:uid(), ou:miNombre(), m:[uid()], inv, c:firebase.firestore.FieldValue.serverTimestamp()}); } catch(e){ alert("No se pudo crear: " + e.message); return; }
+  await ligaAvisar(inv, ref.id); RT.sel = {}; RT.lg = "d"; RT.lid = ref.id; toast("Liga creada · invitaciones enviadas"); retos("l");
+}
+async function ligaInvitar(){
+  const inv = Object.keys(RT.sel); if (!inv.length) { alert("Elige a alguien primero."); return; }
+  try { await db.collection("ligas").doc(RT.add).update({inv:firebase.firestore.FieldValue.arrayUnion(...inv)}); } catch(e){ alert("No se pudo invitar: " + e.message); return; }
+  await ligaAvisar(inv, RT.add); RT.sel = {}; RT.lg = "d"; RT.lid = RT.add; RT.add = ""; toast("Invitaciones enviadas"); retos("l");
+}
+
 function retosRec(){
   const P = RT.P.filter(p => p.uid && esCap(p) && !bloq.has(p.uid) && (RT.f === "t" || misSig.has(p.uid) || p.uid === uid())), U = {};
   P.forEach(p => { const o = U[p.uid] = U[p.uid] || {id:p.uid, u:p.u, n:0, esp:new Set(), sue:0, kg:0, cm:0, e:"", pid:""}; o.n++; if (p.e) o.esp.add(p.e.trim().toLowerCase()); if (p.rl) o.sue++; if ((p.kg || 0) > o.kg || ((p.kg || 0) === o.kg && (p.cm || 0) > o.cm)) { o.kg = p.kg || 0; o.cm = p.cm || 0; o.e = p.e; o.pid = p.id; } });
