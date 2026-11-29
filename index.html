@@ -25,6 +25,17 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 select:focus{outline:none;border-color:var(--pr)}select option{background:#0f3547;color:#eaf6fa}
 #ov.hoja:not(.hidden){display:flex;flex-direction:column;justify-content:flex-end;background:rgba(3,15,20,.72);overflow:hidden;backdrop-filter:blur(3px)}
 .solo-c.hidden,.solo-f.hidden{display:none!important}
+.rhe{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#0f3547,#14465d);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+.rhe .fl,.rbn .fl{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(240,138,36,.16);color:var(--ac);flex:none}
+.rhe b.n{font-family:'Fredoka',sans-serif;font-size:28px;color:var(--ac)}
+.mis{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:8px}
+.mis.ok{border-color:rgba(43,192,208,.55);background:linear-gradient(90deg,rgba(43,192,208,.12),var(--card))}
+.mis .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(43,192,208,.12);color:var(--pr);flex:none}
+.mis .tx{flex:1;min-width:0}.mis .bar,.rbn .bar{height:6px;background:var(--bd);border-radius:6px;margin-top:7px;overflow:hidden}
+.mis .bar i,.rbn .bar i{display:block;height:100%;background:linear-gradient(90deg,#2bc0d0,#f08a24);transition:width .4s}
+.mis .rt{text-align:right;font-weight:600;min-width:46px}.mis .rt small{display:block;color:var(--ac);font-weight:600;font-size:11px}
+.rbn{display:flex;align-items:center;gap:12px;margin:8px 12px 2px;padding:11px 12px;background:linear-gradient(135deg,#0f3547,#14465d);border:1px solid var(--bd);border-radius:14px;cursor:pointer}
+.rbn .tx{flex:1;min-width:0}.rbn .tx b{font-size:15px}.rbn .tx .mu{font-size:12.5px}.rbn .ch{color:var(--mu)}
 .chips{display:flex;gap:6px;margin:10px 0 2px;flex-wrap:wrap}.chips button{background:var(--card);border:1px solid var(--bd);color:var(--mu);border-radius:20px;padding:6px 12px;font-size:13px;cursor:pointer}.chips button.on{border-color:var(--pr);color:var(--pr)}
 .seg button small{opacity:.8;font-weight:500;font-size:12px}
 .fte{display:block;margin-top:6px;font-size:11px;color:#7a5a30;opacity:.85;text-decoration:underline}
@@ -257,7 +268,7 @@ body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:
   <div id="ftop"><span class="lf" onclick="ir('premium')" aria-label="Pesca Pro"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Pro</span><span id="t-amigos" onclick="modo('amigos')">Amigos</span><span id="t-sig" onclick="modo('sig')">Siguiendo<i class="dot hidden" id="dot-sig"></i></span><span id="t-todas" class="on" onclick="modo('todas')">Para ti</span><span class="lp" onclick="lupa()" id="hb3"></span></div>
   <div id="bbox" class="hidden pad"><input id="bq" placeholder="Buscar pescadores por nombre" oninput="buscar()"><div id="busq"></div></div>
 
-  <section id="v-feed"><div id="hbar"></div><input type="file" id="hf" accept="image/*" class="hidden" onchange="subirHist(this)"><div id="feed"></div></section>
+  <section id="v-feed"><div id="hbar"></div><div id="rbn"></div><input type="file" id="hf" accept="image/*" class="hidden" onchange="subirHist(this)"><div id="feed"></div></section>
 
   <section id="v-nuevo" class="box hidden">
     <h2 style="font-size:30px" id="nh2">Nueva captura</h2>
@@ -669,7 +680,7 @@ async function publicar0(){
     } else if (pb) { p.m = 0; const a = ls.get("if_posts", []); a.unshift(p); ls.set("if_posts", a.slice(0, 15)); }
   } catch(e){ alert("No se pudo guardar: " + e.message); return; }
   ["foto","esp","kg","cm","lug","txt","fec","hor","egi","lp","npv"].forEach(i => $(i).value = ""); $("rl").checked = false; $("tallaw").innerHTML = ""; edReset(); $("fprev").classList.add("hidden"); $("fph").classList.remove("hidden"); $("fph").innerHTML = '<div style="font-size:44px">📷</div><b>Añade tu foto o vídeo</b><span class="mu">Toca aquí · máx. 60 MB</span>'; $("sci").innerHTML = "";
-  if (!pb) alert("Captura guardada en tu calendario privado."); tipoPub("c"); setAg("m");
+  if (!pb) alert("Captura guardada en tu calendario privado."); tipoPub("c"); setAg("m"); RT.mine = null; ls.set("if_rb", {...ls.get("if_rb", {}), t:0});
   ir("feed");
 }
 async function borrarPost(id){
@@ -717,7 +728,7 @@ function rangoDe(ps){
   const n = ps.length, r = n >= 40 ? ["🐺","Lobo de mar"] : n >= 15 ? ["⚓","Patrón"] : n >= 5 ? ["🎣","Pescador"] : ["🪢","Grumete"];
   const esp = new Set(ps.map(p => (p.e || "").trim().toLowerCase()).filter(Boolean)), zon = new Set(ps.map(p => (p.l || "").trim().toLowerCase()).filter(Boolean));
   const cal = ps.filter(p => /calamar|sepia|choco|pulpo/i.test(p.e || "")).length;
-  const B = [[n >= 1,"🥇 Primera captura"],[n >= 10,"🔟 10 capturas"],[esp.size >= 5,"🐠 5 especies"],[esp.size >= 10,"🐡 10 especies"],[ps.some(p => p.kg >= 5),"🏆 Pieza grande (+5 kg)"],[ps.filter(p => p.rl).length >= 3,"💙 Pescador responsable"],[cal >= 3,"🦑 Calamarero"],[new Set(ps.filter(p => agDe(p) === "r").map(p => (p.e || "").trim().toLowerCase())).size >= 3,"🏞️ Pescador de río"],[ps.some(p => agDe(p) === "r") && ps.some(p => agDe(p) === "m"),"🌊 Mar y río"],[zon.size >= 3,"🧭 Explorador"]].filter(b => b[0]).map(b => b[1]);
+  const B = [[n >= 1,"🥇 Primera captura"],[n >= 10,"🔟 10 capturas"],[esp.size >= 5,"🐠 5 especies"],[esp.size >= 10,"🐡 10 especies"],[ps.some(p => p.kg >= 5),"🏆 Pieza grande (+5 kg)"],[ps.filter(p => p.rl).length >= 3,"💙 Pescador responsable"],[cal >= 3,"🦑 Calamarero"],[new Set(ps.filter(p => agDe(p) === "r").map(p => (p.e || "").trim().toLowerCase())).size >= 3,"🏞️ Pescador de río"],[ps.some(p => agDe(p) === "r") && ps.some(p => agDe(p) === "m"),"🌊 Mar y río"],[zon.size >= 3,"🧭 Explorador"],[rachaDe(ps).best >= 3,"🔥 Racha de " + rachaDe(ps).best + " semanas"],[histRetos(ps).hechos >= 5,"🎯 Retador"]].filter(b => b[0]).map(b => b[1]);
   return {r, B};
 }
 const WK = ls.get("if_wk2", {});
@@ -899,6 +910,7 @@ async function postsDe(ids){
   return (await Promise.all(tr)).flatMap(s => s.docs.map(d => ({id: d.id, ...d.data()}))).sort(porFecha).slice(0, 40);
 }
 async function pintarFeed(){
+  pintaBanner();
   if (!usaFB) { dibujar([...ls.get("if_posts", []), ...demoPosts]); return; }
   if (unsub) { unsub(); unsub = null; }
   const me = db.collection("users").doc(uid()), fallo = e => { $("feed").innerHTML = '<p class="box mu">No se pudo cargar: ' + esc(e.message) + '</p>'; };
@@ -1188,7 +1200,7 @@ function miId(){ mostrar('<h3>🆔 Mi identificador</h3><p class="mu">Cópialo y
 function menu(){
   const F = FILA, rojo = !!ls.get("if_rojo", 0), snd = ls.get("if_snd", 1) !== 0, G = (t, x) => x ? `<div class="gt">${t}</div><div class="lst">${x}</div>` : "";
   hoja('<div class="hj-t">Menú</div>' +
-    G("Pesca", F("moon", "Pesca Pro", "cerrar();ir('premium')") + (usaFB ? F("anchor", "¿Hoy pica?", "hoyPica()") + F("award", "Retos de la semana", "retos('t')") : "")) +
+    G("Pesca", F("moon", "Pesca Pro", "cerrar();ir('premium')") + (usaFB ? F("anchor", "¿Hoy pica?", "hoyPica()") + F("award", "Retos de la semana", "retos('m')") : "")) +
     G("Comunidad", (usaFB ? F("users", "Invitar a un amigo", "invitar()") + F("mail", "Contacto y sugerencias", "contacto()") : "") + F("doc", "Normas de la comunidad", "normas()")) +
     G("Ajustes", (usaFB ? F("bell", "Avisos en el móvil", "ajustesNotif()") + F("ban", "Usuarios bloqueados", "listaBloq()") : "") + F("eye", "Modo noche (luz roja)", "alternaRojo()", {sw: rojo}) + F("vol", "Sonido de carrete", "alternaSnd()", {sw: snd}) + (usaFB ? F("tool", "Probar avisos", "diagPush()") : "")) +
     (esAdmin() ? G("Administración", F("shield", 'Panel de moderación <b id="mcnt"></b>', "modPanel('p')")) : "") +
@@ -1591,7 +1603,11 @@ const LP = {
   user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
   flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
   check:'<polyline points="20 6 9 17 4 12"/>',
-  chev:'<polyline points="9 18 15 12 9 6"/>'
+  chev:'<polyline points="9 18 15 12 9 6"/>',
+  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'
 };
 const LIN = (n, z) => `<svg viewBox="0 0 24 24" width="${z || 22}" height="${z || 22}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;flex:none">${LP[n]}</svg>`;
 const EMO2LIN = {"🌙":"moon","🔔":"bell","🚫":"ban","🔧":"tool","🔴":"eye","🔊":"vol","📜":"doc","🎣":"anchor","🏆":"award","👥":"users","✉️":"mail","🛡️":"shield","🆔":"user","🔒":"lock","🗑":"trash"};
@@ -1668,20 +1684,134 @@ function tallaChk(){
   W.innerHTML = bajo.length ? `<div class="tw">⚠️ <b>Por debajo de la talla mínima</b>: ${bajo.map(t => t[0] + " cm (" + t[1] + ")").join(" · ")}. Si es la talla de tu zona, devuélvelo al agua 💙<br><span class="mu">Orientativo. Consulta la normativa de tu comunidad autónoma o de la <a href="https://www.mapa.gob.es/es/pesca/temas/pesca-recreativa/" target="_blank" rel="noopener" style="color:var(--pr)">pesca recreativa del Ministerio</a>.</span></div>` : "";
 }
 
-// ===== Retos de la semana
-let RT = {f:"t", P:[]};
-async function retos(f){
-  RT.f = f || RT.f; mostrar('<h3>🏆 Retos de la semana</h3><p class="mu"><span class="boya"></span>Contando capturas…</p>');
-  if (!RT.P.length || !f) { try { RT.P = (await db.collection("posts").where("c", ">=", firebase.firestore.Timestamp.fromMillis(Date.now() - 7 * 864e5)).orderBy("c", "desc").limit(400).get()).docs.map(d => ({id:d.id, ...d.data()})); }
-    catch(e){ mostrar('<h3>🏆 Retos</h3><p>No se pudo cargar: ' + esc(e.message) + '</p>'); return; } }
+// ===== Retos v2: misiones semanales, racha, liga y reto del mes
+const semDe = ms => { const d = new Date(ms); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 3) / 7); };
+const semIni = w => { const d = new Date((w * 7 - 3) * 864e5); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()).getTime(); };
+const tms = p => p.c && p.c.seconds ? p.c.seconds * 1000 : Date.now();
+const PRED = new Set(["lubina","black bass","lucio","lucioperca","perca","serviola","pez limon","medregal","denton","mero","corvina","anjova","lecha","barracuda","espeton","pez espada","marlin azul","pez vela","rabil","atun rojo","marrajo","tintorera","siluro","trucha comun","cherna","bicuda","robalo","bonito","palometa"]);
+const esPred = p => PRED.has(sinAc((p.e || "").trim()));
+const esCef = p => /calamar|sepia|choco|pulpo/i.test(p.e || "");
+const nEsp = ps => new Set(ps.map(p => sinAc((p.e || "").trim())).filter(Boolean)).size;
+const nZon = ps => new Set(ps.map(p => sinAc((p.l || "").trim())).filter(Boolean)).size;
+const nRl = ps => ps.filter(p => p.rl).length;
+const RE = [
+  {t:"Calentando motores", d:"Publica 1 captura", ic:"anchor", g:1, pt:20, f:ps => ps.length},
+  {t:"Doblete", d:"Publica 2 capturas", ic:"anchor", g:2, pt:20, f:ps => ps.length},
+  {t:"A casa, campeón", d:"Suelta 1 pieza al agua", ic:"award", g:1, pt:20, f:nRl},
+  {t:"Ficha completa", d:"Publica 1 captura con peso y medida", ic:"doc", g:1, pt:20, f:ps => ps.filter(p => p.kg && p.cm).length}];
+const RM = [
+  {t:"Tres especies", d:"Captura 3 especies distintas", ic:"book", g:3, pt:40, f:nEsp},
+  {t:"Depredador", d:"Captura 1 depredador (lubina, lucio, black bass…)", ic:"target", g:1, pt:40, f:ps => ps.filter(esPred).length},
+  {t:"Mar y río", d:"Una captura de mar y otra de río", ic:"grid", g:2, pt:40, f:ps => (ps.some(p => agDe(p) === "m") ? 1 : 0) + (ps.some(p => agDe(p) === "r") ? 1 : 0)},
+  {t:"Explorador", d:"Pesca en 2 zonas distintas", ic:"search", g:2, pt:40, f:nZon},
+  {t:"Tres capturas", d:"Publica 3 capturas", ic:"anchor", g:3, pt:40, f:ps => ps.length},
+  {t:"Cefalópodos", d:"Captura un calamar, sepia o pulpo", ic:"eye", g:1, pt:40, f:ps => ps.filter(esCef).length}];
+const RH = [
+  {t:"Semana de campeón", d:"Publica 5 capturas", ic:"trophy", g:5, pt:60, f:ps => ps.length},
+  {t:"Pieza de peso", d:"Una captura de 3 kg o más", ic:"trophy", g:1, pt:60, f:ps => ps.filter(p => p.kg >= 3).length},
+  {t:"Pescador responsable", d:"Suelta 3 piezas", ic:"award", g:3, pt:60, f:nRl},
+  {t:"Coleccionista", d:"Captura 4 especies distintas", ic:"book", g:4, pt:60, f:nEsp},
+  {t:"Doble depredador", d:"Captura 2 depredadores", ic:"target", g:2, pt:60, f:ps => ps.filter(esPred).length}];
+const RSP = ["Lubina","Dorada","Sargo","Calamar","Caballa","Pulpo","Trucha común","Black bass","Lucio","Carpa","Jurel","Sepia","Besugo","Palometa","Perca","Barbo común","Mújol","Bonito","Pagel","Anguila"];
+const espDe = (p, x) => { const c = sciDe(x); return (c && (p.ci || sciDe(p.e)) === c) || sinAc((p.e || "").trim()) === sinAc(x); };
+function semMis(w){ const x = RSP[w % RSP.length];
+  return [RE[w % RE.length], RM[(w * 5 + 1) % RM.length], RH[(w * 3 + 2) % RH.length], {t:"Especie de la semana", d:"Captura una " + x + " 🎯 bonus", ic:"award", g:1, pt:50, f:ps => ps.filter(p => espDe(p, x)).length}]; }
+function evalSem(ps, w){
+  const a = semIni(w), b = semIni(w + 1), sub = ps.filter(p => { const t = tms(p); return t >= a && t < b; });
+  const M = semMis(w).map(m => { const v = m.f(sub); return {...m, v:Math.min(v, m.g), ok:v >= m.g}; });
+  const pts = sub.reduce((s, p) => s + 10 + (p.rl ? 5 : 0) + (p.kg && p.cm ? 3 : 0), 0) + 15 * nEsp(sub) + M.filter(m => m.ok).reduce((s, m) => s + m.pt, 0);
+  return {sub, M, n:M.filter(m => m.ok).length, pts};
+}
+function rachaDe(ps){
+  const S = new Set(ps.map(p => semDe(tms(p)))), now = semDe(Date.now()); let n = 0, w = S.has(now) ? now : now - 1;
+  while (S.has(w)) { n++; w--; }
+  let best = 0, run = 0, prev = null; [...S].sort((a, b) => a - b).forEach(x => { run = prev !== null && x === prev + 1 ? run + 1 : 1; best = Math.max(best, run); prev = x; });
+  return {n, viva:S.has(now), best};
+}
+function histRetos(ps){ const S = [...new Set(ps.map(p => semDe(tms(p))))]; let hechos = 0, perf = 0; S.forEach(w => { const e = evalSem(ps, w); hechos += e.n; if (e.n === 4) perf++; }); return {hechos, perf}; }
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const RMES = [
+  {t:"Maratón", d:"Publica 12 capturas este mes", ic:"trophy", g:12, f:ps => ps.length},
+  {t:"Coleccionista", d:"Captura 8 especies distintas este mes", ic:"book", g:8, f:nEsp},
+  {t:"Mar limpio", d:"Suelta 6 piezas este mes", ic:"award", g:6, f:nRl}];
+function evalMes(ps, key){
+  const y = Math.floor(key / 12), m = key % 12, a = new Date(y, m, 1).getTime(), b = new Date(y, m + 1, 1).getTime(), R = RMES[key % RMES.length], sub = ps.filter(p => { const t = tms(p); return t >= a && t < b; }), v = R.f(sub);
+  return {...R, v:Math.min(v, R.g), ok:v >= R.g, mes:MESES[m], y, key};
+}
+const mesKey = ms => { const d = new Date(ms); return d.getFullYear() * 12 + d.getMonth(); };
+function finSem(){ const ms = semIni(semDe(Date.now()) + 1) - Date.now(), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5); return d >= 1 ? d + " d " + h + " h" : h + " h"; }
+let RT = {f:"t", P:[], pt:0, mine:null, tab:"m"};
+async function misCaps(force){
+  if (!force && RT.mine && Date.now() - RT.mine.t < 60000) return RT.mine.L;
+  const L = (await db.collection("posts").where("uid", "==", uid()).limit(400).get()).docs.map(d => ({id:d.id, ...d.data()})).filter(esCap);
+  RT.mine = {t:Date.now(), L}; const e = evalSem(L, semDe(Date.now())), r = rachaDe(L);
+  ls.set("if_rb", {t:Date.now(), w:semDe(Date.now()), n:e.n, c:e.sub.length, r:r.n, v:r.viva});
+  return L;
+}
+let rbBusy = false;
+function pintaBanner(){
+  const E = $("rbn"); if (!E || !usaFB) return;
+  let c = ls.get("if_rb", null);
+  if ((!c || Date.now() - c.t > 6 * 36e5) && !rbBusy) { rbBusy = true; misCaps(true).then(() => { rbBusy = false; pintaBanner(); }).catch(() => { rbBusy = false; }); }
+  if (!c) { E.innerHTML = ""; return; }
+  const nueva = c.w !== semDe(Date.now()), n = nueva ? 0 : c.n, viva = nueva ? false : c.v, riesgo = c.r >= 2 && !viva;
+  E.innerHTML = `<div class="rbn" onclick="retos('m')"><span class="fl">${LIN(riesgo ? "flame" : "target", 22)}</span><div class="tx"><b>${riesgo ? "¡No pierdas tu racha de " + c.r + " semanas!" : "Retos de la semana"}</b><div class="mu">${riesgo ? "Publica una captura antes del domingo" : n + " de 4 completados"} · termina en ${finSem()}</div><div class="bar"><i style="width:${n * 25}%"></i></div></div><span class="ch">${LIN("chev", 18)}</span></div>`;
+}
+async function cargaP(){
+  if (RT.P.length && Date.now() - RT.pt < 120000) return;
+  RT.P = (await db.collection("posts").where("c", ">=", firebase.firestore.Timestamp.fromMillis(Date.now() - 7 * 864e5)).orderBy("c", "desc").limit(400).get()).docs.map(d => ({id:d.id, ...d.data()})); RT.pt = Date.now();
+}
+function compartirReto(){
+  const e = evalSem(RT.mine ? RT.mine.L : [], semDe(Date.now())), r = rachaDe(RT.mine ? RT.mine.L : []), url = location.origin + location.pathname;
+  const t = "🎯 Llevo " + e.n + "/4 retos esta semana en La Picada" + (r.n > 1 ? " y " + r.n + " semanas de racha 🔥" : "") + ". ¿Te atreves a superarme?";
+  if (navigator.share) navigator.share({title:"La Picada", text:t, url}).catch(() => {}); else navigator.clipboard.writeText(t + " " + url).then(() => toast("Copiado: pégalo donde quieras"));
+}
+async function retos(tab){
+  if (tab === "t" || tab === "s") { RT.f = tab; tab = "r"; }
+  RT.tab = tab || RT.tab || "m";
+  mostrar('<h3>🏆 Retos</h3><p class="mu"><span class="boya"></span>Cargando…</p>');
+  try { await misCaps(); if (RT.tab !== "m") await cargaP(); }
+  catch(e){ mostrar('<h3>🏆 Retos</h3><p>No se pudo cargar: ' + esc(e.message) + '</p>'); return; }
+  const tb = (k, n) => `<button class="${RT.tab === k ? "on" : ""}" onclick="retos('${k}')">${n}</button>`;
+  const head = '<h3>🏆 Retos</h3><div class="seg" style="margin:8px 0 12px">' + tb("m", "Mis retos") + tb("l", "Liga") + tb("r", "Récords") + '</div>';
+  const fil = '<div class="chips" style="margin:0 0 10px"><button class="' + (RT.f === "t" ? "on" : "") + '" onclick="RT.f=\'t\';retos(\'' + RT.tab + '\')">🌍 Todos</button><button class="' + (RT.f === "s" ? "on" : "") + '" onclick="RT.f=\'s\';retos(\'' + RT.tab + '\')">👥 Mis seguidos</button></div>';
+  if (RT.tab === "m") mostrar(head + retosMios());
+  else if (RT.tab === "l") mostrar(head + fil + retosLiga());
+  else mostrar(head + fil + retosRec());
+}
+function retosMios(){
+  const ps = RT.mine.L, w = semDe(Date.now()), E = evalSem(ps, w), R = rachaDe(ps), H = histRetos(ps), mes = evalMes(ps, mesKey(Date.now()));
+  const card = m => `<div class="mis${m.ok ? " ok" : ""}"><span class="ic">${LIN(m.ok ? "check" : m.ic, 20)}</span><div class="tx"><b>${esc(m.t)}</b><div class="mu">${esc(m.d)}</div><div class="bar"><i style="width:${Math.round(m.v / m.g * 100)}%"></i></div></div><div class="rt">${m.v}/${m.g}<small>+${m.pt || 0} pts</small></div></div>`;
+  const meses = []; for (let i = 5; i >= 0; i--) { const k = mesKey(Date.now()) - i, e = evalMes(ps, k); meses.push(`<span class="ins" style="opacity:${e.ok ? 1 : .45}">${e.ok ? "🏅" : "▫️"} ${e.mes.slice(0, 3)}</span>`); }
+  return `<div class="rhe"><span class="fl">${LIN("flame", 26)}</span><div style="flex:1"><div><b class="n">${R.n}</b> semana${R.n === 1 ? "" : "s"} de racha</div><div class="mu" style="font-size:13px">${R.viva ? "¡Racha asegurada esta semana! 🔥" : R.n ? "Publica una captura antes del domingo para mantenerla" : "Publica una captura esta semana y empieza tu racha"}</div></div><div class="mu" style="text-align:right;font-size:12px">${LIN("clock", 14)} ${finSem()}<br>Mejor: ${R.best}</div></div>
+  <div class="gt" style="margin-top:4px">Esta semana · ${E.n}/4 completados · ${E.pts} pts</div>${E.M.map(card).join("")}
+  ${E.n === 4 ? '<div class="card pad" style="margin:0 0 8px;text-align:center">🎯 <b>¡Semana perfecta!</b> Has completado los 4 retos.</div>' : '<p class="mu" style="font-size:13px;margin:2px 2px 10px">Completa los 4 para conseguir la semana perfecta. Los retos cambian cada lunes.</p>'}
+  <div class="gt">Reto del mes · ${mes.mes}</div>${card({...mes, pt:0}).replace("+0 pts", mes.ok ? "¡Hecho!" : "")}
+  <div class="gt">Tus trofeos</div><div class="lst" style="padding:12px 14px"><div style="display:flex;justify-content:space-around;text-align:center"><div><b style="font-size:22px">${H.hechos}</b><div class="mu">retos hechos</div></div><div><b style="font-size:22px">${H.perf}</b><div class="mu">semanas perfectas</div></div><div><b style="font-size:22px">${R.best}</b><div class="mu">mejor racha</div></div></div><div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">${meses.join("")}</div></div>
+  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" style="flex:1" onclick="cerrar();ir('nuevo')">📸 Subir captura</button><button class="btn s" style="flex:1" onclick="compartirReto()">${LIN("send", 18)} Compartir</button></div>`;
+}
+function retosLiga(){
+  const w = semDe(Date.now()), a = semIni(w), G = {};
+  RT.P.filter(p => p.uid && esCap(p) && !bloq.has(p.uid) && tms(p) >= a && (RT.f === "t" || misSig.has(p.uid) || p.uid === uid())).forEach(p => { (G[p.uid] = G[p.uid] || {id:p.uid, u:p.u, ps:[]}).ps.push(p); });
+  const L = Object.values(G).map(o => ({...o, ...evalSem(o.ps, w)})).sort((x, y) => y.pts - x.pts || y.sub.length - x.sub.length);
+  const med = ["🥇", "🥈", "🥉"], yo = L.findIndex(o => o.id === uid());
+  const fila = (o, i) => `<div class="row" style="${o.id === uid() ? "background:rgba(240,138,36,.10)" : ""}" onclick="cerrar();verPerfil('${esc(o.id)}')"><span style="width:30px;text-align:center;font-weight:600">${med[i] || (i + 1) + "º"}</span><div class="tx"><b>${esc(o.u || "Pescador")}</b>${o.id === uid() ? ' <span class="mu">(tú)</span>' : ""}<div class="mu" style="font-size:12px">${o.sub.length} captura${o.sub.length === 1 ? "" : "s"} · ${o.n}/4 retos</div></div><b style="color:var(--ac)">${o.pts} pts</b></div>`;
+  let h = `<p class="mu" style="font-size:13px;margin:0 2px 10px">Puntos de esta semana: capturas, especies nuevas, sueltas y retos completados. Se reinicia cada lunes · termina en ${finSem()}.</p>`;
+  if (yo < 0) h += '<div class="card pad" style="margin:0 0 10px">Aún no tienes puntos esta semana. <b>Publica una captura y entras en la liga.</b></div>';
+  else if (yo > 0) h += `<div class="card pad" style="margin:0 0 10px">Vas <b>${yo + 1}º</b> con ${L[yo].pts} pts. Te faltan <b>${L[yo - 1].pts - L[yo].pts + 1} pts</b> para pasar a ${esc(L[yo - 1].u || "el siguiente")}.</div>`;
+  else h += '<div class="card pad" style="margin:0 0 10px">🥇 <b>¡Vas primero!</b> Defiende tu puesto hasta el domingo.</div>';
+  h += L.length ? '<div class="lst">' + L.slice(0, 10).map(fila).join("") + (yo >= 10 ? '<div class="mu" style="text-align:center;padding:4px">· · ·</div>' + fila(L[yo], yo) : "") + "</div>" : '<p class="mu">Aún nadie ha publicado esta semana. ¡Sé el primero! 🎣</p>';
+  return h + '<p class="mu" style="font-size:12px;margin-top:10px">Puntos: 10 por captura · +5 si la sueltas · +3 con peso y medida · +15 por especie distinta · +20/40/60/50 por reto completado.</p>';
+}
+function retosRec(){
   const P = RT.P.filter(p => p.uid && esCap(p) && !bloq.has(p.uid) && (RT.f === "t" || misSig.has(p.uid) || p.uid === uid())), U = {};
   P.forEach(p => { const o = U[p.uid] = U[p.uid] || {id:p.uid, u:p.u, n:0, esp:new Set(), sue:0, kg:0, cm:0, e:"", pid:""}; o.n++; if (p.e) o.esp.add(p.e.trim().toLowerCase()); if (p.rl) o.sue++; if ((p.kg || 0) > o.kg || ((p.kg || 0) === o.kg && (p.cm || 0) > o.cm)) { o.kg = p.kg || 0; o.cm = p.cm || 0; o.e = p.e; o.pid = p.id; } });
   const L = Object.values(U), med = ["🥇", "🥈", "🥉", "4º", "5º"];
-  const tabla = (t, arr, fmt) => `<div class="card pad"><b>${t}</b>` + (arr.length ? arr.slice(0, 5).map((o, i) => `<div style="display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointer;${o.id === uid() ? "color:var(--ac)" : ""}" onclick="cerrar();verPerfil('${esc(o.id)}')"><span style="width:28px">${med[i]}</span><b style="flex:1">${esc(o.u || "Pescador")}</b><span class="mu" style="color:inherit">${fmt(o)}</span></div>`).join("") : '<p class="mu">Aún nadie. ¡Sé el primero! 🎣</p>') + '</div>';
-  mostrar('<h3>🏆 Retos de la semana</h3><div class="edg" style="margin-bottom:10px"><button style="font-size:14px;border-color:' + (RT.f === "t" ? "var(--ac)" : "var(--bd)") + '" onclick="retos(\'t\')">🌍 Todos</button><button style="font-size:14px;border-color:' + (RT.f === "s" ? "var(--ac)" : "var(--bd)") + '" onclick="retos(\'s\')">👥 Mis seguidos</button></div><p class="mu">Últimos 7 días · cuentan las capturas que publicas en el inicio.</p>' +
-    tabla("🏆 Pieza más grande", L.filter(o => o.kg > 0).sort((a, b) => b.kg - a.kg || b.cm - a.cm), o => String(o.kg).replace(".", ",") + " kg · " + (o.e || "")) +
-    tabla("🎣 Más capturas", [...L].sort((a, b) => b.n - a.n), o => o.n) + tabla("🐠 Más especies distintas", [...L].sort((a, b) => b.esp.size - a.esp.size), o => o.esp.size) +
-    tabla("💙 Pescador responsable (más sueltas)", L.filter(o => o.sue > 0).sort((a, b) => b.sue - a.sue), o => o.sue) + '<p class="mu" style="margin-top:8px">Se reinicia cada semana móvil. Sube tus capturas con peso y medida para entrar en la pieza más grande.</p>');
+  const tabla = (t, arr, fmt) => `<div class="gt">${t}</div><div class="lst">` + (arr.length ? arr.slice(0, 5).map((o, i) => `<div class="row" style="${o.id === uid() ? "color:var(--ac)" : ""}" onclick="cerrar();verPerfil('${esc(o.id)}')"><span style="width:28px">${med[i]}</span><b class="tx">${esc(o.u || "Pescador")}</b><span class="mu" style="color:inherit">${fmt(o)}</span></div>`).join("") : '<div class="row mu">Aún nadie. ¡Sé el primero! 🎣</div>') + '</div>';
+  return '<p class="mu" style="font-size:13px;margin:0 2px">Últimos 7 días · cuentan las capturas que publicas en el inicio.</p>' +
+    tabla("Pieza más grande", L.filter(o => o.kg > 0).sort((a, b) => b.kg - a.kg || b.cm - a.cm), o => String(o.kg).replace(".", ",") + " kg · " + (o.e || "")) +
+    tabla("Más capturas", [...L].sort((a, b) => b.n - a.n), o => o.n) + tabla("Más especies distintas", [...L].sort((a, b) => b.esp.size - a.esp.size), o => o.esp.size) +
+    tabla("Pescador responsable (más sueltas)", L.filter(o => o.sue > 0).sort((a, b) => b.sue - a.sue), o => o.sue);
 }
 
 // ===== Invitar
