@@ -249,11 +249,20 @@ body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:
 .mst{display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.25);border-radius:10px;padding:6px;margin-bottom:6px;font-size:12px}
 .mst img{width:38px;height:56px;object-fit:cover;border-radius:6px;flex:none}
 .verr{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#cfe3ea;font-size:15px;padding:30px;line-height:1.7}.verr a{color:var(--pr);text-decoration:underline}
-.cmt{padding:12px 0;border-bottom:1px solid var(--bd);line-height:1.55;font-size:15px}
-.cmt:last-of-type{border-bottom:0}
-.cmt b{display:block;font-size:13px;margin-bottom:3px;opacity:.9}
-.cmv{display:block;padding:10px 0 4px;cursor:pointer}
-.cmf{display:flex;gap:8px;margin-top:16px;align-items:center}.cmf input{flex:1;margin:0}
+.cmh{display:flex;justify-content:space-between;align-items:center;padding:4px 0 12px;border-bottom:1px solid var(--bd);font-size:17px}
+.cmx{cursor:pointer;font-size:22px;padding:0 4px;opacity:.8}
+.cml{padding-bottom:6px}
+.cmt{display:flex;gap:12px;padding:14px 0 4px;line-height:1.5}.cmt.rp{padding-left:0}
+.cb{flex:1;min-width:0}.cn{font-size:14px;display:flex;gap:8px;align-items:center}.cn b{opacity:.85}
+.crea{background:var(--pr);color:#082230;border-radius:6px;font-size:11px;font-weight:700;padding:1px 6px}
+.ct{font-size:16px;margin:2px 0 6px;word-wrap:break-word;overflow-wrap:anywhere}
+.cf2{display:flex;gap:18px;align-items:center;font-size:13px}.rsp{cursor:pointer;font-weight:600;opacity:.9}
+.clk{margin-left:auto;cursor:pointer;display:flex;gap:4px;align-items:center}.clk svg{width:18px;height:17px}
+.rps{margin-left:50px;border-left:2px solid var(--bd);padding-left:12px}
+.vr{cursor:pointer;font-size:13px;font-weight:600;color:var(--ac,#2BC0D0);padding:8px 0 2px}
+.cmb{position:sticky;bottom:calc(-22px - env(safe-area-inset-bottom,0px));background:var(--bg);padding:10px 0 4px;border-top:1px solid var(--bd);margin-top:10px}
+.rpb{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:0 4px 8px;opacity:.9}
+.cmf{display:flex;gap:8px;align-items:center}.cmf input{flex:1;margin:0}
 .flota{position:absolute;pointer-events:none;z-index:6;font-size:24px;animation:sube var(--d,1.8s) ease-out forwards;opacity:0}
 @keyframes sube{0%{transform:translate(0,0) scale(.5);opacity:0}12%{opacity:1}100%{transform:translate(var(--x,0),var(--y,-300px)) rotate(var(--r,0deg)) scale(1.15);opacity:0}}
 .lkr{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}
@@ -1082,7 +1091,27 @@ async function seguir(id, sigo, quieto){
 const pez = on => `<svg width="26" height="24" viewBox="0 0 32 30" style="vertical-align:middle"><path d="M16 28S2 19 2 9.5C2 5 5.5 2 9.5 2c3 0 5.3 1.6 6.5 4C17.2 3.6 19.5 2 22.5 2 26.5 2 30 5 30 9.5 30 19 16 28 16 28z" fill="${on ? "#ff4d6d" : "none"}" stroke="${on ? "#ff4d6d" : "#fff"}" stroke-width="2" stroke-linejoin="round"/><path d="M9 14.5c2.8-4 8-4 11 0l3-2.6v5.6l-3-2.6c-3 4-8.2 4-11 0z" fill="#fff"/><circle cx="12.2" cy="13.6" r="1" fill="${on ? "#ff4d6d" : "#555"}"/></svg>`;
 const nomCache = {}, avCache = {};
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const t = e.target; clearTimeout(t._vt); t._vt = setTimeout(() => contarVista(t), 1500); } else clearTimeout(e.target._vt); if (!e.isIntersecting && MP.chip && e.target.contains(MP.chip)) mStop(); if (e.isIntersecting && e.target.dataset.mio === "1" && !e.target.dataset.fl) { e.target.dataset.fl = 1; const bt = e.target.querySelector(".rc button[data-n]"), n = bt ? +bt.dataset.n : 0; if (n > 0) setTimeout(() => lluvia(bt, Math.min(n * 2, 20)), 400); } const v = e.target.querySelector("video"); if (!v) return; if (e.isIntersecting) { v.muted = true; v.play().catch(() => {}); } else v.pause(); }), {threshold:.7});
-function verCom(id){ if (!usaFB || !id) return; mostrar('<div id="cm-' + id + '"></div>'); pintarCom(id, true); }
+let REP = null, ABR = new Set(), CAUT = {};
+function verCom(id){
+  if (!usaFB || !id) return; REP = null; ABR = new Set();
+  hoja('<div class="cmh"><b id="cmt-' + id + '">💬 Comentarios</b><span class="cmx" onclick="cerrar()">✕</span></div><div id="cml-' + id + '" class="cml"><p class="mu" style="padding:18px 0">Cargando…</p></div>' +
+    '<div class="cmb"><div id="rpb" class="rpb hidden"></div><div class="cmf"><div class="av" data-u="' + esc(uid()) + '" style="width:36px;height:36px;flex:none">🎣</div><input id="ci-' + id + '" data-mn maxlength="400" placeholder="Añade un comentario… (@nombre para etiquetar)" autocomplete="off"><button class="btn s" onclick="enviarCom(\'' + id + '\')">Enviar</button></div></div>');
+  pintarCom(id, true);
+}
+function respCom(pid, par, u, ou){
+  REP = {par, u, uid: ou}; const b = $("rpb"); if (!b) return;
+  b.classList.remove("hidden"); b.innerHTML = '<span>↩️ Respondiendo a <b>@' + esc(u) + '</b></span><span class="cmx" onclick="cancelResp()">✕</span>';
+  const i = $("ci-" + pid); if (i) { i.focus(); }
+}
+function cancelResp(){ REP = null; const b = $("rpb"); if (b) { b.classList.add("hidden"); b.innerHTML = ""; } }
+function abrirResp(pid, par){ if (ABR.has(par)) ABR.delete(par); else ABR.add(par); pintarCom(pid, true); }
+async function likeCom(pid, cid, b){
+  const yo = b.dataset.y === "1", n = Math.max(0, +b.dataset.n + (yo ? -1 : 1)); b.dataset.y = yo ? 0 : 1; b.dataset.n = n;
+  b.classList.toggle("on", !yo); b.innerHTML = pez(!yo) + (n ? " " + n : ""); if (!yo) { b.classList.remove("pic"); void b.offsetWidth; b.classList.add("pic"); }
+  const F = firebase.firestore.FieldValue;
+  try { await db.collection("posts").doc(pid).collection("comments").doc(cid).update({lk: yo ? F.arrayRemove(uid()) : F.arrayUnion(uid())}); } catch(e){}
+}
+function fcom(c){ if (!c || !c.seconds) return "ahora"; const m = Math.floor((Date.now() / 1000 - c.seconds) / 60); if (m < 1) return "ahora"; if (m < 60) return m + " min"; if (m < 1440) return Math.floor(m / 60) + " h"; if (m < 43200) return Math.floor(m / 1440) + " d"; return new Date(c.seconds * 1000).toLocaleDateString("es-ES", {day:"2-digit", month:"2-digit"}); }
 async function nombres(){
   const els = [...document.querySelectorAll(".nom")].filter(e => e.dataset.u);
   const ids = [...new Set(els.map(e => e.dataset.u))].filter(i => !(i in nomCache));
@@ -1275,7 +1304,7 @@ function escucharNotifs(){
   unN = db.collection("users").doc(uid()).collection("notifs").orderBy("c","desc").limit(30).onSnapshot(s => { const ids = new Set(s.docs.map(d => d.id)); if (NS && s.docs.some(d => !NS.has(d.id))) carrete(.9); NS = ids; notifsAll = s.docs.map(d => ({id:d.id, ...d.data()})); aplicaBloq(); }, () => {});
   unC = db.collection("chats").where("members","array-contains",uid()).onSnapshot(s => { chatsAll = s.docs.map(d => ({id:d.id, ...d.data()})).filter(c => c.lastAt).sort((a, b) => b.lastAt.seconds - a.lastAt.seconds); aplicaBloq(); }, () => {});
 }
-const TXT = {slike:"🐟 ha picado tu historia", like:"🐟 ha picado tu captura", follow:"👤 empezó a seguirte", comment:"💬 comentó tu captura", share:"🔗 compartió tu captura", mention:"🏷️ te etiquetó", linv:"🏆 te ha invitado a una liga"};
+const TXT = {slike:"🐟 ha picado tu historia", like:"🐟 ha picado tu captura", follow:"👤 empezó a seguirte", comment:"💬 comentó tu captura", share:"🔗 compartió tu captura", mention:"🏷️ te etiquetó", creply:"↩️ respondió a tu comentario", linv:"🏆 te ha invitado a una liga"};
 function verNotifs(){
   ls.set("if_visto", Date.now()); badge(); pintarMsgs();
   mostrar('<h3>Notificaciones <span class="mu" style="cursor:pointer;font-size:14px" onclick="ajustesNotif()">⚙️ Ajustes</span></h3>' + (notifs.map(x => `<div class="card pad" style="cursor:pointer" onclick="cerrar();${x.t === "linv" ? "RT.lg='m';retos('l')" : x.t === "follow" || x.t === "slike" ? `verPerfil('${esc(x.from)}')` : `abrirPost('${esc(x.pid)}')`}"><b>${esc(x.fn || "Alguien")}</b> ${TXT[x.t] || ""}<div class="mu">${x.c ? new Date(x.c.seconds * 1000).toLocaleString("es-ES") : ""}</div></div>`).join("") || '<p class="mu">Aún no tienes notificaciones.</p>'));
@@ -1457,21 +1486,30 @@ async function refrescarPush(){
 }
 function lupa(){ const b = $("bbox"); b.classList.toggle("hidden"); if (!b.classList.contains("hidden")) $("bq").focus(); }
 async function pintarCom(id, todos){
-  const el = $("cm-" + id);
-  const s = await db.collection("posts").doc(id).collection("comments").orderBy("c").limit(100).get(), ds = s.docs.filter(d => !bloq.has(d.data().uid)), n = ds.length;
+  const s = await db.collection("posts").doc(id).collection("comments").orderBy("c").limit(300).get(), ds = s.docs.filter(d => !bloq.has(d.data().uid)), n = ds.length;
   if ($("cn-" + id)) $("cn-" + id).textContent = n;
-  if (!el) return;
-  el.innerHTML = ds.slice(0, todos ? n : 3).map(d => `<div class="cmt"><b class="nom" data-u="${esc(d.data().uid || "")}" ${d.data().uid ? `style="cursor:pointer" onclick="cerrar();verPerfil('${esc(d.data().uid)}')"` : ""}>@${esc(d.data().u)}</b>${fmt(d.data().t)}${d.data().uid && d.data().uid !== uid() ? ` <span class="mu" style="cursor:pointer" title="Denunciar" onclick="denunciar('comment','${esc(id)}/${esc(d.id)}','${esc(d.data().uid)}')">🚩</span>` : ""}</div>`).join("") +
-    (n > 3 && !todos ? `<p class="mu cmv" onclick="pintarCom('${id}',true)">Ver los ${n} comentarios</p>` : "") +
-    (!n ? '<p class="mu" style="padding:10px 0">Todavía no hay comentarios. ¡Sé el primero!</p>' : "") +
-    `<div class="cmf"><input id="ci-${id}" data-mn placeholder="Añade un comentario… (@nombre para etiquetar)"><button class="btn s" onclick="enviarCom('${id}')">Enviar</button></div>`;
+  const el = $("cml-" + id); if (!el) return;
+  if ($("cmt-" + id)) $("cmt-" + id).textContent = "💬 " + n + (n === 1 ? " comentario" : " comentarios");
+  if (!(id in CAUT)) { try { CAUT[id] = (await db.collection("posts").doc(id).get()).data().uid || ""; } catch(e){ CAUT[id] = ""; } }
+  const me = uid(), top = ds.filter(d => !d.data().r), rp = {}; ds.filter(d => d.data().r).forEach(d => (rp[d.data().r] = rp[d.data().r] || []).push(d));
+  const fila = (d, esR, par) => { const x = d.data(), lk = x.lk || [], yo = lk.includes(me), u = esc(x.uid || "");
+    return `<div class="cmt${esR ? " rp" : ""}"><div class="av" data-u="${u}" onclick="cerrar();verPerfil('${u}')" style="width:${esR ? 28 : 38}px;height:${esR ? 28 : 38}px;flex:none;cursor:pointer">🎣</div><div class="cb">
+      <div class="cn"><b class="nom" data-u="${u}" onclick="cerrar();verPerfil('${u}')" style="cursor:pointer">@${esc(x.u)}</b>${x.uid && x.uid === CAUT[id] ? '<span class="crea">Creador</span>' : ""}</div>
+      <div class="ct">${x.ru ? `<span class="mu">↩ @${esc(x.ru)}</span> ` : ""}${fmt(x.t || "")}</div>
+      <div class="cf2"><span class="mu">${fcom(x.c)}</span><span class="rsp" onclick="respCom('${id}','${par}','${esc(x.u)}','${u}')">Responder</span>${x.uid && x.uid !== me ? `<span class="mu" style="cursor:pointer" title="Denunciar" onclick="denunciar('comment','${esc(id)}/${esc(d.id)}','${u}')">🚩</span>` : ""}<span class="clk${yo ? " on" : ""}" data-n="${lk.length}" data-y="${yo ? 1 : 0}" onclick="likeCom('${id}','${esc(d.id)}',this)">${pez(yo)}${lk.length ? " " + lk.length : ""}</span></div></div></div>`; };
+  el.innerHTML = (top.map(d => { const rs = rp[d.id] || [], ab = ABR.has(d.id);
+    return fila(d, false, d.id) + (rs.length ? `<div class="rps"><div class="vr" onclick="abrirResp('${id}','${d.id}')">${ab ? "Ocultar respuestas ▴" : "Ver " + rs.length + (rs.length === 1 ? " respuesta ▾" : " respuestas ▾")}</div>${ab ? rs.map(r => fila(r, true, d.id)).join("") : ""}</div>` : ""); }).join("") || '<p class="mu" style="padding:18px 0">Todavía no hay comentarios. ¡Sé el primero!</p>');
   nombres();
 }
 async function enviarCom(id){
-  const t = $("ci-"+id).value.trim(); if (!t) return;
-  await db.collection("posts").doc(id).collection("comments").add({t, u:user.split("@")[0], uid:uid(), c:firebase.firestore.FieldValue.serverTimestamp()});
+  const inp = $("ci-"+id); if (!inp) return; const t = inp.value.trim(); if (!t) return;
+  const dato = {t, u:miNombre(), uid:uid(), c:firebase.firestore.FieldValue.serverTimestamp()}, R = REP;
+  if (R) { dato.r = R.par; dato.ru = R.u; ABR.add(R.par); }
+  inp.value = ""; cancelResp();
+  await db.collection("posts").doc(id).collection("comments").add(dato);
   pintarCom(id, true);
-  db.collection("posts").doc(id).get().then(d => d.exists && notif(d.data().uid, "comment", id)).catch(() => {});
+  db.collection("posts").doc(id).get().then(d => { if (d.exists && !(R && R.uid === d.data().uid)) notif(d.data().uid, "comment", id); }).catch(() => {});
+  if (R && R.uid && R.uid !== uid()) { db.collection("users").doc(R.uid).collection("notifs").add({t:"creply", from:uid(), fn:miNombre(), pid:id, c:firebase.firestore.FieldValue.serverTimestamp()}).catch(() => {}); }
   menciones(t, id);
 }
 
