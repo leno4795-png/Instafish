@@ -444,7 +444,7 @@ function dibujar(todos, vacio){
   if (!todos.length) { $("feed").innerHTML = '<p class="box mu" style="padding:120px 24px 0;text-align:center">' + (vacio || "Aquí no pica nada todavía… ¡Sube la primera captura!") + '</p>'; return; }
   $("feed").innerHTML = todos.map(p => {
     const lk = p.likes ? p.likes.length : (p.m || 0), yo = usaFB && p.likes && p.likes.includes(user), id = esc(p.id || ""), u = esc(p.uid || ""), mio = usaFB && p.uid === uid();
-    const media = p.v ? `<video src="${esc(p.v)}"${p.f ? ` poster="${esc(p.f)}"` : ""} data-vo="${esc(p.vo || "")}" onerror="vidErr(this)" controls playsinline loop muted preload="metadata"></video>` : p.f ? `<img src="${esc(p.f)}" alt="">` : `<div style="height:100%;display:grid;place-items:center;font-size:90px">🐟</div>`;
+    const media = p.v ? `<video src="${esc(p.v)}"${p.f ? ` poster="${esc(p.f)}"` : ""} data-vo="${esc(p.vo || "")}" onerror="vidErr(this)" controls playsinline loop muted preload="auto"></video>` : p.f ? `<img src="${esc(p.f)}" alt="">` : `<div style="height:100%;display:grid;place-items:center;font-size:90px">🐟</div>`;
     return `<div class="vp" data-id="${id}" data-mio="${mio ? 1 : 0}">${media}<div class="rc">
       ${u ? `<div style="position:relative;margin-bottom:10px"><div class="av" data-u="${u}" onclick="verPerfil('${u}')" style="cursor:pointer">🎣</div>${mio || misSig.has(p.uid) ? "" : `<span class="mas" onclick="seguir('${u}',false,true);this.remove()">+</span>`}</div>` : ""}
       <button onclick="like('${id}',this)" data-n="${lk}" data-y="${yo ? 1 : 0}" data-o="${u}">${pez(yo)}<small${lk ? ` class="lkn" onclick="event.stopPropagation();verLikes('${id}')"` : ""}>${lk}</small></button>
@@ -736,7 +736,7 @@ async function publicar0(){
   let fv = f;
   if (esVid) {
     if (f.size > 600e6) { alert("El vídeo pesa demasiado (más de 600 MB). Prueba con uno más corto."); return; }
-    if (f.size > 45e6) {
+    if (f.size > 95e6) {
       const b = $("gbtn");
       try { pbar("Optimizando vídeo…", 1); const c = await comprimirVid(f, n => pbar("Optimizando vídeo…", n * .5)); if (c && c.size < f.size) fv = c; PB0 = 50; PB1 = 92; pbar("Subiendo vídeo…", 50); }
       catch(e){ if (f.size > 100e6) { alert("Este móvil no puede reducir el vídeo y pesa más de 100 MB. Prueba con uno más corto."); return; } }
