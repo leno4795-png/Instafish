@@ -248,6 +248,16 @@ body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:
 #sv .rep button.go{background:var(--ac);border-color:var(--ac);color:#082230}
 .mst{display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.25);border-radius:10px;padding:6px;margin-bottom:6px;font-size:12px}
 .mst img{width:38px;height:56px;object-fit:cover;border-radius:6px;flex:none}
+.verr{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#cfe3ea;font-size:15px;padding:30px;line-height:1.7}.verr a{color:var(--pr);text-decoration:underline}
+.cmt{padding:12px 0;border-bottom:1px solid var(--bd);line-height:1.55;font-size:15px}
+.cmt:last-of-type{border-bottom:0}
+.cmt b{display:block;font-size:13px;margin-bottom:3px;opacity:.9}
+.cmv{display:block;padding:10px 0 4px;cursor:pointer}
+.cmf{display:flex;gap:8px;margin-top:16px;align-items:center}.cmf input{flex:1;margin:0}
+.flota{position:absolute;pointer-events:none;z-index:6;font-size:24px;animation:sube var(--d,1.8s) ease-out forwards;opacity:0}
+@keyframes sube{0%{transform:translate(0,0) scale(.5);opacity:0}12%{opacity:1}100%{transform:translate(var(--x,0),var(--y,-300px)) rotate(var(--r,0deg)) scale(1.15);opacity:0}}
+.lkr{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}
+.rc small.lkn{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -419,10 +429,10 @@ function dibujar(todos, vacio){
   if (!todos.length) { $("feed").innerHTML = '<p class="box mu" style="padding:120px 24px 0;text-align:center">' + (vacio || "Aquí no pica nada todavía… ¡Sube la primera captura!") + '</p>'; return; }
   $("feed").innerHTML = todos.map(p => {
     const lk = p.likes ? p.likes.length : (p.m || 0), yo = usaFB && p.likes && p.likes.includes(user), id = esc(p.id || ""), u = esc(p.uid || ""), mio = usaFB && p.uid === uid();
-    const media = p.v ? `<video src="${esc(p.v)}" poster="${esc(p.f)}" controls playsinline loop muted preload="metadata"></video>` : p.f ? `<img src="${esc(p.f)}" alt="">` : `<div style="height:100%;display:grid;place-items:center;font-size:90px">🐟</div>`;
-    return `<div class="vp">${media}<div class="rc">
+    const media = p.v ? `<video src="${esc(p.v)}"${p.f ? ` poster="${esc(p.f)}"` : ""} data-vo="${esc(p.vo || "")}" onerror="vidErr(this)" controls playsinline loop muted preload="metadata"></video>` : p.f ? `<img src="${esc(p.f)}" alt="">` : `<div style="height:100%;display:grid;place-items:center;font-size:90px">🐟</div>`;
+    return `<div class="vp" data-mio="${mio ? 1 : 0}">${media}<div class="rc">
       ${u ? `<div style="position:relative;margin-bottom:10px"><div class="av" data-u="${u}" onclick="verPerfil('${u}')" style="cursor:pointer">🎣</div>${mio || misSig.has(p.uid) ? "" : `<span class="mas" onclick="seguir('${u}',false,true);this.remove()">+</span>`}</div>` : ""}
-      <button onclick="like('${id}',this)" data-n="${lk}" data-y="${yo ? 1 : 0}" data-o="${u}">${pez(yo)}<small>${lk}</small></button>
+      <button onclick="like('${id}',this)" data-n="${lk}" data-y="${yo ? 1 : 0}" data-o="${u}">${pez(yo)}<small${mio && lk ? ` class="lkn" onclick="event.stopPropagation();verLikes('${id}')"` : ""}>${lk}</small></button>
       <button onclick="verCom('${id}')">${ICOCOM}<small id="cn-${id}">0</small></button>
       <button onclick="guardar('${id}',this)">${icoSave(misGuard.has(p.id))}</button>
       <button onclick="compartir('${id}')"><svg viewBox="0 0 24 22"><path d="M23 9L14 1v5C6 7 2 12 1 21c3-4 7-6 13-6v5z" fill="#fff"/></svg></button>
@@ -449,8 +459,28 @@ function carrete(dur){
     og.gain.setValueAtTime(.012, t0); og.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(og); og.connect(AC.destination); o.start(t0); o.stop(t0 + dur);
   } catch(e){}
 }
+function flotar(cont, n, x0, y0){
+  if (!cont) return; n = Math.max(1, Math.min(n, 22)); const E = ["❤️","🐟","❤️","🐠","💙","🐟"];
+  for (let i = 0; i < n; i++) setTimeout(() => {
+    const e = document.createElement("span"); e.className = "flota"; e.textContent = E[Math.floor(Math.random() * E.length)];
+    e.style.left = (x0 + (Math.random() * 40 - 20)) + "px"; e.style.top = y0 + "px"; e.style.fontSize = (18 + Math.random() * 16) + "px";
+    e.style.setProperty("--x", (Math.random() * 120 - 70) + "px"); e.style.setProperty("--y", -(180 + Math.random() * 240) + "px");
+    e.style.setProperty("--r", (Math.random() * 50 - 25) + "deg"); e.style.setProperty("--d", (1.5 + Math.random() * 1.1) + "s");
+    cont.appendChild(e); setTimeout(() => e.remove(), 2800);
+  }, i * 70);
+}
+function lluvia(b, n){ const vp = b.closest(".vp"); if (!vp) return; const r = b.getBoundingClientRect(), q = vp.getBoundingClientRect(); flotar(vp, n, r.left - q.left + r.width / 2, r.top - q.top); }
+async function verLikes(id){
+  if (!usaFB || !id) return;
+  hoja('<h3 style="margin:6px 0 10px">❤️ Les ha gustado tu captura</h3><div id="lkl"><p class="mu">Cargando…</p></div>');
+  let L = []; try { L = (await db.collection("posts").doc(id).get()).data().likes || []; } catch(e){}
+  const out = $("lkl"); if (!out) return;
+  if (!L.length) { out.innerHTML = '<p class="mu">Todavía a nadie. ¡Pronto picará!</p>'; return; }
+  out.innerHTML = L.map(em => { const n = String(em).split("@")[0]; return `<div class="lkr" data-n="${esc(n)}"><div class="av" style="width:42px;height:42px">🎣</div><b style="flex:1">@${esc(n)}</b><span>❤️</span></div>`; }).join("");
+  out.querySelectorAll(".lkr").forEach(async r => { try { const q = await db.collection("users").where("n", "==", r.dataset.n).limit(1).get(); if (!q.empty) { const d = q.docs[0], a = d.data().av; if (a) r.querySelector(".av").innerHTML = '<img src="' + esc(a) + '" style="width:100%;height:100%;object-fit:cover">'; r.style.cursor = "pointer"; r.onclick = () => { cerrar(); verPerfil(d.id); }; } } catch(e){} });
+}
 function like(id, b){
-  if (b.dataset.y !== "1") { clic(); b.classList.remove("pic"); void b.offsetWidth; b.classList.add("pic"); }
+  if (b.dataset.y !== "1") { clic(); b.classList.remove("pic"); void b.offsetWidth; b.classList.add("pic"); lluvia(b, 4 + (+b.dataset.n || 0) * 2); }
   if (usaFB && id) {
     const yo = b.dataset.y === "1", F = firebase.firestore.FieldValue;
     db.collection("posts").doc(id).update({likes: yo ? F.arrayRemove(user) : F.arrayUnion(user)}); if (!yo) notif(b.dataset.o, "like", id);
@@ -669,10 +699,10 @@ async function publicar0(){
   }
   const esVid = !!f && f.type.startsWith("video/");
   if (esVid && f.size > 60e6) { alert("El vídeo pesa más de 60 MB. Prueba con uno más corto."); return; }
-  let vid = "", img = "";
-  let img3 = ""; try { if (esVid) { const r = await subirVid(f); vid = r.v; img = r.p; } else if (f) { if (ED.img) { img = bake(900); img3 = bake(300); } else img = await reducir(f); } }
+  let vid = "", vo = "", img = "";
+  let img3 = ""; try { if (esVid) { const r = await subirVid(f); vid = r.v; vo = r.vo; img = r.p; } else if (f) { if (ED.img) { img = bake(900); img3 = bake(300); } else img = await reducir(f); } }
   catch(e){ alert("No se pudo subir el archivo: " + e.message); return; }
-  const p = {u:(user || "yo").split("@")[0], e:esp, l:$("lug").value.trim(), t:$("txt").value.trim(), f:img, v:vid, d}; if (foto) p.k = "f";
+  const p = {u:(user || "yo").split("@")[0], e:esp, l:$("lug").value.trim(), t:$("txt").value.trim(), f:img, v:vid, d}; if (vo) p.vo = vo; if (foto) p.k = "f";
   const kg = parseFloat($("kg").value), cm = parseFloat($("cm").value); if (kg > 0) p.kg = kg; if (cm > 0) p.cm = cm; const ci = sciDe(esp); if (ci) p.ci = ci; if ($("rl").checked) p.rl = 1; if (!foto) p.ag = AGN; if (ED.music) p.mu = ED.music; if (ED.mj) p.mj = ED.mj;
   try {
     if (usaFB) {
@@ -1034,7 +1064,7 @@ async function seguir(id, sigo, quieto){
 
 const pez = on => `<svg width="26" height="24" viewBox="0 0 32 30" style="vertical-align:middle"><path d="M16 28S2 19 2 9.5C2 5 5.5 2 9.5 2c3 0 5.3 1.6 6.5 4C17.2 3.6 19.5 2 22.5 2 26.5 2 30 5 30 9.5 30 19 16 28 16 28z" fill="${on ? "#ff4d6d" : "none"}" stroke="${on ? "#ff4d6d" : "#fff"}" stroke-width="2" stroke-linejoin="round"/><path d="M9 14.5c2.8-4 8-4 11 0l3-2.6v5.6l-3-2.6c-3 4-8.2 4-11 0z" fill="#fff"/><circle cx="12.2" cy="13.6" r="1" fill="${on ? "#ff4d6d" : "#555"}"/></svg>`;
 const nomCache = {}, avCache = {};
-const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting && MP.chip && e.target.contains(MP.chip)) mStop(); const v = e.target.querySelector("video"); if (!v) return; if (e.isIntersecting) { v.muted = true; v.play().catch(() => {}); } else v.pause(); }), {threshold:.7});
+const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting && MP.chip && e.target.contains(MP.chip)) mStop(); if (e.isIntersecting && e.target.dataset.mio === "1" && !e.target.dataset.fl) { e.target.dataset.fl = 1; const bt = e.target.querySelector(".rc button[data-n]"), n = bt ? +bt.dataset.n : 0; if (n > 0) setTimeout(() => lluvia(bt, Math.min(n * 2, 20)), 400); } const v = e.target.querySelector("video"); if (!v) return; if (e.isIntersecting) { v.muted = true; v.play().catch(() => {}); } else v.pause(); }), {threshold:.7});
 function verCom(id){ if (!usaFB || !id) return; mostrar('<div id="cm-' + id + '"></div>'); pintarCom(id, true); }
 async function nombres(){
   const els = [...document.querySelectorAll(".nom")].filter(e => e.dataset.u);
@@ -1244,13 +1274,19 @@ async function menciones(t, pid){
   const hs = [...new Set((t.match(/@[\p{L}\p{N}_]+/gu) || []).map(x => hn(x.slice(1))))].filter(Boolean).slice(0, 5);
   for (const h of hs) { const s = await db.collection("users").where("nh","==",h).limit(1).get(); if (!s.empty) notif(s.docs[0].id, "mention", pid); }
 }
+function vidErr(v){
+  const src = v.getAttribute("src") || "", vo = v.dataset.vo || src.replace(/\/upload\/[^/]*(?:f_|vc_|q_)[^/]*\//, "/upload/");
+  if (!v.dataset.t1 && vo && vo !== src) { v.dataset.t1 = "1"; v.src = vo; v.load(); return; }
+  const d = document.createElement("div"); d.className = "verr";
+  d.innerHTML = '<div>🎞️<br>No se puede reproducir este vídeo ahora mismo.<br><a href="' + esc(src) + '" target="_blank" rel="noopener">Abrir vídeo</a></div>'; v.replaceWith(d);
+}
 const CLD = "y1mtuxeg", PRE = "Instafish";
 async function subirVid(f){
   const fd = new FormData(); fd.append("file", f); fd.append("upload_preset", PRE);
   const r = await fetch(`https://api.cloudinary.com/v1_1/${CLD}/video/upload`, {method:"POST", body:fd});
   const j = await r.json();
   if (!j.secure_url) throw new Error((j.error && j.error.message) || "error desconocido");
-  return {v: j.secure_url.replace("/upload/", "/upload/f_mp4,vc_h264,q_auto/").replace(/\.[a-z0-9]+$/i, ".mp4"), p: j.secure_url.replace("/upload/", "/upload/so_0,w_700/").replace(/\.[a-z0-9]+$/i, ".jpg")};
+  return {vo: j.secure_url, v: j.secure_url.replace("/upload/", "/upload/f_mp4,vc_h264,q_auto/").replace(/\.[a-z0-9]+$/i, ".mp4"), p: j.secure_url.replace("/upload/", "/upload/so_0,w_700/").replace(/\.[a-z0-9]+$/i, ".jpg")};
 }
 let mnEl = null, mnT = null;
 const sinLeer = c => c.ls && c.ls !== uid() && c.lastAt && c.lastAt.seconds * 1000 > +ls.get("if_chat_" + c.id, 0);
@@ -1408,9 +1444,10 @@ async function pintarCom(id, todos){
   const s = await db.collection("posts").doc(id).collection("comments").orderBy("c").limit(100).get(), ds = s.docs.filter(d => !bloq.has(d.data().uid)), n = ds.length;
   if ($("cn-" + id)) $("cn-" + id).textContent = n;
   if (!el) return;
-  el.innerHTML = ds.slice(0, todos ? n : 3).map(d => `<p style="margin:4px 0"><b class="nom" data-u="${esc(d.data().uid || "")}" ${d.data().uid ? `style="cursor:pointer" onclick="cerrar();verPerfil('${esc(d.data().uid)}')"` : ""}>@${esc(d.data().u)}</b> ${fmt(d.data().t)}${d.data().uid && d.data().uid !== uid() ? ` <span class="mu" style="cursor:pointer" title="Denunciar" onclick="denunciar('comment','${esc(id)}/${esc(d.id)}','${esc(d.data().uid)}')">🚩</span>` : ""}</p>`).join("") +
-    (n > 3 && !todos ? `<p class="mu" style="cursor:pointer" onclick="pintarCom('${id}',true)">Ver los ${n} comentarios</p>` : "") +
-    `<input id="ci-${id}" data-mn placeholder="Añade un comentario… (@nombre para etiquetar)"><button class="btn s" onclick="enviarCom('${id}')">Enviar</button>`;
+  el.innerHTML = ds.slice(0, todos ? n : 3).map(d => `<div class="cmt"><b class="nom" data-u="${esc(d.data().uid || "")}" ${d.data().uid ? `style="cursor:pointer" onclick="cerrar();verPerfil('${esc(d.data().uid)}')"` : ""}>@${esc(d.data().u)}</b>${fmt(d.data().t)}${d.data().uid && d.data().uid !== uid() ? ` <span class="mu" style="cursor:pointer" title="Denunciar" onclick="denunciar('comment','${esc(id)}/${esc(d.id)}','${esc(d.data().uid)}')">🚩</span>` : ""}</div>`).join("") +
+    (n > 3 && !todos ? `<p class="mu cmv" onclick="pintarCom('${id}',true)">Ver los ${n} comentarios</p>` : "") +
+    (!n ? '<p class="mu" style="padding:10px 0">Todavía no hay comentarios. ¡Sé el primero!</p>' : "") +
+    `<div class="cmf"><input id="ci-${id}" data-mn placeholder="Añade un comentario… (@nombre para etiquetar)"><button class="btn s" onclick="enviarCom('${id}')">Enviar</button></div>`;
   nombres();
 }
 async function enviarCom(id){
