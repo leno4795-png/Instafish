@@ -302,7 +302,7 @@ body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:
     <p class="mu" style="margin-bottom:12px" id="nsub">Cuéntanos qué ha picado 🎣</p>
     <div class="seg" id="seg"><button class="on" id="sg-c" onclick="tipoPub('c')">🐟 Captura</button><button id="sg-f" onclick="tipoPub('f')">📷 Foto o vídeo</button></div>
     <p class="mu" id="nreg" style="margin:-4px 2px 12px;font-size:13px">Las capturas cuentan para tu rango, tus insignias, tu libro de especies y los retos. Necesitan foto o vídeo, especie y peso o medida.</p>
-    <label for="foto" id="fdrop"><img id="fprev" class="hidden" alt=""><div id="fph"><div style="font-size:44px">📷</div><b>Añade tu foto o vídeo</b><span class="mu">Toca aquí · máx. 100 MB</span></div></label>
+    <label for="foto" id="fdrop"><img id="fprev" class="hidden" alt=""><div id="fph"><div style="font-size:44px">📷</div><b>Añade tu foto o vídeo</b><span class="mu">Toca aquí · se ajusta solo</span></div></label>
     <input id="foto" type="file" accept="image/*,video/*" class="hidden" onchange="prevFoto(this)">
     <div id="ed" class="hidden">
       <div id="edfr"><div id="edw"><img id="edimg" alt=""><video id="edvid" class="hidden" muted playsinline loop></video><div id="edov"></div></div></div>
@@ -692,6 +692,34 @@ async function publicar(){
   const b = $("gbtn"); b.disabled = true; b.textContent = "Guardando… (un vídeo puede tardar)";
   try { await publicar0(); } finally { b.disabled = false; b.textContent = TK === "f" ? "📷 Publicar" : "🎣 Guardar captura"; }
 }
+async function comprimirVid(f, prog){
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error("sin soporte");
+  const v = document.createElement("video"), url = URL.createObjectURL(f); v.src = url; v.playsInline = true; v.preload = "auto";
+  let ac = null;
+  try {
+    await new Promise((ok, ko) => { v.onloadedmetadata = ok; v.onerror = () => ko(new Error("no se puede leer")); });
+    const W = v.videoWidth, H = v.videoHeight, dur = v.duration;
+    if (!W || !H || !isFinite(dur) || dur > 900) throw new Error("vídeo no válido");
+    const sc = Math.min(1, 1280 / Math.max(W, H), 720 / Math.min(W, H)), cw = Math.round(W * sc / 2) * 2, ch = Math.round(H * sc / 2) * 2;
+    const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch; const cx = cv.getContext("2d");
+    const st = cv.captureStream(30);
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); const sr = ac.createMediaElementSource(v), ds = ac.createMediaStreamDestination(); sr.connect(ds); ds.stream.getAudioTracks().forEach(t => st.addTrack(t)); } catch(e){}
+    const mime = ["video/mp4;codecs=avc1", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find(m => MediaRecorder.isTypeSupported(m)) || "";
+    const rec = new MediaRecorder(st, mime ? {mimeType: mime, videoBitsPerSecond: 2500000, audioBitsPerSecond: 96000} : {videoBitsPerSecond: 2500000}), parts = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+    const fin = new Promise(ok => { rec.onstop = ok; });
+    let vivo = true;
+    const pinta = () => { if (!vivo) return; cx.drawImage(v, 0, 0, cw, ch); if (prog) prog(Math.min(99, Math.round(v.currentTime / dur * 100))); (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(pinta) : requestAnimationFrame(pinta)); };
+    v.onended = () => { vivo = false; setTimeout(() => { if (rec.state !== "inactive") rec.stop(); }, 200); };
+    rec.start(1000); cx.drawImage(v, 0, 0, cw, ch);
+    try { await v.play(); } catch(e){ v.muted = true; await v.play(); }
+    pinta();
+    await fin;
+    const tipo = (rec.mimeType || mime || "video/webm").split(";")[0], blob = new Blob(parts, {type: tipo});
+    if (!blob.size) throw new Error("vacío");
+    return new File([blob], "video." + (tipo.includes("mp4") ? "mp4" : "webm"), {type: tipo});
+  } finally { URL.revokeObjectURL(url); try { v.pause(); v.removeAttribute("src"); v.load(); } catch(e){} if (ac) try { ac.close(); } catch(e){} }
+}
 async function publicar0(){
   const f = $("foto").files[0], d = $("fec").value || new Date().toLocaleDateString("sv-SE"), foto = TK === "f", pb = foto ? true : $("pubf").checked, esp = foto ? "" : $("esp").value.trim();
   if (foto) { if (!f && !$("txt").value.trim()) { alert("Añade una foto, un vídeo o escribe algo."); return; } }
@@ -701,9 +729,18 @@ async function publicar0(){
     if (!(parseFloat($("kg").value) > 0) && !(parseFloat($("cm").value) > 0)) { alert("Pon el peso o la medida de la pieza para que cuente como captura."); return; }
   }
   const esVid = !!f && f.type.startsWith("video/");
-  if (esVid && f.size > 100e6) { alert("El vídeo pesa más de 100 MB. Prueba con uno más corto o grábalo en calidad más baja."); return; }
+  let fv = f;
+  if (esVid) {
+    if (f.size > 600e6) { alert("El vídeo pesa demasiado (más de 600 MB). Prueba con uno más corto."); return; }
+    if (f.size > 25e6) {
+      const b = $("gbtn");
+      try { b.textContent = "Optimizando vídeo… 0%"; const c = await comprimirVid(f, n => { b.textContent = "Optimizando vídeo… " + n + "%"; }); if (c && c.size < f.size) fv = c; b.textContent = "Subiendo…"; }
+      catch(e){ if (f.size > 100e6) { alert("Este móvil no puede reducir el vídeo y pesa más de 100 MB. Prueba con uno más corto."); return; } }
+    }
+    if (fv.size > 100e6) { alert("El vídeo sigue pesando más de 100 MB. Prueba con uno más corto."); return; }
+  }
   let vid = "", vo = "", img = "";
-  let img3 = ""; try { if (esVid) { const r = await subirVid(f); vid = r.v; vo = r.vo; img = r.p; } else if (f) { if (ED.img) { img = bake(900); img3 = bake(300); } else img = await reducir(f); } }
+  let img3 = ""; try { if (esVid) { const r = await subirVid(fv); vid = r.v; vo = r.vo; img = r.p; } else if (f) { if (ED.img) { img = bake(900); img3 = bake(300); } else img = await reducir(f); } }
   catch(e){ alert("No se pudo subir el archivo: " + e.message); return; }
   const p = {u:(user || "yo").split("@")[0], e:esp, l:$("lug").value.trim(), t:$("txt").value.trim(), f:img, v:vid, d}; if (vo) p.vo = vo; if (foto) p.k = "f";
   const kg = parseFloat($("kg").value), cm = parseFloat($("cm").value); if (kg > 0) p.kg = kg; if (cm > 0) p.cm = cm; const ci = sciDe(esp); if (ci) p.ci = ci; if ($("rl").checked) p.rl = 1; if (!foto) p.ag = AGN; if (ED.music) p.mu = ED.music; if (ED.mj) p.mj = ED.mj;
@@ -718,7 +755,7 @@ async function publicar0(){
       if (!foto) await db.collection("users").doc(p.uid).collection("catches").add({ag:AGN, d, h:$("hor").value || "", rl:p.rl || 0, e:esp, kg:p.kg || 0, cm:p.cm || 0, l:lp || p.l, egi:$("egi").value.trim(), t:p.t, n:$("npv").value.trim(), k, f: esVid ? img : (f ? (img3 || await reducir(f, 300)) : ""), pid});
     } else if (pb) { p.m = 0; const a = ls.get("if_posts", []); a.unshift(p); ls.set("if_posts", a.slice(0, 15)); }
   } catch(e){ alert("No se pudo guardar: " + e.message); return; }
-  ["foto","esp","kg","cm","lug","txt","fec","hor","egi","lp","npv"].forEach(i => $(i).value = ""); $("rl").checked = false; $("tallaw").innerHTML = ""; edReset(); $("fprev").classList.add("hidden"); $("fph").classList.remove("hidden"); $("fph").innerHTML = '<div style="font-size:44px">📷</div><b>Añade tu foto o vídeo</b><span class="mu">Toca aquí · máx. 100 MB</span>'; $("sci").innerHTML = "";
+  ["foto","esp","kg","cm","lug","txt","fec","hor","egi","lp","npv"].forEach(i => $(i).value = ""); $("rl").checked = false; $("tallaw").innerHTML = ""; edReset(); $("fprev").classList.add("hidden"); $("fph").classList.remove("hidden"); $("fph").innerHTML = '<div style="font-size:44px">📷</div><b>Añade tu foto o vídeo</b><span class="mu">Toca aquí · se ajusta solo</span>'; $("sci").innerHTML = "";
   if (!pb) alert("Captura guardada en tu calendario privado."); tipoPub("c"); setAg("m"); RT.mine = null; ls.set("if_rb", {...ls.get("if_rb", {}), t:0});
   ir("feed");
 }
