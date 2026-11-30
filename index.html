@@ -35,6 +35,10 @@ select:focus{outline:none;border-color:var(--pr)}select option{background:#0f354
 .mis .bar i,.rbn .bar i{display:block;height:100%;background:linear-gradient(90deg,#2bc0d0,#f08a24);transition:width .4s}
 .mis .rt{text-align:right;font-weight:600;min-width:46px}.mis .rt small{display:block;color:var(--ac);font-weight:600;font-size:11px}
 #rbn{display:none}
+#pbar{position:fixed;top:58px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:456px;z-index:60;box-sizing:border-box;background:var(--card,#0F3547);border:1px solid var(--bd);border-radius:14px;padding:10px 14px 12px;box-shadow:0 8px 24px rgba(0,0,0,.45);animation:hj .25s ease-out}
+#pbar b{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}
+#pbar .tr{height:7px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden}
+#pbar .tr i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#2BC0D0,#F08A24);transition:width .3s}
 body.fv #rbn{display:block;position:fixed;top:52px;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:5;box-sizing:border-box;padding:0 12px;pointer-events:none}
 body.fv.ha #rbn{top:136px}
 .rbn{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;background:rgba(15,53,71,.97);border:1px solid var(--bd);border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:pointer}
@@ -689,8 +693,8 @@ function tipoPub(k){
   $("gbtn").textContent = TK === "f" ? "📷 Publicar" : "🎣 Guardar captura";
 }
 async function publicar(){
-  const b = $("gbtn"); b.disabled = true; b.textContent = "Guardando… (un vídeo puede tardar)";
-  try { await publicar0(); } finally { b.disabled = false; b.textContent = TK === "f" ? "📷 Publicar" : "🎣 Guardar captura"; }
+  const b = $("gbtn"); b.disabled = true; b.textContent = "Publicando…"; PB0 = 0; PB1 = 90; pbar("Publicando…", 3);
+  try { await publicar0(); } finally { pbar(null); b.disabled = false; b.textContent = TK === "f" ? "📷 Publicar" : "🎣 Guardar captura"; }
 }
 async function comprimirVid(f, prog){
   if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error("sin soporte");
@@ -734,14 +738,15 @@ async function publicar0(){
     if (f.size > 600e6) { alert("El vídeo pesa demasiado (más de 600 MB). Prueba con uno más corto."); return; }
     if (f.size > 25e6) {
       const b = $("gbtn");
-      try { b.textContent = "Optimizando vídeo… 0%"; const c = await comprimirVid(f, n => { b.textContent = "Optimizando vídeo… " + n + "%"; }); if (c && c.size < f.size) fv = c; b.textContent = "Subiendo…"; }
+      try { pbar("Optimizando vídeo…", 1); const c = await comprimirVid(f, n => pbar("Optimizando vídeo…", n * .5)); if (c && c.size < f.size) fv = c; PB0 = 50; PB1 = 92; pbar("Subiendo vídeo…", 50); }
       catch(e){ if (f.size > 100e6) { alert("Este móvil no puede reducir el vídeo y pesa más de 100 MB. Prueba con uno más corto."); return; } }
     }
     if (fv.size > 100e6) { alert("El vídeo sigue pesando más de 100 MB. Prueba con uno más corto."); return; }
   }
   let vid = "", vo = "", img = "";
-  let img3 = ""; try { if (esVid) { const r = await subirVid(fv); vid = r.v; vo = r.vo; img = r.p; } else if (f) { if (ED.img) { img = bake(900); img3 = bake(300); } else img = await reducir(f); } }
+  let img3 = ""; try { if (esVid) { const r = await subirVid(fv); pbar("Guardando…", 95); vid = r.v; vo = r.vo; img = r.p; } else if (f) { if (ED.img) { img = bake(900); img3 = bake(300); } else img = await reducir(f); } }
   catch(e){ alert("No se pudo subir el archivo: " + e.message); return; }
+  pbar("Guardando…", 95);
   const p = {u:(user || "yo").split("@")[0], e:esp, l:$("lug").value.trim(), t:$("txt").value.trim(), f:img, v:vid, d}; if (vo) p.vo = vo; if (foto) p.k = "f";
   const kg = parseFloat($("kg").value), cm = parseFloat($("cm").value); if (kg > 0) p.kg = kg; if (cm > 0) p.cm = cm; const ci = sciDe(esp); if (ci) p.ci = ci; if ($("rl").checked) p.rl = 1; if (!foto) p.ag = AGN; if (ED.music) p.mu = ED.music; if (ED.mj) p.mj = ED.mj;
   try {
@@ -1369,10 +1374,22 @@ function vidErr(v){
   d.innerHTML = '<div>🎞️<br>No se puede reproducir este vídeo ahora mismo.<br><a href="' + esc(src) + '" target="_blank" rel="noopener">Abrir vídeo</a></div>'; v.replaceWith(d);
 }
 const CLD = "y1mtuxeg", PRE = "Instafish";
+function pbar(t, n){
+  let e = $("pbar");
+  if (t === null) { if (e) e.remove(); return; }
+  if (!e) { e = document.createElement("div"); e.id = "pbar"; e.innerHTML = '<b><span></span><span></span></b><div class="tr"><i></i></div>'; document.body.appendChild(e); }
+  const hd = document.querySelector("header"); if (hd) e.style.top = (hd.getBoundingClientRect().bottom + 8) + "px";
+  const sp = e.querySelectorAll("b span"); sp[0].textContent = "🎣 " + t; sp[1].textContent = Math.round(n) + "%"; e.querySelector("i").style.width = Math.max(2, Math.min(100, n)) + "%";
+}
+let PB0 = 0, PB1 = 100;
 async function subirVid(f){
   const fd = new FormData(); fd.append("file", f); fd.append("upload_preset", PRE);
-  const r = await fetch(`https://api.cloudinary.com/v1_1/${CLD}/video/upload`, {method:"POST", body:fd});
-  const j = await r.json();
+  const j = await new Promise((ok, ko) => {
+    const x = new XMLHttpRequest(); x.open("POST", `https://api.cloudinary.com/v1_1/${CLD}/video/upload`);
+    x.upload.onprogress = e => { if (e.lengthComputable) pbar("Subiendo vídeo…", PB0 + (PB1 - PB0) * e.loaded / e.total); };
+    x.onload = () => { try { ok(JSON.parse(x.responseText)); } catch(e){ ko(new Error("respuesta no válida")); } };
+    x.onerror = () => ko(new Error("sin conexión")); x.send(fd);
+  });
   if (!j.secure_url) throw new Error((j.error && j.error.message) || "error desconocido");
   return {vo: j.secure_url, v: j.secure_url.replace("/upload/", "/upload/f_mp4,vc_h264,q_auto:eco,w_720,c_limit,br_1500k/").replace(/\.[a-z0-9]+$/i, ".mp4"), p: j.secure_url.replace("/upload/", "/upload/so_0,w_700/").replace(/\.[a-z0-9]+$/i, ".jpg")};
 }
