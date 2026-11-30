@@ -273,6 +273,22 @@ body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:
 @keyframes sube{0%{transform:translate(0,0) scale(.5);opacity:0}12%{opacity:1}100%{transform:translate(var(--x,0),var(--y,-300px)) rotate(var(--r,0deg)) scale(1.15);opacity:0}}
 .lkr{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}
 .rc small.lkn{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+
+/* ===== Toques cobre de la marca */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not(.sw),textarea,select{border-bottom:2px solid rgba(240,138,36,.6);caret-color:var(--ac);transition:border-color .15s,box-shadow .15s}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):focus,textarea:focus,select:focus{outline:none;border-color:var(--ac)!important;box-shadow:0 0 0 3px rgba(240,138,36,.2)}
+::placeholder{color:rgba(148,179,192,.75)}
+::selection{background:rgba(240,138,36,.4)}
+#ov.hoja #ovc{border-top:2px solid var(--ac)}
+.hd{background:var(--ac)!important;opacity:.85;width:44px}
+#ov.hoja h3,#ov h3{border-left:3px solid var(--ac);padding-left:10px}
+.row .ic{background:rgba(240,138,36,.14)!important;color:var(--ac)!important}
+.row:active{background:rgba(240,138,36,.12)!important}
+.row.neg .ic{background:rgba(224,80,60,.14)!important;color:#ff8a7a!important}
+.row{border-left:3px solid transparent}.row:active{border-left-color:var(--ac)}
+.cmx:active,.tb.on{color:var(--ac)}
+.cmb{border-top:2px solid rgba(240,138,36,.55)}
+.row .sw.on{background:var(--ac)!important}
 </style>
 </head>
 <body>
