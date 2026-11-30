@@ -765,8 +765,9 @@ async function publicar0(){
   ir("feed");
 }
 async function borrarPost(id){
-  if (!confirm("¿Borrar esta publicación? Seguirá en tu calendario privado.")) return;
+  if (!confirm("¿Borrar esta publicación?\n\nSe borrarán también sus me gusta y comentarios, y la captura dejará de contar para tus puntos, logros, rango, retos y libro de especies.")) return;
   try { await db.collection("posts").doc(id).delete(); } catch(e){ alert("No se pudo borrar: " + e.message); return; }
+  try { const q = await db.collection("users").doc(uid()).collection("catches").where("pid", "==", id).get(); await Promise.all(q.docs.map(d => d.ref.delete())); } catch(e){}
   pintarFeed();
 }
 async function borrarCap(id){
