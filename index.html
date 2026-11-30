@@ -430,7 +430,7 @@ function dibujar(todos, vacio){
   $("feed").innerHTML = todos.map(p => {
     const lk = p.likes ? p.likes.length : (p.m || 0), yo = usaFB && p.likes && p.likes.includes(user), id = esc(p.id || ""), u = esc(p.uid || ""), mio = usaFB && p.uid === uid();
     const media = p.v ? `<video src="${esc(p.v)}"${p.f ? ` poster="${esc(p.f)}"` : ""} data-vo="${esc(p.vo || "")}" onerror="vidErr(this)" controls playsinline loop muted preload="metadata"></video>` : p.f ? `<img src="${esc(p.f)}" alt="">` : `<div style="height:100%;display:grid;place-items:center;font-size:90px">🐟</div>`;
-    return `<div class="vp" data-mio="${mio ? 1 : 0}">${media}<div class="rc">
+    return `<div class="vp" data-id="${id}" data-mio="${mio ? 1 : 0}">${media}<div class="rc">
       ${u ? `<div style="position:relative;margin-bottom:10px"><div class="av" data-u="${u}" onclick="verPerfil('${u}')" style="cursor:pointer">🎣</div>${mio || misSig.has(p.uid) ? "" : `<span class="mas" onclick="seguir('${u}',false,true);this.remove()">+</span>`}</div>` : ""}
       <button onclick="like('${id}',this)" data-n="${lk}" data-y="${yo ? 1 : 0}" data-o="${u}">${pez(yo)}<small${mio && lk ? ` class="lkn" onclick="event.stopPropagation();verLikes('${id}')"` : ""}>${lk}</small></button>
       <button onclick="verCom('${id}')">${ICOCOM}<small id="cn-${id}">0</small></button>
@@ -886,11 +886,21 @@ async function verPerfil(id, tab){
     </div>`
       : `<button class="btn${sigo?" s":""}" onclick="seguir('${id}',${sigo})">${sigo?"Siguiendo ✓":"Seguir"}</button> <button class="btn s" onclick="abrirChat('${id}')">✉ Mensaje</button> <button class="btn s" onclick="menuPerfil('${id}')" aria-label="Más opciones">⋯</button>`) +
   `<div style="display:flex;justify-content:space-around;border-bottom:1px solid var(--bd);margin:14px -16px 0">${tb("grid", LIN("grid", 22))}${tb("cua", LIN("book", 22))}${me ? tb("sav", LIN("bookmark", 22)) + tb("lik", pez(false).replace('width="26" height="24"', 'width="24" height="22"').replace(/#fff/g, "currentColor")) : ""}</div>
-  ${pTab === "cua" ? albumHtml(caps, me) : `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:0 -16px">${lista.map(p => `<div style="position:relative;aspect-ratio:3/4;background:var(--bd);cursor:pointer" onclick="abrirLista(${lista.indexOf(p)})">${p.f ? `<img src="${esc(p.f)}" style="width:100%;height:100%;object-fit:cover">` : `<div style="display:grid;place-items:center;height:100%;font-size:34px">🐟</div>`}${p.v ? '<span style="position:absolute;right:6px;top:4px;color:#fff;text-shadow:0 1px 3px #000">▶</span>' : ""}<span style="position:absolute;left:6px;bottom:4px;color:#fff;font-size:13px;text-shadow:0 1px 3px #000">${pez(true)} ${p.likes ? p.likes.length : 0}</span></div>`).join("")}</div>`}` +
+  ${pTab === "cua" ? albumHtml(caps, me) : `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:0 -16px">${lista.map(p => `<div style="position:relative;aspect-ratio:3/4;background:var(--bd);cursor:pointer" onclick="abrirLista(${lista.indexOf(p)})">${p.f ? `<img src="${esc(p.f)}" style="width:100%;height:100%;object-fit:cover">` : `<div style="display:grid;place-items:center;height:100%;font-size:34px">🐟</div>`}${p.v ? '<span style="position:absolute;right:6px;top:4px;color:#fff;text-shadow:0 1px 3px #000">▶</span>' : ""}<span style="position:absolute;left:6px;bottom:4px;color:#fff;font-size:13px;text-shadow:0 1px 3px #000">${VISICO} ${vfmt(p.vw || 0)}</span></div>`).join("")}</div>`}` +
   (lista.length || pTab === "cua" ? "" : '<p class="mu" style="margin-top:16px">Aquí no pica nada todavía… 🎣</p>')
   if (pTab === "cua") pintaAlb(0);
 }
 let PLST = [];
+const VISICO = '<svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px" fill="#fff"><path d="M8 5v14l11-7z"/></svg>';
+function vfmt(n){ n = +n || 0; if (n >= 1e6) return (n / 1e6).toFixed(1).replace(".", ",") + " M"; if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e5 ? 0 : 1).replace(".", ",") + " mil"; return String(n); }
+const VISTOS = new Set(); let vTm = null;
+function contarVista(vp){
+  const id = vp.dataset.id; if (!usaFB || !id || vp.dataset.mio === "1" || VISTOS.has(id)) return;
+  let hist = {}; try { hist = JSON.parse(localStorage.getItem("lp_vw") || "{}"); } catch(e){}
+  if (hist[id] && Date.now() - hist[id] < 864e5) { VISTOS.add(id); return; }
+  VISTOS.add(id); hist[id] = Date.now(); try { const k = Object.keys(hist); if (k.length > 400) k.sort((a, b) => hist[a] - hist[b]).slice(0, 100).forEach(x => delete hist[x]); localStorage.setItem("lp_vw", JSON.stringify(hist)); } catch(e){}
+  db.collection("posts").doc(id).update({vw: firebase.firestore.FieldValue.increment(1)}).catch(() => {});
+}
 function abrirLista(i){
   if (!PLST.length || !PLST[i]) return; if (unsub) { unsub(); unsub = null; }
   ir("feed", true); dibujar(PLST, "");
@@ -1071,7 +1081,7 @@ async function seguir(id, sigo, quieto){
 
 const pez = on => `<svg width="26" height="24" viewBox="0 0 32 30" style="vertical-align:middle"><path d="M16 28S2 19 2 9.5C2 5 5.5 2 9.5 2c3 0 5.3 1.6 6.5 4C17.2 3.6 19.5 2 22.5 2 26.5 2 30 5 30 9.5 30 19 16 28 16 28z" fill="${on ? "#ff4d6d" : "none"}" stroke="${on ? "#ff4d6d" : "#fff"}" stroke-width="2" stroke-linejoin="round"/><path d="M9 14.5c2.8-4 8-4 11 0l3-2.6v5.6l-3-2.6c-3 4-8.2 4-11 0z" fill="#fff"/><circle cx="12.2" cy="13.6" r="1" fill="${on ? "#ff4d6d" : "#555"}"/></svg>`;
 const nomCache = {}, avCache = {};
-const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting && MP.chip && e.target.contains(MP.chip)) mStop(); if (e.isIntersecting && e.target.dataset.mio === "1" && !e.target.dataset.fl) { e.target.dataset.fl = 1; const bt = e.target.querySelector(".rc button[data-n]"), n = bt ? +bt.dataset.n : 0; if (n > 0) setTimeout(() => lluvia(bt, Math.min(n * 2, 20)), 400); } const v = e.target.querySelector("video"); if (!v) return; if (e.isIntersecting) { v.muted = true; v.play().catch(() => {}); } else v.pause(); }), {threshold:.7});
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const t = e.target; clearTimeout(t._vt); t._vt = setTimeout(() => contarVista(t), 1500); } else clearTimeout(e.target._vt); if (!e.isIntersecting && MP.chip && e.target.contains(MP.chip)) mStop(); if (e.isIntersecting && e.target.dataset.mio === "1" && !e.target.dataset.fl) { e.target.dataset.fl = 1; const bt = e.target.querySelector(".rc button[data-n]"), n = bt ? +bt.dataset.n : 0; if (n > 0) setTimeout(() => lluvia(bt, Math.min(n * 2, 20)), 400); } const v = e.target.querySelector("video"); if (!v) return; if (e.isIntersecting) { v.muted = true; v.play().catch(() => {}); } else v.pause(); }), {threshold:.7});
 function verCom(id){ if (!usaFB || !id) return; mostrar('<div id="cm-' + id + '"></div>'); pintarCom(id, true); }
 async function nombres(){
   const els = [...document.querySelectorAll(".nom")].filter(e => e.dataset.u);
