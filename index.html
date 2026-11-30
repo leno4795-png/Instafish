@@ -704,12 +704,12 @@ async function comprimirVid(f, prog){
     await new Promise((ok, ko) => { v.onloadedmetadata = ok; v.onerror = () => ko(new Error("no se puede leer")); });
     const W = v.videoWidth, H = v.videoHeight, dur = v.duration;
     if (!W || !H || !isFinite(dur) || dur > 900) throw new Error("vídeo no válido");
-    const sc = Math.min(1, 1280 / Math.max(W, H), 720 / Math.min(W, H)), cw = Math.round(W * sc / 2) * 2, ch = Math.round(H * sc / 2) * 2;
+    const sc = Math.min(1, 1920 / Math.max(W, H), 1080 / Math.min(W, H)), cw = Math.round(W * sc / 2) * 2, ch = Math.round(H * sc / 2) * 2;
     const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch; const cx = cv.getContext("2d");
     const st = cv.captureStream(30);
     try { ac = new (window.AudioContext || window.webkitAudioContext)(); const sr = ac.createMediaElementSource(v), ds = ac.createMediaStreamDestination(); sr.connect(ds); ds.stream.getAudioTracks().forEach(t => st.addTrack(t)); } catch(e){}
     const mime = ["video/mp4;codecs=avc1", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find(m => MediaRecorder.isTypeSupported(m)) || "";
-    const rec = new MediaRecorder(st, mime ? {mimeType: mime, videoBitsPerSecond: 2500000, audioBitsPerSecond: 96000} : {videoBitsPerSecond: 2500000}), parts = [];
+    const rec = new MediaRecorder(st, mime ? {mimeType: mime, videoBitsPerSecond: 6000000, audioBitsPerSecond: 128000} : {videoBitsPerSecond: 6000000}), parts = [];
     rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
     const fin = new Promise(ok => { rec.onstop = ok; });
     let vivo = true;
@@ -736,7 +736,7 @@ async function publicar0(){
   let fv = f;
   if (esVid) {
     if (f.size > 600e6) { alert("El vídeo pesa demasiado (más de 600 MB). Prueba con uno más corto."); return; }
-    if (f.size > 25e6) {
+    if (f.size > 45e6) {
       const b = $("gbtn");
       try { pbar("Optimizando vídeo…", 1); const c = await comprimirVid(f, n => pbar("Optimizando vídeo…", n * .5)); if (c && c.size < f.size) fv = c; PB0 = 50; PB1 = 92; pbar("Subiendo vídeo…", 50); }
       catch(e){ if (f.size > 100e6) { alert("Este móvil no puede reducir el vídeo y pesa más de 100 MB. Prueba con uno más corto."); return; } }
@@ -1391,7 +1391,7 @@ async function subirVid(f){
     x.onerror = () => ko(new Error("sin conexión")); x.send(fd);
   });
   if (!j.secure_url) throw new Error((j.error && j.error.message) || "error desconocido");
-  return {vo: j.secure_url, v: j.secure_url.replace("/upload/", "/upload/f_mp4,vc_h264,q_auto:eco,w_720,c_limit,br_1500k/").replace(/\.[a-z0-9]+$/i, ".mp4"), p: j.secure_url.replace("/upload/", "/upload/so_0,w_700/").replace(/\.[a-z0-9]+$/i, ".jpg")};
+  return {vo: j.secure_url, v: j.secure_url.replace("/upload/", "/upload/f_mp4,vc_h264,q_auto:good,w_1080,c_limit/").replace(/\.[a-z0-9]+$/i, ".mp4"), p: j.secure_url.replace("/upload/", "/upload/so_0,w_700/").replace(/\.[a-z0-9]+$/i, ".jpg")};
 }
 let mnEl = null, mnT = null;
 const sinLeer = c => c.ls && c.ls !== uid() && c.lastAt && c.lastAt.seconds * 1000 > +ls.get("if_chat_" + c.id, 0);
