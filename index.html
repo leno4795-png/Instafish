@@ -250,6 +250,7 @@ body.fv #bbox{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:
 .mst img{width:38px;height:56px;object-fit:cover;border-radius:6px;flex:none}
 .verr{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#cfe3ea;font-size:15px;padding:30px;line-height:1.7}.verr a{color:var(--pr);text-decoration:underline}
 .cmh{display:flex;justify-content:space-between;align-items:center;padding:4px 0 12px;border-bottom:1px solid var(--bd);font-size:17px}
+.cmh{gap:22px}.tb{cursor:pointer;opacity:.6;padding-bottom:6px;margin-bottom:-13px;border-bottom:3px solid transparent;font-weight:600}.tb.on{opacity:1;border-bottom-color:var(--pr)}
 .cmx{cursor:pointer;font-size:22px;padding:0 4px;opacity:.8}
 .cml{padding-bottom:6px}
 .cmt{display:flex;gap:12px;padding:14px 0 4px;line-height:1.5}.cmt.rp{padding-left:0}
@@ -441,7 +442,7 @@ function dibujar(todos, vacio){
     const media = p.v ? `<video src="${esc(p.v)}"${p.f ? ` poster="${esc(p.f)}"` : ""} data-vo="${esc(p.vo || "")}" onerror="vidErr(this)" controls playsinline loop muted preload="metadata"></video>` : p.f ? `<img src="${esc(p.f)}" alt="">` : `<div style="height:100%;display:grid;place-items:center;font-size:90px">🐟</div>`;
     return `<div class="vp" data-id="${id}" data-mio="${mio ? 1 : 0}">${media}<div class="rc">
       ${u ? `<div style="position:relative;margin-bottom:10px"><div class="av" data-u="${u}" onclick="verPerfil('${u}')" style="cursor:pointer">🎣</div>${mio || misSig.has(p.uid) ? "" : `<span class="mas" onclick="seguir('${u}',false,true);this.remove()">+</span>`}</div>` : ""}
-      <button onclick="like('${id}',this)" data-n="${lk}" data-y="${yo ? 1 : 0}" data-o="${u}">${pez(yo)}<small${mio && lk ? ` class="lkn" onclick="event.stopPropagation();verLikes('${id}')"` : ""}>${lk}</small></button>
+      <button onclick="like('${id}',this)" data-n="${lk}" data-y="${yo ? 1 : 0}" data-o="${u}">${pez(yo)}<small${lk ? ` class="lkn" onclick="event.stopPropagation();verLikes('${id}')"` : ""}>${lk}</small></button>
       <button onclick="verCom('${id}')">${ICOCOM}<small id="cn-${id}">0</small></button>
       <button onclick="guardar('${id}',this)">${icoSave(misGuard.has(p.id))}</button>
       <button onclick="compartir('${id}')"><svg viewBox="0 0 24 22"><path d="M23 9L14 1v5C6 7 2 12 1 21c3-4 7-6 13-6v5z" fill="#fff"/></svg></button>
@@ -479,15 +480,7 @@ function flotar(cont, n, x0, y0){
   }, i * 70);
 }
 function lluvia(b, n){ const vp = b.closest(".vp"); if (!vp) return; const r = b.getBoundingClientRect(), q = vp.getBoundingClientRect(); flotar(vp, n, r.left - q.left + r.width / 2, r.top - q.top); }
-async function verLikes(id){
-  if (!usaFB || !id) return;
-  hoja('<h3 style="margin:6px 0 10px">❤️ Les ha gustado tu captura</h3><div id="lkl"><p class="mu">Cargando…</p></div>');
-  let L = []; try { L = (await db.collection("posts").doc(id).get()).data().likes || []; } catch(e){}
-  const out = $("lkl"); if (!out) return;
-  if (!L.length) { out.innerHTML = '<p class="mu">Todavía a nadie. ¡Pronto picará!</p>'; return; }
-  out.innerHTML = L.map(em => { const n = String(em).split("@")[0]; return `<div class="lkr" data-n="${esc(n)}"><div class="av" style="width:42px;height:42px">🎣</div><b style="flex:1">@${esc(n)}</b><span>❤️</span></div>`; }).join("");
-  out.querySelectorAll(".lkr").forEach(async r => { try { const q = await db.collection("users").where("n", "==", r.dataset.n).limit(1).get(); if (!q.empty) { const d = q.docs[0], a = d.data().av; if (a) r.querySelector(".av").innerHTML = '<img src="' + esc(a) + '" style="width:100%;height:100%;object-fit:cover">'; r.style.cursor = "pointer"; r.onclick = () => { cerrar(); verPerfil(d.id); }; } } catch(e){} });
-}
+function verLikes(id){ verCom(id, "l"); }
 function like(id, b){
   if (b.dataset.y !== "1") { clic(); b.classList.remove("pic"); void b.offsetWidth; b.classList.add("pic"); lluvia(b, 4 + (+b.dataset.n || 0) * 2); }
   if (usaFB && id) {
@@ -1092,11 +1085,22 @@ const pez = on => `<svg width="26" height="24" viewBox="0 0 32 30" style="vertic
 const nomCache = {}, avCache = {};
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const t = e.target; clearTimeout(t._vt); t._vt = setTimeout(() => contarVista(t), 1500); } else clearTimeout(e.target._vt); if (!e.isIntersecting && MP.chip && e.target.contains(MP.chip)) mStop(); if (e.isIntersecting && e.target.dataset.mio === "1" && !e.target.dataset.fl) { e.target.dataset.fl = 1; const bt = e.target.querySelector(".rc button[data-n]"), n = bt ? +bt.dataset.n : 0; if (n > 0) setTimeout(() => lluvia(bt, Math.min(n * 2, 20)), 400); } const v = e.target.querySelector("video"); if (!v) return; if (e.isIntersecting) { v.muted = true; v.play().catch(() => {}); } else v.pause(); }), {threshold:.7});
 let REP = null, ABR = new Set(), CAUT = {};
-function verCom(id){
-  if (!usaFB || !id) return; REP = null; ABR = new Set();
-  hoja('<div class="cmh"><b id="cmt-' + id + '">💬 Comentarios</b><span class="cmx" onclick="cerrar()">✕</span></div><div id="cml-' + id + '" class="cml"><p class="mu" style="padding:18px 0">Cargando…</p></div>' +
-    '<div class="cmb"><div id="rpb" class="rpb hidden"></div><div class="cmf"><div class="av" data-u="' + esc(uid()) + '" style="width:36px;height:36px;flex:none">🎣</div><input id="ci-' + id + '" data-mn maxlength="400" placeholder="Añade un comentario… (@nombre para etiquetar)" autocomplete="off"><button class="btn s" onclick="enviarCom(\'' + id + '\')">Enviar</button></div></div>');
+let CTAB = "c", CLK = {};
+function verCom(id, tab){
+  if (!usaFB || !id) return; REP = null; ABR = new Set(); CTAB = tab || "c";
+  hoja('<div class="cmh"><span class="tb' + (CTAB === "c" ? " on" : "") + '" id="cmt-' + id + '" onclick="cmTab(\'' + id + '\',\'c\')">💬 Comentarios</span><span class="tb' + (CTAB === "l" ? " on" : "") + '" id="lkt-' + id + '" onclick="cmTab(\'' + id + '\',\'l\')">❤️ Me gusta</span><span class="cmx" style="margin-left:auto" onclick="cerrar()">✕</span></div><div id="cml-' + id + '" class="cml"><p class="mu" style="padding:18px 0">Cargando…</p></div>' +
+    '<div class="cmb" id="cmb-' + id + '"><div id="rpb" class="rpb hidden"></div><div class="cmf"><div class="av" data-u="' + esc(uid()) + '" style="width:36px;height:36px;flex:none">🎣</div><input id="ci-' + id + '" data-mn maxlength="400" placeholder="Añade un comentario… (@nombre para etiquetar)" autocomplete="off"><button class="btn s" onclick="enviarCom(\'' + id + '\')">Enviar</button></div></div>');
   pintarCom(id, true);
+}
+function cmTab(id, t){
+  CTAB = t; const a = $("cmt-" + id), b = $("lkt-" + id), f = $("cmb-" + id);
+  if (a) a.classList.toggle("on", t === "c"); if (b) b.classList.toggle("on", t === "l"); if (f) f.classList.toggle("hidden", t === "l");
+  pintarCom(id, true);
+}
+function pintaLikes(el, L){
+  if (!L.length) { el.innerHTML = '<p class="mu" style="padding:18px 0">Todavía a nadie. ¡Pronto picará!</p>'; return; }
+  el.innerHTML = L.map(em => { const n = String(em).split("@")[0]; return `<div class="lkr" data-n="${esc(n)}"><div class="av" style="width:42px;height:42px">🎣</div><b style="flex:1">@${esc(n)}</b><span>❤️</span></div>`; }).join("");
+  el.querySelectorAll(".lkr").forEach(async r => { try { const q = await db.collection("users").where("n", "==", r.dataset.n).limit(1).get(); if (!q.empty) { const d = q.docs[0], a = d.data().av; if (a) r.querySelector(".av").innerHTML = '<img src="' + esc(a) + '" style="width:100%;height:100%;object-fit:cover">'; r.style.cursor = "pointer"; r.onclick = () => { cerrar(); verPerfil(d.id); }; } } catch(e){} });
 }
 function respCom(pid, par, u, ou){
   REP = {par, u, uid: ou}; const b = $("rpb"); if (!b) return;
@@ -1489,8 +1493,9 @@ async function pintarCom(id, todos){
   const s = await db.collection("posts").doc(id).collection("comments").orderBy("c").limit(300).get(), ds = s.docs.filter(d => !bloq.has(d.data().uid)), n = ds.length;
   if ($("cn-" + id)) $("cn-" + id).textContent = n;
   const el = $("cml-" + id); if (!el) return;
-  if ($("cmt-" + id)) $("cmt-" + id).textContent = "💬 " + n + (n === 1 ? " comentario" : " comentarios");
-  if (!(id in CAUT)) { try { CAUT[id] = (await db.collection("posts").doc(id).get()).data().uid || ""; } catch(e){ CAUT[id] = ""; } }
+  try { const pd = (await db.collection("posts").doc(id).get()).data() || {}; CAUT[id] = pd.uid || ""; CLK[id] = pd.likes || []; } catch(e){ if (!(id in CAUT)) CAUT[id] = ""; if (!(id in CLK)) CLK[id] = []; }
+  if ($("cmt-" + id)) $("cmt-" + id).textContent = "💬 " + n; if ($("lkt-" + id)) $("lkt-" + id).textContent = "❤️ " + CLK[id].length;
+  if (CTAB === "l") { pintaLikes(el, CLK[id]); return; }
   const me = uid(), top = ds.filter(d => !d.data().r), rp = {}; ds.filter(d => d.data().r).forEach(d => (rp[d.data().r] = rp[d.data().r] || []).push(d));
   const fila = (d, esR, par) => { const x = d.data(), lk = x.lk || [], yo = lk.includes(me), u = esc(x.uid || "");
     return `<div class="cmt${esR ? " rp" : ""}"><div class="av" data-u="${u}" onclick="cerrar();verPerfil('${u}')" style="width:${esR ? 28 : 38}px;height:${esR ? 28 : 38}px;flex:none;cursor:pointer">🎣</div><div class="cb">
