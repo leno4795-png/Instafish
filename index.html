@@ -1336,7 +1336,7 @@ async function subirVid(f){
   const r = await fetch(`https://api.cloudinary.com/v1_1/${CLD}/video/upload`, {method:"POST", body:fd});
   const j = await r.json();
   if (!j.secure_url) throw new Error((j.error && j.error.message) || "error desconocido");
-  return {vo: j.secure_url, v: j.secure_url.replace("/upload/", "/upload/f_mp4,vc_h264,q_auto/").replace(/\.[a-z0-9]+$/i, ".mp4"), p: j.secure_url.replace("/upload/", "/upload/so_0,w_700/").replace(/\.[a-z0-9]+$/i, ".jpg")};
+  return {vo: j.secure_url, v: j.secure_url.replace("/upload/", "/upload/f_mp4,vc_h264,q_auto:eco,w_720,c_limit,br_1500k/").replace(/\.[a-z0-9]+$/i, ".mp4"), p: j.secure_url.replace("/upload/", "/upload/so_0,w_700/").replace(/\.[a-z0-9]+$/i, ".jpg")};
 }
 let mnEl = null, mnT = null;
 const sinLeer = c => c.ls && c.ls !== uid() && c.lastAt && c.lastAt.seconds * 1000 > +ls.get("if_chat_" + c.id, 0);
