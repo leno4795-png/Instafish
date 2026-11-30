@@ -860,6 +860,7 @@ async function verPerfil(id, tab){
   let lista = posts;
   if (me && pTab === "sav") lista = (await Promise.all([...misGuard].map(i => db.collection("posts").doc(i).get()))).filter(x => x.exists).map(P);
   if (me && pTab === "lik") lista = (await db.collection("posts").where("likes","array-contains",user).limit(60).get()).docs.map(P);
+  PLST = lista;
   const av = `<div style="position:relative;flex:none"><div onclick="${hist.length ? `verHist('${id}')` : me ? "$('his').click()" : ""}" style="width:96px;height:96px;border-radius:50%;overflow:hidden;border:3px solid ${hist.length ? "var(--ac)" : "var(--pr)"};background:var(--bd);display:grid;place-items:center;font-size:40px;cursor:pointer">${d.av ? `<img src="${esc(d.av)}" style="width:100%;height:100%;object-fit:cover">` : "🎣"}</div>${me ? `<div onclick="$('his').click()" style="position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--pr);color:#fff;font-size:22px;display:grid;place-items:center;border:2px solid #0a2a38;cursor:pointer">+</div>` : ""}</div>`;
   const caps = posts.filter(esCap), rg = rangoDe(caps); RGP = caps;
   const tb = (k, ic) => `<button onclick="verPerfil('${id}','${k}')" style="background:none;border:0;padding:10px 22px;font-size:20px;color:${pTab === k ? "var(--tx)" : "var(--mu)"};cursor:pointer;border-bottom:2px solid ${pTab === k ? "var(--pr)" : "transparent"}">${ic}</button>`;
@@ -885,9 +886,15 @@ async function verPerfil(id, tab){
     </div>`
       : `<button class="btn${sigo?" s":""}" onclick="seguir('${id}',${sigo})">${sigo?"Siguiendo ✓":"Seguir"}</button> <button class="btn s" onclick="abrirChat('${id}')">✉ Mensaje</button> <button class="btn s" onclick="menuPerfil('${id}')" aria-label="Más opciones">⋯</button>`) +
   `<div style="display:flex;justify-content:space-around;border-bottom:1px solid var(--bd);margin:14px -16px 0">${tb("grid", LIN("grid", 22))}${tb("cua", LIN("book", 22))}${me ? tb("sav", LIN("bookmark", 22)) + tb("lik", pez(false).replace('width="26" height="24"', 'width="24" height="22"').replace(/#fff/g, "currentColor")) : ""}</div>
-  ${pTab === "cua" ? albumHtml(caps, me) : `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:0 -16px">${lista.map(p => `<div style="position:relative;aspect-ratio:3/4;background:var(--bd);cursor:pointer" onclick="abrirPost('${p.id}')">${p.f ? `<img src="${esc(p.f)}" style="width:100%;height:100%;object-fit:cover">` : `<div style="display:grid;place-items:center;height:100%;font-size:34px">🐟</div>`}${p.v ? '<span style="position:absolute;right:6px;top:4px;color:#fff;text-shadow:0 1px 3px #000">▶</span>' : ""}<span style="position:absolute;left:6px;bottom:4px;color:#fff;font-size:13px;text-shadow:0 1px 3px #000">${pez(true)} ${p.likes ? p.likes.length : 0}</span></div>`).join("")}</div>`}` +
+  ${pTab === "cua" ? albumHtml(caps, me) : `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:0 -16px">${lista.map(p => `<div style="position:relative;aspect-ratio:3/4;background:var(--bd);cursor:pointer" onclick="abrirLista(${lista.indexOf(p)})">${p.f ? `<img src="${esc(p.f)}" style="width:100%;height:100%;object-fit:cover">` : `<div style="display:grid;place-items:center;height:100%;font-size:34px">🐟</div>`}${p.v ? '<span style="position:absolute;right:6px;top:4px;color:#fff;text-shadow:0 1px 3px #000">▶</span>' : ""}<span style="position:absolute;left:6px;bottom:4px;color:#fff;font-size:13px;text-shadow:0 1px 3px #000">${pez(true)} ${p.likes ? p.likes.length : 0}</span></div>`).join("")}</div>`}` +
   (lista.length || pTab === "cua" ? "" : '<p class="mu" style="margin-top:16px">Aquí no pica nada todavía… 🎣</p>')
   if (pTab === "cua") pintaAlb(0);
+}
+let PLST = [];
+function abrirLista(i){
+  if (!PLST.length || !PLST[i]) return; if (unsub) { unsub(); unsub = null; }
+  ir("feed", true); dibujar(PLST, "");
+  const f = $("feed"); setTimeout(() => { f.style.scrollSnapType = "none"; f.scrollTop = i * f.clientHeight; setTimeout(() => { f.style.scrollSnapType = ""; }, 60); }, 30);
 }
 async function abrirPost(id){
   const d = await db.collection("posts").doc(id).get(); if (!d.exists) return;
