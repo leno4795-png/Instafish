@@ -342,6 +342,7 @@ nav button.on::after{content:"";width:36px;height:2px;border-radius:2px;backgrou
   <p id="msg" class="mu" style="color:#d33"></p>
   <button class="btn" style="width:100%;margin-top:8px" onclick="auth(false)">Entrar</button>
   <button class="btn s" style="width:100%;margin-top:8px" onclick="auth(true)">Crear cuenta</button>
+  <p style="text-align:center;margin-top:14px"><a href="#" onclick="recuperar();return false" style="color:var(--ac);font-weight:600">¿Olvidaste tu contraseña?</a></p>
   <p class="mu" id="modo" style="margin-top:14px"></p>
   <p class="mu" style="text-align:center;margin-top:12px">Al crear tu cuenta aceptas la <a href="privacidad.html" target="_blank" style="color:var(--pr)">Política de privacidad</a>. Debes tener 14 años o más.</p>
 </section>
@@ -458,6 +459,13 @@ const demoPosts = [
   {u:"marta_pesca", e:"Dorada", l:"Cádiz", t:"Primera dorada del año, a la plancha!", f:"", m:5}
 ];
 
+async function recuperar(){
+  const em = $("em").value.trim(), m = $("msg"); m.style.color = "#d33";
+  if (!em || !em.includes("@")) { m.textContent = "Escribe arriba tu correo y vuelve a pulsar «¿Olvidaste tu contraseña?»."; $("em").focus(); return; }
+  if (!usaFB) { m.textContent = "Esta función solo está disponible con la cuenta real."; return; }
+  try { firebase.auth().languageCode = "es"; await firebase.auth().sendPasswordResetEmail(em); m.style.color = "#2bc0d0"; m.textContent = "Listo. Si ese correo tiene cuenta, te hemos enviado un enlace para crear una contraseña nueva. Mira también en Spam."; }
+  catch(e){ m.textContent = e.code === "auth/invalid-email" ? "Ese correo no parece válido." : e.code === "auth/too-many-requests" ? "Demasiados intentos. Espera unos minutos." : "No se pudo enviar el correo. Inténtalo otra vez."; }
+}
 async function auth(nuevo){
   const em = $("em").value.trim(), pw = $("pw").value;
   $("msg").textContent = "";
