@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://leno4795-png.github.io/Instafish/sitemap.xml
