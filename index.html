@@ -344,6 +344,26 @@ nav button.on::after{content:"";width:36px;height:2px;border-radius:2px;backgrou
 .gt{color:var(--ac)!important;font-weight:700;letter-spacing:.16em}
 .hj-t{border-left:3px solid var(--ac);padding-left:10px}
 #ov.hoja #ovc{background:linear-gradient(180deg,rgba(8,40,58,.9),rgba(4,20,30,.95))!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 -10px 40px rgba(0,0,0,.5),0 -2px 18px rgba(240,138,36,.3)}
+
+/* ===== descubrir / bienvenida / sugerencias ===== */
+#bbox{max-height:calc(100vh - 130px);overflow-y:auto}
+.dsc h4{margin:14px 0 8px;font-size:14px;color:var(--pr)}
+.dg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.dg .t{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#0f3547;cursor:pointer;display:grid;place-items:center;font-size:32px}
+.dg .t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dg .t b{position:absolute;left:0;right:0;bottom:0;padding:14px 5px 3px;background:linear-gradient(transparent,#000c);color:#fff;font-size:11px;line-height:1.2;text-align:left}
+.dg .t i{position:absolute;top:4px;right:5px;font-style:normal;font-size:11px;background:#000a;color:#fff;border-radius:9px;padding:1px 6px}
+.chp{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chp span{padding:5px 11px;border-radius:14px;border:1px solid var(--bd);font-size:13px;cursor:pointer;background:rgba(43,192,208,.08)}
+.sug{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid rgba(31,74,94,.7)}
+.sug .av{width:44px;height:44px;flex:none;cursor:pointer}
+.sug .nm{flex:1;min-width:0}
+.bn{text-align:center;padding:6px 4px}
+.bn .em{font-size:64px;line-height:1.1}
+.bn h3{margin:8px 0 6px}
+.bn .pt{display:flex;justify-content:center;gap:7px;margin:16px 0 4px}
+.bn .pt i{width:8px;height:8px;border-radius:50%;background:#1f4a5e}
+.bn .pt i.on{background:var(--ac)}
 </style>
 </head>
 <body>
@@ -370,7 +390,7 @@ nav button.on::after{content:"";width:36px;height:2px;border-radius:2px;backgrou
 <div id="app" class="hidden">
   <header><h1 style="display:flex;align-items:center;gap:8px"><img src="logo.png" alt="" style="width:36px;height:36px;object-fit:contain"><span class="marca" style="font-size:26px">La Picada</span></h1><div style="display:flex;gap:8px"><button class="btn s" onclick="lupa()" aria-label="Buscar" id="hb1"></button><button class="btn s" onclick="menu()" aria-label="Menú" id="hb2"></button><button class="btn s" onclick="salir()">Salir</button></div></header>
   <div id="ftop"><span class="lf" onclick="ir('premium')" aria-label="Pesca Pro"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Pro</span><span id="t-amigos" onclick="modo('amigos')">Amigos</span><span id="t-sig" onclick="modo('sig')">Siguiendo<i class="dot hidden" id="dot-sig"></i></span><span id="t-todas" class="on" onclick="modo('todas')">Para ti</span><span class="lp" onclick="lupa()" id="hb3"></span></div>
-  <div id="bbox" class="hidden pad"><input id="bq" placeholder="Buscar pescadores por nombre" oninput="buscar()"><div id="busq"></div></div>
+  <div id="bbox" class="hidden pad"><input id="bq" placeholder="Buscar pescadores, especies o lugares" oninput="buscar()"><div id="busq"></div></div>
 
   <section id="v-feed"><div id="hbar"></div><div id="rbn"></div><input type="file" id="hf" accept="image/*" class="hidden" onchange="subirHist(this)"><div id="feed"></div></section>
 
@@ -504,7 +524,7 @@ async function auth(nuevo){
   } catch(e){ $("msg").textContent = e.message; }
 }
 async function salir(){ try { await quitarPush(); } catch(e){} if (unN) { unN(); unN = null; } if (unC) { unC(); unC = null; } if (unsub) { unsub(); unsub = null; } if (usaFB) firebase.auth().signOut(); ls.set("if_user", null); user = null; clearInterval(avTm); clearInterval(ulTm); bloq = new Set(); bloqMio = new Set(); BM = new Set(); STG = []; STMIAS = []; if ($("hbar")) $("hbar").innerHTML = ""; $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
-function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { setTimeout(hoyAuto, 5000); comprobarBan(); cargaPro(); latido(); clearInterval(ulTm); ulTm = setInterval(latido, 300000); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else { ir("feed", true); modo("amigos"); } }
+function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { setTimeout(hoyAuto, 5000); comprobarBan(); cargaPro(); latido(); clearInterval(ulTm); ulTm = setInterval(latido, 300000); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else { ir("feed", true); modo("amigos"); if (usaFB) setTimeout(bienvenida, 1200); } }
 
 document.addEventListener("gesturestart", e => e.preventDefault(), {passive:false});
 document.addEventListener("gesturechange", e => e.preventDefault(), {passive:false});
@@ -542,7 +562,13 @@ function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt
 function dibujar(todos, vacio){
   todos = todos.filter(p => !p.uid || !bloq.has(p.uid));
   const st = $("feed").scrollTop;
-  if (!todos.length) { $("feed").innerHTML = '<p class="box mu" style="padding:120px 24px 0;text-align:center">' + (vacio || "Aquí no pica nada todavía… ¡Sube la primera captura!") + '</p>'; return; }
+  if (!todos.length) {
+    if (usaFB && (vacio === VACIO.amigos || vacio === VACIO.sig)) {
+      $("feed").innerHTML = '<div class="box" style="padding:' + (vacio === VACIO.amigos ? 140 : 80) + 'px 18px 110px;text-align:center"><div style="font-size:46px">🎣</div><h3 style="margin:6px 0">' + (vacio === VACIO.amigos ? "Aquí verás a tus amigos" : "Aquí verás a quien sigues") + '</h3><p class="mu" style="font-size:14px;line-height:1.5">' + vacio + '</p><button class="btn" style="margin-top:12px" onclick="modo(\'todas\')">Ver capturas de todos</button><div id="sugs" style="text-align:left;margin-top:18px"></div></div>';
+      sugerencias(); return;
+    }
+    $("feed").innerHTML = '<p class="box mu" style="padding:120px 24px 0;text-align:center">' + (vacio || "Aquí no pica nada todavía… ¡Sube la primera captura!") + '</p>'; return;
+  }
   $("feed").innerHTML = todos.map(p => {
     const lk = p.likes ? p.likes.length : (p.m || 0), yo = usaFB && p.likes && p.likes.includes(user), id = esc(p.id || ""), u = esc(p.uid || ""), mio = usaFB && p.uid === uid();
     const media = p.v ? `<video src="${esc(p.v)}"${p.f ? ` poster="${esc(p.f)}"` : ""} data-vo="${esc(p.vo || "")}" onerror="vidErr(this)" controls playsinline loop muted preload="auto"></video>` : p.f ? `<img src="${esc(p.f)}" alt="" onclick="ampliar(this.src)" style="cursor:zoom-in">` : `<div style="height:100%;display:grid;place-items:center;font-size:90px">🐟</div>`;
@@ -1103,6 +1129,39 @@ const VACIO = {
   sig: "Aún no sigues a nadie. En «Para ti» pulsa el + junto a un pescador para seguirlo y verás aquí sus capturas.",
   todas: "No hay capturas nuevas de gente a la que no sigues. ¡Vuelve más tarde!"
 };
+async function sugerencias(){
+  const E = $("sugs"); if (!E) return;
+  try {
+    const L = await postsRecientes(), vis = new Set(), A = [];
+    const nl = p => p.likes ? p.likes.length : 0;
+    L.slice().sort((a, b) => nl(b) - nl(a)).forEach(p => { if (p.uid && p.uid !== uid() && !misSig.has(p.uid) && !bloq.has(p.uid) && !vis.has(p.uid) && A.length < 8) { vis.add(p.uid); A.push(p); } });
+    if (!A.length) { E.innerHTML = ""; return; }
+    E.innerHTML = '<h4 style="margin:0 0 6px;color:var(--pr)">Pescadores para seguir</h4><div class="card" style="padding:0;overflow:hidden">' + A.map(p => `<div class="sug"><div class="av" data-u="${esc(p.uid)}" onclick="verPerfil('${esc(p.uid)}')">🎣</div><div class="nm"><b class="nom" data-u="${esc(p.uid)}">${esc(p.u || "Pescador")}</b><div class="mu" style="font-size:12px">${esc(p.e || "")}${nl(p) ? " · ♥ " + nl(p) : ""}</div></div><button class="btn" style="padding:6px 14px;font-size:13px" onclick="segSug('${esc(p.uid)}',this)">Seguir</button></div>`).join("") + '</div>';
+    nombres();
+  } catch(e){ E.innerHTML = ""; }
+}
+async function segSug(id, b){
+  b.disabled = true; try { await seguir(id, false, true); misSig.add(id); b.textContent = "Siguiendo ✓"; b.className = "btn s"; } catch(e){ b.disabled = false; }
+}
+// ===== Bienvenida (solo la primera vez) =====
+const BIEN = [
+  ["🎣", "Bienvenido a La Picada", "La red de los que pescan. Comparte tus capturas reales, mira las de otros pescadores y aprende de ellos."],
+  ["🏆", "Retos y ligas", "Cada captura suma puntos. Compite en la liga del mes, en retos semanales o crea una liga privada con tus amigos."],
+  ["🌊", "Pesca Pro", "Mareas, viento, oleaje y fases lunares hora a hora. Guarda tus sitios de pesca en el mapa; solo los ves tú."]
+];
+let BI = 0;
+function bienvenida(){
+  if (ls.get("if_bien", false)) return;
+  BI = 0; pintaBien();
+}
+function pintaBien(){
+  const b = BIEN[BI], ult = BI === BIEN.length - 1;
+  hoja(`<div class="bn"><div class="em">${b[0]}</div><h3>${b[1]}</h3><p class="mu" style="line-height:1.5">${b[2]}</p><div class="pt">${BIEN.map((x, i) => `<i class="${i === BI ? "on" : ""}"></i>`).join("")}</div></div><button class="btn" style="width:100%;margin-top:12px" onclick="${ult ? "finBien()" : "BI++;pintaBien()"}">${ult ? "¡Empezar!" : "Siguiente"}</button>${ult ? "" : '<button class="btn s" style="width:100%;margin-top:8px" onclick="finBien()">Saltar</button>'}`);
+}
+function finBien(){
+  ls.set("if_bien", true); cerrar();
+  if (usaFB && !misSig.size && modoFeed === "amigos") modo("todas");
+}
 const porFecha = (a, b) => (b.c ? b.c.seconds : 0) - (a.c ? a.c.seconds : 0);
 async function postsDe(ids){
   ids = ids.filter(i => !bloq.has(i)).slice(0, 30);
@@ -1204,12 +1263,44 @@ async function fichaCompartir(){
   fichaBajar();
 }
 function fichaBajar(){ const a = document.createElement("a"); a.href = URL.createObjectURL(FICHA); a.download = "captura-la-picada.png"; document.body.appendChild(a); a.click(); a.remove(); }
-async function buscar(){
-  const q = $("bq").value.trim().toLowerCase();
-  if (!q || !usaFB) { $("busq").innerHTML = ""; return; }
-  const s = await db.collection("users").where("nl", ">=", q).where("nl", "<=", q + "\uf8ff").limit(10).get();
-  $("busq").innerHTML = s.docs.filter(d => !bloq.has(d.id)).map(d => `<div class="card pad" style="cursor:pointer" onclick="$('bbox').classList.add('hidden');verPerfil('${d.id}')"><b>${esc(d.data().n)}</b> <span class="mu">${d.data().z ? "📍 " + esc(d.data().z) : ""}</span></div>`).join("") || '<p class="mu box">No encontré a nadie con ese nombre.</p>';
+let BQP = {t: 0, l: []};
+async function postsRecientes(){
+  if (Date.now() - BQP.t < 120000 && BQP.l.length) return BQP.l;
+  const sn = await db.collection("posts").orderBy("c", "desc").limit(150).get();
+  BQP = {t: Date.now(), l: sn.docs.map(d => ({id: d.id, ...d.data()})).filter(p => !p.uid || !bloq.has(p.uid))};
+  return BQP.l;
 }
+const dTile = p => { const n = p.likes ? p.likes.length : 0; return `<div class="t" onclick="verDesc('${esc(p.id)}')">${p.f ? `<img src="${esc(p.f)}" alt="" loading="lazy">` : "🐟"}${n ? `<i>♥ ${n}</i>` : ""}<b>${esc(p.e || p.ci || "")}</b></div>`; };
+function verDesc(id){ $("bbox").classList.add("hidden"); $("bq").value = ""; abrirPost(id); }
+function chipBus(t){ $("bq").value = t; buscar(); }
+async function buscar(){
+  const raw = $("bq").value.trim(), q = raw.toLowerCase();
+  if (!usaFB) { $("busq").innerHTML = ""; return; }
+  const out = $("busq"), tok = ++BTOK;
+  if (!q) {
+    out.innerHTML = '<p class="mu" style="margin-top:10px">Cargando…</p>';
+    try {
+      const L = await postsRecientes(); if (tok !== BTOK) return;
+      const sem = Date.now() / 1000 - 7 * 864e2, nl = p => p.likes ? p.likes.length : 0;
+      let top = L.filter(p => p.c && p.c.seconds > sem && p.pub !== false).sort((a, b) => nl(b) - nl(a)).slice(0, 9);
+      if (top.length < 3) top = L.slice().sort((a, b) => nl(b) - nl(a)).slice(0, 9);
+      const cnt = {}; L.forEach(p => { if (p.e) cnt[p.e] = (cnt[p.e] || 0) + 1; });
+      const esp = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 8);
+      out.innerHTML = '<div class="dsc">' + (esp.length ? '<h4>🐟 Especies que pican ahora</h4><div class="chp">' + esp.map(e => `<span onclick="chipBus(this.textContent)">${esc(e)}</span>`).join("") + '</div>' : "") +
+        (top.length ? '<h4>🔥 Lo más votado esta semana</h4><div class="dg">' + top.map(dTile).join("") + '</div>' : '<p class="mu box">Aún no hay capturas. ¡Sube la primera!</p>') + '</div>';
+    } catch(e){ out.innerHTML = '<p class="mu box">No se pudo cargar.</p>'; }
+    return;
+  }
+  try {
+    const s = await db.collection("users").where("nl", ">=", q).where("nl", "<=", q + "").limit(10).get();
+    const gente = s.docs.filter(d => !bloq.has(d.id)).map(d => `<div class="card pad" style="cursor:pointer" onclick="$('bbox').classList.add('hidden');verPerfil('${d.id}')"><b>${esc(d.data().n)}</b> <span class="mu">${d.data().z ? "📍 " + esc(d.data().z) : ""}</span></div>`).join("");
+    const L = await postsRecientes(); if (tok !== BTOK) return;
+    const k = sinAc(q), caps = L.filter(p => p.pub !== false && [p.e, p.ci, p.t, p.l, p.u].some(x => x && sinAc(String(x)).includes(k))).slice(0, 18);
+    out.innerHTML = '<div class="dsc">' + (gente ? '<h4>👤 Pescadores</h4>' + gente : "") + (caps.length ? '<h4>📸 Capturas</h4><div class="dg">' + caps.map(dTile).join("") + '</div>' : "") +
+      (!gente && !caps.length ? '<p class="mu box">No encontré nada con «' + esc(raw) + '». Prueba con una especie (lubina), un lugar o el nombre de un pescador.</p>' : "") + '</div>';
+  } catch(e){ out.innerHTML = '<p class="mu box">No se pudo buscar.</p>'; }
+}
+let BTOK = 0;
 const pid = new URLSearchParams(location.search).get("post");
 if (usaFB && pid) db.collection("posts").doc(pid).get().then(d => { if (d.exists) { const p = d.data(); $("comp").innerHTML = `<div class="card">${p.f ? `<img src="${esc(p.f)}" alt="">` : ""}<div class="pad"><b>@${esc(p.u)}</b> ${p.e ? `<span class="tag">${esc(p.e)}</span>` : ""}<p>${esc(p.t||"")}</p><p class="mu">Crea tu cuenta o entra para seguir a @${esc(p.u)}.</p></div></div>`; } }).catch(() => {});
 async function guardarPerfil(){
@@ -1645,7 +1736,7 @@ async function refrescarPush(){
     ls.set("if_push_tk", tk);
   } catch(e){}
 }
-function lupa(){ const b = $("bbox"); b.classList.toggle("hidden"); if (!b.classList.contains("hidden")) $("bq").focus(); }
+function lupa(){ const b = $("bbox"); b.classList.toggle("hidden"); if (!b.classList.contains("hidden")) { $("bq").focus(); buscar(); } }
 async function pintarCom(id, todos){
   const s = await db.collection("posts").doc(id).collection("comments").orderBy("c").limit(300).get(), ds = s.docs.filter(d => !bloq.has(d.data().uid)), n = ds.length;
   if ($("cn-" + id)) $("cn-" + id).textContent = n;
@@ -2193,7 +2284,7 @@ async function borrarCuenta2(){
   for (const d of seg) { try { await db.collection("users").doc(d.id).collection("following").doc(me).delete(); } catch(e){} }
   try { const ps = await db.collection("posts").where("uid", "==", me).get(); for (const p of ps.docs) { await borra(p.ref.collection("comments")); try { await p.ref.delete(); } catch(e){} } } catch(e){}
   await borra(db.collection("stories").where("uid", "==", me));
-  for (const c of ["catches","saved","notifs","tokens","blocks"]) await borra(R.collection(c));
+  for (const c of ["catches","saved","spots","notifs","tokens","blocks"]) await borra(R.collection(c));
   try { const cs = await db.collection("chats").where("members", "array-contains", me).get(); for (const c of cs.docs) await borra(c.ref.collection("messages").where("from", "==", me)); } catch(e){}
   try { await R.delete(); } catch(e){}
   try { await U.delete(); }
@@ -2228,6 +2319,24 @@ function ctlPuntos(){
 }
 function setRay(v){ SPRAY = v; ls.set("if_ray", v); ctlPuntos(); }
 function setRej(v){ SPGRID = v; ls.set("if_rej", v); ctlPuntos(); rejilla(); }
+let SPSTAR = null;
+function estrellas(){
+  if (!SPMAP) return; if (SPSTAR) { try { SPMAP.removeLayer(SPSTAR); } catch(e){} }
+  SPSTAR = L.layerGroup().addTo(SPMAP);
+  SPLIST.forEach((p, i) => L.marker([p.lat, p.lon], {icon: L.divIcon({className: "", iconSize: [0, 0], html: '<div style="transform:translate(-50%,-100%);font-size:22px;filter:drop-shadow(0 1px 2px #000)">⭐</div>'}), title: p.n}).on("click", () => irPunto(i)).addTo(SPSTAR));
+}
+async function sincPuntos(){
+  if (!usaFB || !firebase.auth().currentUser) return;
+  try {
+    const R = db.collection("users").doc(uid()).collection("spots"), sn = await R.get();
+    if (sn.empty) {
+      for (const p of SPLIST) { if (p.id) continue; const r = await R.add({n: p.n, lat: p.lat, lon: p.lon, nt: p.nt || "", c: firebase.firestore.FieldValue.serverTimestamp()}); p.id = r.id; }
+    } else {
+      SPLIST = sn.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (a.c ? a.c.seconds : 0) - (b.c ? b.c.seconds : 0)).map(p => ({id: p.id, n: p.n, lat: p.lat, lon: p.lon, nt: p.nt || ""}));
+    }
+    ls.set("if_sp", SPLIST); chipsPuntos(); estrellas();
+  } catch(e){}
+}
 function chipsPuntos(){
   const el = $("spchips"); if (!el) return;
   el.innerHTML = SPLIST.map((p, i) => `<button class="btn s" onclick="irPunto(${i})" ${bs}>⭐ ${esc(p.n)}</button>`).join("") +
@@ -2254,7 +2363,7 @@ async function iniPuntos(z){
   SPMAP.on("moveend", () => { clearTimeout(SPTM); SPTM = setTimeout(rejilla, 600); });
   setTimeout(() => { if (SPMAP) SPMAP.invalidateSize(); }, 250);
   elegirPunto(z.lat, z.lon, z.n, false);
-  rejilla();
+  rejilla(); estrellas(); sincPuntos();
 }
 // flechas de viento y olas por toda la zona que se ve en el mapa
 async function rejilla(){
@@ -2321,20 +2430,30 @@ function elegirPunto(lat, lon, n, vuelo, i){
 }
 function cabeceraPunto(){
   const p = SPPT, el = $("sphead"); if (!p || !el) return;
-  el.innerHTML = `<div><b>${esc(p.n)}</b><div class="mu" style="font-size:12px">${p.lat.toFixed(4)}, ${p.lon.toFixed(4)} · <a href="https://www.windy.com/${p.lat.toFixed(3)}/${p.lon.toFixed(3)}?${p.lat.toFixed(3)},${p.lon.toFixed(3)},11" target="_blank" rel="noopener" style="color:var(--pr)">abrir en Windy</a></div></div><div>` +
-    (p.i != null ? '<button class="btn s" onclick="borrarPunto()">🗑 Borrar</button>' : '<button class="btn" onclick="guardarPunto()">⭐ Guardar punto</button>') + "</div>";
+  const nt = p.i != null && SPLIST[p.i] ? SPLIST[p.i].nt : "";
+  el.innerHTML = `<div><b>${esc(p.n)}</b>${nt ? `<div style="font-size:13px;margin:2px 0;color:var(--ac)">📝 ${esc(nt)}</div>` : ""}<div class="mu" style="font-size:12px">${p.lat.toFixed(4)}, ${p.lon.toFixed(4)} · <a href="https://www.windy.com/${p.lat.toFixed(3)}/${p.lon.toFixed(3)}?${p.lat.toFixed(3)},${p.lon.toFixed(3)},11" target="_blank" rel="noopener" style="color:var(--pr)">abrir en Windy</a></div></div><div>` +
+    (p.i != null ? '<button class="btn s" onclick="notaPunto()">📝 Nota</button> <button class="btn s" onclick="borrarPunto()">🗑</button>' : '<button class="btn" onclick="guardarPunto()">⭐ Guardar punto</button>') + "</div>";
 }
 function guardarPunto(){
   if (!SPPT) return;
   if (SPLIST.length >= 20) { alert("Puedes guardar hasta 20 puntos. Borra alguno."); return; }
   const n = (prompt("Nombre de este punto de pesca (ej. Escollera norte)", SPPT.n === "Punto elegido" || SPPT.n === "Mi ubicación" ? "" : SPPT.n) || "").trim().slice(0, 40);
   if (!n) return;
-  SPLIST.push({n, lat: +SPPT.lat.toFixed(5), lon: +SPPT.lon.toFixed(5)}); ls.set("if_sp", SPLIST);
-  SPPT.n = n; SPPT.i = SPLIST.length - 1; chipsPuntos(); cabeceraPunto();
+  const nt = (prompt("Nota para ti (opcional): qué se pesca, mejor marea, cómo llegar…", "") || "").trim().slice(0, 200), pt = {n, lat: +SPPT.lat.toFixed(5), lon: +SPPT.lon.toFixed(5), nt};
+  SPLIST.push(pt); ls.set("if_sp", SPLIST);
+  SPPT.n = n; SPPT.i = SPLIST.length - 1; chipsPuntos(); cabeceraPunto(); estrellas();
+  if (usaFB) db.collection("users").doc(uid()).collection("spots").add({n, lat: pt.lat, lon: pt.lon, nt, c: firebase.firestore.FieldValue.serverTimestamp()}).then(r => { pt.id = r.id; ls.set("if_sp", SPLIST); }).catch(() => {});
+}
+function notaPunto(){
+  const p = SPPT && SPLIST[SPPT.i]; if (!p) return;
+  const r = prompt("Nota para este sitio (solo la ves tú)", p.nt || ""); if (r === null) return;
+  p.nt = r.trim().slice(0, 200); ls.set("if_sp", SPLIST); cabeceraPunto();
+  if (usaFB && p.id) db.collection("users").doc(uid()).collection("spots").doc(p.id).update({nt: p.nt}).catch(() => {});
 }
 function borrarPunto(){
   if (!SPPT || SPPT.i == null || !confirm("¿Borrar el punto «" + SPPT.n + "»?")) return;
-  SPLIST.splice(SPPT.i, 1); ls.set("if_sp", SPLIST); SPPT.i = null; chipsPuntos(); cabeceraPunto();
+  const q = SPLIST.splice(SPPT.i, 1)[0]; ls.set("if_sp", SPLIST); SPPT.i = null; chipsPuntos(); cabeceraPunto(); estrellas();
+  if (usaFB && q && q.id) db.collection("users").doc(uid()).collection("spots").doc(q.id).delete().catch(() => {});
 }
 async function cargarPunto(conservar){
   const p = SPPT, P = $("sppanel"); if (!P || !p) return;
