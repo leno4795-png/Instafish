@@ -1282,7 +1282,7 @@ async function buscar(){
     try {
       const L = await postsRecientes(); if (tok !== BTOK) return;
       const sem = Date.now() / 1000 - 7 * 864e2, nl = p => p.likes ? p.likes.length : 0;
-      let top = L.filter(p => p.c && p.c.seconds > sem && p.pub !== false).sort((a, b) => nl(b) - nl(a)).slice(0, 9);
+      let top = L.filter(p => p.c && p.c.seconds > sem).sort((a, b) => nl(b) - nl(a)).slice(0, 9);
       if (top.length < 3) top = L.slice().sort((a, b) => nl(b) - nl(a)).slice(0, 9);
       const cnt = {}; L.forEach(p => { if (p.e) cnt[p.e] = (cnt[p.e] || 0) + 1; });
       const esp = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 8);
@@ -1295,7 +1295,7 @@ async function buscar(){
     const s = await db.collection("users").where("nl", ">=", q).where("nl", "<=", q + "").limit(10).get();
     const gente = s.docs.filter(d => !bloq.has(d.id)).map(d => `<div class="card pad" style="cursor:pointer" onclick="$('bbox').classList.add('hidden');verPerfil('${d.id}')"><b>${esc(d.data().n)}</b> <span class="mu">${d.data().z ? "📍 " + esc(d.data().z) : ""}</span></div>`).join("");
     const L = await postsRecientes(); if (tok !== BTOK) return;
-    const k = sinAc(q), caps = L.filter(p => p.pub !== false && [p.e, p.ci, p.t, p.l, p.u].some(x => x && sinAc(String(x)).includes(k))).slice(0, 18);
+    const k = sinAc(q), caps = L.filter(p => [p.e, p.ci, p.t, p.l, p.u].some(x => x && sinAc(String(x)).includes(k))).slice(0, 18);
     out.innerHTML = '<div class="dsc">' + (gente ? '<h4>👤 Pescadores</h4>' + gente : "") + (caps.length ? '<h4>📸 Capturas</h4><div class="dg">' + caps.map(dTile).join("") + '</div>' : "") +
       (!gente && !caps.length ? '<p class="mu box">No encontré nada con «' + esc(raw) + '». Prueba con una especie (lubina), un lugar o el nombre de un pescador.</p>' : "") + '</div>';
   } catch(e){ out.innerHTML = '<p class="mu box">No se pudo buscar.</p>'; }
