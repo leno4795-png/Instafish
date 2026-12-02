@@ -371,6 +371,16 @@ body.bk header h1{padding-bottom:10px}
 #cam .cb{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-around;align-items:center}
 #cam .cb button{width:52px;height:52px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:24px;cursor:pointer}
 #cam .cb .shut{width:78px;height:78px;background:#fff;border:5px solid rgba(255,255,255,.5);box-shadow:0 0 0 3px rgba(0,0,0,.35) inset;background-clip:padding-box}
+#sv .svm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,calc(100dvh*var(--ar,.5625)));aspect-ratio:var(--ar,.5625);pointer-events:none;overflow:hidden;background:#000}
+#sv .svm video{width:100%;height:100%;object-fit:fill;display:block}
+#sv .svm .ovl{position:absolute;inset:0}
+#sv .svm .eit{cursor:default}
+#cam .tm{position:absolute;top:calc(22px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#d62828;color:#fff;border-radius:20px;padding:4px 14px;font-weight:700;display:none}
+#cam.rec .tm{display:block}
+#cam.rec .shut{background:#e53935;transform:scale(1.18)}
+#cam.rec .cx,#cam.rec .cb button:not(.shut){visibility:hidden}
+#cam .hint{position:absolute;left:0;right:0;bottom:calc(118px + env(safe-area-inset-bottom,0px));text-align:center;color:#fff;font-size:13px;text-shadow:0 1px 4px #000;pointer-events:none}
+#cam.rec .hint{visibility:hidden}
 .mop{display:flex;gap:14px;align-items:center;padding:14px;border:1px solid var(--bd);border-radius:14px;background:var(--card);margin:10px 0;cursor:pointer}
 .mop i{font-style:normal;font-size:30px;flex:none}
 .mop b{display:block;font-size:17px}
@@ -502,7 +512,7 @@ input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
   </nav>
 </div>
 
-<div id="cam" class="hidden"><video id="camv" playsinline muted autoplay></video><button class="cx" onclick="cerrarCam()" aria-label="Cerrar">✕</button><div class="cb"><button onclick="camGaleria()" aria-label="Galería">🖼</button><button class="shut" onclick="camFoto()" aria-label="Hacer foto"></button><button onclick="camGirar()" aria-label="Girar cámara">🔄</button></div></div>
+<div id="cam" class="hidden"><video id="camv" playsinline muted autoplay></video><button class="cx" onclick="cerrarCam()" aria-label="Cerrar">✕</button><div class="tm" id="camtm">● 0:00</div><div class="hint">Toca para foto · mantén pulsado para vídeo</div><div class="cb"><button onclick="camGaleria()" aria-label="Galería">🖼</button><button class="shut" onpointerdown="camDown(event)" onpointerup="camUp(event)" onpointercancel="camUp(event)" oncontextmenu="return false" aria-label="Hacer foto o grabar"></button><button onclick="camGirar()" aria-label="Girar cámara">🔄</button></div></div>
 <div id="sv" class="hidden"></div>
 <div id="ov" class="hidden" style="position:fixed;inset:0;background:rgba(3,15,20,.97);z-index:20;overflow:auto;max-width:480px;margin:auto"><button id="ovat" class="btn s" style="margin:12px 0 12px 12px;display:none" onclick="ovAtras()">‹ Atrás</button><button class="btn s" style="margin:12px" onclick="cerrar()">✕ Cerrar</button><div id="ovc" class="box"></div></div>
 
@@ -751,10 +761,10 @@ async function prevFoto(inp){
     if (ED.vid) { vd.src = ED.url; vd.onloadedmetadata = () => ok([vd.videoWidth || 9, vd.videoHeight || 16]); vd.load(); }
     else { const i = new Image(); i.onload = () => { ED.img = i; ok([i.naturalWidth, i.naturalHeight]); }; i.src = ED.url; }
   });
-  ED.w = dim[0]; ED.h = dim[1];
+  ED.w = dim[0]; ED.h = dim[1]; ED.dur = ED.vid ? (isFinite(vd.duration) && vd.duration > 0 ? vd.duration : (f.name.indexOf("camvid") === 0 ? CAM.lastDur : 0)) : 0; ED.poster = "";
   im.classList.toggle("hidden", ED.vid); vd.classList.toggle("hidden", !ED.vid);
   if (!ED.vid) im.src = ED.url; else vd.play().catch(() => {});
-  edTam0(); edPinta(); edTab("f");
+  edTam0(); edPinta(); edTab("f"); if (ED.vid) edPoster();
 }
 function edTam0(){
   const vw = Math.min(innerWidth, 480), vh = innerHeight - 56, asp = vw / vh, fw0 = vw - 32;
@@ -763,8 +773,12 @@ function edTam0(){
   fr.style.width = fw + "px"; fr.style.height = fh + "px";
   let bw = fw, bh = fw / r; if (bh > fh) { bh = fh; bw = fh * r; }
   w.style.width = bw + "px"; w.style.height = bh + "px"; ED.bw = bw;
-  if (!ED.vid) $("edimg").style.filter = edFiltro();
+  edAplicaFiltro();
 }
+function edAplicaFiltro(){ $("edimg").style.filter = ED.vid ? "" : edFiltro(); $("edvid").style.filter = ED.vid && TK === "h" ? edFiltro() : ""; }
+function edPoster(){ const vd = $("edvid"); ED.poster = "";
+  const dib = () => { try { const c = document.createElement("canvas"); c.width = 160; c.height = Math.round(160 * ED.h / ED.w); c.getContext("2d").drawImage(vd, 0, 0, c.width, c.height); ED.poster = c.toDataURL("image/jpeg", .6); if (ED.tab === "f") edTab("f"); } catch(e){} };
+  if (vd.readyState >= 2) dib(); else vd.addEventListener("loadeddata", dib, {once: true}); }
 function edPinta(){
   const o = $("edov"); o.innerHTML = ED.items.map((it, i) => {
     const px = it.s * ED.bw, st = `left:${it.x * 100}%;top:${it.y * 100}%;font-size:${px}px;`;
@@ -789,16 +803,16 @@ function edBorra(){ if (ED.sel < 0) return; ED.items.splice(ED.sel, 1); ED.sel =
 function edTab(k){
   ED.tab = k; ["f","s","t"].forEach(x => $("et-" + x).classList.toggle("on", x === k));
   const T = $("edtool");
-  if (ED.vid) { T.innerHTML = '<p class="mu">Los filtros y adornos de momento son solo para fotos. Tu vídeo se publicará tal cual.</p>'; return; }
-  if (k === "f") T.innerHTML = '<div class="edf">' + FILTROS.map((f, i) => `<button class="${ED.filt === f[0] ? "on" : ""}" onclick="edFilt(${i})"><img src="${ED.url}" style="filter:${f[0] || "none"}"><div>${f[1]}</div></button>`).join("") + '</div>';
+  if (ED.vid && TK !== "h") { T.innerHTML = '<p class="mu">Los filtros y adornos de momento son solo para fotos y para historias. Tu vídeo se publicará tal cual.</p>'; return; }
+  if (k === "f") T.innerHTML = '<div class="edf">' + FILTROS.map((f, i) => `<button class="${ED.filt === f[0] ? "on" : ""}" onclick="edFilt(${i})"><img src="${ED.vid ? (ED.poster || "") : ED.url}" style="filter:${f[0] || "none"}"><div>${f[1]}</div></button>`).join("") + '</div>';
   else if (k === "s") T.innerHTML = '<div class="edg">' + EMOJIS.map(e => `<button onclick="edAdd('emoji','${escj(e)}')">${e}</button>`).join("") + '</div><div class="edg" style="margin-top:8px">' + TAGS.map((t, i) => `<button style="font-size:14px;font-weight:800;background:${t[1]}" onclick="edAdd('tag','${escj(t[0])}','${escj(t[1])}',.07)">${t[0]}</button>`).join("") + '</div>';
   else if (k === "t") T.innerHTML = '<input id="edtxt" placeholder="Escribe aquí (ej. Lubina de 3 kg)" maxlength="40"><div class="edg" id="edcl">' + COLS.map(c => `<button onclick="ED.col='${escj(c)}';edTab('t')" style="background:${c};width:34px;height:34px;padding:0;border:${ED.col === c ? "3px solid var(--ac)" : "1px solid #fff6"}"></button>`).join("") + '</div><button class="btn" style="margin-top:8px;width:100%" onclick="const v=$(\'edtxt\').value.trim();if(v){edAdd(\'txt\',v,ED.col,.09);$(\'edtxt\').value=\'\'}">Añadir texto</button>';
   else { T.innerHTML = (JAMENDO_ID ? '<div class="mu" style="margin-bottom:6px">🎧 Música de <b>Jamendo</b> (licencia Creative Commons)</div><div class="edg" style="margin-bottom:8px">' + JGEN.map(g => `<button style="font-size:13px;padding:6px 10px;${JQ.tag === g[0] && !JQ.q ? "border-color:var(--ac)" : ""}" onclick="jBus('${escj(g[0])}','')">${g[1]}</button>`).join("") + '</div><input id="jq" placeholder="🔍 Buscar canción o artista" onkeydown="if(event.key===\'Enter\')jBus(\'\',this.value)"><div id="jres"></div><div class="mu" style="margin:10px 0 6px">Pistas de La Picada</div>' : '') + '<div class="mu" style="margin-bottom:8px">Toca para escuchar · vuelve a tocar para quitarla</div>' + `<div class="mrow ${ED.music || ED.mj ? "" : "on"}" onclick="edMus('')">🔇 Sin música</div>` + MUSICA.map(m => `<div class="mrow ${ED.music === m.id ? "on" : ""}" onclick="edMus('${escj(m.id)}')"><span style="font-size:24px">${m.e}</span><div><b>${m.n}</b><div class="mu">${m.d}</div></div></div>`).join(""); if (JAMENDO_ID) { if (JR.length) jPintaRes(); else jBus(JQ.tag, JQ.q); } }
 }
-function edFilt(i){ ED.filt = FILTROS[i][0]; $("edimg").style.filter = edFiltro(); edTab("f"); }
+function edFilt(i){ ED.filt = FILTROS[i][0]; edAplicaFiltro(); edTab("f"); }
 function edMus(id){ ED.music = id; if (id) ED.mj = null; if (id) mPlay(id); else mStop(); edTab("m"); }
 function edStop(){ mStop(); }
-function edReset(){ ED.items = []; ED.sel = -1; ED.filt = ""; ED.music = ""; ED.mj = null; ED.img = null; mStop(); $("ed").classList.add("hidden"); $("fdrop").classList.remove("hidden"); $("edov").innerHTML = ""; }
+function edReset(){ ED.vid = false; ED.dur = 0; ED.items = []; ED.sel = -1; ED.filt = ""; ED.music = ""; ED.mj = null; ED.img = null; mStop(); $("ed").classList.add("hidden"); $("fdrop").classList.remove("hidden"); $("edov").innerHTML = ""; }
 function bake(W){
   const c = document.createElement("canvas"), r = ED.h / ED.w; c.width = W; c.height = Math.round(W * r); const x = c.getContext("2d");
   try { x.filter = edFiltro(); } catch(e){}
@@ -877,8 +891,9 @@ function tipoPub(k){
   $("sg-c").classList.toggle("on", TK === "c"); $("sg-f").classList.toggle("on", TK === "f"); $("sg-h").classList.toggle("on", TK === "h");
   $("nh2").textContent = TK === "h" ? "Nueva historia" : TK === "f" ? "Nueva foto" : "Nueva captura";
   $("nsub").textContent = TK === "h" ? "Se ve durante 24 horas ⏳" : TK === "f" ? "Comparte un momento, un paisaje o una anécdota 🌅" : "Cuéntanos qué ha picado 🎣";
-  $("nreg").textContent = TK === "h" ? "Haz una foto o elige una de tu galería. Añade filtros, stickers y texto. Las historias desaparecen a las 24 horas." : TK === "f" ? "Las fotos y vídeos que no son una captura se publican en el inicio, pero no cuentan para rangos, insignias, libro de especies ni retos." : "Las capturas cuentan para tu rango, tus insignias, tu libro de especies y los retos. Necesitan foto o vídeo, especie y peso o medida.";
+  $("nreg").textContent = TK === "h" ? "Haz una foto o un vídeo (hasta 30 s), o elige uno de tu galería. Añade filtros, stickers y texto. Las historias desaparecen a las 24 horas." : TK === "f" ? "Las fotos y vídeos que no son una captura se publican en el inicio, pero no cuentan para rangos, insignias, libro de especies ni retos." : "Las capturas cuentan para tu rango, tus insignias, tu libro de especies y los retos. Necesitan foto o vídeo, especie y peso o medida.";
   $("gbtn").textContent = btnPub();
+  if (ED.vid && !$("ed").classList.contains("hidden")) { edAplicaFiltro(); edTab(ED.tab || "f"); }
 }
 const btnPub = () => TK === "h" ? "✨ Subir historia" : TK === "f" ? "📷 Publicar" : "🎣 Guardar captura";
 // ===== Menú del "+" y entrada a las historias
@@ -910,7 +925,34 @@ async function camInicia(){
   const v = $("camv"); v.srcObject = CAM.s; v.classList.toggle("sp", CAM.face === "user"); try { await v.play(); } catch(e){}
 }
 function camParar(){ if (CAM.s) { CAM.s.getTracks().forEach(t => t.stop()); CAM.s = null; } const v = $("camv"); if (v) v.srcObject = null; }
-function cerrarCam(){ camParar(); $("cam").classList.add("hidden"); }
+function cerrarCam(){ if (CAM.rec) { CAM.rec.onstop = null; try { CAM.rec.stop(); } catch(e){} camFinRec(); } camParar(); $("cam").classList.add("hidden"); }
+function camDown(e){ if (e) e.preventDefault(); if (CAM.down) return; CAM.down = true; CAM.hold = setTimeout(camRec, 450); }
+function camUp(e){
+  if (!CAM.down) return; CAM.down = false;
+  if (CAM.rec) { camStop(); return; }
+  if (CAM.hold) { clearTimeout(CAM.hold); CAM.hold = null; camFoto(); }
+}
+async function camRec(){
+  CAM.hold = null;
+  if (!CAM.s || typeof MediaRecorder === "undefined") { toast("Aquí no se puede grabar: toca para hacer foto"); return; }
+  let tr = CAM.s.getVideoTracks().slice();
+  try { CAM.a = await navigator.mediaDevices.getUserMedia({audio: true}); tr = tr.concat(CAM.a.getAudioTracks()); } catch(e){ CAM.a = null; }
+  if (!CAM.down || !CAM.s) { camFinRec(); return; }
+  const tipos = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"], mt = tipos.find(t => MediaRecorder.isTypeSupported(t)) || "";
+  let rec; try { rec = new MediaRecorder(new MediaStream(tr), mt ? {mimeType: mt, videoBitsPerSecond: 4e6} : {videoBitsPerSecond: 4e6}); } catch(e){ camFinRec(); toast("Este móvil no graba aquí: toca para hacer foto"); return; }
+  CAM.rec = rec; CAM.chunks = [];
+  rec.ondataavailable = e => { if (e.data && e.data.size) CAM.chunks.push(e.data); };
+  rec.onstop = () => {
+    const dur = (Date.now() - CAM.t1) / 1000, type = (rec.mimeType || mt || "video/webm").split(";")[0], blob = new Blob(CAM.chunks, {type});
+    camFinRec(); if (dur < .8) { toast("Muy corto: mantén pulsado para grabar"); return; }
+    CAM.lastDur = dur; cerrarCam(); usaArch(new File([blob], "camvid." + (type.indexOf("mp4") >= 0 ? "mp4" : "webm"), {type}));
+  };
+  const max = TK === "h" ? 30 : 60; CAM.t1 = Date.now(); rec.start(250); $("cam").classList.add("rec");
+  const pinta = () => { const t = Math.floor((Date.now() - CAM.t1) / 1000); $("camtm").textContent = "● " + Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); if (t >= max) { CAM.down = false; camStop(); } };
+  pinta(); CAM.ti = setInterval(pinta, 250);
+}
+function camStop(){ if (CAM.rec && CAM.rec.state !== "inactive") CAM.rec.stop(); }
+function camFinRec(){ clearInterval(CAM.ti); $("cam").classList.remove("rec"); if (CAM.a) { CAM.a.getTracks().forEach(t => t.stop()); CAM.a = null; } CAM.rec = null; CAM.down = false; }
 function camGirar(){ CAM.face = CAM.face === "user" ? "environment" : "user"; camInicia(); }
 function camGaleria(){ cerrarCam(); $("foto").click(); }
 function camFoto(){
@@ -928,12 +970,23 @@ function usaArch(f){
 }
 async function publicarHist(){
   if (!usaFB) { toast("Para subir historias entra con tu cuenta"); return; }
-  if (!ED.img) { alert(ED.vid ? "Las historias son solo con foto por ahora." : "Haz una foto o elige una de tu galería."); return; }
-  const b = $("gbtn"); b.disabled = true; b.textContent = "Subiendo…";
+  if (!ED.img && !ED.vid) { alert("Haz una foto o un vídeo, o elige uno de tu galería."); return; }
+  const b = $("gbtn"); b.disabled = true; b.textContent = "Subiendo…"; const F = firebase.firestore.FieldValue;
   try {
-    await db.collection("stories").add({uid: uid(), u: miNombre(), f: bake(900), vistas: [], c: firebase.firestore.FieldValue.serverTimestamp()});
-  } catch(e){ alert("No se pudo subir la historia: " + e.message); b.disabled = false; b.textContent = btnPub(); return; }
-  edReset(); $("foto").value = ""; $("fprev").classList.add("hidden"); $("fph").classList.remove("hidden");
+    let doc;
+    if (ED.vid) {
+      const f = $("foto").files[0]; if (!f) throw new Error("no encuentro el vídeo");
+      if (ED.dur > 31) throw new Error("Las historias en vídeo duran como máximo 30 segundos. Elige o graba uno más corto.");
+      let fv = f;
+      if (f.size > 95e6) { try { pbar("Optimizando vídeo…", 1); const c = await comprimirVid(f, n => pbar("Optimizando vídeo…", n * .5)); if (c && c.size < f.size) fv = c; } catch(e){} }
+      if (fv.size > 100e6) throw new Error("El vídeo pesa demasiado. Prueba con uno más corto.");
+      PB0 = 0; PB1 = 92; pbar("Subiendo vídeo…", 3);
+      const r = await subirVid(fv); pbar("Guardando…", 95);
+      doc = {f: r.p, v: r.v, vd: Math.round(ED.dur) || 0, vw: ED.w, vh: ED.h, ff: ED.filt || "", it: ED.items.slice(0, 12).map(i => ({k: i.k, t: String(i.t).slice(0, 40), c: i.c, s: +i.s.toFixed(3), x: +i.x.toFixed(3), y: +i.y.toFixed(3)}))};
+    } else doc = {f: bake(900)};
+    await db.collection("stories").add({uid: uid(), u: miNombre(), vistas: [], c: F.serverTimestamp(), ...doc});
+  } catch(e){ pbar(null); alert("No se pudo subir la historia: " + e.message); b.disabled = false; b.textContent = btnPub(); return; }
+  pbar(null); edReset(); $("foto").value = ""; $("fprev").classList.add("hidden"); $("fph").classList.remove("hidden");
   b.disabled = false; tipoPub("c"); toast("¡Historia subida! 🎉"); modo("amigos");
 }
 async function publicar(){
@@ -1514,20 +1567,44 @@ function pintaSV(){
   const x = HI[hi]; if (!x) { cierraSV(); return; }
   const mio = x.uid === uid(), n = (x.vistas || []).length;
   if (!mio && !(x.vistas || []).includes(uid())) { x.vistas = [...(x.vistas || []), uid()]; db.collection("stories").doc(x.id).update({vistas: firebase.firestore.FieldValue.arrayUnion(uid())}).catch(() => {}); }
-  $("sv").innerHTML = `<img src="${esc(x.f)}" alt="">` +
+  SV.vid = null; $("sv").innerHTML = storyMedia(x) +
     `<div class="tap" style="left:0" onpointerdown="pausaSV(1)" onpointerup="pausaSV(0)" onpointerleave="pausaSV(0)" onclick="antSV()"></div><div class="tap" style="right:0" onpointerdown="pausaSV(1)" onpointerup="pausaSV(0)" onpointerleave="pausaSV(0)" onclick="sigSV()"></div>` +
     `<div class="top"><div class="bars">${HI.map((_, k) => `<div class="bar"><i id="sb${k}" style="width:${k < hi ? 100 : 0}%"></i></div>`).join("")}</div>` +
     `<div class="who"><div class="av" data-u="${esc(x.uid)}" style="font-size:20px">🎣</div><b class="nom" data-u="${esc(x.uid)}" style="font-size:17px;cursor:pointer" onclick="cierraSV();verPerfil('${escj(x.uid)}')">${esc(x.u || "")}</b><span class="tm">🕒 ${hace(x.c.seconds)}</span><span onclick="cierraSV()" aria-label="Cerrar">✕</span></div></div>` +
     (!mio ? `<div class="bot rep"><input id="svi" placeholder="Escribe a ${esc(x.u || "esta persona")}…" maxlength="500" autocomplete="off" onfocus="SV.pausa=true" onblur="if(!this.value)SV.pausa=false" onkeydown="if(event.key===\'Enter\')svEnviar()"><button id="svl" class="${(x.likes || []).includes(uid()) ? "on" : ""}" onclick="svLike()" aria-label="Picada">${pez((x.likes || []).includes(uid())).replace(/#fff/g, "#fff")}</button><button class="go" onclick="svEnviar()" aria-label="Enviar">${LIN("send", 20)}</button></div>` : "") +
     (mio ? `<div class="bot"><div style="cursor:pointer;font-size:17px" onclick="verVistas()">👁 <b>${n}</b> ${n === 1 ? "visualización" : "visualizaciones"}${(x.likes || []).length ? " · ❤️ <b>" + x.likes.length + "</b>" : ""} ▸</div><span class="tm" style="font-size:12px">⏳ caduca en ${Math.max(0, Math.ceil(24 - (Date.now() / 1000 - x.c.seconds) / 3600))} h</span><span style="cursor:pointer;font-size:16px" onclick="borrarHist('${escj(x.id)}')">🗑 Borrar</span></div>` : "");
-  nombres(); SV.trans = 0; SV.pausa = false; bucleSV();
+  nombres(); SV.trans = 0; SV.pausa = false; SV.dur = 5000; svVideo(x); bucleSV();
+}
+const itemsOk = a => (Array.isArray(a) ? a : []).slice(0, 12).map(i => ({k: ["tag", "txt", "emoji"].includes(i && i.k) ? i.k : "emoji", t: String((i && i.t) || "").slice(0, 40), c: /^#[0-9a-f]{3,8}$/i.test((i && i.c) || "") ? i.c : "#ffffff", s: Math.min(.8, Math.max(.04, +(i && i.s) || .16)), x: Math.min(1, Math.max(0, +(i && i.x) || .5)), y: Math.min(1, Math.max(0, +(i && i.y) || .5))}));
+function ovItem(i){
+  const st = `left:${i.x * 100}%;top:${i.y * 100}%;font-size:calc(var(--w,360px)*${i.s});`;
+  if (i.k === "tag") return `<div class="eit" style="${st}background:${i.c};color:#fff;font-weight:800;padding:.18em .5em;border-radius:.3em;font-family:'Barlow Condensed',sans-serif;transform:translate(-50%,-50%) rotate(-4deg)">${esc(i.t)}</div>`;
+  if (i.k === "txt") return `<div class="eit" style="${st}color:${i.c};font-weight:800;font-family:'Barlow Condensed',sans-serif;text-shadow:0 2px 6px #000a">${esc(i.t)}</div>`;
+  return `<div class="eit" style="${st}">${esc(i.t)}</div>`;
+}
+function storyMedia(x){
+  if (!(x.v && urlOk(x.v))) return `<img src="${esc(x.f)}" alt="">`;
+  const ff = FILTROS.some(f => f[0] === x.ff) ? x.ff : "", ar = Math.min(2, Math.max(.4, (+x.vw || 9) / (+x.vh || 16)));
+  return `<div class="svm" id="svm" style="--ar:${ar}"><video id="svv" src="${esc(x.v)}" poster="${esc(urlOk(x.f))}" playsinline autoplay style="filter:${ff || "none"}"></video><div class="ovl">${itemsOk(x.it).map(ovItem).join("")}</div></div>`;
+}
+function svVideo(x){
+  const m = $("svm"); if (m) m.style.setProperty("--w", m.clientWidth + "px");
+  const v = $("svv"); if (!v) return;
+  SV.vid = v; SV.dur = Math.max(2, Math.min(31, +x.vd || 15)) * 1000;
+  v.onerror = () => { SV.vid = null; SV.dur = 4000; };
+  v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
 }
 function bucleSV(){
   cancelAnimationFrame(SV.raf);
   let ult = performance.now();
   const f = ahora => {
     if ($("sv").classList.contains("hidden")) return;
-    if (!SV.pausa) SV.trans += ahora - ult;
+    const vd = SV.vid;
+    if (vd) {
+      if (SV.pausa) { if (!vd.paused) vd.pause(); } else if (vd.paused && !vd.ended) vd.play().catch(() => {});
+      if (isFinite(vd.duration) && vd.duration > 0) SV.dur = Math.min(vd.duration, 31) * 1000;
+      SV.trans = vd.ended ? SV.dur : vd.currentTime * 1000;
+    } else if (!SV.pausa) SV.trans += ahora - ult;
     ult = ahora;
     const b = $("sb" + hi); if (b) b.style.width = Math.min(100, SV.trans / SV.dur * 100) + "%";
     if (SV.trans >= SV.dur) { sigSV(); return; }
@@ -1546,7 +1623,7 @@ function sigSV(){
   }
   pintaSV();
 }
-function cierraSV(){ cancelAnimationFrame(SV.raf); $("sv").classList.add("hidden"); $("sv").innerHTML = ""; document.body.style.overflow = ""; pintaBarra(); }
+function cierraSV(){ cancelAnimationFrame(SV.raf); if (SV.vid) { try { SV.vid.pause(); } catch(e){} SV.vid = null; } $("sv").classList.add("hidden"); $("sv").innerHTML = ""; document.body.style.overflow = ""; pintaBarra(); }
 
 // ===== Responder y dar picada a una historia
 async function svLike(){
