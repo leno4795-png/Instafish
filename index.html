@@ -933,13 +933,15 @@ function faseLuna(a){
 const uid = () => firebase.auth().currentUser.uid;
 let pTab = "grid";
 let RGP = [];
-const RANGOS = [[0,"🪢","Grumete","Subes a bordo y aprendes lo básico."],[5,"🎣","Pescador","Ya sabes dónde y cuándo pica."],[15,"⚓","Patrón","Tú mandas en la barca."],[40,"🐺","Lobo de mar","Leyenda de la costa."]];
+const RANGOS = [[0,"🪢","Grumete","Subes a bordo y aprendes lo básico."],[5,"🎣","Pescador","Ya sabes dónde y cuándo pica."],[15,"⛵","Marinero","El oleaje ya no te asusta."],[30,"🧭","Timonel","Lees el mar y mantienes el rumbo."],[60,"⚓","Patrón","Tú mandas en la barca."],[100,"🚢","Capitán","Los demás te piden consejo."],[200,"🐺","Lobo de mar","Leyenda de la costa."]];
+const rangoIdx = n => RANGOS.reduce((a, r, i) => n >= r[0] ? i : a, 0);
 function verRango(){
-  const n = RGP.length, k = RANGOS.reduce((a, r, i) => n >= r[0] ? i : a, 0), sig = RANGOS[k + 1], ini = RANGOS[k][0];
+  const n = RGP.length, k = rangoIdx(n), sig = RANGOS[k + 1], ini = RANGOS[k][0];
   const pct = sig ? Math.round((n - ini) / (sig[0] - ini) * 100) : 100;
   const esp = new Set(RGP.map(p => (p.e || "").trim().toLowerCase()).filter(Boolean)).size, zon = new Set(RGP.map(p => (p.l || "").trim().toLowerCase()).filter(Boolean)).size;
   const cal = RGP.filter(p => /calamar|sepia|choco|pulpo/i.test(p.e || "")).length, gr = RGP.some(p => p.kg >= 5);
-  const M = [["🥇 Primera captura", Math.min(n, 1), 1],["🔟 10 capturas", Math.min(n, 10), 10],["🐠 5 especies", Math.min(esp, 5), 5],["🐡 10 especies", Math.min(esp, 10), 10],["🏆 Pieza grande (+5 kg)", gr ? 1 : 0, 1],["💙 Pescador responsable (3 sueltas)", Math.min(RGP.filter(p => p.rl).length, 3), 3],["🦑 Calamarero (3 cefalópodos)", Math.min(cal, 3), 3],["🧭 Explorador (3 zonas)", Math.min(zon, 3), 3]];
+  const sue = RGP.filter(p => p.rl).length, gg = RGP.some(p => p.kg >= 10);
+  const M = [["🥇 Primera captura", Math.min(n, 1), 1],["🔟 10 capturas", Math.min(n, 10), 10],["🎯 25 capturas", Math.min(n, 25), 25],["🥈 50 capturas", Math.min(n, 50), 50],["💯 100 capturas", Math.min(n, 100), 100],["🐠 5 especies", Math.min(esp, 5), 5],["🐡 10 especies", Math.min(esp, 10), 10],["🦈 20 especies", Math.min(esp, 20), 20],["🏆 Pieza grande (+5 kg)", gr ? 1 : 0, 1],["🐋 Pieza enorme (+10 kg)", gg ? 1 : 0, 1],["💙 Pescador responsable (3 sueltas)", Math.min(sue, 3), 3],["🌊 Guardián del mar (15 sueltas)", Math.min(sue, 15), 15],["🦑 Calamarero (3 cefalópodos)", Math.min(cal, 3), 3],["🐙 Maestro cefalópodo (10)", Math.min(cal, 10), 10],["🧭 Explorador (3 zonas)", Math.min(zon, 3), 3],["🗺️ Trotamares (8 zonas)", Math.min(zon, 8), 8]];
   mostrar('<h3>' + RANGOS[k][1] + ' ' + RANGOS[k][2] + '</h3><p class="mu">' + RANGOS[k][3] + '</p>' +
     '<div class="card pad"><div style="display:flex;justify-content:space-between"><b>' + n + ' captura' + (n === 1 ? "" : "s") + '</b><span class="mu">' + (sig ? 'Siguiente: ' + sig[1] + ' ' + sig[2] : "¡Rango máximo!") + '</span></div>' +
     '<div style="height:12px;background:var(--bd);border-radius:8px;margin:10px 0;overflow:hidden"><div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#2bc0d0,#f08a24)"></div></div>' +
@@ -948,10 +950,11 @@ function verRango(){
     '<h3 style="margin-top:14px">Insignias</h3>' + M.map(m => { const ok = m[1] >= m[2]; return '<div class="card pad" style="opacity:' + (ok ? 1 : .8) + '"><div style="display:flex;justify-content:space-between"><span>' + m[0] + '</span><span class="mu">' + (ok ? "✅" : m[1] + "/" + m[2]) + '</span></div>' + (ok ? "" : '<div style="height:6px;background:var(--bd);border-radius:6px;margin-top:6px;overflow:hidden"><div style="height:100%;width:' + Math.round(m[1] / m[2] * 100) + '%;background:var(--pr)"></div></div>') + '</div>'; }).join(""));
 }
 function rangoDe(ps){
-  const n = ps.length, r = n >= 40 ? ["🐺","Lobo de mar"] : n >= 15 ? ["⚓","Patrón"] : n >= 5 ? ["🎣","Pescador"] : ["🪢","Grumete"];
+  const n = ps.length, rk = RANGOS[rangoIdx(n)], r = [rk[1], rk[2]];
   const esp = new Set(ps.map(p => (p.e || "").trim().toLowerCase()).filter(Boolean)), zon = new Set(ps.map(p => (p.l || "").trim().toLowerCase()).filter(Boolean));
   const cal = ps.filter(p => /calamar|sepia|choco|pulpo/i.test(p.e || "")).length;
-  const B = [[n >= 1,"🥇 Primera captura"],[n >= 10,"🔟 10 capturas"],[esp.size >= 5,"🐠 5 especies"],[esp.size >= 10,"🐡 10 especies"],[ps.some(p => p.kg >= 5),"🏆 Pieza grande (+5 kg)"],[ps.filter(p => p.rl).length >= 3,"💙 Pescador responsable"],[cal >= 3,"🦑 Calamarero"],[new Set(ps.filter(p => agDe(p) === "r").map(p => (p.e || "").trim().toLowerCase())).size >= 3,"🏞️ Pescador de río"],[ps.some(p => agDe(p) === "r") && ps.some(p => agDe(p) === "m"),"🌊 Mar y río"],[zon.size >= 3,"🧭 Explorador"],[rachaDe(ps).best >= 3,"🔥 Racha de " + rachaDe(ps).best + " semanas"],[histRetos(ps).hechos >= 5,"🎯 Retador"]].filter(b => b[0]).map(b => b[1]);
+  const sue = ps.filter(p => p.rl).length;
+  const B = [[n >= 1,"🥇 Primera captura"],[n >= 10,"🔟 10 capturas"],[n >= 25,"🎯 25 capturas"],[n >= 50,"🥈 50 capturas"],[n >= 100,"💯 100 capturas"],[esp.size >= 5,"🐠 5 especies"],[esp.size >= 10,"🐡 10 especies"],[esp.size >= 20,"🦈 20 especies"],[ps.some(p => p.kg >= 5),"🏆 Pieza grande (+5 kg)"],[ps.some(p => p.kg >= 10),"🐋 Pieza enorme (+10 kg)"],[sue >= 3,"💙 Pescador responsable"],[sue >= 15,"🌊 Guardián del mar"],[cal >= 3,"🦑 Calamarero"],[cal >= 10,"🐙 Maestro cefalópodo"],[new Set(ps.filter(p => agDe(p) === "r").map(p => (p.e || "").trim().toLowerCase())).size >= 3,"🏞️ Pescador de río"],[ps.some(p => agDe(p) === "r") && ps.some(p => agDe(p) === "m"),"🌊 Mar y río"],[zon.size >= 3,"🧭 Explorador"],[zon.size >= 8,"🗺️ Trotamares"],[rachaDe(ps).best >= 3,"🔥 Racha de " + rachaDe(ps).best + " semanas"],[histRetos(ps).hechos >= 5,"🎯 Retador"]].filter(b => b[0]).map(b => b[1]);
   return {r, B};
 }
 const WK = ls.get("if_wk2", {});
