@@ -50,7 +50,8 @@ h2,h3,.big{font-family:'Barlow Condensed',system-ui,sans-serif;letter-spacing:.0
 select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232BC0D0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding:12px 40px 12px 14px;border-radius:12px;font-weight:500;cursor:pointer}
 select:focus{outline:none;border-color:var(--pr)}select option{background:#0f3547;color:#eaf6fa}
 #ov.hoja:not(.hidden){display:flex;flex-direction:column;justify-content:flex-end;background:rgba(3,15,20,.72);overflow:hidden;backdrop-filter:blur(3px)}
-.solo-c.hidden,.solo-f.hidden{display:none!important}
+.solo-c.hidden,.solo-f.hidden,.solo-p.hidden{display:none!important}
+#fdrop.hidden+#fcamw{display:none}
 .rhe{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#0f3547,#14465d);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
 .rhe .fl,.rbn .fl{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(240,138,36,.16);color:var(--ac);flex:none}
 .rhe b.n{font-family:'Fredoka',sans-serif;font-size:28px;color:var(--ac)}
@@ -362,6 +363,17 @@ nav button.on::after{content:"";width:36px;height:2px;border-radius:2px;backgrou
 body.bk header h1 img{display:none}
 body.bk header .marca{font-size:20px!important;white-space:nowrap}
 body.bk header h1{padding-bottom:10px}
+#cam{position:fixed;inset:0;z-index:250;background:#000;display:flex;flex-direction:column;max-width:480px;margin:auto}
+#cam.hidden{display:none}
+#camv{flex:1;min-height:0;width:100%;object-fit:cover;background:#000}
+#camv.sp{transform:scaleX(-1)}
+#cam .cx{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px;cursor:pointer}
+#cam .cb{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-around;align-items:center}
+#cam .cb button{width:52px;height:52px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:24px;cursor:pointer}
+#cam .cb .shut{width:78px;height:78px;background:#fff;border:5px solid rgba(255,255,255,.5);box-shadow:0 0 0 3px rgba(0,0,0,.35) inset;background-clip:padding-box}
+.mop{display:flex;gap:14px;align-items:center;padding:14px;border:1px solid var(--bd);border-radius:14px;background:var(--card);margin:10px 0;cursor:pointer}
+.mop i{font-style:normal;font-size:30px;flex:none}
+.mop b{display:block;font-size:17px}
 .tipc.ft{justify-content:flex-start;gap:10px;padding:0 26px 150px}
 .tipc.ft img{flex:none;width:calc(100% + 52px);margin:0 -26px;height:44%;min-height:200px;object-fit:cover;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent);cursor:zoom-in}
 .tipc.ft h2{font-size:24px}
@@ -422,10 +434,11 @@ input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
   <section id="v-nuevo" class="box hidden">
     <h2 style="font-size:30px" id="nh2">Nueva captura</h2>
     <p class="mu" style="margin-bottom:12px" id="nsub">Cuéntanos qué ha picado 🎣</p>
-    <div class="seg" id="seg"><button class="on" id="sg-c" onclick="tipoPub('c')">🐟 Captura</button><button id="sg-f" onclick="tipoPub('f')">📷 Foto o vídeo</button></div>
+    <div class="seg" id="seg"><button class="on" id="sg-c" onclick="tipoPub('c')">🐟 Captura</button><button id="sg-f" onclick="tipoPub('f')">📷 Foto</button><button id="sg-h" onclick="tipoPub('h')">✨ Historia</button></div>
     <p class="mu" id="nreg" style="margin:-4px 2px 12px;font-size:13px">Las capturas cuentan para tu rango, tus insignias, tu libro de especies y los retos. Necesitan foto o vídeo, especie y peso o medida.</p>
     <label for="foto" id="fdrop"><img id="fprev" class="hidden" alt=""><div id="fph"><div style="font-size:44px">📷</div><b>Añade tu foto o vídeo</b><span class="mu">Toca aquí · se ajusta solo</span></div></label>
-    <input id="foto" type="file" accept="image/*,video/*" class="hidden" onchange="prevFoto(this)">
+    <div id="fcamw"><button class="btn s" onclick="abrirCam()" style="width:100%;margin:8px 0 2px;padding:13px;font-size:16px">📸 Hacer foto ahora</button></div>
+    <input id="foto" type="file" accept="image/*,video/*" class="hidden" onchange="prevFoto(this)"><input id="fcam" type="file" accept="image/*" capture="environment" class="hidden" onchange="usaArch(this.files[0]);this.value=''">
     <div id="ed" class="hidden">
       <div id="edfr"><div id="edw"><img id="edimg" alt=""><video id="edvid" class="hidden" muted playsinline loop></video><div id="edov"></div></div></div>
       <div class="mu" style="text-align:center;margin:4px 0">Así se verá tu publicación · arrastra los adornos con el dedo</div>
@@ -433,7 +446,7 @@ input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
       <div class="edtabs"><button id="et-f" onclick="edTab('f')">✨<small>Filtro</small></button><button id="et-s" onclick="edTab('s')">😀<small>Stickers</small></button><button id="et-t" onclick="edTab('t')">🔤<small>Texto</small></button><label for="foto">🔄<small>Cambiar</small></label></div>
       <div id="edtool"></div>
     </div>
-    <div class="nc"><div class="nt solo-c">🐟 La pieza</div><div class="nt solo-f hidden">📷 Tu publicación</div>
+    <div class="nc solo-p"><div class="nt solo-c">🐟 La pieza</div><div class="nt solo-f hidden">📷 Tu publicación</div>
       <div style="position:relative" class="solo-c"><input id="esp" autocomplete="off" placeholder="Especie (ej. Lubina)" oninput="sugEsp();tallaChk()" onfocus="sugEsp()"><div id="sugs" class="hidden"></div></div>
       <div id="sci" class="mu solo-c"></div>
       <div class="seg solo-c" style="margin:6px 0 8px"><button class="on" id="ag-m" onclick="setAg(\'m\')">🌊 Mar</button><button id="ag-r" onclick="setAg(\'r\')">🏞️ Río o embalse</button></div>
@@ -483,12 +496,13 @@ input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
   <nav>
     <button class="on" data-v="feed" onclick="modo(ULT)"><span class="ic"><svg class="fl" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Inicio</button>
     <button data-v="amigos" onclick="modo('amigos')"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M17 14.2c2.8.2 4.5 2.2 4.5 5"/></svg><i class="dot hidden" id="dot-amigos"></i></span>Amigos</button>
-    <button data-v="nuevo" onclick="ir('nuevo')" aria-label="Nueva captura"><span class="pl"><b>+</b></span></button>
+    <button data-v="nuevo" onclick="menuMas()" aria-label="Crear"><span class="pl"><b>+</b></span></button>
     <button data-v="msg" onclick="verMsgs()"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 13h5"/></svg><b id="nb" class="hidden">0</b></span>Mensajes</button>
     <button data-v="perfil" onclick="verPerfil()"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span>Perfil</button>
   </nav>
 </div>
 
+<div id="cam" class="hidden"><video id="camv" playsinline muted autoplay></video><button class="cx" onclick="cerrarCam()" aria-label="Cerrar">✕</button><div class="cb"><button onclick="camGaleria()" aria-label="Galería">🖼</button><button class="shut" onclick="camFoto()" aria-label="Hacer foto"></button><button onclick="camGirar()" aria-label="Girar cámara">🔄</button></div></div>
 <div id="sv" class="hidden"></div>
 <div id="ov" class="hidden" style="position:fixed;inset:0;background:rgba(3,15,20,.97);z-index:20;overflow:auto;max-width:480px;margin:auto"><button id="ovat" class="btn s" style="margin:12px 0 12px 12px;display:none" onclick="ovAtras()">‹ Atrás</button><button class="btn s" style="margin:12px" onclick="cerrar()">✕ Cerrar</button><div id="ovc" class="box"></div></div>
 
@@ -585,6 +599,7 @@ function capaAbre(){ if (GUARD) return; try { history.pushState({lp: 1}, ""); GU
 function atrasVista(){ ATR = true; try { ir(VST.pop() || "feed", true); } finally { ATR = false; } }
 function ir(v, quieto){ const ant = vistaAct();
   if (v === "feed") VST.length = 0; else if (v !== ant && !ATR) { VST.push(ant); if (VST.length > 8) VST.shift(); capaAbre(); }
+  if (v === "nuevo" && ant !== "nuevo" && TK === "h" && !HISTGO) tipoPub("c");
   if ($("hat")) $("hat").style.display = v === "feed" ? "none" : ""; document.body.classList.toggle("bk", v !== "feed");
   if (v !== "nuevo") mStop(); document.body.classList.toggle("fv", v === "feed");
   ["feed","nuevo","premium","perfil","msg"].forEach(x => $("v-"+x).classList.toggle("hidden", x !== v));
@@ -594,10 +609,10 @@ function ir(v, quieto){ const ant = vistaAct();
 
 window.addEventListener("popstate", () => {
   GUARD = false;
-  const t = $("zm") ? "zm" : !$("sv").classList.contains("hidden") ? "sv" : ovAbierto() ? "ov" : vistaAct() !== "feed" ? "v" : "";
+  const t = camAbierta() ? "cam" : $("zm") ? "zm" : !$("sv").classList.contains("hidden") ? "sv" : ovAbierto() ? "ov" : vistaAct() !== "feed" ? "v" : "";
   if (!t) { history.back(); return; }
-  if (t === "zm") $("zm").remove(); else if (t === "sv") cierraSV(); else if (t === "ov") ovAtras(); else atrasVista();
-  if ($("zm") || !$("sv").classList.contains("hidden") || ovAbierto() || vistaAct() !== "feed") capaAbre();
+  if (t === "cam") cerrarCam(); else if (t === "zm") $("zm").remove(); else if (t === "sv") cierraSV(); else if (t === "ov") ovAtras(); else atrasVista();
+  if (camAbierta() || $("zm") || !$("sv").classList.contains("hidden") || ovAbierto() || vistaAct() !== "feed") capaAbre();
 });
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 // para meter un dato dentro de una cadena JS de un atributo onclick="f('...')": todo lo que no sea letra/número/_/- va como \uXXXX
@@ -855,18 +870,76 @@ function setAg(a){ AGN = a === "r" ? "r" : "m"; $("ag-m").classList.toggle("on",
 const BOT_UID = "lapicada";
 const esCap = p => p.k !== "f" && p.k !== "tip";
 function tipoPub(k){
-  TK = k === "f" ? "f" : "c";
-  document.querySelectorAll("#v-nuevo .solo-c").forEach(e => e.classList.toggle("hidden", TK === "f"));
+  TK = k === "f" ? "f" : k === "h" ? "h" : "c";
+  document.querySelectorAll("#v-nuevo .solo-c").forEach(e => e.classList.toggle("hidden", TK !== "c"));
   document.querySelectorAll("#v-nuevo .solo-f").forEach(e => e.classList.toggle("hidden", TK !== "f"));
-  $("sg-c").classList.toggle("on", TK === "c"); $("sg-f").classList.toggle("on", TK === "f");
-  $("nh2").textContent = TK === "f" ? "Nueva foto" : "Nueva captura";
-  $("nsub").textContent = TK === "f" ? "Comparte un momento, un paisaje o una anécdota 🌅" : "Cuéntanos qué ha picado 🎣";
-  $("nreg").textContent = TK === "f" ? "Las fotos y vídeos que no son una captura se publican en el inicio, pero no cuentan para rangos, insignias, libro de especies ni retos." : "Las capturas cuentan para tu rango, tus insignias, tu libro de especies y los retos. Necesitan foto o vídeo, especie y peso o medida.";
-  $("gbtn").textContent = TK === "f" ? "📷 Publicar" : "🎣 Guardar captura";
+  document.querySelectorAll("#v-nuevo .solo-p").forEach(e => e.classList.toggle("hidden", TK === "h"));
+  $("sg-c").classList.toggle("on", TK === "c"); $("sg-f").classList.toggle("on", TK === "f"); $("sg-h").classList.toggle("on", TK === "h");
+  $("nh2").textContent = TK === "h" ? "Nueva historia" : TK === "f" ? "Nueva foto" : "Nueva captura";
+  $("nsub").textContent = TK === "h" ? "Se ve durante 24 horas ⏳" : TK === "f" ? "Comparte un momento, un paisaje o una anécdota 🌅" : "Cuéntanos qué ha picado 🎣";
+  $("nreg").textContent = TK === "h" ? "Haz una foto o elige una de tu galería. Añade filtros, stickers y texto. Las historias desaparecen a las 24 horas." : TK === "f" ? "Las fotos y vídeos que no son una captura se publican en el inicio, pero no cuentan para rangos, insignias, libro de especies ni retos." : "Las capturas cuentan para tu rango, tus insignias, tu libro de especies y los retos. Necesitan foto o vídeo, especie y peso o medida.";
+  $("gbtn").textContent = btnPub();
+}
+const btnPub = () => TK === "h" ? "✨ Subir historia" : TK === "f" ? "📷 Publicar" : "🎣 Guardar captura";
+// ===== Menú del "+" y entrada a las historias
+function menuMas(){
+  hoja('<div class="hj-t">Crear</div><div class="lst">' +
+    FILA("anchor", "Subir captura", "cerrar();nuevoPub('c')") +
+    FILA("image", "Subir publicación (foto o vídeo)", "cerrar();nuevoPub('f')") +
+    FILA("story", "Subir historia (24 h)", "cerrar();nuevaHist()") + '</div>' +
+    '<p class="mu" style="margin:10px 4px 0;font-size:13px">Las capturas cuentan para tu rango y retos. Las historias llevan cámara, filtros y stickers.</p>');
+}
+function nuevoPub(k){ ir("nuevo"); tipoPub(k); }
+let HISTGO = false;
+function nuevaHist(){
+  if (!usaFB) { toast("Para subir historias entra con tu cuenta"); return; }
+  cerrar(); cierraSV(); HISTGO = true; ir("nuevo"); HISTGO = false; tipoPub("h");
+  if (!$("foto").files[0]) abrirCam();
+}
+// ===== Cámara dentro de la app (si el móvil no la deja, se abre la cámara del sistema)
+let CAM = {s: null, face: "environment"};
+const camAbierta = () => !$("cam").classList.contains("hidden");
+async function abrirCam(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $("fcam").click(); return; }
+  $("cam").classList.remove("hidden"); capaAbre(); await camInicia();
+}
+async function camInicia(){
+  camParar();
+  try { CAM.s = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: CAM.face}, width: {ideal: 1920}, height: {ideal: 1080}}, audio: false}); }
+  catch(e){ cerrarCam(); toast("No pude abrir la cámara: usa la del móvil"); $("fcam").click(); return; }
+  const v = $("camv"); v.srcObject = CAM.s; v.classList.toggle("sp", CAM.face === "user"); try { await v.play(); } catch(e){}
+}
+function camParar(){ if (CAM.s) { CAM.s.getTracks().forEach(t => t.stop()); CAM.s = null; } const v = $("camv"); if (v) v.srcObject = null; }
+function cerrarCam(){ camParar(); $("cam").classList.add("hidden"); }
+function camGirar(){ CAM.face = CAM.face === "user" ? "environment" : "user"; camInicia(); }
+function camGaleria(){ cerrarCam(); $("foto").click(); }
+function camFoto(){
+  const v = $("camv"), w = v.videoWidth, h = v.videoHeight; if (!w || !h) return;
+  const ae = v.clientWidth / v.clientHeight, av = w / h; let sx = 0, sy = 0, sw = w, sh = h;
+  if (av > ae) { sw = h * ae; sx = (w - sw) / 2; } else { sh = w / ae; sy = (h - sh) / 2; }
+  const k = Math.min(1, 1600 / Math.max(sw, sh)), c = document.createElement("canvas"); c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+  c.getContext("2d").drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  c.toBlob(b => { if (!b) return; cerrarCam(); usaArch(new File([b], "foto.jpg", {type: "image/jpeg"})); }, "image/jpeg", .92);
+}
+function usaArch(f){
+  if (!f) return;
+  try { const dt = new DataTransfer(); dt.items.add(f); $("foto").files = dt.files; prevFoto($("foto")); }
+  catch(e){ prevFoto({files: [f]}); }
+}
+async function publicarHist(){
+  if (!usaFB) { toast("Para subir historias entra con tu cuenta"); return; }
+  if (!ED.img) { alert(ED.vid ? "Las historias son solo con foto por ahora." : "Haz una foto o elige una de tu galería."); return; }
+  const b = $("gbtn"); b.disabled = true; b.textContent = "Subiendo…";
+  try {
+    await db.collection("stories").add({uid: uid(), u: miNombre(), f: bake(900), vistas: [], c: firebase.firestore.FieldValue.serverTimestamp()});
+  } catch(e){ alert("No se pudo subir la historia: " + e.message); b.disabled = false; b.textContent = btnPub(); return; }
+  edReset(); $("foto").value = ""; $("fprev").classList.add("hidden"); $("fph").classList.remove("hidden");
+  b.disabled = false; tipoPub("c"); toast("¡Historia subida! 🎉"); modo("amigos");
 }
 async function publicar(){
+  if (TK === "h") { publicarHist(); return; }
   const b = $("gbtn"); b.disabled = true; b.textContent = "Publicando…"; PB0 = 0; PB1 = 90; pbar("Publicando…", 3);
-  try { await publicar0(); } finally { pbar(null); b.disabled = false; b.textContent = TK === "f" ? "📷 Publicar" : "🎣 Guardar captura"; }
+  try { await publicar0(); } finally { pbar(null); b.disabled = false; b.textContent = btnPub(); }
 }
 async function comprimirVid(f, prog){
   if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error("sin soporte");
@@ -1082,7 +1155,7 @@ async function verPerfil(id, tab){
   if (me && pTab === "sav") lista = (await Promise.all([...misGuard].map(i => db.collection("posts").doc(i).get()))).filter(x => x.exists).map(P);
   if (me && pTab === "lik") lista = (await db.collection("posts").where("likes","array-contains",user).limit(60).get()).docs.map(P);
   PLST = lista;
-  const av = `<div style="position:relative;flex:none"><div onclick="${hist.length ? `verHist('${escj(id)}')` : me ? "$('his').click()" : ""}" style="width:96px;height:96px;border-radius:50%;overflow:hidden;border:3px solid ${hist.length ? "var(--ac)" : "var(--pr)"};background:var(--bd);display:grid;place-items:center;font-size:40px;cursor:pointer">${d.av ? `<img src="${esc(d.av)}" style="width:100%;height:100%;object-fit:cover">` : "🎣"}</div>${me ? `<div onclick="$('his').click()" style="position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--pr);color:#fff;font-size:22px;display:grid;place-items:center;border:2px solid #0a2a38;cursor:pointer">+</div>` : ""}</div>`;
+  const av = `<div style="position:relative;flex:none"><div onclick="${hist.length ? `verHist('${escj(id)}')` : me ? "nuevaHist()" : ""}" style="width:96px;height:96px;border-radius:50%;overflow:hidden;border:3px solid ${hist.length ? "var(--ac)" : "var(--pr)"};background:var(--bd);display:grid;place-items:center;font-size:40px;cursor:pointer">${d.av ? `<img src="${esc(d.av)}" style="width:100%;height:100%;object-fit:cover">` : "🎣"}</div>${me ? `<div onclick="nuevaHist()" style="position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--pr);color:#fff;font-size:22px;display:grid;place-items:center;border:2px solid #0a2a38;cursor:pointer">+</div>` : ""}</div>`;
   const caps = posts.filter(esCap), rg = rangoDe(caps); RGP = caps;
   const tb = (k, ic) => `<button onclick="verPerfil('${escj(id)}','${escj(k)}')" style="background:none;border:0;padding:10px 22px;font-size:20px;color:${pTab === k ? "var(--tx)" : "var(--mu)"};cursor:pointer;border-bottom:2px solid ${pTab === k ? "var(--pr)" : "transparent"}">${ic}</button>`;
   const st = (n, t, k) => `<div style="cursor:pointer" onclick="listaGente('${escj(id)}','${escj(k)}')"><b style="font-size:22px">${n}</b><div class="mu">${t}</div></div>`;
@@ -1260,7 +1333,7 @@ async function cargarHistorias(){
 function pintaBarra(){
   const b = $("hbar"); if (!b || !usaFB) return;
   const lastMia = STMIAS.length ? Math.max(...STMIAS.map(x => x.c.seconds)) : 0;
-  let h = `<div class="hc" onclick="${STMIAS.length ? `verHist('${escj(uid())}')` : "$('hf').click()"}"><div class="ring ${STMIAS.length ? ((STSEEN[uid()] || 0) >= lastMia ? "vista" : "") : "sin"}"><div class="av" data-u="${uid()}">🎣</div><span class="plus" onclick="event.stopPropagation();$('hf').click()">+</span></div><small>Tu historia</small><span class="nom" data-u="${uid()}" style="display:none"></span></div>`;
+  let h = `<div class="hc" onclick="${STMIAS.length ? `verHist('${escj(uid())}')` : "nuevaHist()"}"><div class="ring ${STMIAS.length ? ((STSEEN[uid()] || 0) >= lastMia ? "vista" : "") : "sin"}"><div class="av" data-u="${uid()}">🎣</div><span class="plus" onclick="event.stopPropagation();nuevaHist()">+</span></div><small>Tu historia</small><span class="nom" data-u="${uid()}" style="display:none"></span></div>`;
   STG.forEach(g => { h += `<div class="hc" onclick="verHist('${escj(g.uid)}')"><div class="ring ${(STSEEN[g.uid] || 0) >= g.last ? "vista" : g.amigo ? "amigo" : ""}"><div class="av" data-u="${g.uid}">🎣</div></div><small class="nom" data-u="${g.uid}">${esc(g.u || "")}</small></div>`; });
   b.innerHTML = h; nombres();
 }
@@ -1987,6 +2060,9 @@ async function modCuenta(){ if (!esAdmin()) return; let a = "", b = "";
 
 // ===== Iconos lineales
 const LP = {
+  camera:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
+  image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/>',
+  story:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
   grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
   book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
   bookmark:'<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
