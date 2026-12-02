@@ -535,7 +535,7 @@ async function auth(nuevo){
   } catch(e){ $("msg").textContent = e.message; }
 }
 async function salir(){ try { await quitarPush(); } catch(e){} if (unN) { unN(); unN = null; } if (unC) { unC(); unC = null; } if (unsub) { unsub(); unsub = null; } if (usaFB) firebase.auth().signOut(); ls.set("if_user", null); user = null; clearInterval(avTm); clearInterval(ulTm); bloq = new Set(); bloqMio = new Set(); BM = new Set(); STG = []; STMIAS = []; if ($("hbar")) $("hbar").innerHTML = ""; $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
-function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { setTimeout(hoyAuto, 5000); comprobarBan(); cargaPro(); latido(); clearInterval(ulTm); ulTm = setInterval(latido, 300000); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else { AUTOENT = true; ir("feed", true); modo("amigos"); if (usaFB) setTimeout(bienvenida, 1200); } }
+function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { setTimeout(hoyAuto, 5000); comprobarBan(); cargaPro(); latido(); clearInterval(ulTm); ulTm = setInterval(latido, 300000); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else { ir("feed", true); modo("todas"); if (usaFB) setTimeout(bienvenida, 1200); } }
 
 document.addEventListener("gesturestart", e => e.preventDefault(), {passive:false});
 document.addEventListener("gesturechange", e => e.preventDefault(), {passive:false});
