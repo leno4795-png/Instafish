@@ -354,6 +354,9 @@ nav button.on::after{content:"";width:36px;height:2px;border-radius:2px;backgrou
 #ov.hoja #ovc{background:linear-gradient(180deg,rgba(8,40,58,.9),rgba(4,20,30,.95))!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 -10px 40px rgba(0,0,0,.5),0 -2px 18px rgba(240,138,36,.3)}
 
 /* ===== descubrir / bienvenida / sugerencias ===== */
+input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
+@media (max-width:340px){header{padding:10px 10px!important}header .marca{font-size:22px!important}header .btn{padding:8px 10px!important}header div{gap:5px!important}}
+.inf .nom{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 #bbox{max-height:calc(100vh - 130px);overflow-y:auto}
 .dsc h4{margin:14px 0 8px;font-size:14px;color:var(--pr)}
 .dg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
