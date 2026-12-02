@@ -566,7 +566,10 @@ function ir(v, quieto){ if (v !== "nuevo") mStop(); document.body.classList.togg
   if (v === "feed" && !quieto) pintarFeed(); if (v === "nuevo" && !$("fec").value) $("fec").value = new Date().toLocaleDateString("sv-SE"); if (v === "nuevo" && !$("hor").value) $("hor").value = new Date().toTimeString().slice(0, 5); if (v === "premium") pintarPro();
 }
 
-function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+// para meter un dato dentro de una cadena JS de un atributo onclick="f('...')": todo lo que no sea letra/número/_/- va como \uXXXX
+function escj(s){ return esc(String(s == null ? "" : s).replace(/[^A-Za-z0-9_-]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"))); }
+const urlOk = u => /^https?:\/\//i.test(String(u || "")) ? String(u) : "";
 function dibujar(todos, vacio){
   todos = todos.filter(p => !p.uid || !bloq.has(p.uid));
   const st = $("feed").scrollTop;
@@ -581,14 +584,14 @@ function dibujar(todos, vacio){
     const lk = p.likes ? p.likes.length : (p.m || 0), yo = usaFB && p.likes && p.likes.includes(user), id = esc(p.id || ""), u = esc(p.uid || ""), mio = usaFB && p.uid === uid();
     const media = p.v ? `<video src="${esc(p.v)}"${p.f ? ` poster="${esc(p.f)}"` : ""} data-vo="${esc(p.vo || "")}" onerror="vidErr(this)" controls playsinline loop muted preload="auto"></video>` : p.f ? `<img src="${esc(p.f)}" alt="" onclick="ampliar(this.src)" style="cursor:zoom-in">` : `<div style="height:100%;display:grid;place-items:center;font-size:90px">🐟</div>`;
     return `<div class="vp" data-id="${id}" data-mio="${mio ? 1 : 0}">${media}<div class="rc">
-      ${u ? `<div style="position:relative;margin-bottom:10px"><div class="av" data-u="${u}" onclick="verPerfil('${u}')" style="cursor:pointer">🎣</div>${mio || misSig.has(p.uid) ? "" : `<span class="mas" onclick="seguir('${u}',false,true);this.remove()">+</span>`}</div>` : ""}
-      <button onclick="like('${id}',this)" data-n="${lk}" data-y="${yo ? 1 : 0}" data-o="${u}">${pez(yo)}<small${lk ? ` class="lkn" onclick="event.stopPropagation();verLikes('${id}')"` : ""}>${lk}</small></button>
-      <button onclick="verCom('${id}')">${ICOCOM}<small id="cn-${id}">0</small></button>
-      <button onclick="guardar('${id}',this)">${icoSave(misGuard.has(p.id))}</button>
-      <button onclick="compartir('${id}')"><svg viewBox="0 0 24 22"><path d="M23 9L14 1v5C6 7 2 12 1 21c3-4 7-6 13-6v5z" fill="#fff"/></svg></button>
-      ${mio ? `<button onclick="borrarPost('${id}')" aria-label="Borrar">🗑</button>` : ""}
-      ${!mio && usaFB && u && id ? `<button onclick="menuPost('${id}','${u}')" aria-label="Más opciones">⋯</button>` : ""}
-    </div><div class="inf">${p.e ? `<span class="pill">${esc(p.e)}${p.kg ? " · " + p.kg + " kg" : ""}${p.cm ? " · " + p.cm + " cm" : ""}</span>${p.rl ? ' <span class="pill" style="background:#1d6fb8">💙 Lo suelto</span>' : ""}${p.ci ? `<i style="display:block;font-size:12px;opacity:.85">${esc(p.ci)}</i>` : ""}${p.mj && p.mj.i ? `<br><span class="mchip" data-ji="${esc(p.mj.i)}" data-n="${esc(p.mj.n)}" data-a="${esc(p.mj.a)}" onclick="jTog(this)">🎵 ${esc(p.mj.n)} — ${esc(p.mj.a)} ▶</span> <a href="${esc(p.mj.s || "https://www.jamendo.com")}" target="_blank" rel="noopener" style="color:#fff;font-size:11px;opacity:.8">Jamendo</a>` : ""}${p.mu && MUSICA.find(m => m.id === p.mu) ? `<br><span class="mchip" data-m="${esc(p.mu)}" onclick="mTog('${esc(p.mu)}',this)">🎵 ${MUSICA.find(m => m.id === p.mu).n} ▶</span>` : ""}` : ""}<b class="nom" data-u="${u}" ${u ? `style="cursor:pointer;font-size:22px" onclick="verPerfil('${u}')"` : 'style="font-size:22px"'}>@${esc(p.u)}</b><div class="cap">${fmt(p.t || "")}</div>${(p.t || "").length > 60 ? `<div class="mt" onclick="const c=this.previousElementSibling;c.classList.toggle('open');this.textContent=c.classList.contains('open')?'menos':'más'">más</div>` : ""}<div style="font-size:12px;opacity:.85;margin-top:2px">${p.l ? "📍 " + esc(p.l) : ""}</div></div></div>`;
+      ${u ? `<div style="position:relative;margin-bottom:10px"><div class="av" data-u="${u}" onclick="verPerfil('${escj(u)}')" style="cursor:pointer">🎣</div>${mio || misSig.has(p.uid) ? "" : `<span class="mas" onclick="seguir('${escj(u)}',false,true);this.remove()">+</span>`}</div>` : ""}
+      <button onclick="like('${escj(id)}',this)" data-n="${lk}" data-y="${yo ? 1 : 0}" data-o="${u}">${pez(yo)}<small${lk ? ` class="lkn" onclick="event.stopPropagation();verLikes('${escj(id)}')"` : ""}>${lk}</small></button>
+      <button onclick="verCom('${escj(id)}')">${ICOCOM}<small id="cn-${id}">0</small></button>
+      <button onclick="guardar('${escj(id)}',this)">${icoSave(misGuard.has(p.id))}</button>
+      <button onclick="compartir('${escj(id)}')"><svg viewBox="0 0 24 22"><path d="M23 9L14 1v5C6 7 2 12 1 21c3-4 7-6 13-6v5z" fill="#fff"/></svg></button>
+      ${mio ? `<button onclick="borrarPost('${escj(id)}')" aria-label="Borrar">🗑</button>` : ""}
+      ${!mio && usaFB && u && id ? `<button onclick="menuPost('${escj(id)}','${escj(u)}')" aria-label="Más opciones">⋯</button>` : ""}
+    </div><div class="inf">${p.e ? `<span class="pill">${esc(p.e)}${p.kg ? " · " + p.kg + " kg" : ""}${p.cm ? " · " + p.cm + " cm" : ""}</span>${p.rl ? ' <span class="pill" style="background:#1d6fb8">💙 Lo suelto</span>' : ""}${p.ci ? `<i style="display:block;font-size:12px;opacity:.85">${esc(p.ci)}</i>` : ""}${p.mj && p.mj.i ? `<br><span class="mchip" data-ji="${esc(p.mj.i)}" data-n="${esc(p.mj.n)}" data-a="${esc(p.mj.a)}" onclick="jTog(this)">🎵 ${esc(p.mj.n)} — ${esc(p.mj.a)} ▶</span> <a href="${esc(urlOk(p.mj.s) || "https://www.jamendo.com")}" target="_blank" rel="noopener" style="color:#fff;font-size:11px;opacity:.8">Jamendo</a>` : ""}${p.mu && MUSICA.find(m => m.id === p.mu) ? `<br><span class="mchip" data-m="${esc(p.mu)}" onclick="mTog('${escj(p.mu)}',this)">🎵 ${MUSICA.find(m => m.id === p.mu).n} ▶</span>` : ""}` : ""}<b class="nom" data-u="${u}" ${u ? `style="cursor:pointer;font-size:22px" onclick="verPerfil('${escj(u)}')"` : 'style="font-size:22px"'}>@${esc(p.u)}</b><div class="cap">${fmt(p.t || "")}</div>${(p.t || "").length > 60 ? `<div class="mt" onclick="const c=this.previousElementSibling;c.classList.toggle('open');this.textContent=c.classList.contains('open')?'menos':'más'">más</div>` : ""}<div style="font-size:12px;opacity:.85;margin-top:2px">${p.l ? "📍 " + esc(p.l) : ""}</div></div></div>`;
   }).join("");
   $("feed").scrollTop = st;
   document.querySelectorAll(".vp").forEach(x => io.observe(x));
@@ -670,7 +673,7 @@ function sugEsp(){
   if (!v) { B.classList.add("hidden"); return; }
   const L = ESPECIES.filter(e => sinAc(e[0]).includes(v) || sinAc(e[1]).includes(v)).slice(0, 6);
   if (!L.length || (L.length === 1 && sinAc(L[0][0]) === v)) { B.classList.add("hidden"); return; }
-  B.innerHTML = L.map(e => `<div onclick="eligeEsp('${esc(e[0])}')"><b>${esc(e[0])}</b><i>${esc(e[1])}</i></div>`).join(""); B.classList.remove("hidden");
+  B.innerHTML = L.map(e => `<div onclick="eligeEsp('${escj(e[0])}')"><b>${esc(e[0])}</b><i>${esc(e[1])}</i></div>`).join(""); B.classList.remove("hidden");
 }
 function eligeEsp(n){ $("esp").value = n; $("sugs").classList.add("hidden"); sugEsp(); }
 function sciDe(n){ const e = ESPECIES.find(x => sinAc(x[0]) === sinAc(n || "")); return e ? e[1] : ""; }
@@ -740,9 +743,9 @@ function edTab(k){
   const T = $("edtool");
   if (ED.vid) { T.innerHTML = '<p class="mu">Los filtros y adornos de momento son solo para fotos. Tu vídeo se publicará tal cual.</p>'; return; }
   if (k === "f") T.innerHTML = '<div class="edf">' + FILTROS.map((f, i) => `<button class="${ED.filt === f[0] ? "on" : ""}" onclick="edFilt(${i})"><img src="${ED.url}" style="filter:${f[0] || "none"}"><div>${f[1]}</div></button>`).join("") + '</div>';
-  else if (k === "s") T.innerHTML = '<div class="edg">' + EMOJIS.map(e => `<button onclick="edAdd('emoji','${e}')">${e}</button>`).join("") + '</div><div class="edg" style="margin-top:8px">' + TAGS.map((t, i) => `<button style="font-size:14px;font-weight:800;background:${t[1]}" onclick="edAdd('tag','${t[0]}','${t[1]}',.07)">${t[0]}</button>`).join("") + '</div>';
-  else if (k === "t") T.innerHTML = '<input id="edtxt" placeholder="Escribe aquí (ej. Lubina de 3 kg)" maxlength="40"><div class="edg" id="edcl">' + COLS.map(c => `<button onclick="ED.col='${c}';edTab('t')" style="background:${c};width:34px;height:34px;padding:0;border:${ED.col === c ? "3px solid var(--ac)" : "1px solid #fff6"}"></button>`).join("") + '</div><button class="btn" style="margin-top:8px;width:100%" onclick="const v=$(\'edtxt\').value.trim();if(v){edAdd(\'txt\',v,ED.col,.09);$(\'edtxt\').value=\'\'}">Añadir texto</button>';
-  else { T.innerHTML = (JAMENDO_ID ? '<div class="mu" style="margin-bottom:6px">🎧 Música de <b>Jamendo</b> (licencia Creative Commons)</div><div class="edg" style="margin-bottom:8px">' + JGEN.map(g => `<button style="font-size:13px;padding:6px 10px;${JQ.tag === g[0] && !JQ.q ? "border-color:var(--ac)" : ""}" onclick="jBus('${g[0]}','')">${g[1]}</button>`).join("") + '</div><input id="jq" placeholder="🔍 Buscar canción o artista" onkeydown="if(event.key===\'Enter\')jBus(\'\',this.value)"><div id="jres"></div><div class="mu" style="margin:10px 0 6px">Pistas de La Picada</div>' : '') + '<div class="mu" style="margin-bottom:8px">Toca para escuchar · vuelve a tocar para quitarla</div>' + `<div class="mrow ${ED.music || ED.mj ? "" : "on"}" onclick="edMus('')">🔇 Sin música</div>` + MUSICA.map(m => `<div class="mrow ${ED.music === m.id ? "on" : ""}" onclick="edMus('${m.id}')"><span style="font-size:24px">${m.e}</span><div><b>${m.n}</b><div class="mu">${m.d}</div></div></div>`).join(""); if (JAMENDO_ID) { if (JR.length) jPintaRes(); else jBus(JQ.tag, JQ.q); } }
+  else if (k === "s") T.innerHTML = '<div class="edg">' + EMOJIS.map(e => `<button onclick="edAdd('emoji','${escj(e)}')">${e}</button>`).join("") + '</div><div class="edg" style="margin-top:8px">' + TAGS.map((t, i) => `<button style="font-size:14px;font-weight:800;background:${t[1]}" onclick="edAdd('tag','${escj(t[0])}','${escj(t[1])}',.07)">${t[0]}</button>`).join("") + '</div>';
+  else if (k === "t") T.innerHTML = '<input id="edtxt" placeholder="Escribe aquí (ej. Lubina de 3 kg)" maxlength="40"><div class="edg" id="edcl">' + COLS.map(c => `<button onclick="ED.col='${escj(c)}';edTab('t')" style="background:${c};width:34px;height:34px;padding:0;border:${ED.col === c ? "3px solid var(--ac)" : "1px solid #fff6"}"></button>`).join("") + '</div><button class="btn" style="margin-top:8px;width:100%" onclick="const v=$(\'edtxt\').value.trim();if(v){edAdd(\'txt\',v,ED.col,.09);$(\'edtxt\').value=\'\'}">Añadir texto</button>';
+  else { T.innerHTML = (JAMENDO_ID ? '<div class="mu" style="margin-bottom:6px">🎧 Música de <b>Jamendo</b> (licencia Creative Commons)</div><div class="edg" style="margin-bottom:8px">' + JGEN.map(g => `<button style="font-size:13px;padding:6px 10px;${JQ.tag === g[0] && !JQ.q ? "border-color:var(--ac)" : ""}" onclick="jBus('${escj(g[0])}','')">${g[1]}</button>`).join("") + '</div><input id="jq" placeholder="🔍 Buscar canción o artista" onkeydown="if(event.key===\'Enter\')jBus(\'\',this.value)"><div id="jres"></div><div class="mu" style="margin:10px 0 6px">Pistas de La Picada</div>' : '') + '<div class="mu" style="margin-bottom:8px">Toca para escuchar · vuelve a tocar para quitarla</div>' + `<div class="mrow ${ED.music || ED.mj ? "" : "on"}" onclick="edMus('')">🔇 Sin música</div>` + MUSICA.map(m => `<div class="mrow ${ED.music === m.id ? "on" : ""}" onclick="edMus('${escj(m.id)}')"><span style="font-size:24px">${m.e}</span><div><b>${m.n}</b><div class="mu">${m.d}</div></div></div>`).join(""); if (JAMENDO_ID) { if (JR.length) jPintaRes(); else jBus(JQ.tag, JQ.q); } }
 }
 function edFilt(i){ ED.filt = FILTROS[i][0]; $("edimg").style.filter = edFiltro(); edTab("f"); }
 function edMus(id){ ED.music = id; if (id) ED.mj = null; if (id) mPlay(id); else mStop(); edTab("m"); }
@@ -972,8 +975,8 @@ function albVista(){
   ALB.L = ALB.ALL.filter(x => x.ag === ALB.ag && (ALB.fl === "t" || (ALB.fl === "c" ? x.ps.length : !x.ps.length)));
   if (ALB.i >= ALB.L.length) ALB.i = 0;
   const t = ag => { const A = ALB.ALL.filter(x => x.ag === ag); return [A.filter(x => x.ps.length).length, A.length]; }, m = t("m"), r = t("r"), cur = ALB.ag === "m" ? m : r;
-  const tb = (k, ic, n, v) => `<button class="${ALB.ag === k ? "on" : ""}" onclick="albTab('${k}')">${ic} ${n} <small>${v[0]}/${v[1]}</small></button>`;
-  const fb = (k, n) => `<button class="${ALB.fl === k ? "on" : ""}" onclick="albFil('${k}')">${n}</button>`;
+  const tb = (k, ic, n, v) => `<button class="${ALB.ag === k ? "on" : ""}" onclick="albTab('${escj(k)}')">${ic} ${n} <small>${v[0]}/${v[1]}</small></button>`;
+  const fb = (k, n) => `<button class="${ALB.fl === k ? "on" : ""}" onclick="albFil('${escj(k)}')">${n}</button>`;
   $("albw").innerHTML = `<div class="seg" style="margin:12px 0 8px">${tb("m", "🌊", "Mar", m)}${tb("r", "🏞️", "Río", r)}</div>
   <div class="mu" style="margin:6px 0 4px">📖 Álbum de ${ALB.ag === "m" ? "mar" : "río"} · <b style="color:var(--ac)">${cur[0]}/${cur[1]}</b> cromos conseguidos${cur[1] && cur[0] >= cur[1] ? " 🏅 ¡Completo!" : ""}</div>
   <div style="height:8px;background:var(--bd);border-radius:6px;overflow:hidden"><div style="height:100%;width:${cur[1] ? Math.round(cur[0] / cur[1] * 100) : 0}%;background:linear-gradient(90deg,#2bc0d0,#f08a24)"></div></div>
@@ -1008,7 +1011,7 @@ async function pintaAlb(d){
   const x = ALB.L[ALB.i]; if (!x) { P.className = ""; P.innerHTML = '<div class="pg"><p class="ds" style="text-align:center;margin:30px 0">No hay nada en esta lista todavía 🎣</p></div>'; $("alpn").textContent = ""; return; }
   const ord = [...x.ps].sort((a, b) => (b.d || "").localeCompare(a.d || "")), u = ord.find(p => p.f) || ord[0];
   const kg = Math.max(0, ...x.ps.map(p => p.kg || 0)), cm = Math.max(0, ...x.ps.map(p => p.cm || 0));
-  const slot = x.ps.length ? `<div class="slot ok"><span class="sello">✔ CAPTURADA</span>${u && u.f ? `<img src="${esc(u.f)}" onclick="abrirPost('${u.id}')" alt="">` : '<div style="font-size:48px">🐟</div>'}<div style="font-size:13px;margin-top:6px"><b>${x.ps.length}</b> captura${x.ps.length > 1 ? "s" : ""}${kg ? " · mejor " + String(kg).replace(".", ",") + " kg" : ""}${cm ? " · " + cm + " cm" : ""}${u && u.d ? "<br>Última: " + u.d.split("-").reverse().join("/") : ""}</div></div>`
+  const slot = x.ps.length ? `<div class="slot ok"><span class="sello">✔ CAPTURADA</span>${u && u.f ? `<img src="${esc(u.f)}" onclick="abrirPost('${escj(u.id)}')" alt="">` : '<div style="font-size:48px">🐟</div>'}<div style="font-size:13px;margin-top:6px"><b>${x.ps.length}</b> captura${x.ps.length > 1 ? "s" : ""}${kg ? " · mejor " + String(kg).replace(".", ",") + " kg" : ""}${cm ? " · " + cm + " cm" : ""}${u && u.d ? "<br>Última: " + u.d.split("-").reverse().join("/") : ""}</div></div>`
     : `<div class="slot"><div style="font-size:34px;opacity:.5">🎣</div><div style="font-size:14px;color:#7a5a30">Aquí irá tu foto cuando lo captures</div>${ALB.me ? `<button class="btn" style="margin-top:8px;padding:7px 12px;font-size:14px" onclick="nuevaDe(${JSON.stringify(x.n).replace(/"/g, "&quot;")})">📸 Subir captura</button>` : ""}</div>`;
   P.className = d ? (d > 0 ? "volt" : "volt2") : ""; void P.offsetWidth;
   P.innerHTML = `<div class="pg"><span class="no">Nº ${ALB.i + 1}</span><h3>${esc(x.n)}</h3><div class="sc">${esc(x.c || "Especie de tu cuaderno")}</div><div class="pgimg" id="wki">🐟</div><p class="ds" id="wkd">${x.c ? "Cargando ficha…" : "Esta especie no está en el álbum oficial, pero tus capturas sí cuentan."}</p>${slot}</div>`;
@@ -1042,14 +1045,14 @@ async function verPerfil(id, tab){
   if (me && pTab === "sav") lista = (await Promise.all([...misGuard].map(i => db.collection("posts").doc(i).get()))).filter(x => x.exists).map(P);
   if (me && pTab === "lik") lista = (await db.collection("posts").where("likes","array-contains",user).limit(60).get()).docs.map(P);
   PLST = lista;
-  const av = `<div style="position:relative;flex:none"><div onclick="${hist.length ? `verHist('${id}')` : me ? "$('his').click()" : ""}" style="width:96px;height:96px;border-radius:50%;overflow:hidden;border:3px solid ${hist.length ? "var(--ac)" : "var(--pr)"};background:var(--bd);display:grid;place-items:center;font-size:40px;cursor:pointer">${d.av ? `<img src="${esc(d.av)}" style="width:100%;height:100%;object-fit:cover">` : "🎣"}</div>${me ? `<div onclick="$('his').click()" style="position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--pr);color:#fff;font-size:22px;display:grid;place-items:center;border:2px solid #0a2a38;cursor:pointer">+</div>` : ""}</div>`;
+  const av = `<div style="position:relative;flex:none"><div onclick="${hist.length ? `verHist('${escj(id)}')` : me ? "$('his').click()" : ""}" style="width:96px;height:96px;border-radius:50%;overflow:hidden;border:3px solid ${hist.length ? "var(--ac)" : "var(--pr)"};background:var(--bd);display:grid;place-items:center;font-size:40px;cursor:pointer">${d.av ? `<img src="${esc(d.av)}" style="width:100%;height:100%;object-fit:cover">` : "🎣"}</div>${me ? `<div onclick="$('his').click()" style="position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--pr);color:#fff;font-size:22px;display:grid;place-items:center;border:2px solid #0a2a38;cursor:pointer">+</div>` : ""}</div>`;
   const caps = posts.filter(esCap), rg = rangoDe(caps); RGP = caps;
-  const tb = (k, ic) => `<button onclick="verPerfil('${id}','${k}')" style="background:none;border:0;padding:10px 22px;font-size:20px;color:${pTab === k ? "var(--tx)" : "var(--mu)"};cursor:pointer;border-bottom:2px solid ${pTab === k ? "var(--pr)" : "transparent"}">${ic}</button>`;
-  const st = (n, t, k) => `<div style="cursor:pointer" onclick="listaGente('${id}','${k}')"><b style="font-size:22px">${n}</b><div class="mu">${t}</div></div>`;
+  const tb = (k, ic) => `<button onclick="verPerfil('${escj(id)}','${escj(k)}')" style="background:none;border:0;padding:10px 22px;font-size:20px;color:${pTab === k ? "var(--tx)" : "var(--mu)"};cursor:pointer;border-bottom:2px solid ${pTab === k ? "var(--pr)" : "transparent"}">${ic}</button>`;
+  const st = (n, t, k) => `<div style="cursor:pointer" onclick="listaGente('${escj(id)}','${escj(k)}')"><b style="font-size:22px">${n}</b><div class="mu">${t}</div></div>`;
   el.innerHTML = `<input type="file" id="avi" accept="image/*" class="hidden" onchange="cambiarAvatar(this)"><input type="file" id="his" accept="image/*" class="hidden" onchange="subirHist(this)">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h2 style="font-size:28px">${esc(d.n||"Pescador")}</h2><p class="mu">${d.nh ? "@" + esc(d.nh) : ""}${d.z ? (d.nh ? " · " : "") + "📍 " + esc(d.z) : ""}</p><span class="rg" style="cursor:pointer" onclick="verRango()">${rg.r[0]} ${rg.r[1]} ›</span></div>${av}</div>
   <div>${rg.B.map(b => `<span class="ins">${b}</span>`).join("")}</div>
-  ${(() => { const a = albCuenta(caps); return `<div style="display:flex;gap:8px;margin:10px 0 2px"><span class="ins" style="cursor:pointer" onclick="AGP='m';verPerfil('${id}','cua')">🌊 Mar ${a.m[0]}/${a.m[1]}</span><span class="ins" style="cursor:pointer" onclick="AGP='r';verPerfil('${id}','cua')">🏞️ Río ${a.r[0]}/${a.r[1]}</span></div>`; })()}
+  ${(() => { const a = albCuenta(caps); return `<div style="display:flex;gap:8px;margin:10px 0 2px"><span class="ins" style="cursor:pointer" onclick="AGP='m';verPerfil('${escj(id)}','cua')">🌊 Mar ${a.m[0]}/${a.m[1]}</span><span class="ins" style="cursor:pointer" onclick="AGP='r';verPerfil('${escj(id)}','cua')">🏞️ Río ${a.r[0]}/${a.r[1]}</span></div>`; })()}
   <div style="display:flex;gap:26px;margin:14px 0">${st(nf,"Siguiendo","following")}${st(fs.size,"Seguidores","followers")}${st(likes,"Picadas","")}</div>
   <p style="margin:8px 0">${fmt(d.b||"")}</p>` +
   (me ? `<button class="btn s" onclick="$('ep').classList.toggle('hidden')">${LIN("edit", 18)} Editar perfil</button>
@@ -1065,7 +1068,7 @@ async function verPerfil(id, tab){
       <label class="swr"><span><b>🌐 Perfil público</b><br><span class="mu">Mis capturas se pueden compartir con un enlace</span></span><input type="checkbox" id="pp" class="sw" ${d.pub?"checked":""}></label>
       <div style="display:flex;gap:8px;margin-top:14px"><button class="btn s" onclick="$('ep').classList.add('hidden')">Cancelar</button><button class="btn" style="flex:1;background:linear-gradient(90deg,#f08a24,#ffb04d)" onclick="guardarPerfil()">💾 Guardar cambios</button></div>
     </div>`
-      : `<button class="btn${sigo?" s":""}" onclick="seguir('${id}',${sigo})">${sigo?"Siguiendo ✓":"Seguir"}</button> <button class="btn s" onclick="abrirChat('${id}')">✉ Mensaje</button> <button class="btn s" onclick="menuPerfil('${id}')" aria-label="Más opciones">⋯</button>`) +
+      : `<button class="btn${sigo?" s":""}" onclick="seguir('${escj(id)}',${sigo})">${sigo?"Siguiendo ✓":"Seguir"}</button> <button class="btn s" onclick="abrirChat('${escj(id)}')">✉ Mensaje</button> <button class="btn s" onclick="menuPerfil('${escj(id)}')" aria-label="Más opciones">⋯</button>`) +
   `<div style="display:flex;justify-content:space-around;border-bottom:1px solid var(--bd);margin:14px -16px 0">${tb("grid", LIN("grid", 22))}${tb("cua", LIN("book", 22))}${me ? tb("sav", LIN("bookmark", 22)) + tb("lik", pez(false).replace('width="26" height="24"', 'width="24" height="22"').replace(/#fff/g, "currentColor")) : ""}</div>
   ${pTab === "cua" ? albumHtml(caps, me) : `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:0 -16px">${lista.map(p => `<div style="position:relative;aspect-ratio:3/4;background:var(--bd);cursor:pointer" onclick="abrirLista(${lista.indexOf(p)})">${p.f ? `<img src="${esc(p.f)}" style="width:100%;height:100%;object-fit:cover">` : `<div style="display:grid;place-items:center;height:100%;font-size:34px">🐟</div>`}${p.v ? '<span style="position:absolute;right:6px;top:4px;color:#fff;text-shadow:0 1px 3px #000">▶</span>' : ""}<span style="position:absolute;left:6px;bottom:4px;color:#fff;font-size:13px;text-shadow:0 1px 3px #000">${VISICO} ${vfmt(p.vw || 0)}</span></div>`).join("")}</div>`}` +
   (lista.length || pTab === "cua" ? "" : '<p class="mu" style="margin-top:16px">Aquí no pica nada todavía… 🎣</p>')
@@ -1146,7 +1149,7 @@ async function sugerencias(){
     const nl = p => p.likes ? p.likes.length : 0;
     L.slice().sort((a, b) => nl(b) - nl(a)).forEach(p => { if (p.uid && p.uid !== uid() && !misSig.has(p.uid) && !bloq.has(p.uid) && !vis.has(p.uid) && A.length < 8) { vis.add(p.uid); A.push(p); } });
     if (!A.length) { E.innerHTML = ""; return; }
-    E.innerHTML = '<h4 style="margin:0 0 6px;color:var(--pr)">Pescadores para seguir</h4><div class="card" style="padding:0;overflow:hidden">' + A.map(p => `<div class="sug"><div class="av" data-u="${esc(p.uid)}" onclick="verPerfil('${esc(p.uid)}')">🎣</div><div class="nm"><b class="nom" data-u="${esc(p.uid)}">${esc(p.u || "Pescador")}</b><div class="mu" style="font-size:12px">${esc(p.e || "")}${nl(p) ? " · ♥ " + nl(p) : ""}</div></div><button class="btn" style="padding:6px 14px;font-size:13px" onclick="segSug('${esc(p.uid)}',this)">Seguir</button></div>`).join("") + '</div>';
+    E.innerHTML = '<h4 style="margin:0 0 6px;color:var(--pr)">Pescadores para seguir</h4><div class="card" style="padding:0;overflow:hidden">' + A.map(p => `<div class="sug"><div class="av" data-u="${esc(p.uid)}" onclick="verPerfil('${escj(p.uid)}')">🎣</div><div class="nm"><b class="nom" data-u="${esc(p.uid)}">${esc(p.u || "Pescador")}</b><div class="mu" style="font-size:12px">${esc(p.e || "")}${nl(p) ? " · ♥ " + nl(p) : ""}</div></div><button class="btn" style="padding:6px 14px;font-size:13px" onclick="segSug('${escj(p.uid)}',this)">Seguir</button></div>`).join("") + '</div>';
     nombres();
   } catch(e){ E.innerHTML = ""; }
 }
@@ -1221,8 +1224,8 @@ async function cargarHistorias(){
 function pintaBarra(){
   const b = $("hbar"); if (!b || !usaFB) return;
   const lastMia = STMIAS.length ? Math.max(...STMIAS.map(x => x.c.seconds)) : 0;
-  let h = `<div class="hc" onclick="${STMIAS.length ? `verHist('${uid()}')` : "$('hf').click()"}"><div class="ring ${STMIAS.length ? ((STSEEN[uid()] || 0) >= lastMia ? "vista" : "") : "sin"}"><div class="av" data-u="${uid()}">🎣</div><span class="plus" onclick="event.stopPropagation();$('hf').click()">+</span></div><small>Tu historia</small><span class="nom" data-u="${uid()}" style="display:none"></span></div>`;
-  STG.forEach(g => { h += `<div class="hc" onclick="verHist('${g.uid}')"><div class="ring ${(STSEEN[g.uid] || 0) >= g.last ? "vista" : g.amigo ? "amigo" : ""}"><div class="av" data-u="${g.uid}">🎣</div></div><small class="nom" data-u="${g.uid}">${esc(g.u || "")}</small></div>`; });
+  let h = `<div class="hc" onclick="${STMIAS.length ? `verHist('${escj(uid())}')` : "$('hf').click()"}"><div class="ring ${STMIAS.length ? ((STSEEN[uid()] || 0) >= lastMia ? "vista" : "") : "sin"}"><div class="av" data-u="${uid()}">🎣</div><span class="plus" onclick="event.stopPropagation();$('hf').click()">+</span></div><small>Tu historia</small><span class="nom" data-u="${uid()}" style="display:none"></span></div>`;
+  STG.forEach(g => { h += `<div class="hc" onclick="verHist('${escj(g.uid)}')"><div class="ring ${(STSEEN[g.uid] || 0) >= g.last ? "vista" : g.amigo ? "amigo" : ""}"><div class="av" data-u="${g.uid}">🎣</div></div><small class="nom" data-u="${g.uid}">${esc(g.u || "")}</small></div>`; });
   b.innerHTML = h; nombres();
 }
 async function guardar(id, b){
@@ -1282,7 +1285,7 @@ async function postsRecientes(){
   BQP = {t: Date.now(), l: sn.docs.map(d => ({id: d.id, ...d.data()})).filter(p => !p.uid || !bloq.has(p.uid))};
   return BQP.l;
 }
-const dTile = p => { const n = p.likes ? p.likes.length : 0; return `<div class="t" onclick="verDesc('${esc(p.id)}')">${p.f ? `<img src="${esc(p.f)}" alt="" loading="lazy">` : "🐟"}${n ? `<i>♥ ${n}</i>` : ""}<b>${esc(p.e || p.ci || "")}</b></div>`; };
+const dTile = p => { const n = p.likes ? p.likes.length : 0; return `<div class="t" onclick="verDesc('${escj(p.id)}')">${p.f ? `<img src="${esc(p.f)}" alt="" loading="lazy">` : "🐟"}${n ? `<i>♥ ${n}</i>` : ""}<b>${esc(p.e || p.ci || "")}</b></div>`; };
 function verDesc(id){ $("bbox").classList.add("hidden"); $("bq").value = ""; abrirPost(id); }
 function chipBus(t){ $("bq").value = t; buscar(); }
 async function buscar(){
@@ -1305,7 +1308,7 @@ async function buscar(){
   }
   try {
     const s = await db.collection("users").where("nl", ">=", q).where("nl", "<=", q + "").limit(10).get();
-    const gente = s.docs.filter(d => !bloq.has(d.id)).map(d => `<div class="card pad" style="cursor:pointer" onclick="$('bbox').classList.add('hidden');verPerfil('${d.id}')"><b>${esc(d.data().n)}</b> <span class="mu">${d.data().z ? "📍 " + esc(d.data().z) : ""}</span></div>`).join("");
+    const gente = s.docs.filter(d => !bloq.has(d.id)).map(d => `<div class="card pad" style="cursor:pointer" onclick="$('bbox').classList.add('hidden');verPerfil('${escj(d.id)}')"><b>${esc(d.data().n)}</b> <span class="mu">${d.data().z ? "📍 " + esc(d.data().z) : ""}</span></div>`).join("");
     const L = await postsRecientes(); if (tok !== BTOK) return;
     const k = sinAc(q), caps = L.filter(p => [p.e, p.ci, p.t, p.l, p.u].some(x => x && sinAc(String(x)).includes(k))).slice(0, 18);
     out.innerHTML = '<div class="dsc">' + (gente ? '<h4>👤 Pescadores</h4>' + gente : "") + (caps.length ? '<h4>📸 Capturas</h4><div class="dg">' + caps.map(dTile).join("") + '</div>' : "") +
@@ -1380,7 +1383,7 @@ async function listaGente(id, tipo){
   if (!tipo) return;
   const s = await db.collection("users").doc(id).collection(tipo).limit(50).get();
   const us = await Promise.all(s.docs.map(d => db.collection("users").doc(d.id).get()));
-  mostrar(`<h3>${tipo === "followers" ? "Seguidores" : "Siguiendo"}</h3>` + (us.map(u => { const d = u.exists ? u.data() : {}; return `<div class="card pad" style="cursor:pointer;display:flex;gap:10px;align-items:center" onclick="cerrar();verPerfil('${u.id}')"><div style="width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--bd);display:grid;place-items:center;flex:none">${d.av ? `<img src="${esc(d.av)}" style="width:100%;height:100%;object-fit:cover">` : "🎣"}</div><div><b>${esc(d.n || "Pescador")}</b><div class="mu">${d.z ? "📍 " + esc(d.z) : ""}</div></div></div>`; }).join("") || '<p class="mu">Nadie todavía.</p>'));
+  mostrar(`<h3>${tipo === "followers" ? "Seguidores" : "Siguiendo"}</h3>` + (us.map(u => { const d = u.exists ? u.data() : {}; return `<div class="card pad" style="cursor:pointer;display:flex;gap:10px;align-items:center" onclick="cerrar();verPerfil('${escj(u.id)}')"><div style="width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--bd);display:grid;place-items:center;flex:none">${d.av ? `<img src="${esc(d.av)}" style="width:100%;height:100%;object-fit:cover">` : "🎣"}</div><div><b>${esc(d.n || "Pescador")}</b><div class="mu">${d.z ? "📍 " + esc(d.z) : ""}</div></div></div>`; }).join("") || '<p class="mu">Nadie todavía.</p>'));
 }
 let HI = [], hi = 0, SV = {raf: 0, trans: 0, dur: 5000, pausa: false, dn: 0};
 const hace = sec => { const m = Math.max(0, Math.floor((Date.now() / 1000 - sec) / 60)); return m < 1 ? "ahora" : m < 60 ? `hace ${m} min` : `hace ${Math.floor(m / 60)} h`; };
@@ -1399,9 +1402,9 @@ function pintaSV(){
   $("sv").innerHTML = `<img src="${esc(x.f)}" alt="">` +
     `<div class="tap" style="left:0" onpointerdown="pausaSV(1)" onpointerup="pausaSV(0)" onpointerleave="pausaSV(0)" onclick="antSV()"></div><div class="tap" style="right:0" onpointerdown="pausaSV(1)" onpointerup="pausaSV(0)" onpointerleave="pausaSV(0)" onclick="sigSV()"></div>` +
     `<div class="top"><div class="bars">${HI.map((_, k) => `<div class="bar"><i id="sb${k}" style="width:${k < hi ? 100 : 0}%"></i></div>`).join("")}</div>` +
-    `<div class="who"><div class="av" data-u="${esc(x.uid)}" style="font-size:20px">🎣</div><b class="nom" data-u="${esc(x.uid)}" style="font-size:17px;cursor:pointer" onclick="cierraSV();verPerfil('${esc(x.uid)}')">${esc(x.u || "")}</b><span class="tm">🕒 ${hace(x.c.seconds)}</span><span onclick="cierraSV()" aria-label="Cerrar">✕</span></div></div>` +
+    `<div class="who"><div class="av" data-u="${esc(x.uid)}" style="font-size:20px">🎣</div><b class="nom" data-u="${esc(x.uid)}" style="font-size:17px;cursor:pointer" onclick="cierraSV();verPerfil('${escj(x.uid)}')">${esc(x.u || "")}</b><span class="tm">🕒 ${hace(x.c.seconds)}</span><span onclick="cierraSV()" aria-label="Cerrar">✕</span></div></div>` +
     (!mio ? `<div class="bot rep"><input id="svi" placeholder="Escribe a ${esc(x.u || "esta persona")}…" maxlength="500" autocomplete="off" onfocus="SV.pausa=true" onblur="if(!this.value)SV.pausa=false" onkeydown="if(event.key===\'Enter\')svEnviar()"><button id="svl" class="${(x.likes || []).includes(uid()) ? "on" : ""}" onclick="svLike()" aria-label="Picada">${pez((x.likes || []).includes(uid())).replace(/#fff/g, "#fff")}</button><button class="go" onclick="svEnviar()" aria-label="Enviar">${LIN("send", 20)}</button></div>` : "") +
-    (mio ? `<div class="bot"><div style="cursor:pointer;font-size:17px" onclick="verVistas()">👁 <b>${n}</b> ${n === 1 ? "visualización" : "visualizaciones"}${(x.likes || []).length ? " · ❤️ <b>" + x.likes.length + "</b>" : ""} ▸</div><span class="tm" style="font-size:12px">⏳ caduca en ${Math.max(0, Math.ceil(24 - (Date.now() / 1000 - x.c.seconds) / 3600))} h</span><span style="cursor:pointer;font-size:16px" onclick="borrarHist('${esc(x.id)}')">🗑 Borrar</span></div>` : "");
+    (mio ? `<div class="bot"><div style="cursor:pointer;font-size:17px" onclick="verVistas()">👁 <b>${n}</b> ${n === 1 ? "visualización" : "visualizaciones"}${(x.likes || []).length ? " · ❤️ <b>" + x.likes.length + "</b>" : ""} ▸</div><span class="tm" style="font-size:12px">⏳ caduca en ${Math.max(0, Math.ceil(24 - (Date.now() / 1000 - x.c.seconds) / 3600))} h</span><span style="cursor:pointer;font-size:16px" onclick="borrarHist('${escj(x.id)}')">🗑 Borrar</span></div>` : "");
   nombres(); SV.trans = 0; SV.pausa = false; bucleSV();
 }
 function bucleSV(){
@@ -1458,7 +1461,7 @@ async function verVistas(){
   try { const d = await db.collection("stories").doc(x.id).get(); if (d.exists) { v = d.data().vistas || []; x.vistas = v; x.likes = d.data().likes || []; } } catch(e){}
   const p = document.createElement("div"); p.id = "svp";
   p.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:18px">👁 ${v.length} ${v.length === 1 ? "visualización" : "visualizaciones"}</b><span style="cursor:pointer;font-size:26px" onclick="cierraVistas()">✕</span></div>` +
-    (v.length ? v.map(i => `<div class="card pad" style="margin:6px 0;display:flex;gap:10px;align-items:center;cursor:pointer" onclick="cierraSV();verPerfil('${esc(i)}')"><div class="av" data-u="${esc(i)}" style="width:42px;height:42px">🎣</div><b class="nom" data-u="${esc(i)}" style="flex:1">Pescador</b>${(x.likes || []).includes(i) ? "<span>❤️</span>" : ""}</div>`).join("") : '<p class="mu">Todavía nadie ha visto tu historia.</p>');
+    (v.length ? v.map(i => `<div class="card pad" style="margin:6px 0;display:flex;gap:10px;align-items:center;cursor:pointer" onclick="cierraSV();verPerfil('${escj(i)}')"><div class="av" data-u="${esc(i)}" style="width:42px;height:42px">🎣</div><b class="nom" data-u="${esc(i)}" style="flex:1">Pescador</b>${(x.likes || []).includes(i) ? "<span>❤️</span>" : ""}</div>`).join("") : '<p class="mu">Todavía nadie ha visto tu historia.</p>');
   $("sv").appendChild(p); nombres();
 }
 function cierraVistas(){ const p = $("svp"); if (p) p.remove(); SV.pausa = false; }
@@ -1506,18 +1509,18 @@ async function desbloquear(id, vuelta){
 }
 async function listaBloq(){
   const us = await Promise.all([...bloqMio].map(i => db.collection("users").doc(i).get()));
-  mostrar("<h3>🚫 Usuarios bloqueados</h3>" + (us.map(u => `<div class="card pad" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${esc((u.exists && u.data().n) || "Pescador")}</b><button class="btn s" onclick="desbloquear('${esc(u.id)}')">Desbloquear</button></div>`).join("") || '<p class="mu">No tienes a nadie bloqueado.</p>'));
+  mostrar("<h3>🚫 Usuarios bloqueados</h3>" + (us.map(u => `<div class="card pad" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${esc((u.exists && u.data().n) || "Pescador")}</b><button class="btn s" onclick="desbloquear('${escj(u.id)}')">Desbloquear</button></div>`).join("") || '<p class="mu">No tienes a nadie bloqueado.</p>'));
 }
 const MOTIVOS = ["Contenido sexual o inapropiado", "Acoso, insultos u odio", "Spam o publicidad engañosa", "Pesca ilegal o maltrato animal", "Suplanta a otra persona", "Otro motivo"];
 function denunciar(tipo, obj, dueno){
   mostrar('<h3>🚩 Denunciar</h3><p class="mu">Elige el motivo. Revisaremos la denuncia y retiraremos lo que incumpla las normas.</p>' +
-    MOTIVOS.map((m, i) => `<div class="card pad" style="cursor:pointer" onclick="enviarDenuncia('${esc(tipo)}','${esc(obj)}','${esc(dueno)}',${i})">${m}</div>`).join(""));
+    MOTIVOS.map((m, i) => `<div class="card pad" style="cursor:pointer" onclick="enviarDenuncia('${escj(tipo)}','${escj(obj)}','${escj(dueno)}',${i})">${m}</div>`).join(""));
 }
 async function enviarDenuncia(tipo, obj, dueno, i){
   try { await db.collection("reports").add({by: uid(), tipo, obj, dueno, motivo: MOTIVOS[i], c: firebase.firestore.FieldValue.serverTimestamp()}); }
   catch(e){ alert("No se pudo enviar la denuncia: " + e.message); return; }
   mostrar('<h3>Gracias</h3><p>Hemos recibido tu denuncia.</p><p class="mu" style="margin:8px 0 14px">Si quieres dejar de ver a esta persona, puedes bloquearla.</p>' +
-    (dueno && dueno !== uid() ? `<button class="btn" onclick="bloquear('${esc(dueno)}')">🚫 Bloquear usuario</button> ` : "") + '<button class="btn s" onclick="cerrar()">Cerrar</button>');
+    (dueno && dueno !== uid() ? `<button class="btn" onclick="bloquear('${escj(dueno)}')">🚫 Bloquear usuario</button> ` : "") + '<button class="btn s" onclick="cerrar()">Cerrar</button>');
 }
 const FILA = (ic, t, f, o) => { o = o || {}; return `<div class="row${o.neg ? " neg" : ""}" onclick="${f}"><span class="ic">${LIN(ic, 19)}</span><span class="tx">${t}</span>${o.sw !== undefined ? `<span class="sw${o.sw ? " on" : ""}"></span>` : `<span class="ch">${LIN("chev", 18)}</span>`}</div>`; };
 function menuPost(id, u){
@@ -1559,10 +1562,10 @@ function escucharNotifs(){
 const TXT = {slike:"🐟 ha picado tu historia", like:"🐟 ha picado tu captura", follow:"👤 empezó a seguirte", comment:"💬 comentó tu captura", share:"🔗 compartió tu captura", mention:"🏷️ te etiquetó", creply:"↩️ respondió a tu comentario", linv:"🏆 te ha invitado a una liga"};
 function verNotifs(){
   ls.set("if_visto", Date.now()); badge(); pintarMsgs();
-  mostrar('<h3>Notificaciones <span class="mu" style="cursor:pointer;font-size:14px" onclick="ajustesNotif()">⚙️ Ajustes</span></h3>' + (notifs.map(x => `<div class="card pad" style="cursor:pointer" onclick="cerrar();${x.t === "linv" ? "RT.lg='m';retos('l')" : x.t === "follow" || x.t === "slike" ? `verPerfil('${esc(x.from)}')` : `abrirPost('${esc(x.pid)}')`}"><b>${esc(x.fn || "Alguien")}</b> ${TXT[x.t] || ""}<div class="mu">${x.c ? new Date(x.c.seconds * 1000).toLocaleString("es-ES") : ""}</div></div>`).join("") || '<p class="mu">Aún no tienes notificaciones.</p>'));
+  mostrar('<h3>Notificaciones <span class="mu" style="cursor:pointer;font-size:14px" onclick="ajustesNotif()">⚙️ Ajustes</span></h3>' + (notifs.map(x => `<div class="card pad" style="cursor:pointer" onclick="cerrar();${x.t === "linv" ? "RT.lg='m';retos('l')" : x.t === "follow" || x.t === "slike" ? `verPerfil('${escj(x.from)}')` : `abrirPost('${escj(x.pid)}')`}"><b>${esc(x.fn || "Alguien")}</b> ${TXT[x.t] || ""}<div class="mu">${x.c ? new Date(x.c.seconds * 1000).toLocaleString("es-ES") : ""}</div></div>`).join("") || '<p class="mu">Aún no tienes notificaciones.</p>'));
 }
 const hn = n => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9_]/g, "");
-const fmt = t => esc(t).replace(/@([\p{L}\p{N}_]+)/gu, (m, h) => `<a style="color:var(--pr);cursor:pointer" onclick="irHandle('${hn(h)}')">@${h}</a>`);
+const fmt = t => esc(t).replace(/@([\p{L}\p{N}_]+)/gu, (m, h) => `<a style="color:var(--pr);cursor:pointer" onclick="irHandle('${escj(hn(h))}')">@${h}</a>`);
 async function irHandle(h){
   const s = await db.collection("users").where("nh","==",h).limit(1).get();
   if (s.empty) { alert("No encuentro a @" + h); return; }
@@ -1616,23 +1619,23 @@ function pintarMsgs(){
   const v = +ls.get("if_visto", 0), n = notifs.filter(x => x.c && x.c.seconds * 1000 > v).length;
   $("nbn").innerHTML = n ? `<span class="tag">${n}</span>` : "";
   $("chl").innerHTML = chatsData.map(c => { const o = c.members.find(m => m !== uid()) || "";
-    return `<div class="card pad" style="display:flex;gap:12px;align-items:center;cursor:pointer" onclick="abrirChat('${esc(o)}')"><div class="av" data-u="${esc(o)}">🎣</div><div style="flex:1;min-width:0"><b class="nom" data-u="${esc(o)}">Pescador</b><div class="mu" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.ls === uid() ? "Tú: " : ""}${esc(c.last || "")}</div></div>${sinLeer(c) ? '<span class="tag">●</span>' : ""}</div>`; }).join("") ||
+    return `<div class="card pad" style="display:flex;gap:12px;align-items:center;cursor:pointer" onclick="abrirChat('${escj(o)}')"><div class="av" data-u="${esc(o)}">🎣</div><div style="flex:1;min-width:0"><b class="nom" data-u="${esc(o)}">Pescador</b><div class="mu" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.ls === uid() ? "Tú: " : ""}${esc(c.last || "")}</div></div>${sinLeer(c) ? '<span class="tag">●</span>' : ""}</div>`; }).join("") ||
     '<p class="mu">Aún no tienes conversaciones. Busca a un pescador aquí arriba, o entra en su perfil y pulsa ✉ Mensaje.</p>';
   nombres();
 }
 async function buscarMsg(){
   const q = $("mq").value.trim().toLowerCase(); if (!q) { $("mres").innerHTML = ""; return; }
   const s = await db.collection("users").where("nl", ">=", q).where("nl", "<=", q + "").limit(8).get();
-  $("mres").innerHTML = s.docs.filter(d => d.id !== uid() && d.data().n && !bloq.has(d.id)).map(d => `<div class="card pad" style="cursor:pointer" onclick="abrirChat('${d.id}')"><b>${esc(d.data().n)}</b> <span class="mu">🎣 ${esc(d.data().t || "")}</span></div>`).join("") || '<p class="mu">No encontré a nadie con ese nombre.</p>';
+  $("mres").innerHTML = s.docs.filter(d => d.id !== uid() && d.data().n && !bloq.has(d.id)).map(d => `<div class="card pad" style="cursor:pointer" onclick="abrirChat('${escj(d.id)}')"><b>${esc(d.data().n)}</b> <span class="mu">🎣 ${esc(d.data().t || "")}</span></div>`).join("") || '<p class="mu">No encontré a nadie con ese nombre.</p>';
 }
 async function abrirChat(o){
   if (!usaFB || !o) return;
   if (BM.has(o) && !bloqMio.has(o)) { mostrar('<h3>No disponible</h3><p class="mu" style="margin:8px 0 14px">No puedes escribir a este usuario.</p>'); return; }
-  if (bloq.has(o)) { mostrar(`<h3>Usuario bloqueado</h3><p class="mu" style="margin:8px 0 14px">Has bloqueado a este usuario, así que no puedes escribirle.</p><button class="btn" onclick="desbloquear('${esc(o)}','p')">Desbloquear</button>`); return; }
+  if (bloq.has(o)) { mostrar(`<h3>Usuario bloqueado</h3><p class="mu" style="margin:8px 0 14px">Has bloqueado a este usuario, así que no puedes escribirle.</p><button class="btn" onclick="desbloquear('${escj(o)}','p')">Desbloquear</button>`); return; }
   const cid = cidOf(o), R = db.collection("chats").doc(cid);
   try { await R.set({members: [uid(), o].sort()}, {merge:true}); } catch(e){ alert("No se pudo abrir el chat: " + e.message); return; }
   const od = await db.collection("users").doc(o).get(), nm = od.exists && od.data().n ? od.data().n : "Pescador";
-  mostrar(`<h3 style="cursor:pointer" onclick="cerrar();verPerfil('${esc(o)}')">✉ ${esc(nm)}</h3><div style="display:flex;gap:8px;margin-bottom:6px"><button class="btn s" onclick="denunciar('user','${esc(o)}','${esc(o)}')">🚩 Denunciar</button><button class="btn s" onclick="bloquear('${esc(o)}')">🚫 Bloquear</button></div><div id="msgs" style="height:55vh;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:8px 0"></div><div style="display:flex;gap:6px"><input id="mi" placeholder="Escribe un mensaje…" onkeydown="if(event.key==='Enter')enviarMsg('${esc(o)}')"><button class="btn" onclick="enviarMsg('${esc(o)}')">Enviar</button></div>`);
+  mostrar(`<h3 style="cursor:pointer" onclick="cerrar();verPerfil('${escj(o)}')">✉ ${esc(nm)}</h3><div style="display:flex;gap:8px;margin-bottom:6px"><button class="btn s" onclick="denunciar('user','${escj(o)}','${escj(o)}')">🚩 Denunciar</button><button class="btn s" onclick="bloquear('${escj(o)}')">🚫 Bloquear</button></div><div id="msgs" style="height:55vh;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:8px 0"></div><div style="display:flex;gap:6px"><input id="mi" placeholder="Escribe un mensaje…" onkeydown="if(event.key==='Enter')enviarMsg('${escj(o)}')"><button class="btn" onclick="enviarMsg('${escj(o)}')">Enviar</button></div>`);
   ls.set("if_chat_" + cid, Date.now()); badge();
   unChat = R.collection("messages").orderBy("c").limitToLast(100).onSnapshot(s => {
     const el = $("msgs"); if (!el) return;
@@ -1667,7 +1670,7 @@ document.addEventListener("input", e => {
       const us = s.docs.filter(d => d.data().n && d.id !== uid() && !bloq.has(d.id));
       if (!us.length) { ocultaMn(); return; }
       mnEl = t;
-      b.innerHTML = us.map(d => `<div style="padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--bd)" onpointerdown="event.preventDefault();elegirMn('${esc(d.data().nh)}')"><b>${esc(d.data().n)}</b> <span class="mu">@${esc(d.data().nh)}</span></div>`).join("");
+      b.innerHTML = us.map(d => `<div style="padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--bd)" onpointerdown="event.preventDefault();elegirMn('${escj(d.data().nh)}')"><b>${esc(d.data().n)}</b> <span class="mu">@${esc(d.data().nh)}</span></div>`).join("");
       const r = t.getBoundingClientRect();
       b.style.left = Math.max(8, r.left) + "px"; b.style.width = Math.min(300, Math.max(r.width, 200)) + "px";
       if (window.innerHeight - r.bottom < 220) { b.style.top = "auto"; b.style.bottom = (window.innerHeight - r.top + 4) + "px"; } else { b.style.bottom = "auto"; b.style.top = (r.bottom + 4) + "px"; }
@@ -1758,12 +1761,12 @@ async function pintarCom(id, todos){
   if (CTAB === "l") { pintaLikes(el, CLK[id]); return; }
   const me = uid(), top = ds.filter(d => !d.data().r), rp = {}; ds.filter(d => d.data().r).forEach(d => (rp[d.data().r] = rp[d.data().r] || []).push(d));
   const fila = (d, esR, par) => { const x = d.data(), lk = x.lk || [], yo = lk.includes(me), u = esc(x.uid || "");
-    return `<div class="cmt${esR ? " rp" : ""}"><div class="av" data-u="${u}" onclick="cerrar();verPerfil('${u}')" style="width:${esR ? 28 : 38}px;height:${esR ? 28 : 38}px;flex:none;cursor:pointer">🎣</div><div class="cb">
-      <div class="cn"><b class="nom" data-u="${u}" onclick="cerrar();verPerfil('${u}')" style="cursor:pointer">@${esc(x.u)}</b>${x.uid && x.uid === CAUT[id] ? '<span class="crea">Creador</span>' : ""}</div>
+    return `<div class="cmt${esR ? " rp" : ""}"><div class="av" data-u="${u}" onclick="cerrar();verPerfil('${escj(u)}')" style="width:${esR ? 28 : 38}px;height:${esR ? 28 : 38}px;flex:none;cursor:pointer">🎣</div><div class="cb">
+      <div class="cn"><b class="nom" data-u="${u}" onclick="cerrar();verPerfil('${escj(u)}')" style="cursor:pointer">@${esc(x.u)}</b>${x.uid && x.uid === CAUT[id] ? '<span class="crea">Creador</span>' : ""}</div>
       <div class="ct">${x.ru ? `<span class="mu">↩ @${esc(x.ru)}</span> ` : ""}${fmt(x.t || "")}</div>
-      <div class="cf2"><span class="mu">${fcom(x.c)}</span><span class="rsp" onclick="respCom('${id}','${par}','${esc(x.u)}','${u}')">Responder</span>${x.uid && x.uid !== me ? `<span class="mu" style="cursor:pointer" title="Denunciar" onclick="denunciar('comment','${esc(id)}/${esc(d.id)}','${u}')">🚩</span>` : ""}<span class="clk${yo ? " on" : ""}" data-n="${lk.length}" data-y="${yo ? 1 : 0}" onclick="likeCom('${id}','${esc(d.id)}',this)">${pez(yo)}${lk.length ? " " + lk.length : ""}</span></div></div></div>`; };
+      <div class="cf2"><span class="mu">${fcom(x.c)}</span><span class="rsp" onclick="respCom('${escj(id)}','${escj(par)}','${escj(x.u)}','${escj(u)}')">Responder</span>${x.uid && x.uid !== me ? `<span class="mu" style="cursor:pointer" title="Denunciar" onclick="denunciar('comment','${esc(id)}/${esc(d.id)}','${escj(u)}')">🚩</span>` : ""}<span class="clk${yo ? " on" : ""}" data-n="${lk.length}" data-y="${yo ? 1 : 0}" onclick="likeCom('${escj(id)}','${escj(d.id)}',this)">${pez(yo)}${lk.length ? " " + lk.length : ""}</span></div></div></div>`; };
   el.innerHTML = (top.map(d => { const rs = rp[d.id] || [], ab = ABR.has(d.id);
-    return fila(d, false, d.id) + (rs.length ? `<div class="rps"><div class="vr" onclick="abrirResp('${id}','${d.id}')">${ab ? "Ocultar respuestas ▴" : "Ver " + rs.length + (rs.length === 1 ? " respuesta ▾" : " respuestas ▾")}</div>${ab ? rs.map(r => fila(r, true, d.id)).join("") : ""}</div>` : ""); }).join("") || '<p class="mu" style="padding:18px 0">Todavía no hay comentarios. ¡Sé el primero!</p>');
+    return fila(d, false, d.id) + (rs.length ? `<div class="rps"><div class="vr" onclick="abrirResp('${escj(id)}','${escj(d.id)}')">${ab ? "Ocultar respuestas ▴" : "Ver " + rs.length + (rs.length === 1 ? " respuesta ▾" : " respuestas ▾")}</div>${ab ? rs.map(r => fila(r, true, d.id)).join("") : ""}</div>` : ""); }).join("") || '<p class="mu" style="padding:18px 0">Todavía no hay comentarios. ¡Sé el primero!</p>');
   nombres();
 }
 async function enviarCom(id){
@@ -1862,12 +1865,12 @@ async function modPanel(ver){
   const ic = {post:"🖼️ Publicación", user:"👤 Perfil", contacto:"✉️ Contacto"};
   mostrar('<h3>🛡️ Moderación</h3><div class="edg" style="margin-bottom:10px"><button style="font-size:14px;border-color:' + (MOD.ver === "p" ? "var(--ac)" : "var(--bd)") + '" onclick="modPanel(\'p\')">Pendientes (' + pend.length + ')</button><button style="font-size:14px;border-color:' + (MOD.ver === "r" ? "var(--ac)" : "var(--bd)") + '" onclick="modPanel(\'r\')">Resueltas</button><button style="font-size:14px" onclick="modStats()">📊 Usuarios</button></div>' +
     (L.length ? L.map(r => `<div class="card pad"><b>${ic[r.tipo] || "🚩"}</b> · <span class="mu">${r.c ? hace(r.c.seconds) : ""}</span><div style="margin:4px 0"><b>${esc(r.motivo || "")}</b></div>${r.txt ? `<div style="white-space:pre-wrap;margin-bottom:6px">${esc(r.txt)}</div>` : ""}<div class="mu">De: ${esc(r.bn || nom[r.by] || "?")}${r.dueno ? " · Contra: " + esc(nom[r.dueno] || "?") : ""}</div><div class="edg" style="margin-top:8px">` +
-      (r.tipo === "post" ? `<button style="font-size:13px" onclick="cerrar();abrirPost('${esc(r.obj)}')">👁 Ver</button>` : "") +
-      (r.dueno ? `<button style="font-size:13px" onclick="cerrar();verPerfil('${esc(r.dueno)}')">👤 Perfil</button>` : "") +
-      `<button style="font-size:13px" onclick="cerrar();abrirChat('${esc(r.by)}')">💬 Responder</button>` +
-      (r.tipo === "post" ? `<button style="font-size:13px" onclick="modBorraPost('${esc(r.id)}','${esc(r.obj)}')">🗑 Borrar post</button>` : "") +
-      (r.dueno ? `<button style="font-size:13px" onclick="modBan('${esc(r.id)}','${esc(r.dueno)}')">⛔ Expulsar</button>` : "") +
-      (!r.estado ? `<button style="font-size:13px;background:#2e9d4f" onclick="modEstado('${esc(r.id)}','ok')">✅ Resuelta</button>` : `<button style="font-size:13px" onclick="modEstado('${esc(r.id)}','')">↩️ Reabrir</button>`) + '</div></div>').join("") : '<p class="mu">Nada por aquí 🎣</p>'));
+      (r.tipo === "post" ? `<button style="font-size:13px" onclick="cerrar();abrirPost('${escj(r.obj)}')">👁 Ver</button>` : "") +
+      (r.dueno ? `<button style="font-size:13px" onclick="cerrar();verPerfil('${escj(r.dueno)}')">👤 Perfil</button>` : "") +
+      `<button style="font-size:13px" onclick="cerrar();abrirChat('${escj(r.by)}')">💬 Responder</button>` +
+      (r.tipo === "post" ? `<button style="font-size:13px" onclick="modBorraPost('${escj(r.id)}','${escj(r.obj)}')">🗑 Borrar post</button>` : "") +
+      (r.dueno ? `<button style="font-size:13px" onclick="modBan('${escj(r.id)}','${escj(r.dueno)}')">⛔ Expulsar</button>` : "") +
+      (!r.estado ? `<button style="font-size:13px;background:#2e9d4f" onclick="modEstado('${escj(r.id)}','ok')">✅ Resuelta</button>` : `<button style="font-size:13px" onclick="modEstado('${escj(r.id)}','')">↩️ Reabrir</button>`) + '</div></div>').join("") : '<p class="mu">Nada por aquí 🎣</p>'));
 }
 async function modEstado(id, e){ try { await db.collection("reports").doc(id).update({estado: e}); } catch(x){ alert("Error: " + x.message); return; } modPanel(); }
 async function modBorraPost(rid, pid){ if (!confirm("¿Borrar esta publicación para siempre?")) return; try { await db.collection("posts").doc(pid).delete(); await db.collection("reports").doc(rid).update({estado:"ok"}); } catch(x){ alert("Error: " + x.message); return; } modPanel(); }
@@ -1894,7 +1897,7 @@ async function modStats(){
   const dias = [...Array(14)].map((_, i) => { const ini = new Date(); ini.setHours(0, 0, 0, 0); ini.setDate(ini.getDate() - (13 - i)); const f = ini.getTime(); return {d:ini, n:D.filter(u => t(u.cr) >= f && t(u.cr) < f + DIA).length}; });
   const mx = Math.max(1, ...dias.map(d => d.n)), ult = D.filter(u => t(u.cr)).sort((x, y) => t(y.cr) - t(x.cr)).slice(0, 12);
   MOD.D = D; MOD.t = t;
-  const caja = (n, tx, col, f) => `<div class="card pad" onclick="modLista('${f}')" style="cursor:pointer;flex:1;min-width:42%;margin:0;text-align:center"><div style="font-size:30px;font-weight:800;color:${col || "var(--tx)"}">${n}</div><div class="mu">${tx} ›</div></div>`;
+  const caja = (n, tx, col, f) => `<div class="card pad" onclick="modLista('${escj(f)}')" style="cursor:pointer;flex:1;min-width:42%;margin:0;text-align:center"><div style="font-size:30px;font-weight:800;color:${col || "var(--tx)"}">${n}</div><div class="mu">${tx} ›</div></div>`;
   ls.set("if_adm_seen", now); const e = $("mcnt2"); if (e) e.textContent = "";
   mostrar('<h3>🛡️ Moderación</h3><div class="edg" style="margin-bottom:10px"><button style="font-size:14px" onclick="modPanel(\'p\')">Pendientes</button><button style="font-size:14px" onclick="modPanel(\'r\')">Resueltas</button><button style="font-size:14px;border-color:var(--ac)">📊 Usuarios</button></div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:8px">' + caja(D.length, "usuarios en total", "var(--ac)", "all") + caja(a(15 * 60000), "conectados ahora", "#2e9d4f", "now") + caja(a(DIA), "activos hoy", "", "hoy") + caja(a(7 * DIA), "activos en 7 días", "", "a7") + caja(c(DIA), "nuevos en 24 h", "var(--pr)", "n1") + caja(c(7 * DIA), "nuevos en 7 días", "", "n7") + caja(c(30 * DIA), "nuevos en 30 días", "", "n30") + '</div>' +
@@ -1914,7 +1917,7 @@ async function modLista(f, q){
   const now = Date.now(), t = MOD.t, F = FILT[MOD.f], qq = MOD.q.toLowerCase();
   const L = MOD.D.filter(u => F[1](u, t, now)).filter(u => !qq || [u.n, u.nh, MOD.em[u.id]].some(x => (x || "").toLowerCase().includes(qq))).sort((a, b) => (t(b.ul) || t(b.cr)) - (t(a.ul) || t(a.cr)));
   mostrar('<h3>👥 ' + F[0] + ' (' + L.length + ')</h3><div class="edg" style="margin-bottom:8px"><button style="font-size:14px" onclick="modStats()">‹ Volver</button></div><input id="mlq" placeholder="🔍 Buscar por nombre, usuario o correo" value="' + esc(MOD.q) + '" oninput="MOD.q=this.value;clearTimeout(MOD.tm);MOD.tm=setTimeout(()=>{const p=this.selectionStart;modLista(null,this.value);},350)">' +
-    (L.length ? L.slice(0, 150).map(u => { const ban = MOD.bn.has(u.id); return `<div class="card pad" style="${ban ? "border-color:#c0392b" : ""}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(u.n || "(sin nombre aún)")}</b>${ban ? '<span class="vd vd0">⛔ Expulsado</span>' : MOD.pr.has(u.id) ? '<span class="vd">⭐ Pro</span>' : ""}</div><div class="mu">${u.nh ? "@" + esc(u.nh) + " · " : ""}${u.z ? "📍 " + esc(u.z) : ""}</div><div style="word-break:break-all">📧 ${MOD.em[u.id] ? esc(MOD.em[u.id]) : '<span class="mu">sin correo guardado todavía</span>'}</div><div class="mu">Registro: ${t(u.cr) ? new Date(t(u.cr)).toLocaleDateString("es-ES") : "?"} · Última vez: ${t(u.ul) ? "hace " + haceMs(t(u.ul)) : "—"}</div><div class="edg" style="margin-top:8px"><button style="font-size:13px" onclick="cerrar();verPerfil('${esc(u.id)}')">👤 Perfil</button><button style="font-size:13px" onclick="cerrar();abrirChat('${esc(u.id)}')">💬 Mensaje</button><button style="font-size:13px" onclick="modPro('${esc(u.id)}')">${MOD.pr.has(u.id) ? "⭐ Quitar Pro" : "⭐ Dar Pro"}</button>${u.id === uid() ? "" : ban ? `<button style="font-size:13px;background:#2e9d4f" onclick="modUnban('${esc(u.id)}')">✅ Readmitir</button>` : `<button style="font-size:13px;background:#c0392b" onclick="modBan2('${esc(u.id)}')">⛔ Expulsar</button>`}</div></div>`; }).join("") : '<p class="mu" style="margin-top:10px">Nadie en esta lista.</p>') +
+    (L.length ? L.slice(0, 150).map(u => { const ban = MOD.bn.has(u.id); return `<div class="card pad" style="${ban ? "border-color:#c0392b" : ""}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(u.n || "(sin nombre aún)")}</b>${ban ? '<span class="vd vd0">⛔ Expulsado</span>' : MOD.pr.has(u.id) ? '<span class="vd">⭐ Pro</span>' : ""}</div><div class="mu">${u.nh ? "@" + esc(u.nh) + " · " : ""}${u.z ? "📍 " + esc(u.z) : ""}</div><div style="word-break:break-all">📧 ${MOD.em[u.id] ? esc(MOD.em[u.id]) : '<span class="mu">sin correo guardado todavía</span>'}</div><div class="mu">Registro: ${t(u.cr) ? new Date(t(u.cr)).toLocaleDateString("es-ES") : "?"} · Última vez: ${t(u.ul) ? "hace " + haceMs(t(u.ul)) : "—"}</div><div class="edg" style="margin-top:8px"><button style="font-size:13px" onclick="cerrar();verPerfil('${escj(u.id)}')">👤 Perfil</button><button style="font-size:13px" onclick="cerrar();abrirChat('${escj(u.id)}')">💬 Mensaje</button><button style="font-size:13px" onclick="modPro('${escj(u.id)}')">${MOD.pr.has(u.id) ? "⭐ Quitar Pro" : "⭐ Dar Pro"}</button>${u.id === uid() ? "" : ban ? `<button style="font-size:13px;background:#2e9d4f" onclick="modUnban('${escj(u.id)}')">✅ Readmitir</button>` : `<button style="font-size:13px;background:#c0392b" onclick="modBan2('${escj(u.id)}')">⛔ Expulsar</button>`}</div></div>`; }).join("") : '<p class="mu" style="margin-top:10px">Nadie en esta lista.</p>') +
     (L.length > 150 ? '<p class="mu">Mostrando los 150 primeros. Usa el buscador.</p>' : ""));
   const i = $("mlq"); if (i && MOD.q) { i.focus(); i.setSelectionRange(MOD.q.length, MOD.q.length); }
 }
@@ -2137,7 +2140,7 @@ async function retos(tab){
   mostrar('<h3>🏆 Retos</h3><p class="mu"><span class="boya"></span>Cargando…</p>');
   try { await misCaps(); if (RT.tab === "r") await cargaP(); }
   catch(e){ mostrar('<h3>🏆 Retos</h3><p>No se pudo cargar: ' + esc(e.message) + '</p>'); return; }
-  const tb = (k, n) => `<button class="${RT.tab === k ? "on" : ""}" onclick="retos('${k}')">${n}</button>`;
+  const tb = (k, n) => `<button class="${RT.tab === k ? "on" : ""}" onclick="retos('${escj(k)}')">${n}</button>`;
   const head = '<h3>🏆 Retos</h3><div class="seg" style="margin:8px 0 12px">' + tb("m", "Mis retos") + tb("l", "Ligas") + tb("r", "Récords") + '</div>';
   const fil = '<div class="chips" style="margin:0 0 10px"><button class="' + (RT.f === "t" ? "on" : "") + '" onclick="RT.f=\'t\';retos(\'' + RT.tab + '\')">🌍 Todos</button><button class="' + (RT.f === "s" ? "on" : "") + '" onclick="RT.f=\'s\';retos(\'' + RT.tab + '\')">👥 Mis seguidos</button></div>';
   if (RT.tab === "m") mostrar(head + retosMios());
@@ -2168,7 +2171,7 @@ function ptsPer(ps, per){
 function ligaRank(G){ return G.map(o => ({id:o.id, u:o.u, ...ptsPer(o.ps, RT.per)})).sort((x, y) => y.pts - x.pts || y.sub.length - x.sub.length); }
 function ligaFilas(L, todos){
   const med = ["🥇", "🥈", "🥉"], yo = L.findIndex(o => o.id === uid());
-  const fila = (o, i) => `<div class="row" style="${o.id === uid() ? "background:rgba(240,138,36,.10)" : ""}" onclick="cerrar();verPerfil('${esc(o.id)}')"><span style="width:30px;text-align:center;font-weight:600">${med[i] || (i + 1) + "º"}</span><div class="tx"><b>${esc(o.u || "Pescador")}</b>${o.id === uid() ? ' <span class="mu">(tú)</span>' : ""}<div class="mu" style="font-size:12px">${o.sub.length} captura${o.sub.length === 1 ? "" : "s"} · ${o.n} reto${o.n === 1 ? "" : "s"}</div></div><b style="color:var(--ac)">${o.pts} pts</b></div>`;
+  const fila = (o, i) => `<div class="row" style="${o.id === uid() ? "background:rgba(240,138,36,.10)" : ""}" onclick="cerrar();verPerfil('${escj(o.id)}')"><span style="width:30px;text-align:center;font-weight:600">${med[i] || (i + 1) + "º"}</span><div class="tx"><b>${esc(o.u || "Pescador")}</b>${o.id === uid() ? ' <span class="mu">(tú)</span>' : ""}<div class="mu" style="font-size:12px">${o.sub.length} captura${o.sub.length === 1 ? "" : "s"} · ${o.n} reto${o.n === 1 ? "" : "s"}</div></div><b style="color:var(--ac)">${o.pts} pts</b></div>`;
   const V = todos ? L : L.filter(o => o.pts > 0);
   let h = "";
   if (yo >= 0 && L[yo].pts > 0) { const k = V.findIndex(o => o.id === uid()); if (k === 0) h += '<div class="card pad" style="margin:0 0 10px">🥇 <b>¡Vas primero!</b> Defiende tu puesto.</div>'; else h += `<div class="card pad" style="margin:0 0 10px">Vas <b>${k + 1}º</b> con ${L[yo].pts} pts. Te faltan <b>${V[k - 1].pts - L[yo].pts + 1} pts</b> para pasar a ${esc(V[k - 1].u || "el siguiente")}.</div>`; }
@@ -2178,7 +2181,7 @@ function ligaFilas(L, todos){
 const ligaPer = () => `<div class="chips" style="margin:2px 0 10px"><button class="${RT.per === "m" ? "on" : ""}" onclick="RT.per='m';retos('l')">Este mes</button><button class="${RT.per === "s" ? "on" : ""}" onclick="RT.per='s';retos('l')">Esta semana</button></div>`;
 const LGPTS = '<p class="mu" style="font-size:12px;margin-top:10px">Puntos: 10 por captura · +5 si la sueltas · +3 con peso y medida · +15 por especie distinta · puntos extra por cada reto semanal completado. Solo cuentan capturas publicadas en el inicio.</p>';
 async function ligasHtml(){
-  const sg = k => `<button class="${(k === "p" ? RT.lg === "p" : RT.lg !== "p") ? "on" : ""}" onclick="RT.lg='${k}';retos('l')">${k === "p" ? "🌍 Pública" : "👥 Mis ligas"}</button>`;
+  const sg = k => `<button class="${(k === "p" ? RT.lg === "p" : RT.lg !== "p") ? "on" : ""}" onclick="RT.lg='${escj(k)}';retos('l')">${k === "p" ? "🌍 Pública" : "👥 Mis ligas"}</button>`;
   const top = '<div class="seg" style="margin:0 0 12px">' + sg("p") + sg("m") + "</div>";
   if (RT.lg === "p") return top + await ligaPubHtml();
   if (RT.lg === "n") return top + ligaForm();
@@ -2208,8 +2211,8 @@ async function ligaMiasHtml(){
   const [a, b] = await Promise.all([db.collection("ligas").where("m", "array-contains", uid()).get(), db.collection("ligas").where("inv", "array-contains", uid()).get()]);
   const mias = a.docs.map(d => ({id:d.id, ...d.data()})), inv = b.docs.map(d => ({id:d.id, ...d.data()}));
   let h = '<button class="btn" style="width:100%;margin-bottom:12px" onclick="RT.lg=\'n\';RT.add=\'\';RT.sel={};retos(\'l\')">＋ Crear una liga con mis amigos</button>';
-  if (inv.length) h += '<div class="gt">Invitaciones</div>' + inv.map(l => `<div class="card pad" style="margin:0 0 8px"><b>${esc(l.n)}</b><div class="mu" style="font-size:13px">${esc(l.ou || "Alguien")} te invita · ${l.m.length} participante${l.m.length === 1 ? "" : "s"}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="flex:1;padding:8px" onclick="ligaResp('${esc(l.id)}',true)">Unirme</button><button class="btn s" style="flex:1;padding:8px" onclick="ligaResp('${esc(l.id)}',false)">Rechazar</button></div></div>`).join("");
-  h += '<div class="gt">Mis ligas</div>' + (mias.length ? '<div class="lst">' + mias.map(l => `<div class="row" onclick="RT.lg='d';RT.lid='${esc(l.id)}';retos('l')"><span class="ic">${LIN("users", 19)}</span><div class="tx"><b>${esc(l.n)}</b><div class="mu" style="font-size:12px">${l.m.length} participante${l.m.length === 1 ? "" : "s"}${l.o === uid() ? " · la creaste tú" : ""}</div></div><span class="ch">${LIN("chev", 18)}</span></div>`).join("") + "</div>" : '<p class="mu">Todavía no estás en ninguna liga privada. Crea una, elige a quién invitar y competid entre vosotros.</p>');
+  if (inv.length) h += '<div class="gt">Invitaciones</div>' + inv.map(l => `<div class="card pad" style="margin:0 0 8px"><b>${esc(l.n)}</b><div class="mu" style="font-size:13px">${esc(l.ou || "Alguien")} te invita · ${l.m.length} participante${l.m.length === 1 ? "" : "s"}</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="flex:1;padding:8px" onclick="ligaResp('${escj(l.id)}',true)">Unirme</button><button class="btn s" style="flex:1;padding:8px" onclick="ligaResp('${escj(l.id)}',false)">Rechazar</button></div></div>`).join("");
+  h += '<div class="gt">Mis ligas</div>' + (mias.length ? '<div class="lst">' + mias.map(l => `<div class="row" onclick="RT.lg='d';RT.lid='${escj(l.id)}';retos('l')"><span class="ic">${LIN("users", 19)}</span><div class="tx"><b>${esc(l.n)}</b><div class="mu" style="font-size:12px">${l.m.length} participante${l.m.length === 1 ? "" : "s"}${l.o === uid() ? " · la creaste tú" : ""}</div></div><span class="ch">${LIN("chev", 18)}</span></div>`).join("") + "</div>" : '<p class="mu">Todavía no estás en ninguna liga privada. Crea una, elige a quién invitar y competid entre vosotros.</p>');
   return h;
 }
 async function ligaResp(id, ok){
@@ -2224,12 +2227,12 @@ async function ligaDetHtml(){
   const G = await Promise.all(lg.m.map(async id => ({id, u:names[id], ps:(await db.collection("posts").where("uid", "==", id).limit(150).get()).docs.map(x => ({id:x.id, ...x.data()})).filter(esCap)})));
   const L = ligaRank(G), dueno = lg.o === uid();
   return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><button class="btn s" style="padding:6px 12px;font-size:13px" onclick="RT.lg='m';retos('l')">‹ Mis ligas</button></div><h3 style="margin:0">${esc(lg.n)}</h3><p class="mu" style="margin:2px 0 10px;font-size:13px">Liga privada · ${lg.m.length} participante${lg.m.length === 1 ? "" : "s"}${(lg.inv || []).length ? " · " + lg.inv.length + " invitación" + (lg.inv.length === 1 ? "" : "es") + " pendiente" + (lg.inv.length === 1 ? "" : "s") : ""}</p>` + ligaPer() + ligaFilas(L, true) + LGPTS +
-    `<div style="display:flex;gap:8px;margin-top:14px">${dueno ? `<button class="btn s" style="flex:1" onclick="RT.lg='n';RT.add='${esc(lg.id)}';RT.sel={};retos('l')">＋ Invitar a más gente</button><button class="btn s" style="flex:1;color:#ff8a7a" onclick="ligaBorrar('${esc(lg.id)}')">Eliminar liga</button>` : `<button class="btn s" style="flex:1;color:#ff8a7a" onclick="ligaSalir('${esc(lg.id)}')">Salir de la liga</button>`}</div>`;
+    `<div style="display:flex;gap:8px;margin-top:14px">${dueno ? `<button class="btn s" style="flex:1" onclick="RT.lg='n';RT.add='${escj(lg.id)}';RT.sel={};retos('l')">＋ Invitar a más gente</button><button class="btn s" style="flex:1;color:#ff8a7a" onclick="ligaBorrar('${escj(lg.id)}')">Eliminar liga</button>` : `<button class="btn s" style="flex:1;color:#ff8a7a" onclick="ligaSalir('${escj(lg.id)}')">Salir de la liga</button>`}</div>`;
 }
 async function ligaSalir(id){ if (!confirm("¿Salir de esta liga?")) return; try { await db.collection("ligas").doc(id).update({m:firebase.firestore.FieldValue.arrayRemove(uid())}); } catch(e){ alert("Error: " + e.message); return; } RT.lg = "m"; retos("l"); }
 async function ligaBorrar(id){ if (!confirm("¿Eliminar esta liga para todos los participantes?")) return; try { await db.collection("ligas").doc(id).delete(); } catch(e){ alert("Error: " + e.message); return; } RT.lg = "m"; retos("l"); }
 function ligaForm(){
-  setTimeout(() => { ligaSelPinta(); ligaAmigos().then(L => { const E = $("lgam"); if (!E) return; E.innerHTML = L.length ? L.map(u => `<button class="pk" onclick="ligaSel('${esc(u.id)}','${esc(u.n).replace(/'/g, "")}')">+ ${esc(u.n)}</button>`).join("") : '<span class="mu" style="font-size:13px">Aún no sigues a nadie. Usa el buscador de arriba.</span>'; }).catch(() => {}); }, 30);
+  setTimeout(() => { ligaSelPinta(); ligaAmigos().then(L => { const E = $("lgam"); if (!E) return; E.innerHTML = L.length ? L.map(u => `<button class="pk" onclick="ligaSel('${escj(u.id)}','${escj(u.n).replace(/'/g, "")}')">+ ${esc(u.n)}</button>`).join("") : '<span class="mu" style="font-size:13px">Aún no sigues a nadie. Usa el buscador de arriba.</span>'; }).catch(() => {}); }, 30);
   return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><button class="btn s" style="padding:6px 12px;font-size:13px" onclick="RT.lg='m';retos('l')">‹ Atrás</button></div><h3 style="margin:0 0 8px">${RT.add ? "Invitar a más gente" : "Crear liga privada"}</h3>` +
     (RT.add ? "" : '<input id="lgn" maxlength="30" placeholder="Nombre de la liga (ej. Los de la roca)">') +
     '<div class="gt">Invitados</div><div id="lgsel"></div><input id="lgq" placeholder="🔍 Busca a cualquier pescador por su nombre" oninput="ligaBus()" autocomplete="off"><div id="lgres"></div><div class="gt">Gente cercana</div><div id="lgam" class="chips" style="margin:0"><span class="mu">Cargando…</span></div>' +
@@ -2243,11 +2246,11 @@ async function ligaAmigos(){
 }
 function ligaSel(id, n){ if (Object.keys(RT.sel).length >= 11) { toast("Máximo 12 participantes"); return; } RT.sel[id] = n; ligaSelPinta(); }
 function ligaQuita(id){ delete RT.sel[id]; ligaSelPinta(); }
-function ligaSelPinta(){ const E = $("lgsel"); if (!E) return; const k = Object.keys(RT.sel); E.innerHTML = k.length ? '<div class="chips" style="margin:0 0 8px">' + k.map(id => `<button class="on" onclick="ligaQuita('${esc(id)}')">${esc(RT.sel[id])} ✕</button>`).join("") + "</div>" : '<p class="mu" style="font-size:13px;margin:0 0 8px">Aún no has elegido a nadie.</p>'; }
+function ligaSelPinta(){ const E = $("lgsel"); if (!E) return; const k = Object.keys(RT.sel); E.innerHTML = k.length ? '<div class="chips" style="margin:0 0 8px">' + k.map(id => `<button class="on" onclick="ligaQuita('${escj(id)}')">${esc(RT.sel[id])} ✕</button>`).join("") + "</div>" : '<p class="mu" style="font-size:13px;margin:0 0 8px">Aún no has elegido a nadie.</p>'; }
 async function ligaBus(){
   const q = $("lgq").value.trim().toLowerCase(), E = $("lgres"); if (!q) { E.innerHTML = ""; return; }
   const s = await db.collection("users").where("nl", ">=", q).where("nl", "<=", q + "").limit(8).get();
-  E.innerHTML = s.docs.filter(d => d.id !== uid() && !bloq.has(d.id) && !RT.sel[d.id]).map(d => `<div class="card pad" style="margin:4px 0;cursor:pointer;display:flex;justify-content:space-between" onclick="ligaSel('${esc(d.id)}','${esc(d.data().n || "Pescador").replace(/'/g, "")}');$('lgq').value='';$('lgres').innerHTML=''"><b>${esc(d.data().n || "Pescador")}</b><span class="mu">${d.data().z ? "📍 " + esc(d.data().z) : "+ Invitar"}</span></div>`).join("") || '<p class="mu" style="font-size:13px">No encontré a nadie con ese nombre.</p>';
+  E.innerHTML = s.docs.filter(d => d.id !== uid() && !bloq.has(d.id) && !RT.sel[d.id]).map(d => `<div class="card pad" style="margin:4px 0;cursor:pointer;display:flex;justify-content:space-between" onclick="ligaSel('${escj(d.id)}','${escj(d.data().n || "Pescador").replace(/'/g, "")}');$('lgq').value='';$('lgres').innerHTML=''"><b>${esc(d.data().n || "Pescador")}</b><span class="mu">${d.data().z ? "📍 " + esc(d.data().z) : "+ Invitar"}</span></div>`).join("") || '<p class="mu" style="font-size:13px">No encontré a nadie con ese nombre.</p>';
 }
 async function ligaAvisar(ids, lid){ const c = firebase.firestore.FieldValue.serverTimestamp(); for (const x of ids) { try { await db.collection("users").doc(x).collection("notifs").add({t:"linv", from:uid(), fn:miNombre(), pid:lid, c}); } catch(e){} } }
 async function ligaCrear(){
@@ -2266,7 +2269,7 @@ function retosRec(){
   const P = RT.P.filter(p => p.uid && esCap(p) && !bloq.has(p.uid) && (RT.f === "t" || misSig.has(p.uid) || p.uid === uid())), U = {};
   P.forEach(p => { const o = U[p.uid] = U[p.uid] || {id:p.uid, u:p.u, n:0, esp:new Set(), sue:0, kg:0, cm:0, e:"", pid:""}; o.n++; if (p.e) o.esp.add(p.e.trim().toLowerCase()); if (p.rl) o.sue++; if ((p.kg || 0) > o.kg || ((p.kg || 0) === o.kg && (p.cm || 0) > o.cm)) { o.kg = p.kg || 0; o.cm = p.cm || 0; o.e = p.e; o.pid = p.id; } });
   const L = Object.values(U), med = ["🥇", "🥈", "🥉", "4º", "5º"];
-  const tabla = (t, arr, fmt) => `<div class="gt">${t}</div><div class="lst">` + (arr.length ? arr.slice(0, 5).map((o, i) => `<div class="row" style="${o.id === uid() ? "color:var(--ac)" : ""}" onclick="cerrar();verPerfil('${esc(o.id)}')"><span style="width:28px">${med[i]}</span><b class="tx">${esc(o.u || "Pescador")}</b><span class="mu" style="color:inherit">${fmt(o)}</span></div>`).join("") : '<div class="row mu">Aún nadie. ¡Sé el primero! 🎣</div>') + '</div>';
+  const tabla = (t, arr, fmt) => `<div class="gt">${t}</div><div class="lst">` + (arr.length ? arr.slice(0, 5).map((o, i) => `<div class="row" style="${o.id === uid() ? "color:var(--ac)" : ""}" onclick="cerrar();verPerfil('${escj(o.id)}')"><span style="width:28px">${med[i]}</span><b class="tx">${esc(o.u || "Pescador")}</b><span class="mu" style="color:inherit">${fmt(o)}</span></div>`).join("") : '<div class="row mu">Aún nadie. ¡Sé el primero! 🎣</div>') + '</div>';
   return '<p class="mu" style="font-size:13px;margin:0 2px">Últimos 7 días · cuentan las capturas que publicas en el inicio.</p>' +
     tabla("Pieza más grande", L.filter(o => o.kg > 0).sort((a, b) => b.kg - a.kg || b.cm - a.cm), o => String(o.kg).replace(".", ",") + " kg · " + (o.e || "")) +
     tabla("Más capturas", [...L].sort((a, b) => b.n - a.n), o => o.n) + tabla("Más especies distintas", [...L].sort((a, b) => b.esp.size - a.esp.size), o => o.esp.size) +
@@ -2323,11 +2326,11 @@ function cargaLeaflet(){
 function ctlPuntos(){
   const el = $("spctl"); if (!el) return;
   const fila = (t, h) => `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px"><span class="mu" style="min-width:74px">${t}</span>${h}</div>`;
-  el.innerHTML = fila("Modelo:", MODS.map(m => `<button class="btn ${SPMOD === m[0] ? "" : "s"}" onclick="setMod('${m[0]}')" ${bs}>${m[1]}</button>`).join("")) +
-    fila("Unidad:", Object.keys(UD).map(u => `<button class="btn ${SPUD === u ? "" : "s"}" data-u="${u}" onclick="setUd('${u}')" ${bs}>${UD[u][0]}</button>`).join("")) +
+  el.innerHTML = fila("Modelo:", MODS.map(m => `<button class="btn ${SPMOD === m[0] ? "" : "s"}" onclick="setMod('${escj(m[0])}')" ${bs}>${m[1]}</button>`).join("")) +
+    fila("Unidad:", Object.keys(UD).map(u => `<button class="btn ${SPUD === u ? "" : "s"}" data-u="${u}" onclick="setUd('${escj(u)}')" ${bs}>${UD[u][0]}</button>`).join("")) +
     fila("Rayitas de viento:", `<button class="btn ${SPRAY ? "" : "s"}" onclick="setRay(true)" ${bs}>Sí</button><button class="btn ${SPRAY ? "s" : ""}" onclick="setRay(false)" ${bs}>No</button>`) +
     fila("Flechas de toda la zona:", `<button class="btn ${SPGRID ? "" : "s"}" onclick="setRej(true)" ${bs}>Sí</button><button class="btn ${SPGRID ? "s" : ""}" onclick="setRej(false)" ${bs}>No</button>`) +
-    (SPGRID ? fila("Mostrar:", [["ambos", "Todo"], ["viento", "💨 Viento"], ["olas", "🌊 Olas"]].map(c => `<button class="btn ${SPCAP === c[0] ? "" : "s"}" onclick="setCap('${c[0]}')" ${bs}>${c[1]}</button>`).join("")) : "");
+    (SPGRID ? fila("Mostrar:", [["ambos", "Todo"], ["viento", "💨 Viento"], ["olas", "🌊 Olas"]].map(c => `<button class="btn ${SPCAP === c[0] ? "" : "s"}" onclick="setCap('${escj(c[0])}')" ${bs}>${c[1]}</button>`).join("")) : "");
 }
 function setRay(v){ SPRAY = v; ls.set("if_ray", v); ctlPuntos(); }
 function setRej(v){ SPGRID = v; ls.set("if_rej", v); ctlPuntos(); rejilla(); }
@@ -2686,7 +2689,7 @@ function dibCal(){
   for (let d = 1; d <= n; d++) g += `<div style="text-align:center;padding:6px 0;border-radius:8px;${caps.some(x => x.d === k(d)) ? "background:var(--ac);color:#fff" : ""}">${d}</div>`;
   const mes = caps.filter(x => x.d.slice(0, 7) === k(1).slice(0, 7));
   $("cal").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><button class="btn s" onclick="cal.setMonth(cal.getMonth()-1);dibCal()">◀</button><b>${cal.toLocaleDateString("es-ES",{month:"long",year:"numeric"})}</b><button class="btn s" onclick="cal.setMonth(cal.getMonth()+1);dibCal()">▶</button></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0">${g}</div>` +
-    (mes.map(x => `<div class="card pad"><div style="display:flex;justify-content:space-between"><b>${x.d} · ${esc(x.e)}</b><span style="cursor:pointer" onclick="borrarCap('${x.id}')">🗑</span></div>${x.f ? `<img src="${esc(x.f)}" style="width:100%;border-radius:10px;margin:6px 0">` : ""}<p class="mu">📍 ${esc(x.l || "—")}${x.egi ? " · egi " + esc(x.egi) : ""}</p><p class="mu">${esc(x.k || "")}</p>${x.t ? `<p>${esc(x.t)}</p>` : ""}${x.n ? `<p class="mu">🔒 ${esc(x.n)}</p>` : ""}</div>`).join("") || '<p class="mu">Sin capturas este mes.</p>');
+    (mes.map(x => `<div class="card pad"><div style="display:flex;justify-content:space-between"><b>${x.d} · ${esc(x.e)}</b><span style="cursor:pointer" onclick="borrarCap('${escj(x.id)}')">🗑</span></div>${x.f ? `<img src="${esc(x.f)}" style="width:100%;border-radius:10px;margin:6px 0">` : ""}<p class="mu">📍 ${esc(x.l || "—")}${x.egi ? " · egi " + esc(x.egi) : ""}</p><p class="mu">${esc(x.k || "")}</p>${x.t ? `<p>${esc(x.t)}</p>` : ""}${x.n ? `<p class="mu">🔒 ${esc(x.n)}</p>` : ""}</div>`).join("") || '<p class="mu">Sin capturas este mes.</p>');
 }
 
 $("hb1").innerHTML = LIN("search", 20); $("hb2").innerHTML = LIN("menu", 20); $("hb3").innerHTML = LIN("search", 24);
