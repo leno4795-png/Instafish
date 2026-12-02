@@ -353,6 +353,13 @@ nav button.on::after{content:"";width:36px;height:2px;border-radius:2px;backgrou
 .hj-t{border-left:3px solid var(--ac);padding-left:10px}
 #ov.hoja #ovc{background:linear-gradient(180deg,rgba(8,40,58,.9),rgba(4,20,30,.95))!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 -10px 40px rgba(0,0,0,.5),0 -2px 18px rgba(240,138,36,.3)}
 
+/* ===== consejos oficiales ===== */
+.tipc{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:78px 78px 150px 26px;background:radial-gradient(120% 80% at 80% 0%,rgba(43,192,208,.30),transparent 60%),linear-gradient(165deg,#0f3547,#082230 70%);color:#fff;overflow:auto}
+.tipc .cat{align-self:flex-start;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);border:1px solid var(--ac);border-radius:12px;padding:3px 10px}
+.tipc .em{font-size:56px;line-height:1}
+.tipc h2{font-family:"Fredoka",sans-serif;font-size:26px;line-height:1.15;margin:0}
+.tipc p{font-size:17px;line-height:1.5;margin:0;color:#dbe9ef}
+.tipc .fo{font-size:12px;opacity:.7;margin-top:4px}
 /* ===== descubrir / bienvenida / sugerencias ===== */
 input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
 @media (max-width:340px){header{padding:10px 10px!important}header .marca{font-size:22px!important}header .btn{padding:8px 10px!important}header div{gap:5px!important}}
@@ -585,7 +592,7 @@ function dibujar(todos, vacio){
   }
   $("feed").innerHTML = todos.map(p => {
     const lk = p.likes ? p.likes.length : (p.m || 0), yo = usaFB && p.likes && p.likes.includes(user), id = esc(p.id || ""), u = esc(p.uid || ""), mio = usaFB && p.uid === uid();
-    const media = p.v ? `<video src="${esc(p.v)}"${p.f ? ` poster="${esc(p.f)}"` : ""} data-vo="${esc(p.vo || "")}" onerror="vidErr(this)" controls playsinline loop muted preload="auto"></video>` : p.f ? `<img src="${esc(p.f)}" alt="" onclick="ampliar(this.src)" style="cursor:zoom-in">` : `<div style="height:100%;display:grid;place-items:center;font-size:90px">🐟</div>`;
+    const media = p.k === "tip" ? `<div class="tipc"><span class="cat">${esc(p.cat || "Consejo del día")}</span><div class="em">${esc(p.em || "💡")}</div><h2>${esc(p.ti || "")}</h2><p>${esc(p.tx || "")}</p><div class="fo">💡 Consejo oficial de La Picada</div></div>` : p.v ? `<video src="${esc(p.v)}"${p.f ? ` poster="${esc(p.f)}"` : ""} data-vo="${esc(p.vo || "")}" onerror="vidErr(this)" controls playsinline loop muted preload="auto"></video>` : p.f ? `<img src="${esc(p.f)}" alt="" onclick="ampliar(this.src)" style="cursor:zoom-in">` : `<div style="height:100%;display:grid;place-items:center;font-size:90px">🐟</div>`;
     return `<div class="vp" data-id="${id}" data-mio="${mio ? 1 : 0}">${media}<div class="rc">
       ${u ? `<div style="position:relative;margin-bottom:10px"><div class="av" data-u="${u}" onclick="verPerfil('${escj(u)}')" style="cursor:pointer">🎣</div>${mio || misSig.has(p.uid) ? "" : `<span class="mas" onclick="seguir('${escj(u)}',false,true);this.remove()">+</span>`}</div>` : ""}
       <button onclick="like('${escj(id)}',this)" data-n="${lk}" data-y="${yo ? 1 : 0}" data-o="${u}">${pez(yo)}<small${lk ? ` class="lkn" onclick="event.stopPropagation();verLikes('${escj(id)}')"` : ""}>${lk}</small></button>
@@ -822,7 +829,8 @@ function mPlay(id){
 function mTog(id, el){ if (MP.id === id && MP.chip === el) { mStop(); return; } mPlay(id); MP.chip = el; mChips(); }
 let TK = "c", AGN = "m";
 function setAg(a){ AGN = a === "r" ? "r" : "m"; $("ag-m").classList.toggle("on", AGN === "m"); $("ag-r").classList.toggle("on", AGN === "r"); }
-const esCap = p => p.k !== "f";
+const BOT_UID = "lapicada";
+const esCap = p => p.k !== "f" && p.k !== "tip";
 function tipoPub(k){
   TK = k === "f" ? "f" : "c";
   document.querySelectorAll("#v-nuevo .solo-c").forEach(e => e.classList.toggle("hidden", TK === "f"));
@@ -1056,7 +1064,7 @@ async function verPerfil(id, tab){
   const tb = (k, ic) => `<button onclick="verPerfil('${escj(id)}','${escj(k)}')" style="background:none;border:0;padding:10px 22px;font-size:20px;color:${pTab === k ? "var(--tx)" : "var(--mu)"};cursor:pointer;border-bottom:2px solid ${pTab === k ? "var(--pr)" : "transparent"}">${ic}</button>`;
   const st = (n, t, k) => `<div style="cursor:pointer" onclick="listaGente('${escj(id)}','${escj(k)}')"><b style="font-size:22px">${n}</b><div class="mu">${t}</div></div>`;
   el.innerHTML = `<input type="file" id="avi" accept="image/*" class="hidden" onchange="cambiarAvatar(this)"><input type="file" id="his" accept="image/*" class="hidden" onchange="subirHist(this)">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h2 style="font-size:28px">${esc(d.n||"Pescador")}</h2><p class="mu">${d.nh ? "@" + esc(d.nh) : ""}${d.z ? (d.nh ? " · " : "") + "📍 " + esc(d.z) : ""}</p><span class="rg" style="cursor:pointer" onclick="verRango()">${rg.r[0]} ${rg.r[1]} ›</span></div>${av}</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h2 style="font-size:28px">${esc(d.n||"Pescador")}</h2><p class="mu">${d.nh ? "@" + esc(d.nh) : ""}${d.z ? (d.nh ? " · " : "") + "📍 " + esc(d.z) : ""}</p>${id === BOT_UID ? '<span class="rg">✔ Cuenta oficial</span>' : `<span class="rg" style="cursor:pointer" onclick="verRango()">${rg.r[0]} ${rg.r[1]} ›</span>`}</div>${av}</div>
   <div>${rg.B.map(b => `<span class="ins">${b}</span>`).join("")}</div>
   ${(() => { const a = albCuenta(caps); return `<div style="display:flex;gap:8px;margin:10px 0 2px"><span class="ins" style="cursor:pointer" onclick="AGP='m';verPerfil('${escj(id)}','cua')">🌊 Mar ${a.m[0]}/${a.m[1]}</span><span class="ins" style="cursor:pointer" onclick="AGP='r';verPerfil('${escj(id)}','cua')">🏞️ Río ${a.r[0]}/${a.r[1]}</span></div>`; })()}
   <div style="display:flex;gap:26px;margin:14px 0">${st(nf,"Siguiendo","following")}${st(fs.size,"Seguidores","followers")}${st(likes,"Picadas","")}</div>
@@ -1076,7 +1084,7 @@ async function verPerfil(id, tab){
     </div>`
       : `<button class="btn${sigo?" s":""}" onclick="seguir('${escj(id)}',${sigo})">${sigo?"Siguiendo ✓":"Seguir"}</button> <button class="btn s" onclick="abrirChat('${escj(id)}')">✉ Mensaje</button> <button class="btn s" onclick="menuPerfil('${escj(id)}')" aria-label="Más opciones">⋯</button>`) +
   `<div style="display:flex;justify-content:space-around;border-bottom:1px solid var(--bd);margin:14px -16px 0">${tb("grid", LIN("grid", 22))}${tb("cua", LIN("book", 22))}${me ? tb("sav", LIN("bookmark", 22)) + tb("lik", pez(false).replace('width="26" height="24"', 'width="24" height="22"').replace(/#fff/g, "currentColor")) : ""}</div>
-  ${pTab === "cua" ? albumHtml(caps, me) : `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:0 -16px">${lista.map(p => `<div style="position:relative;aspect-ratio:3/4;background:var(--bd);cursor:pointer" onclick="abrirLista(${lista.indexOf(p)})">${p.f ? `<img src="${esc(p.f)}" style="width:100%;height:100%;object-fit:cover">` : `<div style="display:grid;place-items:center;height:100%;font-size:34px">🐟</div>`}${p.v ? '<span style="position:absolute;right:6px;top:4px;color:#fff;text-shadow:0 1px 3px #000">▶</span>' : ""}<span style="position:absolute;left:6px;bottom:4px;color:#fff;font-size:13px;text-shadow:0 1px 3px #000">${VISICO} ${vfmt(p.vw || 0)}</span></div>`).join("")}</div>`}` +
+  ${pTab === "cua" ? albumHtml(caps, me) : `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:0 -16px">${lista.map(p => `<div style="position:relative;aspect-ratio:3/4;background:var(--bd);cursor:pointer" onclick="abrirLista(${lista.indexOf(p)})">${p.f ? `<img src="${esc(p.f)}" style="width:100%;height:100%;object-fit:cover">` : `<div style="display:grid;place-items:center;height:100%;font-size:34px">🐟</div>`}${p.k === "tip" ? `<div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:6px;text-align:center;background:linear-gradient(165deg,#0f3547,#082230);color:#fff"><span style="font-size:28px">${esc(p.em || "💡")}</span><span style="font-size:11px;line-height:1.2">${esc(p.ti || "")}</span></div>` : ""}${p.v ? '<span style="position:absolute;right:6px;top:4px;color:#fff;text-shadow:0 1px 3px #000">▶</span>' : ""}<span style="position:absolute;left:6px;bottom:4px;color:#fff;font-size:13px;text-shadow:0 1px 3px #000">${VISICO} ${vfmt(p.vw || 0)}</span></div>`).join("")}</div>`}` +
   (lista.length || pTab === "cua" ? "" : '<p class="mu" style="margin-top:16px">Aquí no pica nada todavía… 🎣</p>')
   if (pTab === "cua") pintaAlb(0);
 }
@@ -1290,7 +1298,7 @@ async function postsRecientes(ttl){
   BQP = {t: Date.now(), l: sn.docs.map(d => ({id: d.id, ...d.data()})).filter(p => !p.uid || !bloq.has(p.uid))};
   return BQP.l;
 }
-const dTile = p => { const n = p.likes ? p.likes.length : 0; return `<div class="t" onclick="verDesc('${escj(p.id)}')">${p.f ? `<img src="${esc(p.f)}" alt="" loading="lazy">` : "🐟"}${n ? `<i>♥ ${n}</i>` : ""}<b>${esc(p.e || p.ci || "")}</b></div>`; };
+const dTile = p => { const n = p.likes ? p.likes.length : 0; return `<div class="t" onclick="verDesc('${escj(p.id)}')">${p.f ? `<img src="${esc(p.f)}" alt="" loading="lazy">` : (p.k === "tip" ? esc(p.em || "💡") : "🐟")}${n ? `<i>♥ ${n}</i>` : ""}<b>${esc(p.e || p.ti || p.ci || "")}</b></div>`; };
 function verDesc(id){ $("bbox").classList.add("hidden"); $("bq").value = ""; abrirPost(id); }
 function chipBus(t){ $("bq").value = t; buscar(); }
 async function buscar(){
@@ -1302,8 +1310,8 @@ async function buscar(){
     try {
       const L = await postsRecientes(); if (tok !== BTOK) return;
       const sem = Date.now() / 1000 - 7 * 864e2, nl = p => p.likes ? p.likes.length : 0;
-      let top = L.filter(p => p.c && p.c.seconds > sem).sort((a, b) => nl(b) - nl(a)).slice(0, 9);
-      if (top.length < 3) top = L.slice().sort((a, b) => nl(b) - nl(a)).slice(0, 9);
+      let top = L.filter(p => p.k !== "tip" && p.c && p.c.seconds > sem).sort((a, b) => nl(b) - nl(a)).slice(0, 9);
+      if (top.length < 3) top = L.filter(p => p.k !== "tip").sort((a, b) => nl(b) - nl(a)).slice(0, 9);
       const cnt = {}; L.forEach(p => { if (p.e) cnt[p.e] = (cnt[p.e] || 0) + 1; });
       const esp = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 8);
       out.innerHTML = '<div class="dsc">' + (esp.length ? '<h4>🐟 Especies que pican ahora</h4><div class="chp">' + esp.map(e => `<span onclick="chipBus(this.textContent)">${esc(e)}</span>`).join("") + '</div>' : "") +
@@ -1315,7 +1323,7 @@ async function buscar(){
     const s = await db.collection("users").where("nl", ">=", q).where("nl", "<=", q + "").limit(10).get();
     const gente = s.docs.filter(d => !bloq.has(d.id)).map(d => `<div class="card pad" style="cursor:pointer" onclick="$('bbox').classList.add('hidden');verPerfil('${escj(d.id)}')"><b>${esc(d.data().n)}</b> <span class="mu">${d.data().z ? "📍 " + esc(d.data().z) : ""}</span></div>`).join("");
     const L = await postsRecientes(); if (tok !== BTOK) return;
-    const k = sinAc(q), caps = L.filter(p => [p.e, p.ci, p.t, p.l, p.u].some(x => x && sinAc(String(x)).includes(k))).slice(0, 18);
+    const k = sinAc(q), caps = L.filter(p => [p.e, p.ci, p.t, p.l, p.u, p.ti, p.tx].some(x => x && sinAc(String(x)).includes(k))).slice(0, 18);
     out.innerHTML = '<div class="dsc">' + (gente ? '<h4>👤 Pescadores</h4>' + gente : "") + (caps.length ? '<h4>📸 Capturas</h4><div class="dg">' + caps.map(dTile).join("") + '</div>' : "") +
       (!gente && !caps.length ? '<p class="mu box">No encontré nada con «' + esc(raw) + '». Prueba con una especie (lubina), un lugar o el nombre de un pescador.</p>' : "") + '</div>';
   } catch(e){ out.innerHTML = '<p class="mu box">No se pudo buscar.</p>'; }
@@ -1376,7 +1384,7 @@ async function nombres(){
   const els = [...document.querySelectorAll(".nom")].filter(e => e.dataset.u);
   const ids = [...new Set(els.map(e => e.dataset.u))].filter(i => !(i in nomCache));
   await Promise.all(ids.map(async i => { try { const d = await db.collection("users").doc(i).get(); nomCache[i] = d.exists && d.data().n ? d.data().n : ""; avCache[i] = (d.exists && d.data().av) || ""; } catch(e){ nomCache[i] = ""; } }));
-  els.forEach(e => { if (nomCache[e.dataset.u]) e.textContent = nomCache[e.dataset.u]; });
+  els.forEach(e => { if (nomCache[e.dataset.u]) e.textContent = nomCache[e.dataset.u] + (e.dataset.u === BOT_UID ? " ✔" : ""); });
   document.querySelectorAll(".av[data-u]").forEach(e => { const a = avCache[e.dataset.u]; if (a) e.innerHTML = '<img src="' + esc(a) + '" style="width:100%;height:100%;object-fit:cover">'; });
 }
 const mostrar = h => { $("ov").classList.remove("hoja"); $("ovc").innerHTML = h; $("ov").classList.remove("hidden"); };
@@ -1554,7 +1562,7 @@ function normas(){
 
 let notifs = [], unN = null, unC = null, chatsData = [], unChat = null;
 async function notif(to, t, pid){
-  if (!usaFB || !to || to === uid()) return;
+  if (!usaFB || !to || to === uid() || to === BOT_UID) return;
   try { await db.collection("users").doc(to).collection("notifs").add({t, from:uid(), fn:miNombre(), pid:pid || "", c:firebase.firestore.FieldValue.serverTimestamp()}); } catch(e){}
   pushTo(to, t, pid);
 }
