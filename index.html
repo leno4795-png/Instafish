@@ -359,6 +359,9 @@ nav button.on::after{content:"";width:36px;height:2px;border-radius:2px;backgrou
 .tipc .em{font-size:56px;line-height:1}
 .tipc h2{font-family:"Fredoka",sans-serif;font-size:26px;line-height:1.15;margin:0}
 .tipc p{font-size:17px;line-height:1.5;margin:0;color:#dbe9ef}
+body.bk header h1 img{display:none}
+body.bk header .marca{font-size:20px!important;white-space:nowrap}
+body.bk header h1{padding-bottom:10px}
 .tipc.ft{justify-content:flex-start;gap:10px;padding:0 26px 150px}
 .tipc.ft img{flex:none;width:calc(100% + 52px);margin:0 -26px;height:44%;min-height:200px;object-fit:cover;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent);cursor:zoom-in}
 .tipc.ft h2{font-size:24px}
@@ -410,7 +413,7 @@ input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
 
 <!-- APP -->
 <div id="app" class="hidden">
-  <header><h1 style="display:flex;align-items:center;gap:8px"><img src="logo.png" alt="" style="width:36px;height:36px;object-fit:contain"><span class="marca" style="font-size:26px">La Picada</span></h1><div style="display:flex;gap:8px"><button class="btn s" onclick="lupa()" aria-label="Buscar" id="hb1"></button><button class="btn s" onclick="menu()" aria-label="Menú" id="hb2"></button><button class="btn s" onclick="salir()">Salir</button></div></header>
+  <header><h1 style="display:flex;align-items:center;gap:8px"><button class="btn s" id="hat" onclick="atrasVista()" aria-label="Atrás" style="display:none;font-size:22px;line-height:1;padding:4px 12px">‹</button><img src="logo.png" alt="" style="width:36px;height:36px;object-fit:contain"><span class="marca" style="font-size:26px">La Picada</span></h1><div style="display:flex;gap:8px"><button class="btn s" onclick="lupa()" aria-label="Buscar" id="hb1"></button><button class="btn s" onclick="menu()" aria-label="Menú" id="hb2"></button><button class="btn s" onclick="salir()">Salir</button></div></header>
   <div id="ftop"><span class="lf" onclick="ir('premium')" aria-label="Pesca Pro"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Pro</span><span id="t-amigos" onclick="modo('amigos')">Amigos</span><span id="t-sig" onclick="modo('sig')">Siguiendo<i class="dot hidden" id="dot-sig"></i></span><span id="t-todas" class="on" onclick="modo('todas')">Para ti</span><span class="lp" onclick="lupa()" id="hb3"></span></div>
   <div id="bbox" class="hidden pad"><input id="bq" placeholder="Buscar pescadores, especies o lugares" oninput="buscar()"><div id="busq"></div></div>
 
@@ -487,7 +490,7 @@ input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
 </div>
 
 <div id="sv" class="hidden"></div>
-<div id="ov" class="hidden" style="position:fixed;inset:0;background:rgba(3,15,20,.97);z-index:20;overflow:auto;max-width:480px;margin:auto"><button class="btn s" style="margin:12px" onclick="cerrar()">✕ Cerrar</button><div id="ovc" class="box"></div></div>
+<div id="ov" class="hidden" style="position:fixed;inset:0;background:rgba(3,15,20,.97);z-index:20;overflow:auto;max-width:480px;margin:auto"><button id="ovat" class="btn s" style="margin:12px 0 12px 12px;display:none" onclick="ovAtras()">‹ Atrás</button><button class="btn s" style="margin:12px" onclick="cerrar()">✕ Cerrar</button><div id="ovc" class="box"></div></div>
 
 <div id="mnb" class="hidden" style="position:fixed;z-index:30;background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden;box-shadow:0 6px 20px #0008"></div>
 
@@ -556,7 +559,7 @@ function ampliar(src){
   if (!src || $("zm")) return;
   const z = document.createElement("div"); z.id = "zm";
   z.innerHTML = '<img src="' + esc(src) + '" alt=""><div class="zx" aria-label="Cerrar">✕</div><div class="zh">Pellizca para ampliar · toca dos veces</div>';
-  document.body.appendChild(z);
+  document.body.appendChild(z); capaAbre();
   const im = z.querySelector("img"); let sc = 1, tx = 0, ty = 0, d0 = 0, sc0 = 1, last = 0, mv = false, sx = 0, sy = 0, tx0 = 0, ty0 = 0;
   const lim = () => { const mx = (im.clientWidth * sc - innerWidth) / 2, my = (im.clientHeight * sc - innerHeight) / 2; tx = Math.max(-Math.max(mx, 0), Math.min(Math.max(mx, 0), tx)); ty = Math.max(-Math.max(my, 0), Math.min(Math.max(my, 0), ty)); };
   const ap = () => { lim(); im.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + sc + ")"; };
@@ -574,12 +577,28 @@ function navOn(v){
   const k = v === "feed" && modoFeed === "amigos" ? "amigos" : v;
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === k));
 }
-function ir(v, quieto){ if (v !== "nuevo") mStop(); document.body.classList.toggle("fv", v === "feed");
+// ===== Atrás: pantallas, hojas y el botón atrás del móvil =====
+let VST = [], ATR = false, GUARD = false, OVS = [], OVK = "";
+const vistaAct = () => ["feed","nuevo","premium","perfil","msg"].find(x => !$("v-"+x).classList.contains("hidden")) || "feed";
+const ovAbierto = () => !$("ov").classList.contains("hidden");
+function capaAbre(){ if (GUARD) return; try { history.pushState({lp: 1}, ""); GUARD = true; } catch (e) {} }
+function atrasVista(){ ATR = true; try { ir(VST.pop() || "feed", true); } finally { ATR = false; } }
+function ir(v, quieto){ const ant = vistaAct();
+  if (v === "feed") VST.length = 0; else if (v !== ant && !ATR) { VST.push(ant); if (VST.length > 8) VST.shift(); capaAbre(); }
+  if ($("hat")) $("hat").style.display = v === "feed" ? "none" : ""; document.body.classList.toggle("bk", v !== "feed");
+  if (v !== "nuevo") mStop(); document.body.classList.toggle("fv", v === "feed");
   ["feed","nuevo","premium","perfil","msg"].forEach(x => $("v-"+x).classList.toggle("hidden", x !== v));
   navOn(v);
   if (v === "feed" && !quieto) pintarFeed(); if (v === "nuevo" && !$("fec").value) $("fec").value = new Date().toLocaleDateString("sv-SE"); if (v === "nuevo" && !$("hor").value) $("hor").value = new Date().toTimeString().slice(0, 5); if (v === "premium") pintarPro();
 }
 
+window.addEventListener("popstate", () => {
+  GUARD = false;
+  const t = $("zm") ? "zm" : !$("sv").classList.contains("hidden") ? "sv" : ovAbierto() ? "ov" : vistaAct() !== "feed" ? "v" : "";
+  if (!t) { history.back(); return; }
+  if (t === "zm") $("zm").remove(); else if (t === "sv") cierraSV(); else if (t === "ov") ovAtras(); else atrasVista();
+  if ($("zm") || !$("sv").classList.contains("hidden") || ovAbierto() || vistaAct() !== "feed") capaAbre();
+});
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 // para meter un dato dentro de una cadena JS de un atributo onclick="f('...')": todo lo que no sea letra/número/_/- va como \uXXXX
 function escj(s){ return esc(String(s == null ? "" : s).replace(/[^A-Za-z0-9_-]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"))); }
@@ -1391,10 +1410,16 @@ async function nombres(){
   els.forEach(e => { if (nomCache[e.dataset.u]) e.textContent = nomCache[e.dataset.u] + (e.dataset.u === BOT_UID ? " ✔" : ""); });
   document.querySelectorAll(".av[data-u]").forEach(e => { const a = avCache[e.dataset.u]; if (a) e.innerHTML = '<img src="' + esc(a) + '" style="width:100%;height:100%;object-fit:cover">'; });
 }
-const mostrar = h => { $("ov").classList.remove("hoja"); $("ovc").innerHTML = h; $("ov").classList.remove("hidden"); };
-const hoja = h => { $("ovc").innerHTML = '<div class="hd"></div>' + h; $("ov").classList.add("hoja"); $("ov").classList.remove("hidden"); };
-const cerrar = () => { if (unChat) { unChat(); unChat = null; } $("ov").classList.add("hidden"); $("ov").classList.remove("hoja"); };
-$("ov").addEventListener("click", e => { if (e.target === $("ov") && $("ov").classList.contains("hoja")) cerrar(); });
+function ovPon(h){ const k = (h.match(/>([^<>]{2,60})</) || [])[1] || h.slice(0, 60);
+  if (ovAbierto()) { if (!unChat && k !== OVK) { OVS.push({h: $("ovc").innerHTML, hoja: $("ov").classList.contains("hoja"), k: OVK}); if (OVS.length > 12) OVS.shift(); } }
+  else { OVS = []; capaAbre(); }
+  OVK = k; }
+const ovBtn = () => { $("ovat").style.display = OVS.length && !$("ov").classList.contains("hoja") ? "" : "none"; };
+const mostrar = h => { ovPon(h); $("ov").classList.remove("hoja"); $("ovc").innerHTML = h; $("ov").classList.remove("hidden"); ovBtn(); };
+const hoja = h => { h = '<div class="hd"></div>' + h; ovPon(h); $("ovc").innerHTML = h; $("ov").classList.add("hoja"); $("ov").classList.remove("hidden"); ovBtn(); };
+const cerrar = () => { if (unChat) { unChat(); unChat = null; } $("ov").classList.add("hidden"); $("ov").classList.remove("hoja"); OVS = []; OVK = ""; ovBtn(); };
+function ovAtras(){ const x = OVS.pop(); if (!x) { cerrar(); return; } $("ovc").innerHTML = x.h; $("ov").classList.toggle("hoja", x.hoja); OVK = x.k; ovBtn(); }
+$("ov").addEventListener("click", e => { if (e.target === $("ov") && $("ov").classList.contains("hoja")) ovAtras(); });
 const miNombre = () => nomCache[uid()] || user.split("@")[0];
 async function listaGente(id, tipo){
   if (!tipo) return;
@@ -1410,7 +1435,7 @@ async function verHist(id){
   if (!HI.length) return;
   hi = 0; STSEEN[id] = HI[HI.length - 1].c.seconds; ls.set("if_seen", STSEEN);
   if (!$("ov").classList.contains("hidden")) cerrar();
-  $("sv").classList.remove("hidden"); document.body.style.overflow = "hidden"; pintaSV();
+  $("sv").classList.remove("hidden"); document.body.style.overflow = "hidden"; capaAbre(); pintaSV();
 }
 function pintaSV(){
   const x = HI[hi]; if (!x) { cierraSV(); return; }
