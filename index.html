@@ -628,7 +628,7 @@ window.addEventListener("popstate", () => {
 window.__jgBack = () => { if (GUARD) history.back(); else LPG.back(); };
 function abrirJuego(){ cerrar(); const go = () => { capaAbre(); LPG.open(); };
   if (window.LPG) return go();
-  toast("Cargando juego…"); const sc = document.createElement("script"); sc.src = "juego.js?v=3"; sc.onload = go; sc.onerror = () => toast("No se pudo cargar el juego"); document.head.appendChild(sc); }
+  toast("Cargando juego…"); const sc = document.createElement("script"); sc.src = "juego.js?v=4"; sc.onload = go; sc.onerror = () => toast("No se pudo cargar el juego"); document.head.appendChild(sc); }
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 // para meter un dato dentro de una cadena JS de un atributo onclick="f('...')": todo lo que no sea letra/número/_/- va como \uXXXX
 function escj(s){ return esc(String(s == null ? "" : s).replace(/[^A-Za-z0-9_-]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"))); }

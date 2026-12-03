@@ -653,11 +653,11 @@ function uiMain(){
   const mb = $("jgMain"), m = GS.m; mb.className = "jg-main"; $("jgWheel").style.display = m === "fight" ? "block" : "none"; mb.style.visibility = m === "fight" ? "hidden" : ""; $("jgNav").classList.toggle("off", m !== "idle"); $("jgChips").style.visibility = m === "idle" ? "" : "hidden";
   if (m === "idle") mb.textContent = "MANTÉN PARA LANZAR";
   else if (m === "charge") { mb.textContent = "SUELTA PARA LANZAR"; mb.classList.add("or"); }
-  else if (m === "wait") mb.textContent = "FERRAR";
-  else if (m === "bite") { mb.textContent = "¡FERRAR!"; mb.classList.add("bad"); }
+  else if (m === "wait") mb.textContent = "CLAVAR";
+  else if (m === "bite") { mb.textContent = "¡CLAVAR!"; mb.classList.add("bad"); }
   else if (m === "fight") { mb.textContent = "MANTÉN: CARRETE"; mb.classList.add("or"); }
   else { mb.textContent = "…"; mb.classList.add("sm"); }
-  if (m === "wait"){ mb.classList.add("sm"); mb.textContent = "FERRAR"; }
+  if (m === "wait"){ mb.classList.add("sm"); mb.textContent = "CLAVAR"; }
   $("jgRec") || null;
 }
 let esperaBtn = null;
@@ -724,7 +724,7 @@ function pRetos(){
 function pAyuda(){
   $("jgPan").innerHTML = hdr("🎣 Cómo se juega") + `<div class="jg-card"><b>1 · Lanza</b><small>Mantén pulsado “Lanzar”: la barra sube y baja. Suelta para lanzar. Cerca, en medio o lejos: cada pez prefiere una zona.</small></div>
 <div class="jg-card"><b>2 · Espera y observa</b><small>Verás la sombra del pez acercarse. Cuanto más grande, más pesa. Con el cebo correcto y a la hora adecuada pica antes.</small></div>
-<div class="jg-card"><b>3 · ¡Ferra!</b><small>Cuando el flotador se hunda y salga “¡PICA!”, pulsa “Ferrar” rápido. Si lo haces antes de tiempo, se asusta.</small></div>
+<div class="jg-card"><b>3 · ¡Clava!</b><small>Cuando el flotador se hunda y salga “¡PICA!”, pulsa “Clavar” rápido. Si lo haces antes de tiempo, se asusta.</small></div>
 <div class="jg-card"><b>4 · Cansa al pez con la rueda</b><small>Gira la rueda con el dedo (↻ en el sentido de las agujas del reloj) para recoger: cuanto más rápido giras, más tensión. Si el pez tira fuerte, <b>suelta la rueda y deja que saque hilo</b>; cuando se calme, vuelve a recoger. Si la tensión llega a rojo, se rompe el sedal; si el hilo va flojo mucho rato, se escapa. Los peces grandes sacan mucho hilo: ahí está la maña del pescador.</small></div>
 <div class="jg-card"><b>5 · Pesca responsable</b><small>Si es pequeño o está protegido, suéltalo: ganas más experiencia. Si te quedas uno por debajo de la talla mínima o protegido, te ponen multa. ¡Y si pescas basura, recógela!</small></div>
 <button class="jg-btn w" onclick="LPG.cp()">¡A pescar!</button>`;
