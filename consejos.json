@@ -400,5 +400,53 @@
   "cat": "Especies",
   "ti": "Carpa: silencio y paciencia",
   "tx": "La carpa es desconfiada. Reparte comida en tu puesto, usa la línea suelta y mantén el silencio."
+ },
+ {
+  "em": "♻️",
+  "cat": "Pesca responsable",
+  "ti": "El hilo viejo no se tira",
+  "tx": "Un sedal puede tardar hasta 600 años en degradarse y atrapa aves y peces. Guarda los restos en un bolsillo y tíralos en un contenedor. #pesquerolimpio"
+ },
+ {
+  "em": "🪝",
+  "cat": "Pesca responsable",
+  "ti": "Cuenta tus anzuelos",
+  "tx": "Cuenta los anzuelos y plomos al llegar y al irte. Un anzuelo perdido sigue pescando durante años. #pescadoresponsable"
+ },
+ {
+  "em": "🛍️",
+  "cat": "Pesca responsable",
+  "ti": "Una bolsa en la mochila",
+  "tx": "Lleva una bolsa para tu basura y, si puedes, recoge un poco de la que encuentres. Cinco minutos cambian un puesto de pesca. #pesquerolimpio"
+ },
+ {
+  "em": "🚬",
+  "cat": "Pesca responsable",
+  "ti": "Las colillas también contaminan",
+  "tx": "Una colilla contamina muchos litros de agua. Lleva un cenicero de bolsillo y no las dejes en la orilla ni en las rocas. #pescadoresponsable"
+ },
+ {
+  "em": "🪱",
+  "cat": "Pesca responsable",
+  "ti": "Los cebos sobrantes, a la basura",
+  "tx": "No tires al agua ni dejes en la orilla los cebos que sobran: atraen plagas y alteran el entorno. Llévatelos. #pesquerolimpio"
+ },
+ {
+  "em": "📏",
+  "cat": "Pesca responsable",
+  "ti": "Respeta la talla mínima",
+  "tx": "Un pez por debajo de la talla aún no ha podido reproducirse. Devuélvelo con cuidado y con las manos mojadas. #pescadoresponsable"
+ },
+ {
+  "em": "📣",
+  "cat": "Pesca responsable",
+  "ti": "Si ves un vertido, avisa",
+  "tx": "Si ves un vertido o basura grande, haz una foto y avisa al Seprona (062) o al 112. Tu aviso protege tu sitio de pesca. #pesquerolimpio"
+ },
+ {
+  "em": "🤝",
+  "cat": "Pesca responsable",
+  "ti": "Deja el puesto mejor que lo encontraste",
+  "tx": "Si ves basura de otros no hace falta discutir: recógela, sube una foto con #pesquerolimpio y suma a la insignia de pescador responsable. #pescadoresponsable"
  }
 ]

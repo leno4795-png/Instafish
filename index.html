@@ -50,7 +50,8 @@ h2,h3,.big{font-family:'Barlow Condensed',system-ui,sans-serif;letter-spacing:.0
 select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232BC0D0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding:12px 40px 12px 14px;border-radius:12px;font-weight:500;cursor:pointer}
 select:focus{outline:none;border-color:var(--pr)}select option{background:#0f3547;color:#eaf6fa}
 #ov.hoja:not(.hidden){display:flex;flex-direction:column;justify-content:flex-end;background:rgba(3,15,20,.72);overflow:hidden;backdrop-filter:blur(3px)}
-.solo-c.hidden,.solo-f.hidden,.solo-p.hidden{display:none!important}
+.solo-c.hidden,.solo-f.hidden,.solo-p.hidden,.solo-l.hidden{display:none!important}
+.seg.s4 button{font-size:13px;padding:11px 2px;gap:3px}
 #fdrop.hidden+#fcamw{display:none}
 .rhe{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#0f3547,#14465d);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
 .rhe .fl,.rbn .fl{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(240,138,36,.16);color:var(--ac);flex:none}
@@ -445,7 +446,7 @@ input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
   <section id="v-nuevo" class="box hidden">
     <h2 style="font-size:30px" id="nh2">Nueva captura</h2>
     <p class="mu" style="margin-bottom:12px" id="nsub">Cuéntanos qué ha picado 🎣</p>
-    <div class="seg" id="seg"><button class="on" id="sg-c" onclick="tipoPub('c')">🐟 Captura</button><button id="sg-f" onclick="tipoPub('f')">📷 Foto</button><button id="sg-h" onclick="tipoPub('h')">✨ Historia</button></div>
+    <div class="seg s4" id="seg"><button class="on" id="sg-c" onclick="tipoPub('c')">🐟 Captura</button><button id="sg-f" onclick="tipoPub('f')">📷 Foto</button><button id="sg-l" onclick="tipoPub('l')">♻️ Limpieza</button><button id="sg-h" onclick="tipoPub('h')">✨ Historia</button></div>
     <p class="mu" id="nreg" style="margin:-4px 2px 12px;font-size:13px">Las capturas cuentan para tu rango, tus insignias, tu libro de especies y los retos. Necesitan foto o vídeo, especie y peso o medida.</p>
     <label for="foto" id="fdrop"><img id="fprev" class="hidden" alt=""><div id="fph"><div style="font-size:44px">📷</div><b>Añade tu foto o vídeo</b><span class="mu">Toca aquí · se ajusta solo</span></div></label>
     <div id="fcamw"><button class="btn s" onclick="abrirCam()" style="width:100%;margin:8px 0 2px;padding:13px;font-size:16px">📸 Hacer foto ahora</button></div>
@@ -457,7 +458,8 @@ input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
       <div class="edtabs"><button id="et-f" onclick="edTab('f')">✨<small>Filtro</small></button><button id="et-s" onclick="edTab('s')">😀<small>Stickers</small></button><button id="et-t" onclick="edTab('t')">🔤<small>Texto</small></button><label for="foto">🔄<small>Cambiar</small></label></div>
       <div id="edtool"></div>
     </div>
-    <div class="nc solo-p"><div class="nt solo-c">🐟 La pieza</div><div class="nt solo-f hidden">📷 Tu publicación</div>
+    <div class="nc solo-p"><div class="nt solo-c">🐟 La pieza</div><div class="nt solo-f hidden">📷 Tu publicación</div><div class="nt solo-l hidden">♻️ Tu limpieza</div>
+      <div class="nm solo-l hidden" style="margin-bottom:8px"><span>🗑️</span><input id="kgl" type="number" step="0.1" min="0" inputmode="decimal" placeholder="Kilos de basura recogida (aprox.)"></div>
       <div style="position:relative" class="solo-c"><input id="esp" autocomplete="off" placeholder="Especie (ej. Lubina)" oninput="sugEsp();tallaChk()" onfocus="sugEsp()"><div id="sugs" class="hidden"></div></div>
       <div id="sci" class="mu solo-c"></div>
       <div class="seg solo-c" style="margin:6px 0 8px"><button class="on" id="ag-m" onclick="setAg(\'m\')">🌊 Mar</button><button id="ag-r" onclick="setAg(\'r\')">🏞️ Río o embalse</button></div>
@@ -628,7 +630,7 @@ window.addEventListener("popstate", () => {
 window.__jgBack = () => { if (GUARD) history.back(); else LPG.back(); };
 function abrirJuego(){ cerrar(); const go = () => { capaAbre(); LPG.open(); };
   if (window.LPG) return go();
-  toast("Cargando juego…"); const sc = document.createElement("script"); sc.src = "juego.js?v=4"; sc.onload = go; sc.onerror = () => toast("No se pudo cargar el juego"); document.head.appendChild(sc); }
+  toast("Cargando juego…"); const sc = document.createElement("script"); sc.src = "juego.js?v=5"; sc.onload = go; sc.onerror = () => toast("No se pudo cargar el juego"); document.head.appendChild(sc); }
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 // para meter un dato dentro de una cadena JS de un atributo onclick="f('...')": todo lo que no sea letra/número/_/- va como \uXXXX
 function escj(s){ return esc(String(s == null ? "" : s).replace(/[^A-Za-z0-9_-]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"))); }
@@ -654,7 +656,7 @@ function dibujar(todos, vacio){
       <button onclick="compartir('${escj(id)}')"><svg viewBox="0 0 24 22"><path d="M23 9L14 1v5C6 7 2 12 1 21c3-4 7-6 13-6v5z" fill="#fff"/></svg></button>
       ${mio ? `<button onclick="borrarPost('${escj(id)}')" aria-label="Borrar">🗑</button>` : ""}
       ${!mio && usaFB && u && id ? `<button onclick="menuPost('${escj(id)}','${escj(u)}')" aria-label="Más opciones">⋯</button>` : ""}
-    </div><div class="inf">${p.e ? `<span class="pill">${esc(p.e)}${p.kg ? " · " + p.kg + " kg" : ""}${p.cm ? " · " + p.cm + " cm" : ""}</span>${p.rl ? ' <span class="pill" style="background:#1d6fb8">💙 Lo suelto</span>' : ""}${p.ci ? `<i style="display:block;font-size:12px;opacity:.85">${esc(p.ci)}</i>` : ""}${p.mj && p.mj.i ? `<br><span class="mchip" data-ji="${esc(p.mj.i)}" data-n="${esc(p.mj.n)}" data-a="${esc(p.mj.a)}" onclick="jTog(this)">🎵 ${esc(p.mj.n)} — ${esc(p.mj.a)} ▶</span> <a href="${esc(urlOk(p.mj.s) || "https://www.jamendo.com")}" target="_blank" rel="noopener" style="color:#fff;font-size:11px;opacity:.8">Jamendo</a>` : ""}${p.mu && MUSICA.find(m => m.id === p.mu) ? `<br><span class="mchip" data-m="${esc(p.mu)}" onclick="mTog('${escj(p.mu)}',this)">🎵 ${MUSICA.find(m => m.id === p.mu).n} ▶</span>` : ""}` : ""}<b class="nom" data-u="${u}" ${u ? `style="cursor:pointer;font-size:22px" onclick="verPerfil('${escj(u)}')"` : 'style="font-size:22px"'}>@${esc(p.u)}</b><div class="cap">${fmt(p.t || "")}</div>${(p.t || "").length > 60 ? `<div class="mt" onclick="const c=this.previousElementSibling;c.classList.toggle('open');this.textContent=c.classList.contains('open')?'menos':'más'">más</div>` : ""}<div style="font-size:12px;opacity:.85;margin-top:2px">${p.l ? "📍 " + esc(p.l) : ""}</div></div></div>`;
+    </div><div class="inf">${p.k === "limp" ? `<span class="pill" style="background:#1f9d55">♻️ Limpieza${p.kgl ? " · " + p.kgl + " kg recogidos" : ""}</span> ` : ""}${p.e ? `<span class="pill">${esc(p.e)}${p.kg ? " · " + p.kg + " kg" : ""}${p.cm ? " · " + p.cm + " cm" : ""}</span>${p.rl ? ' <span class="pill" style="background:#1d6fb8">💙 Lo suelto</span>' : ""}${p.ci ? `<i style="display:block;font-size:12px;opacity:.85">${esc(p.ci)}</i>` : ""}${p.mj && p.mj.i ? `<br><span class="mchip" data-ji="${esc(p.mj.i)}" data-n="${esc(p.mj.n)}" data-a="${esc(p.mj.a)}" onclick="jTog(this)">🎵 ${esc(p.mj.n)} — ${esc(p.mj.a)} ▶</span> <a href="${esc(urlOk(p.mj.s) || "https://www.jamendo.com")}" target="_blank" rel="noopener" style="color:#fff;font-size:11px;opacity:.8">Jamendo</a>` : ""}${p.mu && MUSICA.find(m => m.id === p.mu) ? `<br><span class="mchip" data-m="${esc(p.mu)}" onclick="mTog('${escj(p.mu)}',this)">🎵 ${MUSICA.find(m => m.id === p.mu).n} ▶</span>` : ""}` : ""}<b class="nom" data-u="${u}" ${u ? `style="cursor:pointer;font-size:22px" onclick="verPerfil('${escj(u)}')"` : 'style="font-size:22px"'}>@${esc(p.u)}</b><div class="cap">${fmt(p.t || "")}</div>${(p.t || "").length > 60 ? `<div class="mt" onclick="const c=this.previousElementSibling;c.classList.toggle('open');this.textContent=c.classList.contains('open')?'menos':'más'">más</div>` : ""}<div style="font-size:12px;opacity:.85;margin-top:2px">${p.l ? "📍 " + esc(p.l) : ""}</div></div></div>`;
   }).join("");
   $("feed").scrollTop = st;
   document.querySelectorAll(".vp").forEach(x => io.observe(x));
@@ -887,20 +889,21 @@ function mTog(id, el){ if (MP.id === id && MP.chip === el) { mStop(); return; } 
 let TK = "c", AGN = "m";
 function setAg(a){ AGN = a === "r" ? "r" : "m"; $("ag-m").classList.toggle("on", AGN === "m"); $("ag-r").classList.toggle("on", AGN === "r"); }
 const BOT_UID = "lapicada";
-const esCap = p => p.k !== "f" && p.k !== "tip";
+const esCap = p => p.k !== "f" && p.k !== "tip" && p.k !== "limp";
 function tipoPub(k){
-  TK = k === "f" ? "f" : k === "h" ? "h" : "c";
+  TK = k === "f" ? "f" : k === "h" ? "h" : k === "l" ? "l" : "c";
   document.querySelectorAll("#v-nuevo .solo-c").forEach(e => e.classList.toggle("hidden", TK !== "c"));
   document.querySelectorAll("#v-nuevo .solo-f").forEach(e => e.classList.toggle("hidden", TK !== "f"));
   document.querySelectorAll("#v-nuevo .solo-p").forEach(e => e.classList.toggle("hidden", TK === "h"));
-  $("sg-c").classList.toggle("on", TK === "c"); $("sg-f").classList.toggle("on", TK === "f"); $("sg-h").classList.toggle("on", TK === "h");
-  $("nh2").textContent = TK === "h" ? "Nueva historia" : TK === "f" ? "Nueva foto" : "Nueva captura";
-  $("nsub").textContent = TK === "h" ? "Se ve durante 24 horas ⏳" : TK === "f" ? "Comparte un momento, un paisaje o una anécdota 🌅" : "Cuéntanos qué ha picado 🎣";
-  $("nreg").textContent = TK === "h" ? "Haz una foto o un vídeo (hasta 30 s), o elige uno de tu galería. Añade filtros, stickers y texto. Las historias desaparecen a las 24 horas." : TK === "f" ? "Las fotos y vídeos que no son una captura se publican en el inicio, pero no cuentan para rangos, insignias, libro de especies ni retos." : "Las capturas cuentan para tu rango, tus insignias, tu libro de especies y los retos. Necesitan foto o vídeo, especie y peso o medida.";
+  document.querySelectorAll("#v-nuevo .solo-l").forEach(e => e.classList.toggle("hidden", TK !== "l"));
+  $("sg-c").classList.toggle("on", TK === "c"); $("sg-f").classList.toggle("on", TK === "f"); $("sg-l").classList.toggle("on", TK === "l"); $("sg-h").classList.toggle("on", TK === "h");
+  $("nh2").textContent = TK === "l" ? "Nueva limpieza" : TK === "h" ? "Nueva historia" : TK === "f" ? "Nueva foto" : "Nueva captura";
+  $("nsub").textContent = TK === "l" ? "Deja el sitio mejor de como lo encontraste ♻️" : TK === "h" ? "Se ve durante 24 horas ⏳" : TK === "f" ? "Comparte un momento, un paisaje o una anécdota 🌅" : "Cuéntanos qué ha picado 🎣";
+  $("nreg").textContent = TK === "l" ? "Sube una foto de lo que has recogido (mejor con el antes y el después), pon los kilos aproximados y la zona. Se publica con el sello verde #pesquerolimpio, cuenta para tu insignia y suma al contador de La Picada. No cuenta como captura." : TK === "h" ? "Haz una foto o un vídeo (hasta 30 s), o elige uno de tu galería. Añade filtros, stickers y texto. Las historias desaparecen a las 24 horas." : TK === "f" ? "Las fotos y vídeos que no son una captura se publican en el inicio, pero no cuentan para rangos, insignias, libro de especies ni retos." : "Las capturas cuentan para tu rango, tus insignias, tu libro de especies y los retos. Necesitan foto o vídeo, especie y peso o medida.";
   $("gbtn").textContent = btnPub();
   if (ED.vid && !$("ed").classList.contains("hidden")) { edAplicaFiltro(); edTab(ED.tab || "f"); }
 }
-const btnPub = () => TK === "h" ? "✨ Subir historia" : TK === "f" ? "📷 Publicar" : "🎣 Guardar captura";
+const btnPub = () => TK === "l" ? "♻️ Publicar limpieza" : TK === "h" ? "✨ Subir historia" : TK === "f" ? "📷 Publicar" : "🎣 Guardar captura";
 // ===== Menú del "+" y entrada a las historias
 function menuMas(){
   hoja('<div class="hj-t">Crear</div><div class="lst">' +
@@ -1028,8 +1031,9 @@ async function comprimirVid(f, prog){
   } finally { URL.revokeObjectURL(url); try { v.pause(); v.removeAttribute("src"); v.load(); } catch(e){} if (ac) try { ac.close(); } catch(e){} }
 }
 async function publicar0(){ BQP.t = 0;
-  const f = $("foto").files[0], d = $("fec").value || new Date().toLocaleDateString("sv-SE"), foto = TK === "f", pb = foto ? true : $("pubf").checked, esp = foto ? "" : $("esp").value.trim();
-  if (foto) { if (!f && !$("txt").value.trim()) { alert("Añade una foto, un vídeo o escribe algo."); return; } }
+  const f = $("foto").files[0], d = $("fec").value || new Date().toLocaleDateString("sv-SE"), lim = TK === "l", foto = TK === "f" || lim, pb = foto ? true : $("pubf").checked, esp = foto ? "" : $("esp").value.trim();
+  if (lim) { if (!f) { alert("Sube una foto de lo que has recogido."); return; } if (!(parseFloat($("kgl").value) > 0)) { alert("Pon los kilos aproximados de basura recogida."); return; } }
+  else if (foto) { if (!f && !$("txt").value.trim()) { alert("Añade una foto, un vídeo o escribe algo."); return; } }
   else {
     if (!esp) { alert("Pon la especie."); return; }
     if (!f) { alert("Una captura necesita foto o vídeo. Si quieres compartir otra cosa, usa «Foto o vídeo»."); return; }
@@ -1050,7 +1054,9 @@ async function publicar0(){ BQP.t = 0;
   let img3 = ""; try { if (esVid) { const r = await subirVid(fv); pbar("Guardando…", 95); vid = r.v; vo = r.vo; img = r.p; } else if (f) { if (ED.img) { img = bake(900); img3 = bake(300); } else img = await reducir(f); } }
   catch(e){ alert("No se pudo subir el archivo: " + e.message); return; }
   pbar("Guardando…", 95);
-  const p = {u:(user || "yo").split("@")[0], e:esp, l:$("lug").value.trim(), t:$("txt").value.trim(), f:img, v:vid, d}; if (vo) p.vo = vo; if (foto) p.k = "f";
+  const p = {u:(user || "yo").split("@")[0], e:esp, l:$("lug").value.trim(), t:$("txt").value.trim(), f:img, v:vid, d}; if (vo) p.vo = vo; if (foto) p.k = lim ? "limp" : "f";
+  if (lim) { p.kgl = Math.min(500, Math.round(parseFloat($("kgl").value) * 10) / 10); if (!/#pesquerolimpio/i.test(p.t)) p.t = (p.t ? p.t + "\n" : "") + "#pesquerolimpio #pescadoresponsable"; }
+  { const tg = tagsDe(p.t); if (tg.length) p.tags = tg; }
   const kg = parseFloat($("kg").value), cm = parseFloat($("cm").value); if (kg > 0) p.kg = kg; if (cm > 0) p.cm = cm; const ci = sciDe(esp); if (ci) p.ci = ci; if ($("rl").checked) p.rl = 1; if (!foto) p.ag = AGN; if (ED.music) p.mu = ED.music; if (ED.mj) p.mj = ED.mj;
   try {
     if (usaFB) {
@@ -1063,7 +1069,7 @@ async function publicar0(){ BQP.t = 0;
       if (!foto) await db.collection("users").doc(p.uid).collection("catches").add({ag:AGN, d, h:$("hor").value || "", rl:p.rl || 0, e:esp, kg:p.kg || 0, cm:p.cm || 0, l:lp || p.l, egi:$("egi").value.trim(), t:p.t, n:$("npv").value.trim(), k, f: esVid ? img : (f ? (img3 || await reducir(f, 300)) : ""), pid});
     } else if (pb) { p.m = 0; const a = ls.get("if_posts", []); a.unshift(p); ls.set("if_posts", a.slice(0, 15)); }
   } catch(e){ alert("No se pudo guardar: " + e.message); return; }
-  ["foto","esp","kg","cm","lug","txt","fec","hor","egi","lp","npv"].forEach(i => $(i).value = ""); $("rl").checked = false; $("tallaw").innerHTML = ""; edReset(); $("fprev").classList.add("hidden"); $("fph").classList.remove("hidden"); $("fph").innerHTML = '<div style="font-size:44px">📷</div><b>Añade tu foto o vídeo</b><span class="mu">Toca aquí · se ajusta solo</span>'; $("sci").innerHTML = "";
+  ["foto","esp","kg","cm","kgl","lug","txt","fec","hor","egi","lp","npv"].forEach(i => $(i).value = ""); $("rl").checked = false; $("tallaw").innerHTML = ""; edReset(); $("fprev").classList.add("hidden"); $("fph").classList.remove("hidden"); $("fph").innerHTML = '<div style="font-size:44px">📷</div><b>Añade tu foto o vídeo</b><span class="mu">Toca aquí · se ajusta solo</span>'; $("sci").innerHTML = "";
   if (!pb) alert("Captura guardada en tu calendario privado."); tipoPub("c"); setAg("m"); RT.mine = null; ls.set("if_rb", {...ls.get("if_rb", {}), t:0});
   ir("feed");
 }
@@ -1219,7 +1225,7 @@ async function verPerfil(id, tab){
   const st = (n, t, k) => `<div style="cursor:pointer" onclick="listaGente('${escj(id)}','${escj(k)}')"><b style="font-size:22px">${n}</b><div class="mu">${t}</div></div>`;
   el.innerHTML = `<input type="file" id="avi" accept="image/*" class="hidden" onchange="cambiarAvatar(this)"><input type="file" id="his" accept="image/*" class="hidden" onchange="subirHist(this)">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h2 style="font-size:28px">${esc(d.n||"Pescador")}</h2><p class="mu">${d.nh ? "@" + esc(d.nh) : ""}${d.z ? (d.nh ? " · " : "") + "📍 " + esc(d.z) : ""}</p>${id === BOT_UID ? '<span class="rg">✔ Cuenta oficial</span>' : `<span class="rg" style="cursor:pointer" onclick="verRango()">${rg.r[0]} ${rg.r[1]} ›</span>`}</div>${av}</div>
-  <div>${rg.B.map(b => `<span class="ins">${b}</span>`).join("")}</div>
+  <div>${rg.B.concat(limpB(posts)).map(b => `<span class="ins">${b}</span>`).join("")}</div>
   ${(() => { const a = albCuenta(caps); return `<div style="display:flex;gap:8px;margin:10px 0 2px"><span class="ins" style="cursor:pointer" onclick="AGP='m';verPerfil('${escj(id)}','cua')">🌊 Mar ${a.m[0]}/${a.m[1]}</span><span class="ins" style="cursor:pointer" onclick="AGP='r';verPerfil('${escj(id)}','cua')">🏞️ Río ${a.r[0]}/${a.r[1]}</span></div>`; })()}
   <div style="display:flex;gap:26px;margin:14px 0">${st(nf,"Siguiendo","following")}${st(fs.size,"Seguidores","followers")}${st(likes,"Picadas","")}</div>
   <p style="margin:8px 0">${fmt(d.b||"")}</p>` +
@@ -1459,6 +1465,7 @@ async function buscar(){
   const raw = $("bq").value.trim(), q = raw.toLowerCase();
   if (!usaFB) { $("busq").innerHTML = ""; return; }
   const out = $("busq"), tok = ++BTOK;
+  if (q[0] === "#" && q.length > 1) { const tg = hnTag(q); out.innerHTML = '<div class="dsc"><h4>Hashtag</h4><div class="chp"><span onclick="verTag(\'' + esc(escj(tg)) + '\')">#' + esc(tg) + '</span></div></div>'; return; }
   if (!q) {
     out.innerHTML = '<p class="mu" style="margin-top:10px">Cargando…</p>';
     try {
@@ -1468,7 +1475,7 @@ async function buscar(){
       if (top.length < 3) top = L.filter(p => p.k !== "tip").sort((a, b) => nl(b) - nl(a)).slice(0, 9);
       const cnt = {}; L.forEach(p => { if (p.e) cnt[p.e] = (cnt[p.e] || 0) + 1; });
       const esp = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 8);
-      out.innerHTML = '<div class="dsc">' + (esp.length ? '<h4>🐟 Especies que pican ahora</h4><div class="chp">' + esp.map(e => `<span onclick="chipBus(this.textContent)">${esc(e)}</span>`).join("") + '</div>' : "") +
+      out.innerHTML = '<div class="dsc"><h4>♻️ Pesca limpia</h4><div class="chp"><span onclick="verTag(\'pesquerolimpio\')">#pesquerolimpio</span><span onclick="verTag(\'pescadoresponsable\')">#pescadoresponsable</span><span onclick="abrirMovimiento()">Ver el movimiento</span></div>' + (esp.length ? '<h4>🐟 Especies que pican ahora</h4><div class="chp">' + esp.map(e => `<span onclick="chipBus(this.textContent)">${esc(e)}</span>`).join("") + '</div>' : "") +
         (top.length ? '<h4>🔥 Lo más votado esta semana</h4><div class="dg">' + top.map(dTile).join("") + '</div>' : '<p class="mu box">Aún no hay capturas. ¡Sube la primera!</p>') + '</div>';
     } catch(e){ out.innerHTML = '<p class="mu box">No se pudo cargar.</p>'; }
     return;
@@ -1735,7 +1742,7 @@ function menu(){
   const F = FILA, rojo = !!ls.get("if_rojo", 0), snd = ls.get("if_snd", 1) !== 0, G = (t, x) => x ? `<div class="gt">${t}</div><div class="lst">${x}</div>` : "";
   hoja('<div class="hj-t">Menú</div>' +
     G("Pesca", F("moon", "Pesca Pro", "cerrar();ir('premium')") + F("game", "Juego de pesca", "abrirJuego()") + (usaFB ? F("anchor", "¿Hoy pica?", "hoyPica()") + F("award", "Retos de la semana", "retos('m')") : "")) +
-    G("Comunidad", (usaFB ? F("users", "Invitar a un amigo", "invitar()") + F("mail", "Contacto y sugerencias", "contacto()") : "") + F("doc", "Normas de la comunidad", "normas()")) +
+    G("Comunidad", F("leaf", "Pesca limpia · #pesquerolimpio", "abrirMovimiento()") + (usaFB ? F("users", "Invitar a un amigo", "invitar()") + F("mail", "Contacto y sugerencias", "contacto()") : "") + F("doc", "Normas de la comunidad", "normas()")) +
     G("Ajustes", (usaFB ? F("bell", "Avisos en el móvil", "ajustesNotif()") + F("ban", "Usuarios bloqueados", "listaBloq()") : "") + F("eye", "Modo noche (luz roja)", "alternaRojo()", {sw: rojo}) + F("vol", "Sonido de carrete", "alternaSnd()", {sw: snd}) + (usaFB ? F("tool", "Probar avisos", "diagPush()") : "")) +
     (esAdmin() ? G("Administración", F("shield", 'Panel de moderación <b id="mcnt"></b>', "modPanel('p')")) : "") +
     G("Cuenta", (usaFB && !ADMIN_UID ? F("user", "Mi identificador (para el administrador)", "miId()") : "") + F("lock", "Política de privacidad", "window.open('privacidad.html','_blank')") + (usaFB ? F("trash", "Eliminar mi cuenta", "borrarCuenta()", {neg: 1}) : ""))); modCuenta();
@@ -1762,7 +1769,40 @@ function verNotifs(){
   mostrar('<h3>Notificaciones <span class="mu" style="cursor:pointer;font-size:14px" onclick="ajustesNotif()">⚙️ Ajustes</span></h3>' + (notifs.map(x => `<div class="card pad" style="cursor:pointer" onclick="cerrar();${x.t === "linv" ? "RT.lg='m';retos('l')" : x.t === "follow" || x.t === "slike" ? `verPerfil('${escj(x.from)}')` : `abrirPost('${escj(x.pid)}')`}"><b>${esc(x.fn || "Alguien")}</b> ${TXT[x.t] || ""}<div class="mu">${x.c ? new Date(x.c.seconds * 1000).toLocaleString("es-ES") : ""}</div></div>`).join("") || '<p class="mu">Aún no tienes notificaciones.</p>'));
 }
 const hn = n => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9_]/g, "");
-const fmt = t => esc(t).replace(/@([\p{L}\p{N}_]+)/gu, (m, h) => `<a style="color:var(--pr);cursor:pointer" onclick="irHandle('${escj(hn(h))}')">@${h}</a>`);
+const fmt = t => esc(t).replace(/@([\p{L}\p{N}_]+)/gu, (m, h) => `<a style="color:var(--pr);cursor:pointer" onclick="irHandle('${escj(hn(h))}')">@${h}</a>`).replace(/(^|[^&\p{L}\p{N}_#])#([\p{L}\p{N}_]{2,30})/gu, (m, a, h) => `${a}<a style="color:var(--ac);cursor:pointer;font-weight:600" onclick="event.stopPropagation();verTag('${escj(hnTag(h))}')">#${h}</a>`);
+const hnTag = h => sinAc(String(h || "").toLowerCase()).replace(/[^\p{L}\p{N}_]/gu, "");
+const tagsDe = t => { const out = [], re = /(^|[^&\p{L}\p{N}_#])#([\p{L}\p{N}_]{2,30})/gu; let m; t = String(t || ""); while ((m = re.exec(t)) && out.length < 8) { const h = hnTag(m[2]); if (h && !out.includes(h)) out.push(h); } return out; };
+const NIV_LIMP = [[1, "🌱", "Cuidador del entorno"], [3, "♻️", "Guardián de la orilla"], [10, "🌊", "Embajador de la pesca limpia"], [25, "🏅", "Guardián del mar"]];
+const limpB = ps => { const n = ps.filter(p => p.k === "limp").length; return NIV_LIMP.filter(x => n >= x[0]).map(x => x[1] + " " + x[2]); };
+async function verTag(tag){
+  tag = hnTag(tag); if (!tag) return;
+  if (!usaFB) { toast("Entra con tu cuenta para ver los hashtags"); return; }
+  const mov = tag === "pesquerolimpio" || tag === "pescadoresponsable";
+  mostrar('<h3>#' + esc(tag) + '</h3><p class="mu">Buscando publicaciones…</p>');
+  let L = [];
+  try { L = (await db.collection("posts").where("tags", "array-contains", tag).limit(80).get()).docs.map(d => ({id: d.id, ...d.data()})); } catch(e){}
+  try { const R = await postsRecientes(), re = new RegExp("(^|[^\\p{L}\\p{N}_#])#" + tag + "(?![\\p{L}\\p{N}_])", "iu"); R.forEach(p => { if (!L.some(x => x.id === p.id) && re.test(sinAc(p.t || ""))) L.push(p); }); } catch(e){}
+  L.sort((a, b) => ((b.c && b.c.seconds) || 0) - ((a.c && a.c.seconds) || 0));
+  mostrar('<h3>#' + esc(tag) + '</h3>' + (mov ? '<div class="card pad" style="border-color:#1f9d55"><b>♻️ Pesca limpia</b><p class="mu" style="margin-top:4px">Un movimiento de pescadores que cuidan los sitios donde pescan.</p><div style="display:flex;gap:8px;margin-top:10px"><button class="btn s" style="flex:1" onclick="abrirMovimiento()">Ver el movimiento</button><button class="btn s" style="flex:1" onclick="cerrar();nuevoPub(\'l\')">♻️ Subir limpieza</button></div></div>' : '') +
+    (L.length ? '<p class="mu" style="margin:10px 2px">' + L.length + ' publicación' + (L.length === 1 ? '' : 'es') + '</p><div class="dg">' + L.map(p => `<div class="t" onclick="verDesc('${escj(p.id)}')">${p.f ? `<img src="${esc(p.f)}" alt="" loading="lazy">` : "🐟"}${p.k === "limp" ? '<i style="background:#1f9d55;left:6px;right:auto">♻️</i>' : ""}<b>${esc(p.e || (p.k === "limp" ? "Limpieza" : "") || p.ci || "")}</b></div>`).join("") + '</div>' : '<p class="mu box">Todavía nadie ha usado #' + esc(tag) + '. ¡Sé el primero!</p>'));
+}
+async function abrirMovimiento(){
+  const top = '<h3>♻️ Pesca limpia</h3><p class="mu">#pesquerolimpio · #pescadoresponsable</p>';
+  mostrar(top + '<p class="mu">Cargando…</p>');
+  let L = [], ok = false;
+  if (usaFB) { try { L = (await db.collection("posts").where("k", "==", "limp").limit(500).get()).docs.map(d => ({id: d.id, ...d.data()})); ok = true; } catch(e){} }
+  const kg = Math.round(L.reduce((a, p) => a + Math.min(500, +p.kgl || 0), 0)), gente = new Set(L.map(p => p.uid).filter(Boolean)).size;
+  const mias = usaFB ? L.filter(p => p.uid === uid()) : [], n = mias.length, mkg = Math.round(mias.reduce((a, p) => a + Math.min(500, +p.kgl || 0), 0) * 10) / 10;
+  const k = NIV_LIMP.reduce((a, x, i) => n >= x[0] ? i : a, -1), sig = NIV_LIMP[k + 1];
+  const reglas = [["🧵", "Recoge siempre el hilo", "Un sedal puede tardar hasta 600 años en degradarse y atrapa aves, tortugas y peces. Guarda los restos y llévatelos."], ["🪝", "Anzuelos y plomos, a la bolsa", "Cuenta lo que llevas al llegar y al irte. Un anzuelo perdido sigue pescando."], ["🛍️", "Llévate todo lo que traes", "Envases, cebos, colillas y bolsas. Y si ves basura de otros, recoge un poco: suma."], ["📏", "Respeta tallas y vedas", "Si es pequeño o protegido, devuélvelo con cuidado y con las manos mojadas."], ["🚯", "Sin cebos sobrantes", "Las gambas, sardinas o lombrices que sobran, a la basura, no al agua ni a la orilla."], ["📣", "Avisa de vertidos", "Si ves vertidos o basura grande, haz una foto y avisa al Seprona (062) o al 112."]];
+  mostrar(top +
+    '<div class="card pad" style="text-align:center;border-color:#1f9d55"><div style="font-size:12px;opacity:.8;letter-spacing:.08em">LO QUE YA HEMOS RECOGIDO ENTRE TODOS</div><div style="font-size:44px;font-weight:800;color:#2fd37a;line-height:1.1;margin:4px 0">' + (ok ? kg.toLocaleString("es-ES") + ' kg' : '—') + '</div><div class="mu">' + (ok ? L.length + ' limpieza' + (L.length === 1 ? '' : 's') + ' · ' + gente + ' pescador' + (gente === 1 ? '' : 'es') : 'Entra con tu cuenta para ver el contador') + '</div></div>' +
+    '<div class="card pad"><div style="display:flex;justify-content:space-between;align-items:center"><b>' + (k >= 0 ? NIV_LIMP[k][1] + ' ' + NIV_LIMP[k][2] : 'Aún sin insignia') + '</b><span class="mu">' + n + ' limpieza' + (n === 1 ? '' : 's') + ' · ' + mkg + ' kg</span></div>' +
+    (sig ? '<div style="height:10px;background:var(--bd);border-radius:8px;margin:10px 0 6px;overflow:hidden"><div style="height:100%;width:' + Math.round(100 * (n - (k >= 0 ? NIV_LIMP[k][0] : 0)) / (sig[0] - (k >= 0 ? NIV_LIMP[k][0] : 0))) + '%;background:linear-gradient(90deg,#2fd37a,#2bc0d0)"></div></div><div class="mu">Siguiente: ' + sig[1] + ' ' + sig[2] + ' (con ' + sig[0] + ' limpieza' + (sig[0] === 1 ? '' : 's') + ')</div>' : '<div class="mu" style="margin-top:6px">¡Has llegado a lo más alto! 🌊</div>') + '</div>' +
+    '<div style="display:flex;gap:8px;margin:4px 0 14px"><button class="btn" style="flex:1" onclick="cerrar();nuevoPub(\'l\')">♻️ Subir una limpieza</button><button class="btn s" style="flex:1" onclick="verTag(\'pesquerolimpio\')">Ver #pesquerolimpio</button></div>' +
+    '<h3>Reglas del pescador responsable</h3>' + reglas.map(x => '<div class="card pad" style="display:flex;gap:12px"><span style="font-size:26px">' + x[0] + '</span><div><b>' + x[1] + '</b><div class="mu">' + x[2] + '</div></div></div>').join("") +
+    '<p class="mu" style="margin:10px 4px">¿Cómo se suma? Sube una publicación de tipo «Limpieza» con la foto de lo recogido y los kilos aproximados. Se publica con el sello verde y cuenta para tu insignia. Comparte con #pesquerolimpio y #pescadoresponsable fuera de la app para que se sume más gente. 💚</p>');
+}
 async function irHandle(h){
   const s = await db.collection("users").where("nh","==",h).limit(1).get();
   if (s.empty) { alert("No encuentro a @" + h); return; }
@@ -2150,6 +2190,7 @@ const LP = {
   bookmark:'<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
   search:'<circle cx="11" cy="11" r="7.5"/><line x1="21" y1="21" x2="16.4" y2="16.4"/>',
   menu:'<line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/>',
+  leaf:'<path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19c3-5 6-8 10-10"/>',
   game:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5"/><circle cx="16" cy="11.5" r="1"/><circle cx="18.5" cy="14" r="1"/>',
   moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
   bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',

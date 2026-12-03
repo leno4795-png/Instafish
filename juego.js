@@ -701,7 +701,7 @@ function pTienda(tab){
 }
 function pLibro(){
   const tot = Object.keys(FISH).length, got = Object.keys(S.book).length;
-  let h = hdr("📖 Libro de capturas") + `<div class="jg-card"><b>${got} de ${tot} especies</b><div class="jg-pbar"><i style="width:${100 * got / tot}%"></i></div><small>Pescadas: ${S.st.catches} · Soltadas: ${S.st.rel} · Total: ${kg(S.st.kg)}</small></div>`;
+  let h = hdr("📖 Libro de capturas") + `<div class="jg-card"><b>${got} de ${tot} especies</b><div class="jg-pbar"><i style="width:${100 * got / tot}%"></i></div><small>Pescadas: ${S.st.catches} · Soltadas: ${S.st.rel} · Total: ${kg(S.st.kg)} · ♻️ Basura: ${S.st.junk || 0}</small></div>`;
   for (const id of NSP){ const s = SPOTS[id]; h += `<h3 style="margin:14px 2px 8px;font-size:15px">${s.em} ${esc(s.n)}</h3><div class="jg-grid">`;
     for (const fid in s.fish){ const f = FISH[fid], b = S.book[fid];
       h += `<div class="jg-card" ${b ? `onclick="LPG.ficha('${fid}')" style="cursor:pointer"` : ""}><canvas width="120" height="60" data-f="${fid}" data-s="${b ? 0 : 1}" style="width:100%;height:54px"></canvas><b style="font-size:13.5px;display:block">${b ? esc(f.n) : "???"}</b><small style="opacity:.75;font-size:11.5px">${b ? "Récord " + kg(b.best) + " · ×" + b.n : "Aún sin capturar"}</small></div>`; }
@@ -768,7 +768,7 @@ function update(dt){
     for (const n of GS.nib) if (GS.t >= n && GS.t < n + dt){ { const PB = proj(GS.d, GS.lat); salpica(PB.x, PB.y, 3, 25, PB.v); anillo(PB.x, PB.y, PB.v); } tono(520, .05, "sine", .03); }
   }
   else if (GS.m === "bite"){ if (GS.t >= GS.winT){ consume(); GS.m = "idle"; GS.sh = null; msg("Se llevó el cebo…", "bad", 1.8); SND.err(); uiMain(); } }
-  else if (GS.m === "basura"){ if (GS.t >= .9){ GS.m = "idle"; GS.sh = null; S.coins += 2; ganaXp(8); guardar(); head(); msg(`Has sacado ${GS.junk[0]} ${GS.junk[1]}: ¡el río te lo agradece! +8 XP`, "", 2.8); uiMain(); } }
+  else if (GS.m === "basura"){ if (GS.t >= .9){ GS.m = "idle"; GS.sh = null; S.coins += 10; S.st.junk = (S.st.junk || 0) + 1; ganaXp(20); guardar(); head(); msg(`Has sacado ${GS.junk[0]} ${GS.junk[1]}: ¡el agua te lo agradece! +20 XP · 🪙 +10 · ♻️ ${S.st.junk} recogidas`, "", 3.2); uiMain(); } }
   else if (GS.m === "fight" && FL){
     if (performance.now() - WH.last > 90) WH.rv *= Math.max(0, 1 - dt * 9); FL.reel = Math.max(WH.rv, WH.key ? .85 : 0);
     const prev = FL.st, res = stepFight(FL, dt, FL.reel);
