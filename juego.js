@@ -112,6 +112,7 @@ function newFight(f, w, rod){
   return {f, w, rod, load: w / rod.cap, dist: rnd(.82, 1), T: .3, stam: 1, st: "rest", tt: rnd(1, 1.8), pull: .12, slack: 0, hook: 1, over: 0, t: 0, tel: "", jumpT: 0};
 }
 function stepFight(x, dt, reel){
+  const rv = reel === true ? 1 : reel === false || !reel ? 0 : clamp(+reel, 0, 1.15), d0 = x.dist;
   x.t += dt; x.tt -= dt;
   const lf = Math.min(x.load, 1.8), fr = x.f.f;
   const tire = x.stam < .25 ? .35 + .65 * x.stam / .25 : 1;
@@ -122,18 +123,15 @@ function stepFight(x, dt, reel){
     x.tel = "";
   } else if ((x.st === "run" || x.st === "jump") && x.tt <= 0){ x.st = "rest"; x.tt = rnd(1.1, 2.3) * (1 + (1 - x.stam) * .8); x.pull = .12; }
   // tensión
-  const target = reel ? .3 + .8 * x.pull * (.55 + .45 * lf) : .05 + .24 * x.pull * (.55 + .45 * lf);
+  const target = lerp(.05 + .24 * x.pull * (.55 + .45 * lf), .3 + .8 * x.pull * (.55 + .45 * lf), Math.min(1, rv));
   x.T += (target - x.T) * (1 - Math.exp(-3.6 * dt));
   // distancia y cansancio
-  if (reel){
-    x.dist -= x.rod.reel * .1 * (1 - .85 * x.pull * (.6 + .4 * Math.min(lf, 1.4))) * (1 + (1 - x.stam) * .5) * dt;
-    x.stam -= dt * ((x.T > .42 && x.T < .95 ? .085 : .03) * (x.pull > .3 ? 1.35 : .7));
-  } else {
-    x.dist += (.035 + .05 * x.pull) * fr * dt; x.stam -= dt * .012;
-  }
-  x.dist = clamp(x.dist, 0, 1.05); x.stam = clamp(x.stam, 0, 1);
+  x.dist -= x.rod.reel * .1 * (1 - .85 * x.pull * (.6 + .4 * Math.min(lf, 1.4))) * (1 + (1 - x.stam) * .5) * rv * dt;
+  x.dist += (.035 + .05 * x.pull) * fr * (.7 + .45 * Math.min(lf, 1.6)) * Math.max(0, 1 - rv) * dt;
+  x.stam -= dt * (rv * ((x.T > .42 && x.T < .95 ? .085 : .03) * (x.pull > .3 ? 1.35 : .7)) + (1 - Math.min(1, rv)) * .012);
+  x.dist = clamp(x.dist, 0, 1.05); x.stam = clamp(x.stam, 0, 1); x.vd = dt > 0 ? (x.dist - d0) / dt : 0;
   // anzuelo en los saltos
-  if (x.st === "jump"){ if (reel) x.hook -= dt * 1.5; else x.hook = Math.min(1, x.hook + dt * .5); x.jumpT += dt; }
+  if (x.st === "jump"){ if (rv > .5) x.hook -= dt * 1.5 * rv; else x.hook = Math.min(1, x.hook + dt * .5); x.jumpT += dt; }
   // resultados
   if (x.T > 1.12) return "snap";
   if (x.T > 1){ x.over += dt; if (x.over > .28) return "snap"; } else x.over = Math.max(0, x.over - dt);
@@ -271,6 +269,8 @@ function dibujaAgua(t){
   cx.globalAlpha = 1;
   // corriente (río)
   if (sp.cur){ cx.strokeStyle = "rgba(255,255,255,.2)"; for (let i = 0; i < 22; i++){ const z = ((i * .137) % 1), y = hy + (H - hy) * Math.pow(z, 2), s = z, x = ((t * (14 + 90 * s) + i * 83) % (W + 80)) - 40; cx.lineWidth = .8 + 1.4 * s; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x - 8 - 46 * s, y + Math.sin(i) * 1.4); cx.stroke(); } }
+  // destellos pequeños
+  cx.fillStyle = night ? "#cfe0ff" : "#ffffff"; for (let j = 0; j < 150; j++){ const z = Math.pow((j * .7548) % 1, 1.7), y = hy + 6 + (H * .62) * z, s = z * 1.2 + .06, x = ((j * 137.5) % W), a = Math.max(0, Math.sin(t * (1.3 + (j % 7) * .25) + j * 2.1)); if (a < .55) continue; cx.globalAlpha = (a - .55) * (night ? .5 : .85) * (.3 + s); cx.fillRect(x, y, 2 + 9 * s, .8 + 1.2 * s); } cx.globalAlpha = 1;
   // crestas de espuma que llegan a la orilla (mar)
   if (sea && !sp.deep && S.spot !== "roca"){ for (let k = 0; k < 5; k++){ const z = ((t * .075 + k / 5) % 1), y = hy + (H * .83 - hy) * Math.pow(z, 1.7), s = (y - hy) / (H * .83 - hy), xc = (k * 137.7) % W; cx.strokeStyle = "#fff"; cx.globalAlpha = Math.sin(z * Math.PI) * .5; cx.lineWidth = .8 + 2.4 * s; cx.beginPath(); cx.moveTo(xc - 30 - 140 * s, y + 4 * s); cx.quadraticCurveTo(xc, y - 5 * s, xc + 30 + 140 * s, y + 3 * s); cx.stroke(); } cx.globalAlpha = 1; }
   if (sp.deep){ for (let k = 0; k < 7; k++){ const z = ((t * .05 + k / 7) % 1), y = hy + (H * .8 - hy) * Math.pow(z, 1.5), s = (y - hy) / (H * .8 - hy), xc = (k * 191.3) % W; cx.strokeStyle = "#fff"; cx.globalAlpha = Math.sin(z * Math.PI) * .22; cx.lineWidth = 1 + 2 * s; cx.beginPath(); cx.moveTo(xc - 20 - 80 * s, y); cx.quadraticCurveTo(xc, y - 4 * s, xc + 20 + 80 * s, y); cx.stroke(); } cx.globalAlpha = 1; }
@@ -352,12 +352,24 @@ function dibujaCana(tip, bend){
   cx.fillStyle = c(210, 60, 50); cx.beginPath(); cx.ellipse(rp[0] + 8, rp[1] + 10, 6, 5, .4, 0, 7); cx.fill();
   const hx = rp[0] + 8 + Math.cos(reelAng) * 24, hy = rp[1] + 10 + Math.sin(reelAng) * 20; cx.strokeStyle = c(60, 62, 70); cx.lineWidth = 3.4; cx.beginPath(); cx.moveTo(rp[0] + 8, rp[1] + 10); cx.lineTo(hx, hy); cx.stroke(); cx.fillStyle = c(240, 138, 36); cx.beginPath(); cx.arc(hx, hy, 6, 0, 7); cx.fill();
   // manos
-  const skin = c(214, 164, 126), sleeve = c(36, 56, 76), p1 = rodPt(tip, bend, .1), p2 = rodPt(tip, bend, .42);
-  cx.fillStyle = sleeve; cx.beginPath(); cx.moveTo(p1[0] + 26, p1[1] + 22); cx.lineTo(W + 40, p1[1] + 40); cx.lineTo(W + 40, H + 30); cx.lineTo(p1[0] - 6, H + 30); cx.fill();
-  cx.strokeStyle = "rgba(0,0,0,.25)"; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(p1[0] + 30, p1[1] + 50); cx.quadraticCurveTo(p1[0] + 70, p1[1] + 60, p1[0] + 110, p1[1] + 120); cx.stroke();
-  cx.fillStyle = skin; cx.beginPath(); cx.ellipse(p1[0] + 4, p1[1] + 6, 25, 18, .5, 0, 7); cx.fill(); cx.strokeStyle = "rgba(0,0,0,.3)"; cx.lineWidth = 1; for (let i = 0; i < 4; i++){ cx.beginPath(); cx.moveTo(p1[0] - 14 + i * 7, p1[1] - 8 + i * 1.5); cx.lineTo(p1[0] - 17 + i * 7, p1[1] + 8 + i * 1.5); cx.stroke(); }
-  cx.fillStyle = sleeve; cx.beginPath(); cx.moveTo(p2[0] - 34, p2[1] + 20); cx.lineTo(p2[0] + 22, p2[1] + 24); cx.lineTo(p2[0] - 10, H + 30); cx.lineTo(W * .1, H + 30); cx.fill();
-  cx.fillStyle = skin; cx.beginPath(); cx.ellipse(p2[0] - 2, p2[1] + 9, 22, 15, .3, 0, 7); cx.fill(); for (let i = 0; i < 4; i++){ cx.beginPath(); cx.ellipse(p2[0] - 14 + i * 9, p2[1] - 2, 4.5, 8, .1, 0, 7); cx.fill(); }
+  const p1 = rodPt(tip, bend, .1), p2 = rodPt(tip, bend, .42);
+  const sleeveG = (x0, y0, x1, y1) => { const q = cx.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, c(62, 88, 116)); q.addColorStop(.5, c(40, 62, 86)); q.addColorStop(1, c(20, 32, 46)); return q; };
+  const hand = (hx, hy, rot, big) => {
+    cx.save(); cx.translate(hx, hy); cx.rotate(rot);
+    const sg = cx.createRadialGradient(-6, -8, 3, 0, 0, 34 * big); sg.addColorStop(0, c(238, 192, 156)); sg.addColorStop(.7, c(205, 154, 118)); sg.addColorStop(1, c(150, 104, 76));
+    cx.fillStyle = "rgba(0,0,0,.25)"; cx.beginPath(); cx.ellipse(3, 6, 26 * big, 17 * big, 0, 0, 7); cx.fill();
+    cx.fillStyle = sg; cx.beginPath(); cx.ellipse(0, 0, 25 * big, 17 * big, 0, 0, 7); cx.fill();
+    for (let i = 0; i < 4; i++){ const fx = -15 * big + i * 9.5 * big, fg = cx.createLinearGradient(fx - 5, 0, fx + 5, 0); fg.addColorStop(0, c(222, 172, 136)); fg.addColorStop(.6, c(200, 150, 114)); fg.addColorStop(1, c(150, 106, 78)); cx.fillStyle = fg; cx.beginPath(); cx.ellipse(fx, -9 * big, 5.4 * big, 10 * big, .08, 0, 7); cx.fill(); cx.strokeStyle = "rgba(90,50,30,.35)"; cx.lineWidth = 1; cx.stroke(); }
+    cx.fillStyle = c(206, 156, 120); cx.beginPath(); cx.ellipse(23 * big, -2 * big, 9 * big, 6 * big, -.5, 0, 7); cx.fill(); cx.strokeStyle = "rgba(90,50,30,.35)"; cx.stroke();
+    cx.restore();
+  };
+  cx.fillStyle = sleeveG(p1[0], p1[1], p1[0] + 90, H); cx.beginPath(); cx.moveTo(p1[0] + 26, p1[1] + 22); cx.lineTo(W + 40, p1[1] + 40); cx.lineTo(W + 40, H + 30); cx.lineTo(p1[0] - 6, H + 30); cx.fill();
+  cx.strokeStyle = "rgba(0,0,0,.28)"; cx.lineWidth = 1.5; for (let i = 0; i < 3; i++){ cx.beginPath(); cx.moveTo(p1[0] + 30 + i * 22, p1[1] + 50 + i * 18); cx.quadraticCurveTo(p1[0] + 70 + i * 22, p1[1] + 62 + i * 18, p1[0] + 104 + i * 22, p1[1] + 124 + i * 18); cx.stroke(); }
+  cx.strokeStyle = c(78, 106, 136); cx.lineWidth = 9; cx.lineCap = "round"; cx.beginPath(); cx.moveTo(p1[0] - 2, p1[1] + 24); cx.lineTo(p1[0] + 32, p1[1] + 32); cx.stroke();
+  hand(p1[0] + 4, p1[1] + 4, .5, 1);
+  cx.fillStyle = sleeveG(p2[0] - 30, p2[1], p2[0] + 10, H); cx.beginPath(); cx.moveTo(p2[0] - 34, p2[1] + 20); cx.lineTo(p2[0] + 22, p2[1] + 24); cx.lineTo(p2[0] - 10, H + 30); cx.lineTo(W * .1, H + 30); cx.fill();
+  cx.strokeStyle = c(78, 106, 136); cx.lineWidth = 8; cx.beginPath(); cx.moveTo(p2[0] - 24, p2[1] + 22); cx.lineTo(p2[0] + 14, p2[1] + 26); cx.stroke();
+  hand(p2[0] - 2, p2[1] + 6, .3, .92);
 }
 
 // --- peces
@@ -479,14 +491,15 @@ function ferrar(){
   if (GS.m !== "bite") return;
   const b = GS.bite; consume();
   if (b.junk){ const j = pick(JUNK); GS.m = "basura"; GS.t = 0; GS.junk = j; SND.splash(); return; }
-  const f = FISH[b.id], w = GS.sh.w; FL = newFight(f, w, RODS[S.rod]); FL.reel = false;
+  const f = FISH[b.id], w = GS.sh.w; FL = newFight(f, w, RODS[S.rod]); FL.reel = 0; WH.rv = 0; WH.key = false;
   GS.m = "fight"; GS.t = 0; ocultaMsg(); SND.ping(); uiMain();
   const cl = w / RODS[S.rod].cap; msg(w < f.a[0] + (f.a[1] - f.a[0]) * .15 ? "¡Pieza pequeña!" : w > f.a[0] + (f.a[1] - f.a[0]) * .6 ? "¡Es ENORME!" : "¡Buena pieza!", "", 1.6);
+  if ((S.hw || 0) < 4){ S.hw = (S.hw || 0) + 1; guardar(); setTimeout(() => { if (GS && GS.m === "fight") msg("Gira la rueda ↻ para recoger. Si tira fuerte, suéltala y deja que saque hilo", "", 3.6); }, 1700); }
 }
 function finLucha(res){
   const f = FL.f;
   if (res === "win"){ GS.m = "land"; GS.t = 0; SND.win(); salpica(FL.fx, geo().wy, 16, 80); ocultaMsg(); return; }
-  const m = {snap: "¡Se rompió el sedal! Suelta carrete cuando tire", slack: "Sedal flojo: se soltó el pez", off: "Se soltó del anzuelo al saltar. ¡Suelta cuando salte!", lost: "El pez se llevó todo el sedal"}[res];
+  const m = {snap: "¡Se rompió el sedal! Suelta la rueda cuando tire", slack: "Sedal flojo: se soltó el pez", off: "Se soltó del anzuelo al saltar. ¡Suelta la rueda cuando salte!", lost: "El pez se llevó todo el sedal"}[res];
   SND.snap(); msg(m, "bad", 2.6); FL = null; GS.m = "idle"; GS.sh = null; uiMain();
 }
 
@@ -551,6 +564,7 @@ function css(){
 .jg-main.on{transform:scale(.98);filter:brightness(1.1)}.jg-main.bad{background:linear-gradient(135deg,#ff6b5e,#ff9a8a);color:#3a0904;animation:jgp .35s infinite alternate}.jg-main.or{background:linear-gradient(135deg,#f08a24,#ffc16a);color:#3a2000}
 .jg-main.sm{font-size:16px;padding:13px 10px;background:rgba(8,34,48,.85);color:#fff;border:1.5px solid rgba(43,192,208,.5);box-shadow:none}
 @keyframes jgp{from{transform:scale(1)}to{transform:scale(1.04)}}
+.jg-wheel{display:none;position:absolute;left:50%;bottom:calc(6px + var(--sb,0px));width:176px;height:176px;margin-left:-88px;touch-action:none;z-index:4}.jg-wheel canvas{width:100%;height:100%;display:block}
 .jg-nav{display:flex;gap:7px;margin-top:9px}.jg-nav button{flex:1;border:1px solid rgba(43,192,208,.35);background:rgba(8,34,48,.8);color:#cfeaf0;border-radius:13px;padding:9px 2px;font-size:12.5px;cursor:pointer}
 .jg-nav.off{visibility:hidden;pointer-events:none}
 .jg-pan{position:absolute;inset:0;z-index:10;background:rgba(4,18,27,.97);overflow-y:auto;padding:calc(12px + var(--st,0px)) 14px calc(24px + var(--sb,0px));touch-action:pan-y}
@@ -578,7 +592,7 @@ function build(){
   d.innerHTML = `<canvas id="jgc"></canvas>
 <div class="jg-top"><button class="jg-ic" id="jgX" aria-label="Salir">‹</button><div class="jg-lv"><b id="jgLv">Nivel 1</b><i><u id="jgXp"></u></i></div><div class="jg-co">🪙 <b id="jgCo">0</b></div><button class="jg-ic" id="jgSnd" aria-label="Sonido">🔊</button></div>
 <div class="jg-cond" id="jgCond"></div><div class="jg-msg" id="jgMsg"></div>
-<div class="jg-bar"><div class="jg-chips" id="jgChips"></div><button class="jg-main" id="jgMain">LANZAR</button><div class="jg-nav" id="jgNav"><button data-a="spot">📍 Sitio</button><button data-a="shop">🛒 Tienda</button><button data-a="book">📖 Libro</button><button data-a="daily">🎯 Retos</button></div></div>
+<div class="jg-bar"><div class="jg-chips" id="jgChips"></div><button class="jg-main" id="jgMain">LANZAR</button><div class="jg-wheel" id="jgWheel"><canvas id="jgWc" width="352" height="352"></canvas></div><div class="jg-nav" id="jgNav"><button data-a="spot">📍 Sitio</button><button data-a="shop">🛒 Tienda</button><button data-a="book">📖 Libro</button><button data-a="daily">🎯 Retos</button></div></div>
 <div class="jg-pan hidden" id="jgPan"></div>`;
   document.body.appendChild(d);
   cv = $("jgc"); cx = cv.getContext("2d");
@@ -587,12 +601,44 @@ function build(){
   $("jgNav").onclick = e => { const a = e.target.closest("button"); if (a) panel(a.dataset.a); };
   const mb = $("jgMain"), dn = e => { e.preventDefault(); mainDown(); mb.classList.add("on"); }, up = e => { e.preventDefault(); mainUp(); mb.classList.remove("on"); };
   mb.addEventListener("pointerdown", dn); mb.addEventListener("pointerup", up); mb.addEventListener("pointercancel", up); mb.addEventListener("pointerleave", e => { if (mb.classList.contains("on")) up(e); }); mb.addEventListener("contextmenu", e => e.preventDefault());
+  const wh = $("jgWheel"), angOf = e => { const b = wh.getBoundingClientRect(); return Math.atan2(e.clientY - (b.top + b.height / 2), e.clientX - (b.left + b.width / 2)); };
+  wh.addEventListener("pointerdown", e => { e.preventDefault(); audio(); try { wh.setPointerCapture(e.pointerId); } catch (_) {} WH.a = angOf(e); WH.t = performance.now(); WH.on = true; });
+  wh.addEventListener("pointermove", e => { if (!WH.on) return; const a = angOf(e), now = performance.now(); let da = a - WH.a; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; const dts = Math.max(.008, (now - WH.t) / 1000); WH.a = a; WH.t = now; reelAng += da;
+    const inst = clamp(da / dts / (2 * Math.PI * 1.5), -1, 1.3); WH.rv = lerp(WH.rv, Math.max(0, inst), .45); WH.last = now; });
+  const wup = e => { WH.on = false; };
+  wh.addEventListener("pointerup", wup); wh.addEventListener("pointercancel", wup); wh.addEventListener("contextmenu", e => e.preventDefault());
   document.addEventListener("keydown", teclaDown); document.addEventListener("keyup", teclaUp);
   window.addEventListener("resize", ajusta); document.addEventListener("visibilitychange", () => { if (document.hidden) parar(); else if (api.isOpen()) arranca(); });
 }
 function teclaDown(e){ if (!api.isOpen() || e.repeat) return; if (e.code === "Space"){ e.preventDefault(); if (!$("jgPan").classList.contains("hidden")) return; mainDown(); $("jgMain").classList.add("on"); } else if (e.key === "Escape") api.back(); }
 function teclaUp(e){ if (!api.isOpen()) return; if (e.code === "Space"){ e.preventDefault(); mainUp(); $("jgMain").classList.remove("on"); } }
 
+const WH = {rv: 0, key: false, on: false, a: 0, t: 0, last: 0};
+function dibujaRueda(){
+  const c = $("jgWc"); if (!c) return; const g = c.getContext("2d"), n = 352, m = n / 2;
+  g.clearRect(0, 0, n, n); g.save(); g.translate(m, m);
+  // sombra y aro metálico
+  g.fillStyle = "rgba(0,0,0,.45)"; g.beginPath(); g.arc(4, 8, 160, 0, 7); g.fill();
+  let rg = g.createLinearGradient(-150, -150, 150, 150); rg.addColorStop(0, "#e9edf2"); rg.addColorStop(.35, "#8d95a1"); rg.addColorStop(.6, "#d3d8df"); rg.addColorStop(1, "#5d646f");
+  g.fillStyle = rg; g.beginPath(); g.arc(0, 0, 160, 0, 7); g.fill();
+  g.fillStyle = "#1b2430"; g.beginPath(); g.arc(0, 0, 144, 0, 7); g.fill();
+  g.save(); g.rotate(reelAng);
+  // muescas del borde
+  g.strokeStyle = "rgba(190,200,215,.55)"; g.lineWidth = 3; for (let i = 0; i < 36; i++){ g.rotate(Math.PI / 18); g.beginPath(); g.moveTo(0, 130); g.lineTo(0, i % 3 ? 138 : 144); g.stroke(); }
+  // carrete (bobina) con radios
+  let sg = g.createRadialGradient(-20, -20, 8, 0, 0, 120); sg.addColorStop(0, "#7a8494"); sg.addColorStop(1, "#303a48"); g.fillStyle = sg; g.beginPath(); g.arc(0, 0, 118, 0, 7); g.fill();
+  g.fillStyle = "#151b25"; for (let i = 0; i < 5; i++){ g.save(); g.rotate(i * 1.2566); g.beginPath(); g.moveTo(24, -20); g.lineTo(98, -34); g.arc(0, 0, 100, -.33, .33); g.lineTo(24, 20); g.closePath(); g.fill(); g.restore(); }
+  // hilo enrollado
+  g.strokeStyle = "rgba(240,240,225,.5)"; g.lineWidth = 2; for (let r = 104; r < 116; r += 3){ g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); }
+  // manivela
+  g.rotate(0); g.fillStyle = "#c8ced8"; g.beginPath(); g.arc(0, 0, 26, 0, 7); g.fill(); g.fillStyle = "#e2392b"; g.beginPath(); g.arc(0, 0, 11, 0, 7); g.fill();
+  g.strokeStyle = "#aab2c0"; g.lineWidth = 15; g.lineCap = "round"; g.beginPath(); g.moveTo(0, 0); g.lineTo(92, 0); g.stroke(); g.strokeStyle = "#e9edf3"; g.lineWidth = 6; g.beginPath(); g.moveTo(8, -2); g.lineTo(88, -2); g.stroke();
+  const kg2 = g.createRadialGradient(94, -6, 3, 100, 0, 24); kg2.addColorStop(0, "#ffc16a"); kg2.addColorStop(1, "#d9731a"); g.fillStyle = kg2; g.beginPath(); g.arc(100, 0, 22, 0, 7); g.fill(); g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = 2; g.stroke();
+  g.restore();
+  // flecha de giro
+  if (FL && FL.reel < .15){ g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); g.arc(0, 0, 70, -2.6, -.5); g.stroke(); g.fillStyle = "rgba(255,255,255,.85)"; g.beginPath(); g.moveTo(Math.cos(-.5) * 70 + 14, Math.sin(-.5) * 70 + 4); g.lineTo(Math.cos(-.5) * 70 - 12, Math.sin(-.5) * 70 - 12); g.lineTo(Math.cos(-.5) * 70 - 6, Math.sin(-.5) * 70 + 14); g.fill(); }
+  g.restore();
+}
 function head(){
   if (!$("jgLv")) return; $("jgLv").textContent = "Nivel " + S.lvl; $("jgXp").style.width = Math.round(100 * S.xp / NIVEL_XP(S.lvl)) + "%"; $("jgCo").textContent = S.coins.toLocaleString("es-ES");
   const sp = SPOTS[S.spot]; $("jgCond").innerHTML = `<span>${sp.em} ${esc(sp.n)}</span><span>${HORAS_EM[S.tod]} ${HORAS[S.tod]}</span><span>${TIEMPOS[S.wx][1]} ${TIEMPOS[S.wx][0]}</span>` + (sp.fresh || sp.deep ? "" : `<span>🌊 ${MAREAS[S.tide][0]}</span>`);
@@ -604,7 +650,7 @@ function chips(){
   el.innerHTML = h; el.onclick = e => { const c = e.target.closest(".jg-chip"); if (!c || GS.m !== "idle") return; S.bait = c.dataset.b; guardar(); chips(); };
 }
 function uiMain(){
-  const mb = $("jgMain"), m = GS.m; mb.className = "jg-main"; $("jgNav").classList.toggle("off", m !== "idle"); $("jgChips").style.visibility = m === "idle" ? "" : "hidden";
+  const mb = $("jgMain"), m = GS.m; mb.className = "jg-main"; $("jgWheel").style.display = m === "fight" ? "block" : "none"; mb.style.visibility = m === "fight" ? "hidden" : ""; $("jgNav").classList.toggle("off", m !== "idle"); $("jgChips").style.visibility = m === "idle" ? "" : "hidden";
   if (m === "idle") mb.textContent = "MANTÉN PARA LANZAR";
   else if (m === "charge") { mb.textContent = "SUELTA PARA LANZAR"; mb.classList.add("or"); }
   else if (m === "wait") mb.textContent = "FERRAR";
@@ -619,12 +665,12 @@ function mainDown(){
   if (!$("jgPan").classList.contains("hidden") || !GS) return; audio();
   if (GS.m === "idle"){ GS.m = "charge"; GS.pw = 0; GS.pdir = 1; uiMain(); }
   else if (GS.m === "wait" || GS.m === "bite") ferrar();
-  else if (GS.m === "fight" && FL) { FL.reel = true; }
+  else if (GS.m === "fight" && FL) { WH.key = true; }
 }
 function mainUp(){
   if (!GS) return;
   if (GS.m === "charge") lanzar(Math.max(.12, GS.pw));
-  else if (GS.m === "fight" && FL) FL.reel = false;
+  else if (GS.m === "fight" && FL) WH.key = false;
 }
 
 // ============================================================ PANELES
@@ -679,7 +725,7 @@ function pAyuda(){
   $("jgPan").innerHTML = hdr("🎣 Cómo se juega") + `<div class="jg-card"><b>1 · Lanza</b><small>Mantén pulsado “Lanzar”: la barra sube y baja. Suelta para lanzar. Cerca, en medio o lejos: cada pez prefiere una zona.</small></div>
 <div class="jg-card"><b>2 · Espera y observa</b><small>Verás la sombra del pez acercarse. Cuanto más grande, más pesa. Con el cebo correcto y a la hora adecuada pica antes.</small></div>
 <div class="jg-card"><b>3 · ¡Ferra!</b><small>Cuando el flotador se hunda y salga “¡PICA!”, pulsa “Ferrar” rápido. Si lo haces antes de tiempo, se asusta.</small></div>
-<div class="jg-card"><b>4 · Cansa al pez</b><small>Mantén “Carrete” para recoger. Si la tensión llega a la zona roja, <b>suelta</b> o se rompe el sedal. Cuando salga “¡TIRA!” o “¡SALTA!”, suelta el botón. Con el sedal flojo mucho rato, se escapa.</small></div>
+<div class="jg-card"><b>4 · Cansa al pez con la rueda</b><small>Gira la rueda con el dedo (↻ en el sentido de las agujas del reloj) para recoger: cuanto más rápido giras, más tensión. Si el pez tira fuerte, <b>suelta la rueda y deja que saque hilo</b>; cuando se calme, vuelve a recoger. Si la tensión llega a rojo, se rompe el sedal; si el hilo va flojo mucho rato, se escapa. Los peces grandes sacan mucho hilo: ahí está la maña del pescador.</small></div>
 <div class="jg-card"><b>5 · Pesca responsable</b><small>Si es pequeño o está protegido, suéltalo: ganas más experiencia. Si te quedas uno por debajo de la talla mínima o protegido, te ponen multa. ¡Y si pescas basura, recógela!</small></div>
 <button class="jg-btn w" onclick="LPG.cp()">¡A pescar!</button>`;
 }
@@ -724,17 +770,18 @@ function update(dt){
   else if (GS.m === "bite"){ if (GS.t >= GS.winT){ consume(); GS.m = "idle"; GS.sh = null; msg("Se llevó el cebo…", "bad", 1.8); SND.err(); uiMain(); } }
   else if (GS.m === "basura"){ if (GS.t >= .9){ GS.m = "idle"; GS.sh = null; S.coins += 2; ganaXp(8); guardar(); head(); msg(`Has sacado ${GS.junk[0]} ${GS.junk[1]}: ¡el río te lo agradece! +8 XP`, "", 2.8); uiMain(); } }
   else if (GS.m === "fight" && FL){
+    if (performance.now() - WH.last > 90) WH.rv *= Math.max(0, 1 - dt * 9); FL.reel = Math.max(WH.rv, WH.key ? .85 : 0);
     const prev = FL.st, res = stepFight(FL, dt, FL.reel);
-    if (FL.tel && !FL._tm){ FL._tm = 1; msg(FL.tel === "salta" ? "¡SALTA! ¡SUELTA!" : "¡TIRA! ¡SUELTA!", "warn", .55); tono(300, .12, "sawtooth", .05); }
+    if (FL.tel && !FL._tm){ FL._tm = 1; msg(FL.tel === "salta" ? "¡SALTA! ¡SUELTA LA RUEDA!" : "¡TIRA! ¡SUELTA LA RUEDA!", "warn", .6); tono(300, .12, "sawtooth", .05); }
     if (!FL.tel) FL._tm = 0;
-    if (FL.reel && Math.random() < dt * 16) SND.tick();
+    if (FL.reel > .15 && Math.random() < dt * 16 * FL.reel) SND.tick(); if (FL.vd > .02 && Math.random() < dt * 90 * Math.min(1, FL.vd * 6)) tono(2000 + Math.random() * 400, .025, "square", .02);
     if (FL.st === "jump" && prev !== "jump"){ salpica(FL.px || W / 2, (FL.py || H * .5) + 4, 12, 80, FL.pv || .6); SND.splash(); }
     if (res) finLucha(res);
   }
   else if (GS.m === "land"){ if (GS.t >= 1.1){ GS.m = "result"; uiMain(); resultado(); } }
   // peces ambientales
   for (const a of ambient){ a.lat += a.v * dt; a.ph += dt * 6; if (a.lat < -.95) { a.v = Math.abs(a.v); a.hd = 0; } if (a.lat > .95) { a.v = -Math.abs(a.v); a.hd = Math.PI; } }
-  if (GS.m === "fight" && FL && FL.reel) reelAng += dt * 14; else if (GS.m === "fight") reelAng += dt * 1.5;
+  if (GS.m === "fight" && FL){ if (FL.vd > 0) reelAng -= Math.min(30, FL.vd * 60) * dt; if (WH.key) reelAng += 12 * dt; dibujaRueda(); }
 }
 function pezTop(c, x, y, len, f, ang, ph, al, sil){
   const k = f.sh; c.save(); c.translate(x, y); c.rotate(ang); c.globalAlpha = al == null ? 1 : al;
@@ -746,7 +793,8 @@ function pezTop(c, x, y, len, f, ang, ph, al, sil){
   // cola
   const tx = -L * .64, ty = off(1); c.fillStyle = sil ? col[0] : col[2]; c.beginPath(); c.moveTo(tx + 2, ty); c.lineTo(tx - len * .2, ty - w * 1.15 + Math.sin(ph) * 2); c.lineTo(tx - len * .12, ty + Math.sin(ph) * 1.5); c.lineTo(tx - len * .2, ty + w * 1.15 + Math.sin(ph) * 2); c.closePath(); c.fill();
   if (!sil){ c.fillStyle = col[2]; c.globalAlpha *= .85; for (const sd of [-1, 1]){ c.beginPath(); c.ellipse(L * .28, off(.35) + sd * (prof(.35) + len * .03), len * .075, len * .028, sd * (.6 + Math.sin(ph * 1.2) * .25), 0, 7); c.fill(); } c.globalAlpha = al == null ? 1 : al; }
-  c.fillStyle = col[0]; body(1); c.fill();
+  if (sil) c.fillStyle = col[0]; else { const gg = c.createLinearGradient(0, -w, 0, w), e1 = mixc(hexRgb(col[1]), hexRgb(col[0]), .45), e0 = mixc(hexRgb(col[0]), [0, 0, 0], .25); gg.addColorStop(0, e1); gg.addColorStop(.28, col[0]); gg.addColorStop(.5, e0); gg.addColorStop(.72, col[0]); gg.addColorStop(1, e1); c.fillStyle = gg; }
+  body(1); c.fill();
   if (!sil){ c.fillStyle = col[1]; c.globalAlpha *= .28; body(.38); c.fill(); c.globalAlpha = al == null ? 1 : al; c.strokeStyle = "rgba(0,0,0,.2)"; c.lineWidth = Math.max(1, len * .014); c.beginPath(); for (let i = 1; i < N; i++){ const u = i / N, px = L - u * len * .82; i > 1 ? c.lineTo(px, off(u)) : c.moveTo(px, off(u)); } c.stroke();
     c.fillStyle = "#101418"; for (const sd of [-1, 1]){ c.beginPath(); c.arc(L * .72, sd * prof(.1) * .62, Math.max(1.3, len * .026), 0, 7); c.fill(); }
     if (f.n === "Trucha común" || f.n === "Perca"){ c.fillStyle = f.n === "Perca" ? "rgba(0,0,0,.28)" : "#a02a2a"; for (let i = 0; i < 7; i++){ c.beginPath(); c.arc(L * .5 - i * len * .09, (i % 2 ? .4 : -.4) * prof(i / 9 + .1), Math.max(1, len * .014), 0, 7); c.fill(); } } }
@@ -813,6 +861,12 @@ function draw(dt){
   dibujaCana(tip, bend);
   dibujaParts(dt); dibujaLluvia(t);
   cx.restore();
+  // bruma del horizonte y destello del sol
+  { const hz = cx.createLinearGradient(0, hy - 26, 0, hy + 44), sk = hexRgb(SKY[S.tod][0][2]); hz.addColorStop(0, `rgba(${sk[0]},${sk[1]},${sk[2]},0)`); hz.addColorStop(.5, `rgba(${sk[0]},${sk[1]},${sk[2]},${S.wx === 2 ? .5 : .32})`); hz.addColorStop(1, `rgba(${sk[0]},${sk[1]},${sk[2]},0)`); cx.fillStyle = hz; cx.fillRect(0, hy - 26, W, 70); }
+  if (S.tod !== 3 && S.wx !== 2){ const sx = sunX(), sy = S.tod === 1 ? 70 : hy - 38, al = S.wx === 0 ? 1 : .5; cx.globalCompositeOperation = "lighter";
+    const sg = cx.createRadialGradient(sx, sy, 0, sx, sy, W * .75); sg.addColorStop(0, `rgba(255,236,190,${.45 * al})`); sg.addColorStop(.2, `rgba(255,210,140,${.16 * al})`); sg.addColorStop(1, "rgba(255,200,120,0)"); cx.fillStyle = sg; cx.fillRect(0, 0, W, H);
+    for (const [q, rr, a] of [[.35, 14, .1], [.6, 24, .07], [.9, 10, .09], [1.25, 30, .05]]){ const fx = lerp(sx, W / 2, q), fy = lerp(sy, H * .55, q); cx.fillStyle = `rgba(255,230,180,${a * al})`; cx.beginPath(); cx.arc(fx, fy, rr, 0, 7); cx.fill(); }
+    cx.globalCompositeOperation = "source-over"; }
   // ambiente de cámara
   if (S.tod === 3){ cx.fillStyle = "rgba(2,8,20,.26)"; cx.fillRect(0, 0, W, H); } else if (S.tod === 0 || S.tod === 2){ cx.fillStyle = S.tod === 0 ? "rgba(255,150,100,.08)" : "rgba(255,110,60,.1)"; cx.fillRect(0, 0, W, H); }
   const vg = cx.createRadialGradient(W / 2, H * .5, Math.min(W, H) * .35, W / 2, H * .5, Math.max(W, H) * .78); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.4)"); cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
@@ -841,7 +895,7 @@ function medidorTension(f){
   const ny = top + h * (1 - clamp(f.T, 0, tmax) / tmax); cx.fillStyle = "#fff"; cx.beginPath(); cx.moveTo(x - 5, ny); cx.lineTo(x - 1, ny - 5); cx.lineTo(x - 1, ny + 5); cx.fill(); cx.fillRect(x - 1, ny - 1.5, 17, 3);
   cx.font = "700 10px sans-serif"; cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.fillText("TENSIÓN", x + 7, top - 8); cx.textAlign = "left";
   const bw = Math.min(250, W * .6), bx = W / 2 - bw / 2, by = 118; cx.fillStyle = "rgba(0,0,0,.5)"; cx.fillRect(bx - 4, by - 3, bw + 8, 14); cx.fillStyle = "rgba(255,255,255,.14)"; cx.fillRect(bx, by, bw, 8);
-  cx.fillStyle = "#2bc0d0"; cx.fillRect(bx, by, bw * clamp(1 - f.dist, 0, 1), 8); cx.font = "700 10px sans-serif"; cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.fillText("ACERCA EL PEZ", W / 2, by + 24); cx.textAlign = "left";
+  cx.fillStyle = "#2bc0d0"; cx.fillRect(bx, by, bw * clamp(1 - f.dist, 0, 1), 8); cx.font = "700 10px sans-serif"; cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.fillText("ACERCA EL PEZ · " + Math.round((GS.d || .5) * 80 * clamp(f.dist, 0, 1.05)) + " m", W / 2, by + 24); cx.textAlign = "left";
   cx.fillStyle = "rgba(255,255,255,.14)"; cx.fillRect(bx, by + 30, bw, 4); cx.fillStyle = "#f08a24"; cx.fillRect(bx, by + 30, bw * f.stam, 4); cx.font = "600 9px sans-serif"; cx.fillStyle = "#ffd9a8"; cx.textAlign = "center"; cx.fillText("ENERGÍA DEL PEZ", W / 2, by + 46); cx.textAlign = "left";
 }
 
