@@ -467,7 +467,8 @@ input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
       <div id="tallaw" class="solo-c"></div>
       <label class="swr solo-c" style="margin-top:8px"><span><b>💙 La he soltado</b><br><span class="mu">Captura y suelta: suma para tu insignia de pescador responsable</span></span><input type="checkbox" id="rl" class="sw"></label>
       <input id="lug" placeholder="📍 Zona (ej. Tarifa)">
-      <textarea id="txt" data-mn rows="3" placeholder="Cuenta cómo fue… (usa @nombre para etiquetar)"></textarea></div>
+      <textarea id="txt" data-mn oninput="pintaTags()" rows="3" placeholder="Cuenta cómo fue… (usa @nombre para etiquetar)"></textarea>
+      <div class="mu" style="font-size:12px;margin:2px 2px 0">Toca para añadir hashtags:</div><div id="tgs" class="chp"></div></div>
     <div class="nc solo-c"><div class="nt">🔒 Solo para ti <span class="mu" style="font-weight:400">· tu calendario privado</span></div>
       <div style="display:flex;gap:8px"><input id="fec" type="date"><input id="hor" type="time" style="max-width:130px"></div>
       <input id="egi" placeholder="🎯 Color del egi / señuelo">
@@ -900,7 +901,7 @@ function tipoPub(k){
   $("nh2").textContent = TK === "l" ? "Nueva limpieza" : TK === "h" ? "Nueva historia" : TK === "f" ? "Nueva foto" : "Nueva captura";
   $("nsub").textContent = TK === "l" ? "Deja el sitio mejor de como lo encontraste ♻️" : TK === "h" ? "Se ve durante 24 horas ⏳" : TK === "f" ? "Comparte un momento, un paisaje o una anécdota 🌅" : "Cuéntanos qué ha picado 🎣";
   $("nreg").textContent = TK === "l" ? "Sube una foto de lo que has recogido (mejor con el antes y el después), pon los kilos aproximados y la zona. Se publica con el sello verde #pesquerolimpio, cuenta para tu insignia y suma al contador de La Picada. No cuenta como captura." : TK === "h" ? "Haz una foto o un vídeo (hasta 30 s), o elige uno de tu galería. Añade filtros, stickers y texto. Las historias desaparecen a las 24 horas." : TK === "f" ? "Las fotos y vídeos que no son una captura se publican en el inicio, pero no cuentan para rangos, insignias, libro de especies ni retos." : "Las capturas cuentan para tu rango, tus insignias, tu libro de especies y los retos. Necesitan foto o vídeo, especie y peso o medida.";
-  $("gbtn").textContent = btnPub();
+  $("gbtn").textContent = btnPub(); pintaTags(); cargaTend();
   if (ED.vid && !$("ed").classList.contains("hidden")) { edAplicaFiltro(); edTab(ED.tab || "f"); }
 }
 const btnPub = () => TK === "l" ? "♻️ Publicar limpieza" : TK === "h" ? "✨ Subir historia" : TK === "f" ? "📷 Publicar" : "🎣 Guardar captura";
@@ -1475,7 +1476,7 @@ async function buscar(){
       if (top.length < 3) top = L.filter(p => p.k !== "tip").sort((a, b) => nl(b) - nl(a)).slice(0, 9);
       const cnt = {}; L.forEach(p => { if (p.e) cnt[p.e] = (cnt[p.e] || 0) + 1; });
       const esp = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 8);
-      out.innerHTML = '<div class="dsc"><h4>♻️ Pesca limpia</h4><div class="chp"><span onclick="verTag(\'pesquerolimpio\')">#pesquerolimpio</span><span onclick="verTag(\'pescadoresponsable\')">#pescadoresponsable</span><span onclick="abrirMovimiento()">Ver el movimiento</span></div>' + (esp.length ? '<h4>🐟 Especies que pican ahora</h4><div class="chp">' + esp.map(e => `<span onclick="chipBus(this.textContent)">${esc(e)}</span>`).join("") + '</div>' : "") +
+      out.innerHTML = '<div class="dsc"><h4>📈 Tendencias</h4><div class="chp">' + (() => { const T = tendTags(L).filter(x => x[0] !== 'pesquerolimpio' && x[0] !== 'pescadoresponsable'); return T.length ? T.map(x => `<span onclick="verTag('${escj(x[0])}')">#${esc(x[0])} · ${x[1]}</span>`).join('') : '<span class="mu" style="border:0;background:none">Aún no hay tendencias: ¡usa hashtags en tus publicaciones!</span>'; })() + '</div><h4>♻️ Pesca limpia</h4><div class="chp"><span onclick="verTag(\'pesquerolimpio\')">#pesquerolimpio</span><span onclick="verTag(\'pescadoresponsable\')">#pescadoresponsable</span><span onclick="abrirMovimiento()">Ver el movimiento</span></div>' + (esp.length ? '<h4>🐟 Especies que pican ahora</h4><div class="chp">' + esp.map(e => `<span onclick="chipBus(this.textContent)">${esc(e)}</span>`).join("") + '</div>' : "") +
         (top.length ? '<h4>🔥 Lo más votado esta semana</h4><div class="dg">' + top.map(dTile).join("") + '</div>' : '<p class="mu box">Aún no hay capturas. ¡Sube la primera!</p>') + '</div>';
     } catch(e){ out.innerHTML = '<p class="mu box">No se pudo cargar.</p>'; }
     return;
@@ -1774,6 +1775,16 @@ const hnTag = h => sinAc(String(h || "").toLowerCase()).replace(/[^\p{L}\p{N}_]/
 const tagsDe = t => { const out = [], re = /(^|[^&\p{L}\p{N}_#])#([\p{L}\p{N}_]{2,30})/gu; let m; t = String(t || ""); while ((m = re.exec(t)) && out.length < 8) { const h = hnTag(m[2]); if (h && !out.includes(h)) out.push(h); } return out; };
 const NIV_LIMP = [[1, "🌱", "Cuidador del entorno"], [3, "♻️", "Guardián de la orilla"], [10, "🌊", "Embajador de la pesca limpia"], [25, "🏅", "Guardián del mar"]];
 const limpB = ps => { const n = ps.filter(p => p.k === "limp").length; return NIV_LIMP.filter(x => n >= x[0]).map(x => x[1] + " " + x[2]); };
+let TGC = [];
+function tendTags(L){ const sem = Date.now() / 1000 - 14 * 864e2, c = {}; (L || []).forEach(p => { if (p.k === "tip" || (p.c && p.c.seconds < sem)) return; (p.tags || tagsDe(p.t)).forEach(t => { c[t] = (c[t] || 0) + 1; }); }); return Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, 8).map(t => [t, c[t]]); }
+function pintaTags(){
+  const el = $("tgs"); if (!el) return; const base = TK === "l" ? ["pesquerolimpio", "pescadoresponsable"] : ["pescadoresponsable"], ya = hnTagsEn($("txt").value);
+  const lis = [...new Set([...base, ...TGC.map(x => x[0]), "surfcasting", "spinning", "pescadeorilla", "pescademar"])].filter(t => !ya.includes(t)).slice(0, 8);
+  el.innerHTML = lis.map(t => `<span onclick="addTag('${escj(t)}')">#${esc(t)}</span>`).join("");
+}
+const hnTagsEn = t => tagsDe(t);
+function addTag(t){ const x = $("txt"); if (hnTagsEn(x.value).includes(t)) return; x.value = x.value + (x.value && !/\s$/.test(x.value) ? " " : "") + "#" + t + " "; pintaTags(); x.focus(); }
+async function cargaTend(){ if (!usaFB) return; try { TGC = tendTags(await postsRecientes()); pintaTags(); } catch(e){} }
 async function verTag(tag){
   tag = hnTag(tag); if (!tag) return;
   if (!usaFB) { toast("Entra con tu cuenta para ver los hashtags"); return; }
