@@ -620,11 +620,15 @@ function ir(v, quieto){ const ant = vistaAct();
 
 window.addEventListener("popstate", () => {
   GUARD = false;
-  const t = camAbierta() ? "cam" : $("zm") ? "zm" : !$("sv").classList.contains("hidden") ? "sv" : ovAbierto() ? "ov" : vistaAct() !== "feed" ? "v" : "";
+  const t = window.LPG && LPG.isOpen() ? "jg" : camAbierta() ? "cam" : $("zm") ? "zm" : !$("sv").classList.contains("hidden") ? "sv" : ovAbierto() ? "ov" : vistaAct() !== "feed" ? "v" : "";
   if (!t) { if (Date.now() < SALIR) { history.back(); return; } SALIR = Date.now() + 2200; toast("Pulsa atrás otra vez para salir"); capaAbre(); return; }
-  if (t === "cam") cerrarCam(); else if (t === "zm") $("zm").remove(); else if (t === "sv") cierraSV(); else if (t === "ov") ovAtras(); else atrasVista();
-  if (camAbierta() || $("zm") || !$("sv").classList.contains("hidden") || ovAbierto() || vistaAct() !== "feed") capaAbre();
+  if (t === "jg") LPG.back(); else if (t === "cam") cerrarCam(); else if (t === "zm") $("zm").remove(); else if (t === "sv") cierraSV(); else if (t === "ov") ovAtras(); else atrasVista();
+  if ((window.LPG && LPG.isOpen()) || camAbierta() || $("zm") || !$("sv").classList.contains("hidden") || ovAbierto() || vistaAct() !== "feed") capaAbre();
 });
+window.__jgBack = () => { if (GUARD) history.back(); else LPG.back(); };
+function abrirJuego(){ cerrar(); const go = () => { capaAbre(); LPG.open(); };
+  if (window.LPG) return go();
+  toast("Cargando juego…"); const sc = document.createElement("script"); sc.src = "juego.js?v=1"; sc.onload = go; sc.onerror = () => toast("No se pudo cargar el juego"); document.head.appendChild(sc); }
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 // para meter un dato dentro de una cadena JS de un atributo onclick="f('...')": todo lo que no sea letra/número/_/- va como \uXXXX
 function escj(s){ return esc(String(s == null ? "" : s).replace(/[^A-Za-z0-9_-]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"))); }
@@ -1730,7 +1734,7 @@ function miId(){ mostrar('<h3>🆔 Mi identificador</h3><p class="mu">Cópialo y
 function menu(){
   const F = FILA, rojo = !!ls.get("if_rojo", 0), snd = ls.get("if_snd", 1) !== 0, G = (t, x) => x ? `<div class="gt">${t}</div><div class="lst">${x}</div>` : "";
   hoja('<div class="hj-t">Menú</div>' +
-    G("Pesca", F("moon", "Pesca Pro", "cerrar();ir('premium')") + (usaFB ? F("anchor", "¿Hoy pica?", "hoyPica()") + F("award", "Retos de la semana", "retos('m')") : "")) +
+    G("Pesca", F("moon", "Pesca Pro", "cerrar();ir('premium')") + F("game", "Juego de pesca", "abrirJuego()") + (usaFB ? F("anchor", "¿Hoy pica?", "hoyPica()") + F("award", "Retos de la semana", "retos('m')") : "")) +
     G("Comunidad", (usaFB ? F("users", "Invitar a un amigo", "invitar()") + F("mail", "Contacto y sugerencias", "contacto()") : "") + F("doc", "Normas de la comunidad", "normas()")) +
     G("Ajustes", (usaFB ? F("bell", "Avisos en el móvil", "ajustesNotif()") + F("ban", "Usuarios bloqueados", "listaBloq()") : "") + F("eye", "Modo noche (luz roja)", "alternaRojo()", {sw: rojo}) + F("vol", "Sonido de carrete", "alternaSnd()", {sw: snd}) + (usaFB ? F("tool", "Probar avisos", "diagPush()") : "")) +
     (esAdmin() ? G("Administración", F("shield", 'Panel de moderación <b id="mcnt"></b>', "modPanel('p')")) : "") +
@@ -2146,6 +2150,7 @@ const LP = {
   bookmark:'<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
   search:'<circle cx="11" cy="11" r="7.5"/><line x1="21" y1="21" x2="16.4" y2="16.4"/>',
   menu:'<line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/>',
+  game:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5"/><circle cx="16" cy="11.5" r="1"/><circle cx="18.5" cy="14" r="1"/>',
   moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
   bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
   ban:'<circle cx="12" cy="12" r="9.5"/><line x1="5.3" y1="5.3" x2="18.7" y2="18.7"/>',
