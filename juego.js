@@ -739,6 +739,7 @@ function resultado(){
   pez(g, 180, 80, Math.min(250, tallaPx(w, f) * 2.2), f, 1, 0, 1); if (!S.book[GS.bite.id]) $("jgNew").textContent = "🆕 ¡Nueva especie para tu libro!";
 }
 function nivelPanel(){
+  if (window.celebra){ const nv0 = novedades(S.lvl); window.celebra([{em: "🎣", k: "¡SUBES DE NIVEL!", t: "Nivel " + S.lvl, x: (nv0.length ? nv0.join(" · ") + " · " : "") + "Premio: 🪙 " + 40 * S.lvl}]); head(); return; }
   if (!$("jgPan")) return; const nv = novedades(S.lvl), prev = $("jgPan").classList.contains("hidden") ? "" : $("jgPan").innerHTML;
   const aviso = document.createElement("div"); aviso.className = "jg-pan"; aviso.style.zIndex = 12; aviso.innerHTML = `<div class="jg-card jg-res" style="margin-top:20%"><div style="font-size:50px">🏆</div><h2>¡Nivel ${S.lvl}!</h2><p class="jg-tip">Premio: 🪙 ${40 * S.lvl}</p>${nv.map(x => `<div class="jg-tag ok" style="display:block;margin:6px 0">${esc(x)}</div>`).join("")}<button class="jg-btn w" id="jgLvOk">¡Genial!</button></div>`;
   $("jg").appendChild(aviso); $("jgLvOk").onclick = () => aviso.remove(); head();
