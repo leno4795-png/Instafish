@@ -583,6 +583,7 @@ async function auth(nuevo){
       const r = nuevo ? await firebase.auth().createUserWithEmailAndPassword(em, pw)
                       : await firebase.auth().signInWithEmailAndPassword(em, pw);
       user = r.user.email;
+      if (nuevo && ADMIN_UID) setTimeout(() => { try { notif(ADMIN_UID, "nuevo", ""); } catch(e){} }, 2500);
     } else {
       const us = ls.get("if_users", {});
       if (nuevo) { if (us[em]) throw new Error("Ese correo ya existe"); us[em] = pw; ls.set("if_users", us); }
@@ -1780,10 +1781,10 @@ function escucharNotifs(){
   unN = db.collection("users").doc(uid()).collection("notifs").orderBy("c","desc").limit(30).onSnapshot(s => { const ids = new Set(s.docs.map(d => d.id)); if (NS && s.docs.some(d => !NS.has(d.id))) carrete(.9); NS = ids; notifsAll = s.docs.map(d => ({id:d.id, ...d.data()})); aplicaBloq(); }, () => {});
   unC = db.collection("chats").where("members","array-contains",uid()).onSnapshot(s => { chatsAll = s.docs.map(d => ({id:d.id, ...d.data()})).filter(c => c.lastAt).sort((a, b) => b.lastAt.seconds - a.lastAt.seconds); aplicaBloq(); }, () => {});
 }
-const TXT = {slike:"🐟 ha picado tu historia", like:"🐟 ha picado tu captura", follow:"👤 empezó a seguirte", comment:"💬 comentó tu captura", share:"🔗 compartió tu captura", mention:"🏷️ te etiquetó", creply:"↩️ respondió a tu comentario", linv:"🏆 te ha invitado a una liga"};
+const TXT = {nuevo:"🎉 se ha registrado en El Picadón", slike:"🐟 ha picado tu historia", like:"🐟 ha picado tu captura", follow:"👤 empezó a seguirte", comment:"💬 comentó tu captura", share:"🔗 compartió tu captura", mention:"🏷️ te etiquetó", creply:"↩️ respondió a tu comentario", linv:"🏆 te ha invitado a una liga"};
 function verNotifs(){
   ls.set("if_visto", Date.now()); badge(); pintarMsgs();
-  mostrar('<h3>Notificaciones <span class="mu" style="cursor:pointer;font-size:14px" onclick="ajustesNotif()">⚙️ Ajustes</span></h3>' + (notifs.map(x => `<div class="card pad" style="cursor:pointer" onclick="cerrar();${x.t === "linv" ? "RT.lg='m';retos('l')" : x.t === "follow" || x.t === "slike" ? `verPerfil('${escj(x.from)}')` : `abrirPost('${escj(x.pid)}')`}"><b>${esc(x.fn || "Alguien")}</b> ${TXT[x.t] || ""}<div class="mu">${x.c ? new Date(x.c.seconds * 1000).toLocaleString("es-ES") : ""}</div></div>`).join("") || '<p class="mu">Aún no tienes notificaciones.</p>'));
+  mostrar('<h3>Notificaciones <span class="mu" style="cursor:pointer;font-size:14px" onclick="ajustesNotif()">⚙️ Ajustes</span></h3>' + (notifs.map(x => `<div class="card pad" style="cursor:pointer" onclick="cerrar();${x.t === "linv" ? "RT.lg='m';retos('l')" : x.t === "follow" || x.t === "slike" || x.t === "nuevo" ? `verPerfil('${escj(x.from)}')` : `abrirPost('${escj(x.pid)}')`}"><b>${esc(x.fn || "Alguien")}</b> ${TXT[x.t] || ""}<div class="mu">${x.c ? new Date(x.c.seconds * 1000).toLocaleString("es-ES") : ""}</div></div>`).join("") || '<p class="mu">Aún no tienes notificaciones.</p>'));
 }
 const hn = n => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9_]/g, "");
 const fmt = t => esc(t).replace(/@([\p{L}\p{N}_]+)/gu, (m, h) => `<a style="color:var(--pr);cursor:pointer" onclick="irHandle('${escj(hn(h))}')">@${h}</a>`).replace(/(^|[^&\p{L}\p{N}_#])#([\p{L}\p{N}_]{2,30})/gu, (m, a, h) => `${a}<a style="color:var(--ac);cursor:pointer;font-weight:600" onclick="event.stopPropagation();verTag('${escj(hnTag(h))}')">#${h}</a>`);
