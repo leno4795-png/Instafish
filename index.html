@@ -454,7 +454,7 @@ input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
 <!-- APP -->
 <div id="app" class="hidden">
   <header><h1 style="display:flex;align-items:center;gap:8px"><button class="btn s" id="hat" onclick="atrasVista()" aria-label="Atrás" style="display:none;font-size:22px;line-height:1;padding:4px 12px">‹</button><img src="logo.png" alt="" style="width:36px;height:36px;object-fit:contain"><span class="marca" style="font-size:26px">La Picada</span></h1><div style="display:flex;gap:8px"><button class="btn s" onclick="lupa()" aria-label="Buscar" id="hb1"></button><button class="btn s" onclick="menu()" aria-label="Menú" id="hb2"></button><button class="btn s" onclick="salir()">Salir</button></div></header>
-  <div id="ftop"><span class="lf" onclick="ir('premium')" aria-label="Pesca Pro"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Pro</span><span id="t-amigos" onclick="modo('amigos')">Amigos</span><span id="t-sig" onclick="modo('sig')">Siguiendo<i class="dot hidden" id="dot-sig"></i></span><span id="t-todas" class="on" onclick="modo('todas')">Para ti</span><span class="lp" onclick="lupa()" id="hb3"></span></div>
+  <div id="ftop"><span class="lf" onclick="verPerfil()" aria-label="Perfil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Perfil</span><span id="t-amigos" onclick="modo('amigos')">Amigos</span><span id="t-sig" onclick="modo('sig')">Siguiendo<i class="dot hidden" id="dot-sig"></i></span><span id="t-todas" class="on" onclick="modo('todas')">Para ti</span><span class="lp" onclick="lupa()" id="hb3"></span></div>
   <div id="bbox" class="hidden pad"><input id="bq" placeholder="Buscar pescadores, especies o lugares" oninput="buscar()"><div id="busq"></div></div>
 
   <section id="v-feed"><div id="hbar"></div><div id="rbn"></div><input type="file" id="hf" accept="image/*" class="hidden" onchange="subirHist(this)"><div id="feed"></div></section>
@@ -528,7 +528,7 @@ input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
     <button data-v="amigos" onclick="modo('amigos')"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M17 14.2c2.8.2 4.5 2.2 4.5 5"/></svg><i class="dot hidden" id="dot-amigos"></i></span>Amigos</button>
     <button data-v="nuevo" onclick="menuMas()" aria-label="Crear"><span class="pl"><b>+</b></span></button>
     <button data-v="msg" onclick="verMsgs()"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 13h5"/></svg><b id="nb" class="hidden">0</b></span>Mensajes</button>
-    <button data-v="perfil" onclick="verPerfil()"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span>Perfil</button>
+    <button data-v="menu" onclick="menu()" aria-label="Menú"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>Menú</button>
   </nav>
 </div>
 
