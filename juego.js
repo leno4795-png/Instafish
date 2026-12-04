@@ -1,4 +1,4 @@
-/* La Picada · Juego de pesca
+/* El Picadón · Juego de pesca
    Se carga solo cuando abres el juego desde el menú. Todo se guarda en tu dispositivo. */
 (function () {
 "use strict";
