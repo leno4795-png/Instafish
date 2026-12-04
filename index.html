@@ -653,6 +653,12 @@ function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&l
 // para meter un dato dentro de una cadena JS de un atributo onclick="f('...')": todo lo que no sea letra/número/_/- va como \uXXXX
 function escj(s){ return esc(String(s == null ? "" : s).replace(/[^A-Za-z0-9_-]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"))); }
 const urlOk = u => /^https?:\/\//i.test(String(u || "")) ? String(u) : "";
+// «Para ti»: que no domine una sola persona. Máximo 2 por autor al principio; el resto va detrás.
+function variado(ps){
+  const n = {}, a = [], b = [];
+  ps.forEach(p => { const k = p.uid || "_"; n[k] = (n[k] || 0) + 1; (n[k] <= 2 ? a : b).push(p); });
+  return a.concat(b).slice(0, 60);
+}
 function dibujar(todos, vacio){
   todos = todos.filter(p => !p.uid || !bloq.has(p.uid));
   const st = $("feed").scrollTop;
@@ -1383,7 +1389,7 @@ async function pintarFeed(){
     misSeg = new Set((await me.collection("followers").get()).docs.map(d => d.id));
     await cargarBloqueos(); if (modoFeed === "amigos") cargarHistorias(); avisos();
     if (modoFeed === "todas") {
-      unsub = db.collection("posts").orderBy("c", "desc").limit(60).onSnapshot(sn => dibujar(sn.docs.map(d => ({id: d.id, ...d.data()})).filter(p => !p.uid || (p.uid !== uid() && !misSig.has(p.uid))), VACIO.todas), fallo);
+      unsub = db.collection("posts").orderBy("c", "desc").limit(150).onSnapshot(sn => dibujar(variado(sn.docs.map(d => ({id: d.id, ...d.data()})).filter(p => !p.uid || (p.uid !== uid() && !misSig.has(p.uid)))), VACIO.todas), fallo);
     } else if (modoFeed === "guard") {
       const ps = await Promise.all([...misGuard].map(id => db.collection("posts").doc(id).get()));
       dibujar(ps.filter(d => d.exists).map(d => ({id: d.id, ...d.data()})));
