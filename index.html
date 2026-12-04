@@ -1751,18 +1751,18 @@ function menuPerfil(id){
   hoja(`<div class="hj-t">Opciones</div><div class="lst">${FILA("flag", "Denunciar perfil", `denunciar('user','${esc(id)}','${esc(id)}')`)}` +
     (bloqMio.has(id) ? FILA("check", "Desbloquear", `desbloquear('${esc(id)}','p')`) : FILA("ban", "Bloquear a este usuario", `bloquear('${esc(id)}')`, {neg: 1})) + '</div>');
 }
-function aplicaRojo(){ $("rojo").style.display = ls.get("if_rojo", 0) ? "block" : "none"; }
+function aplicaRojo(){ $("rojo").style.display = "none"; }
 function alternaRojo(){ ls.set("if_rojo", ls.get("if_rojo", 0) ? 0 : 1); aplicaRojo(); menu(); }
 function alternaSnd(){ ls.set("if_snd", ls.get("if_snd", 1) === 0 ? 1 : 0); if (ls.get("if_snd", 1)) clic(); menu(); }
 function miId(){ mostrar('<h3>🆔 Mi identificador</h3><p class="mu">Cópialo y envíaselo a quien te lo pida.</p><div class="card pad" style="word-break:break-all;user-select:all"><b>' + uid() + '</b></div><button class="btn" onclick="navigator.clipboard.writeText(\'' + uid() + '\').then(() => alert(\'Copiado\'))">Copiar</button>'); }
 function menu(){
-  const F = FILA, rojo = !!ls.get("if_rojo", 0), snd = ls.get("if_snd", 1) !== 0, G = (t, x) => x ? `<div class="gt">${t}</div><div class="lst">${x}</div>` : "";
+  const F = FILA, snd = ls.get("if_snd", 1) !== 0, G = (t, x) => x ? `<div class="gt">${t}</div><div class="lst">${x}</div>` : "";
   hoja('<div class="hj-t">Menú</div>' +
-    G("Pesca", F("moon", "Pesca Pro", "cerrar();ir('premium')") + F("game", "Juego de pesca", "abrirJuego()") + (usaFB ? F("anchor", "¿Hoy pica?", "hoyPica()") + F("award", "Retos de la semana", "retos('m')") : "")) +
-    G("Comunidad", F("leaf", "Pesca limpia · #pesquerolimpio", "abrirMovimiento()") + (usaFB ? F("users", "Invitar a un amigo", "invitar()") + F("mail", "Contacto y sugerencias", "contacto()") : "") + F("doc", "Normas de la comunidad", "normas()")) +
-    G("Ajustes", (usaFB ? F("bell", "Avisos en el móvil", "ajustesNotif()") + F("ban", "Usuarios bloqueados", "listaBloq()") : "") + F("eye", "Modo noche (luz roja)", "alternaRojo()", {sw: rojo}) + F("vol", "Sonido de carrete", "alternaSnd()", {sw: snd}) + (usaFB ? F("tool", "Probar avisos", "diagPush()") : "")) +
-    (esAdmin() ? G("Administración", F("shield", 'Panel de moderación <b id="mcnt"></b>', "modPanel('p')") + F("award", "Probar felicitación", "cerrar();probarLogro()")) : "") +
-    G("Cuenta", (usaFB && !ADMIN_UID ? F("user", "Mi identificador (para el administrador)", "miId()") : "") + F("lock", "Política de privacidad", "window.open('privacidad.html','_blank')") + (usaFB ? F("trash", "Eliminar mi cuenta", "borrarCuenta()", {neg: 1}) : ""))); modCuenta();
+    G("Pesca", F("moon", "Pesca Pro", "cerrar();ir('premium')") + (usaFB ? F("anchor", "¿Hoy pica?", "hoyPica()") + F("award", "Retos de la semana", "retos('m')") : "") + F("game", "Juego de pesca", "abrirJuego()")) +
+    G("Comunidad", F("leaf", "Pesca limpia · #pesquerolimpio", "abrirMovimiento()") + (usaFB ? F("users", "Invitar a un amigo", "invitar()") : "") + F("doc", "Normas de la comunidad", "normas()") + (usaFB ? F("mail", "Contacto y sugerencias", "contacto()") : "")) +
+    G("Ajustes", (usaFB ? F("bell", "Avisos en el móvil", "ajustesNotif()") : "") + F("vol", "Sonido de carrete", "alternaSnd()", {sw: snd}) + (usaFB ? F("ban", "Usuarios bloqueados", "listaBloq()") : "")) +
+    (esAdmin() ? G("Administración", F("shield", 'Panel de moderación <b id="mcnt"></b>', "modPanel('p')")) : "") +
+    G("Cuenta", F("lock", "Política de privacidad", "window.open('privacidad.html','_blank')") + (usaFB && !ADMIN_UID ? F("user", "Mi identificador (para el administrador)", "miId()") : "") + (usaFB ? F("trash", "Eliminar mi cuenta", "borrarCuenta()", {neg: 1}) : ""))); modCuenta();
 }
 function normas(){
   mostrar('<h3>📜 Normas de la comunidad</h3><div class="card pad"><p><b>Respeto.</b> Nada de insultos, acoso ni odio.</p><p style="margin-top:8px"><b>Solo pesca.</b> Comparte tus capturas y tu experiencia. Sin spam ni publicidad engañosa.</p><p style="margin-top:8px"><b>Pesca responsable.</b> No se admiten especies protegidas, piezas fuera de talla, zonas vedadas ni maltrato animal.</p><p style="margin-top:8px"><b>Contenido adecuado.</b> Nada sexual, violento ni ilegal. No publiques fotos de otras personas sin su permiso.</p><p style="margin-top:8px"><b>Tu seguridad.</b> Puedes denunciar 🚩 o bloquear 🚫 a cualquiera. Retiramos lo que incumple estas normas y podemos suspender cuentas.</p></div>');
