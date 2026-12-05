@@ -1963,11 +1963,23 @@ async function abrirChat(o){
   const od = await db.collection("users").doc(o).get(), nm = od.exists && od.data().n ? od.data().n : "Pescador";
   mostrar(`<h3 style="cursor:pointer" onclick="cerrar();verPerfil('${escj(o)}')">✉ ${esc(nm)}</h3><div style="display:flex;gap:8px;margin-bottom:6px"><button class="btn s" onclick="denunciar('user','${escj(o)}','${escj(o)}')">🚩 Denunciar</button><button class="btn s" onclick="bloquear('${escj(o)}')">🚫 Bloquear</button></div><div id="msgs" style="height:55vh;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:8px 0"></div><div style="display:flex;gap:6px"><input id="mi" placeholder="Escribe un mensaje…" onkeydown="if(event.key==='Enter')enviarMsg('${escj(o)}')"><button class="btn" onclick="enviarMsg('${escj(o)}')">Enviar</button></div>`);
   ls.set("if_chat_" + cid, Date.now()); badge();
-  unChat = R.collection("messages").orderBy("c").limitToLast(100).onSnapshot(s => {
+  let docs = [], rdo = 0, mio = 0;
+  const pinta = () => {
     const el = $("msgs"); if (!el) return;
-    el.innerHTML = s.docs.map(d => { const m = d.data(), yo = m.from === uid(); return `<div style="align-self:${yo ? "flex-end" : "flex-start"};max-width:80%;background:${yo ? "var(--pr)" : "var(--card)"};color:${yo ? "#fff" : "var(--tx)"};padding:8px 12px;border-radius:14px">${m.st ? `<div class="mst"><img src="${esc(m.st.f)}" alt=""><span>${yo ? "Respondiste a la historia de " + esc(m.st.u || "") : "Respondió a tu historia"}</span></div>` : ""}${esc(m.t)}</div>`; }).join("") || '<p class="mu">Escribe el primer mensaje 👋</p>';
-    el.scrollTop = el.scrollHeight; ls.set("if_chat_" + cid, Date.now()); badge();
+    el.innerHTML = docs.map((d, i) => { const m = d.data(), yo = m.from === uid();
+      const est = yo && i === docs.length - 1 ? (m.c && m.c.seconds * 1000 <= rdo ? '<div style="font-size:11px;text-align:right;margin-top:3px;font-weight:700">✓✓ Leído</div>' : '<div style="font-size:11px;text-align:right;margin-top:3px;opacity:.65">✓ Enviado</div>') : "";
+      return `<div style="align-self:${yo ? "flex-end" : "flex-start"};max-width:80%;background:${yo ? "var(--pr)" : "var(--card)"};color:${yo ? "#fff" : "var(--tx)"};padding:8px 12px;border-radius:14px">${m.st ? `<div class="mst"><img src="${esc(m.st.f)}" alt=""><span>${yo ? "Respondiste a la historia de " + esc(m.st.u || "") : "Respondió a tu historia"}</span></div>` : ""}${esc(m.t)}${est}</div>`; }).join("") || '<p class="mu">Escribe el primer mensaje 👋</p>';
+    el.scrollTop = el.scrollHeight;
+  };
+  const u1 = R.collection("messages").orderBy("c").limitToLast(100).onSnapshot(s => {
+    if (!$("msgs")) return;
+    docs = s.docs; pinta(); ls.set("if_chat_" + cid, Date.now()); badge();
+    // marcar como leído: el último mensaje es del otro y lo tengo delante
+    const u = docs.length ? docs[docs.length - 1].data() : null;
+    if (u && u.from !== uid() && u.c && u.c.seconds * 1000 > mio) { mio = u.c.seconds * 1000; R.set({rd: {[uid()]: firebase.firestore.FieldValue.serverTimestamp()}}, {merge: true}).catch(() => {}); }
   }, () => {});
+  const u2 = R.onSnapshot(d => { const r = d.exists && d.data().rd; rdo = r && r[o] ? r[o].seconds * 1000 : 0; pinta(); }, () => {});
+  unChat = () => { u1(); u2(); };
 }
 async function enviarMsg(o){
   const i = $("mi"), t = i.value.trim(); if (!t) return; i.value = "";
