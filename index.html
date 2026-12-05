@@ -1362,15 +1362,20 @@ const BIEN = [
 ];
 let BI = 0;
 function bienvenida(){
-  if (ls.get("if_bien", false)) return;
+  if (ls.get("if_bien", false)) { setTimeout(avisoPruebas, 900); return; }
   BI = 0; pintaBien();
 }
 function pintaBien(){
   const b = BIEN[BI], ult = BI === BIEN.length - 1;
   hoja(`<div class="bn"><div class="em">${b[0]}</div><h3>${b[1]}</h3><p class="mu" style="line-height:1.5">${b[2]}</p><div class="pt">${BIEN.map((x, i) => `<i class="${i === BI ? "on" : ""}"></i>`).join("")}</div></div><button class="btn" style="width:100%;margin-top:12px" onclick="${ult ? "finBien()" : "BI++;pintaBien()"}">${ult ? "¡Empezar!" : "Siguiente"}</button>${ult ? "" : '<button class="btn s" style="width:100%;margin-top:8px" onclick="finBien()">Saltar</button>'}`);
 }
+function avisoPruebas(){
+  if (!usaFB || ls.get("if_beta1", false)) return;
+  ls.set("if_beta1", true);
+  hoja('<div class="bn"><div class="em">🧪</div><h3>Estamos en pruebas</h3><p class="mu" style="line-height:1.5">El Picadón está en fase de pruebas. Puede haber fallos y estamos mejorando cosas cada día.<br><br>Tu opinión nos ayuda mucho: si algo no funciona o tienes una idea, cuéntanoslo.</p></div><button class="btn" style="width:100%;margin-top:12px" onclick="cerrar();setTimeout(contacto,250)">💡 Enviar una sugerencia</button><button class="btn s" style="width:100%;margin-top:8px" onclick="cerrar()">Entendido</button>');
+}
 function finBien(){
-  ls.set("if_bien", true); cerrar();
+  ls.set("if_bien", true); cerrar(); setTimeout(avisoPruebas, 500);
   if (usaFB && !misSig.size && modoFeed === "amigos") modo("todas");
 }
 const porFecha = (a, b) => (b.c ? b.c.seconds : 0) - (a.c ? a.c.seconds : 0);
