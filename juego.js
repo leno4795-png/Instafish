@@ -186,7 +186,42 @@ let cv, cx, W = 360, H = 640, DPR = 1, raf = 0, tPrev = 0, T0 = 0;
 const SKY = [
   [["#27345f", "#c96a5c", "#ffcf94"], .5], [["#2b8bd1", "#7cc2ef", "#cdeeff"], .8], [["#2f2556", "#d9573f", "#ffb36a"], .5], [["#030816", "#0a1d3f", "#14356a"], .2]
 ];
-function geo(){ return {wy: Math.round(H * .36)}; }
+// ---- fotos reales (fondos y caña). Si no cargan, se usa el dibujo de siempre
+const HZ_FOTO = {rio: .342, pantano: .35, playa: .346, espigon: .347, roca: .34, barco: .366};
+const FOTO = {spot: "", img: null, ok: false}, ROD = {img: null, ok: false, tried: false, a: 0};
+function cargaFoto(){
+  if (!ROD.tried){ ROD.tried = true; const r = new Image(); r.onload = () => { ROD.img = r; ROD.ok = true; }; r.src = "img/jg-cana.webp"; }
+  if (!S || FOTO.spot === S.spot) return;
+  const sp = S.spot; FOTO.spot = sp; FOTO.ok = false;
+  const im = new Image(); im.onload = () => { if (FOTO.spot === sp){ FOTO.img = im; FOTO.ok = true; } }; im.onerror = () => {}; im.src = "img/jg-" + sp + ".jpg";
+}
+function fotoRect(){
+  const im = FOTO.img, sc = Math.max(W / im.width, H / im.height), dw = im.width * sc, dh = im.height * sc, hf = HZ_FOTO[S.spot] || .35;
+  const dy = clamp(H * .36 - hf * dh, H - dh, 0);
+  return {x: (W - dw) / 2, y: dy, w: dw, h: dh, wy: Math.round(dy + hf * dh)};
+}
+function geo(){ return {wy: FOTO.ok && FOTO.spot === S.spot ? fotoRect().wy : Math.round(H * .36)}; }
+function dibujaFoto(t){
+  const r = fotoRect(); cx.drawImage(FOTO.img, r.x, r.y, r.w, r.h);
+  // brillos que se mueven sobre el agua
+  const wy = r.wy; cx.save(); cx.lineCap = "round";
+  for (let i = 0; i < 18; i++){
+    const q = (i * .0613 + .04) % 1, y = wy + 14 + (H * .56 - 14) * Math.pow(q, 1.5), sc = (y - wy) / (H * .6), len = 14 + 70 * sc, x = ((i * 97.3 + t * (6 + (i % 5) * 3) * (.4 + sc)) % (W + 120)) - 60;
+    cx.strokeStyle = `rgba(255,255,255,${(.05 + .05 * Math.sin(t * 1.3 + i * 2.1)) * (S.tod === 3 ? .4 : 1)})`; cx.lineWidth = .8 + sc * 1.3; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x + len, y + Math.sin(t + i) * 1.2); cx.stroke();
+  }
+  cx.restore();
+}
+const RTIP = [.395, .049], RPIV = [.80, .97];
+function rodGeom(){ const w = W * .8, h = w * ROD.img.height / ROD.img.width; return {w, h, x0: W - w + 8, y0: H - h + 26}; }
+function tipFoto(bend, ph){
+  const g = rodGeom(); ROD.a = -.07 * bend + .10 * ph + Math.sin(T0 * 1.1) * .004;
+  const px = g.x0 + RPIV[0] * g.w, py = g.y0 + RPIV[1] * g.h, tx = g.x0 + RTIP[0] * g.w - px, ty = g.y0 + RTIP[1] * g.h - py, c = Math.cos(ROD.a), sn = Math.sin(ROD.a);
+  return [px + tx * c - ty * sn, py + tx * sn + ty * c];
+}
+function dibujaCanaFoto(){
+  const g = rodGeom(), px = g.x0 + RPIV[0] * g.w, py = g.y0 + RPIV[1] * g.h;
+  cx.save(); cx.translate(px, py); cx.rotate(ROD.a); cx.drawImage(ROD.img, g.x0 - px, g.y0 - py, g.w, g.h); cx.restore();
+}
 
 function nube(x, y, s, al){ cx.globalAlpha = al; cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(x, y, 14 * s, 0, 7); cx.arc(x + 16 * s, y - 6 * s, 17 * s, 0, 7); cx.arc(x + 34 * s, y, 13 * s, 0, 7); cx.arc(x + 17 * s, y + 5 * s, 15 * s, 0, 7); cx.fill(); cx.globalAlpha = 1; }
 
@@ -339,9 +374,10 @@ function dibujaPrimer(t){
 // ---- caña, carrete y manos (vista en primera persona)
 let reelAng = 0;
 const GRIP = () => [W * .79, H - 118];
-function rodTipPos(bend, ph){ const sw = Math.sin(T0 * 1.1) * 1.6; return [W * .6 + bend * -34 + ph * 46 + sw, H * .3 + bend * 40 - ph * 30]; }
+function rodTipPos(bend, ph){ if (ROD.ok) return tipFoto(bend, ph); const sw = Math.sin(T0 * 1.1) * 1.6; return [W * .6 + bend * -34 + ph * 46 + sw, H * .3 + bend * 40 - ph * 30]; }
 function rodPt(tip, bend, tt){ const g = GRIP(), cxp = (g[0] + tip[0]) / 2 + bend * 8, cyp = (g[1] + tip[1]) / 2 + 12 + bend * 36, u = 1 - tt; return [u * u * g[0] + 2 * u * tt * cxp + tt * tt * tip[0], u * u * g[1] + 2 * u * tt * cyp + tt * tt * tip[1]]; }
 function dibujaCana(tip, bend){
+  if (ROD.ok) return dibujaCanaFoto();
   const k = [1, 1, .85, .5][S.tod], c = (r, g, b) => `rgb(${r * k | 0},${g * k | 0},${b * k | 0})`;
   let prev = rodPt(tip, bend, 0); cx.lineCap = "round";
   for (let i = 1; i <= 30; i++){ const tt = i / 30, p = rodPt(tip, bend, tt); cx.strokeStyle = tt < .26 ? c(150, 110, 62) : tt < .34 ? c(40, 40, 46) : c(26, 28, 34); cx.lineWidth = 11 * (1 - tt) + 1.7 * tt; cx.beginPath(); cx.moveTo(prev[0], prev[1]); cx.lineTo(p[0], p[1]); cx.stroke(); prev = p; }
@@ -807,11 +843,12 @@ function draw(dt){
   cx.clearRect(0, 0, W, H); const g = geo(), t = T0, hy = g.wy;
   const rock = S.spot === "barco" ? Math.sin(t * .9) * .012 : S.wx === 3 ? Math.sin(t * 1.5) * .003 : 0;
   cx.save(); if (rock){ cx.translate(W / 2, H * .6); cx.rotate(rock); cx.scale(1.04, 1.04); cx.translate(-W / 2, -H * .6); }
-  dibujaFondo(t); dibujaAgua(t);
+  cargaFoto(); const FT = FOTO.ok && FOTO.spot === S.spot;
+  if (FT) dibujaFoto(t); else { dibujaFondo(t); dibujaAgua(t); }
   // peces que nadan (siluetas vistas desde arriba)
   const prof = SPOTS[S.spot].deep ? .07 : .17;
-  for (const a of ambient){ const P = proj(a.d, a.lat); pezTop(cx, P.x, P.y, 46 * a.sz * P.v, a.f, a.hd, a.ph, prof, "#06202d"); }
-  dibujaPrimer(t);
+  for (const a of ambient){ if (FT && a.d > .5) continue; const P = proj(a.d, a.lat); pezTop(cx, P.x, P.y, 46 * a.sz * P.v, a.f, a.hd, a.ph, prof, "#06202d"); }
+  if (!FT) dibujaPrimer(t);
   let bend = 0, ph = 0, tip;
   const fm = GS.m;
   if (fm === "charge") ph = GS.pw * .9; else if (fm === "vuelo"){ const q = GS.t; ph = q < .18 ? lerp(.8, -.9, q / .18) : -.9 * Math.max(0, 1 - (q - .18) / .5); }
@@ -863,12 +900,16 @@ function draw(dt){
   dibujaParts(dt); dibujaLluvia(t);
   cx.restore();
   // bruma del horizonte y destello del sol
-  { const hz = cx.createLinearGradient(0, hy - 26, 0, hy + 44), sk = hexRgb(SKY[S.tod][0][2]); hz.addColorStop(0, `rgba(${sk[0]},${sk[1]},${sk[2]},0)`); hz.addColorStop(.5, `rgba(${sk[0]},${sk[1]},${sk[2]},${S.wx === 2 ? .5 : .32})`); hz.addColorStop(1, `rgba(${sk[0]},${sk[1]},${sk[2]},0)`); cx.fillStyle = hz; cx.fillRect(0, hy - 26, W, 70); }
-  if (S.tod !== 3 && S.wx !== 2){ const sx = sunX(), sy = S.tod === 1 ? 70 : hy - 38, al = S.wx === 0 ? 1 : .5; cx.globalCompositeOperation = "lighter";
+  if (!FT) { const hz = cx.createLinearGradient(0, hy - 26, 0, hy + 44), sk = hexRgb(SKY[S.tod][0][2]); hz.addColorStop(0, `rgba(${sk[0]},${sk[1]},${sk[2]},0)`); hz.addColorStop(.5, `rgba(${sk[0]},${sk[1]},${sk[2]},${S.wx === 2 ? .5 : .32})`); hz.addColorStop(1, `rgba(${sk[0]},${sk[1]},${sk[2]},0)`); cx.fillStyle = hz; cx.fillRect(0, hy - 26, W, 70); }
+  if (!FT && S.tod !== 3 && S.wx !== 2){ const sx = sunX(), sy = S.tod === 1 ? 70 : hy - 38, al = S.wx === 0 ? 1 : .5; cx.globalCompositeOperation = "lighter";
     const sg = cx.createRadialGradient(sx, sy, 0, sx, sy, W * .75); sg.addColorStop(0, `rgba(255,236,190,${.45 * al})`); sg.addColorStop(.2, `rgba(255,210,140,${.16 * al})`); sg.addColorStop(1, "rgba(255,200,120,0)"); cx.fillStyle = sg; cx.fillRect(0, 0, W, H);
     for (const [q, rr, a] of [[.35, 14, .1], [.6, 24, .07], [.9, 10, .09], [1.25, 30, .05]]){ const fx = lerp(sx, W / 2, q), fy = lerp(sy, H * .55, q); cx.fillStyle = `rgba(255,230,180,${a * al})`; cx.beginPath(); cx.arc(fx, fy, rr, 0, 7); cx.fill(); }
     cx.globalCompositeOperation = "source-over"; }
   // ambiente de cámara
+  if (FT){
+    if (S.tod === 3){ cx.fillStyle = "rgba(3,10,30,.34)"; cx.fillRect(0, 0, W, H); } else if (S.tod === 1){ cx.fillStyle = "rgba(150,205,255,.13)"; cx.fillRect(0, 0, W, H); } else if (S.tod === 0){ cx.fillStyle = "rgba(255,170,190,.07)"; cx.fillRect(0, 0, W, H); }
+    if (S.wx === 1 || S.wx === 2){ cx.fillStyle = S.wx === 2 ? "rgba(120,135,150,.34)" : "rgba(150,160,172,.2)"; cx.fillRect(0, 0, W, H); }
+  }
   if (S.tod === 3){ cx.fillStyle = "rgba(2,8,20,.26)"; cx.fillRect(0, 0, W, H); } else if (S.tod === 0 || S.tod === 2){ cx.fillStyle = S.tod === 0 ? "rgba(255,150,100,.08)" : "rgba(255,110,60,.1)"; cx.fillRect(0, 0, W, H); }
   const vg = cx.createRadialGradient(W / 2, H * .5, Math.min(W, H) * .35, W / 2, H * .5, Math.max(W, H) * .78); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.4)"); cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
   if (GS.m === "charge") medidor(GS.pw); else if (GS.m === "fight" && FL) medidorTension(FL);
