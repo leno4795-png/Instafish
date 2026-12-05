@@ -23,7 +23,8 @@ const BAITS = {
   vinilo:     {n: "Señuelo de vinilo", em: "🪝", kind: "l", price: 300, lvl: 4},
   sardina:    {n: "Sardina", em: "🐟", kind: "c", price: 50, pack: 10, lvl: 5},
   vivo:       {n: "Cebo vivo", em: "🐠", kind: "c", price: 110, pack: 10, lvl: 6},
-  calamar:    {n: "Calamar", em: "🦑", kind: "c", price: 70, pack: 10, lvl: 8}
+  calamar:    {n: "Calamar", em: "🦑", kind: "c", price: 70, pack: 10, lvl: 8},
+  egi:        {n: "Egi (jibiera)", em: "🍤", kind: "l", price: 220, lvl: 8, eg: 1}
 };
 const RODS = [
   {n: "Telescópica básica", em: "🎣", cap: 3, reel: 1.0, range: .85, price: 0, lvl: 1, d: "Para empezar. Aguanta bien peces de hasta 3 kg."},
@@ -58,8 +59,8 @@ const FISH = {
   caballa:   {n: "Caballa", sc: "Scomber scombrus", a: [.2, 1.2], r: 1, f: .65, pr: 14, c: ["#2d6f86", "#e6f0f2", "#1b4a5a"], sh: "fus", h: .17, z: [.4, 1.3, 1.2], t: [1.3, 1, 1.3, .5], b: {cucharilla: 1.6, sardina: 1.3, vinilo: 1.4, gamba: 1}, tip: "Forma grandes bancos y es muy rica en omega-3."},
   jurel:     {n: "Jurel", sc: "Trachurus trachurus", a: [.2, 1], r: 1, f: .6, pr: 12, c: ["#6a8a96", "#e3eaea", "#3a5560"], sh: "fus", h: .18, z: [.5, 1.3, 1.1], t: [1.2, 1, 1.3, .6], b: {cucharilla: 1.4, sardina: 1.4, gamba: 1.1, vinilo: 1.2}, tip: "Tiene una línea de escudos óseos a lo largo de la cola."},
   mujol:     {n: "Mújol", sc: "Chelon labrosus", a: [.5, 4], r: 2, f: .9, j: 1, pr: 20, min: .3, c: ["#7d8b8b", "#eeeeea", "#4f5a5a"], sh: "fus", h: .19, z: [1.4, 1, .5], t: [1, 1.2, 1, .5], b: {maiz: 1.7, lombriz: 1.1, gamba: .5}, tip: "Muy desconfiado: salta por encima del sedal al verse atrapado."},
-  pulpo:     {n: "Pulpo común", sc: "Octopus vulgaris", a: [.5, 6], r: 2, f: 1, pr: 38, c: ["#a95b45", "#d9a58e", "#7a3a2a"], sh: "pulpo", h: .3, z: [1.6, .9, .3], t: [.7, .5, 1, 2], b: {calamar: 1.9, gamba: 1.4, sardina: .8}, tip: "Tiene tres corazones y sangre azul. Es de los invertebrados más inteligentes."},
-  calamar:   {n: "Calamar", sc: "Loligo vulgaris", a: [.2, 2], r: 2, f: .6, pr: 40, c: ["#d8bdb0", "#f2e6df", "#a8584e"], sh: "calamar", h: .18, z: [.8, 1.4, .8], t: [.5, .3, 1.3, 2.3], b: {vinilo: 2.1, gamba: .8, calamar: .6}, tip: "Se pesca de noche con señuelos tipo egi y suelta tinta para escapar."},
+  pulpo:     {n: "Pulpo común", sc: "Octopus vulgaris", a: [.5, 6], r: 2, f: 1, pr: 38, c: ["#a95b45", "#d9a58e", "#7a3a2a"], sh: "pulpo", h: .3, z: [1.6, .9, .3], t: [.7, .5, 1, 2], b: {egi: .5, calamar: 1.9, gamba: 1.4, sardina: .8}, tip: "Tiene tres corazones y sangre azul. Es de los invertebrados más inteligentes."},
+  calamar:   {n: "Calamar", sc: "Loligo vulgaris", a: [.2, 2], r: 2, f: .6, pr: 40, c: ["#d8bdb0", "#f2e6df", "#a8584e"], sh: "calamar", h: .18, z: [.8, 1.4, .8], t: [.5, .3, 1.3, 2.3], b: {vinilo: 2.1, gamba: .8, calamar: .6, egi: 3.4}, tip: "Se pesca de noche con señuelos tipo egi y suelta tinta para escapar."},
   morena:    {n: "Morena", sc: "Muraena helena", a: [1, 6], r: 3, f: 1.3, pr: 10, c: ["#5a4a2a", "#cdbb7a", "#2f2615"], sh: "largo", h: .08, z: [1.8, .8, .2], t: [.3, .3, 1, 2], b: {sardina: 2.1, calamar: 1.6}, tip: "Vive en grietas y tiene una segunda mandíbula dentro de la garganta."},
   palometon: {n: "Palometón", sc: "Lichia amia", a: [1, 15], r: 3, f: 1.5, j: 1, pr: 30, c: ["#6a8190", "#eef0ee", "#44606f"], sh: "fus", h: .22, z: [.3, 1.2, 1.4], t: [1.3, .8, 1.4, .8], b: {vinilo: 2.1, cucharilla: 1.6, vivo: 1.8}, tip: "Rápido y potente: se lanza sobre los bancos de pequeños peces."},
 
@@ -178,7 +179,7 @@ const SND = {
   splash: () => ruido(.35, .16, 900), ping: () => { tono(880, .12, "triangle", .1); setTimeout(() => tono(1320, .18, "triangle", .1), 90); },
   tick: () => tono(1700 + Math.random() * 200, .03, "square", .02), snap: () => { ruido(.2, .2, 3000); tono(300, .25, "sawtooth", .08, 90); },
   win: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tono(f, .22, "triangle", .1), i * 110)), lvl: () => [392, 523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tono(f, .25, "triangle", .1), i * 90)),
-  err: () => tono(220, .25, "sawtooth", .06, 140), coin: () => { tono(1200, .08, "square", .05); setTimeout(() => tono(1600, .14, "square", .05), 70); }
+  jerk: () => { ruido(.07, .1, 2600); tono(640, .08, "triangle", .06, 1050); }, err: () => tono(220, .25, "sawtooth", .06, 140), coin: () => { tono(1200, .08, "square", .05); setTimeout(() => tono(1600, .14, "square", .05), 70); }
 };
 
 // ============================================================ DIBUJO
@@ -509,7 +510,55 @@ function lanzar(power){
   const g = geo(), rod = RODS[S.rod]; GS.d = clamp(power * rod.range, .06, 1); GS.zone = GS.d < .34 ? 0 : GS.d < .67 ? 1 : 2; GS.lat = rnd(-.28, .28);
   GS.m = "vuelo"; GS.t = 0; S.st.casts++;
 }
+// ---- eging: hundir el egi, tirones (jerks) y recoger entre ellos
+function egMode(){ const b = BAITS[curBait()]; return !!(b && b.eg && !SPOTS[S.spot].fresh); }
+function empiezaEging(){
+  GS.m = "eg"; GS.t = 0; GS.hint = false; GS.kick = 0; GS.egOn = true; GS.nib = []; GS.shadow = null; GS.sh = null;
+  GS.bite = rollBite(S.spot, curBait(), GS.zone, S.tod, S.wx, S.tide);
+  if (GS.bite.id){ const f = FISH[GS.bite.id]; GS.sh = {f, w: rollPeso(f), side: Math.random() < .5 ? -1 : 1}; }
+  GS.eg = {ph: "sink", sink: 2.6 + GS.zone * 1.1 + rnd(0, .6), sT: 0, jk: 0, since: 9, ok: false, good: 0, hs: 0, hc: 0, sp: 0, need: Math.max(2, 2 + (Math.random() * 3 | 0) - (S.tod >= 2 ? 1 : 0))};
+  const PB = proj(GS.d, GS.lat); salpica(PB.x, PB.y, 10, 55, PB.v); SND.splash(); ruido(.08, .05, 3000);
+  msg("Deja hundir el egi…", "", 2.4); uiMain();
+}
+function jerk(){
+  const e = GS.eg; if (GS.m !== "eg" || !e) return;
+  if (e.ph !== "jerk"){ msg("Espera: aún se está hundiendo", "", 1.2); return; }
+  e.since = 0; e.jk++; e.ok = false; GS.kick = 1; GS.d = Math.max(.05, GS.d - .012); SND.jerk();
+  const P = proj(GS.d, GS.lat); salpica(P.x, P.y, 3, 30, P.v); anillo(P.x, P.y, P.v); try { navigator.vibrate && navigator.vibrate(18); } catch (_) {}
+  if (e.jk > 4){ e.jk = 0; msg("¡Demasiados tirones! Haz 2 o 3 y deja que caiga", "bad", 2); }
+}
+function picadaEg(){
+  const b = GS.bite;
+  if (b.junk){ GS.m = "bite"; GS.t = 0; GS.winT = 1.6; uiMain(); msg("¡Algo pica!", "warn", 1.2); SND.ping(); }
+  else { GS.m = "bite"; GS.t = 0; GS.winT = GS.win; uiMain(); msg("¡PICA! ¡CLAVA!", "warn", GS.win); SND.ping(); try { navigator.vibrate && navigator.vibrate(140); } catch (e) {} const PB = proj(GS.d, GS.lat); salpica(PB.x, PB.y, 8, 50, PB.v); }
+}
+function stepEg(dt){
+  const e = GS.eg; GS.kick = Math.max(0, GS.kick - dt * 2.4);
+  if (e.ph === "sink"){
+    e.sT += dt; const h = Math.ceil(e.sink - e.sT);
+    if (e.sT >= e.sink){ e.ph = "jerk"; e.since = 9; msg("¡En el fondo! Da 2 o 3 TIRONES, para y deja que caiga", "", 3.6); SND.ping(); uiMain(); }
+    else if (h !== e.hs){ e.hs = h; uiMain(); }
+    return;
+  }
+  if (performance.now() - WH.last > 90) WH.rv *= Math.max(0, 1 - dt * 9);
+  const sp = clamp(WH.rv, 0, 1.2); e.sp = sp; GS.d = Math.max(0, GS.d - sp * dt * .05);
+  if (sp > .15 && Math.random() < dt * 16 * sp) SND.tick();
+  e.since += dt; e.hc -= dt;
+  if (e.since < 9){
+    if (e.since > 1 && sp > .7 && e.hc <= 0){ e.hc = 4; msg("Recoges muy rápido: deja que se hunda", "", 2); }
+    if (e.jk >= 2 && e.since > .8 && e.since < 2.8 && sp < .6) e.ok = true;
+    if (e.ok && e.since >= 1.3){
+      e.ok = false; e.jk = 0; e.good++;
+      if (e.good >= e.need){ picadaEg(); return; }
+      msg(e.good === e.need - 1 ? "¡Algo se acerca…! Otro tirón" : "¡Buen ritmo!", "", 1.4); tono(660, .08, "triangle", .05);
+    }
+    if (e.since > 3.6){ e.jk = 0; e.since = 9; e.ok = false; msg("Se ha quedado quieto: ¡dale otro tirón!", "", 2); }
+  }
+  if (GS.d <= .06){ recoger(); msg("Ya lo tienes junto a ti, sin picada. Vuelve a lanzar", "", 2.6); }
+}
 function empiezaEspera(){
+  if (egMode()) return empiezaEging();
+  GS.egOn = false;
   GS.m = "wait"; GS.t = 0; GS.hint = false;
   GS.bite = rollBite(S.spot, curBait(), GS.zone, S.tod, S.wx, S.tide);
   GS.nib = GS.bite.junk ? [] : [GS.bite.wait - 2.4, GS.bite.wait - 1.2].filter(v => v > 1);
@@ -686,10 +735,12 @@ function chips(){
   el.innerHTML = h; el.onclick = e => { const c = e.target.closest(".jg-chip"); if (!c || GS.m !== "idle") return; S.bait = c.dataset.b; guardar(); chips(); };
 }
 function uiMain(){
-  const mb = $("jgMain"), m = GS.m; mb.className = "jg-main"; $("jgWheel").style.display = m === "fight" ? "block" : "none"; mb.style.visibility = m === "fight" ? "hidden" : ""; $("jgNav").classList.toggle("off", m !== "idle"); $("jgChips").style.visibility = m === "idle" ? "" : "hidden";
+  const mb = $("jgMain"), m = GS.m, wl = $("jgWheel"), egj = m === "eg" && GS.eg && GS.eg.ph === "jerk"; mb.className = "jg-main"; mb.style.cssText = ""; wl.style.cssText = ""; wl.style.display = m === "fight" || egj ? "block" : "none"; mb.style.visibility = m === "fight" ? "hidden" : "";
+  if (egj){ wl.style.left = "auto"; wl.style.right = "4px"; wl.style.marginLeft = "0"; wl.style.width = "150px"; wl.style.height = "150px"; mb.style.width = "47%"; mb.style.padding = "44px 6px"; mb.style.marginBottom = "18px"; } $("jgNav").classList.toggle("off", m !== "idle"); $("jgChips").style.visibility = m === "idle" ? "" : "hidden";
   if (m === "idle") mb.textContent = "MANTÉN PARA LANZAR";
   else if (m === "charge") { mb.textContent = "SUELTA PARA LANZAR"; mb.classList.add("or"); }
   else if (m === "wait") mb.textContent = "CLAVAR";
+  else if (m === "eg") { if (egj){ mb.textContent = "⚡ JERK"; mb.classList.add("or"); } else { mb.textContent = "HUNDIENDO… " + Math.max(1, GS.eg.hs || 1) + " s"; mb.classList.add("sm"); } }
   else if (m === "bite") { mb.textContent = "¡CLAVAR!"; mb.classList.add("bad"); }
   else if (m === "fight") { mb.textContent = "MANTÉN: CARRETE"; mb.classList.add("or"); }
   else { mb.textContent = "…"; mb.classList.add("sm"); }
@@ -701,6 +752,7 @@ function mainDown(){
   if (!$("jgPan").classList.contains("hidden") || !GS) return; audio();
   if (GS.m === "idle"){ GS.m = "charge"; GS.pw = 0; GS.pdir = 1; uiMain(); }
   else if (GS.m === "wait" || GS.m === "bite") ferrar();
+  else if (GS.m === "eg") jerk();
   else if (GS.m === "fight" && FL) { WH.key = true; }
 }
 function mainUp(){
@@ -762,6 +814,7 @@ function pAyuda(){
 <div class="jg-card"><b>2 · Espera y observa</b><small>Verás la sombra del pez acercarse. Cuanto más grande, más pesa. Con el cebo correcto y a la hora adecuada pica antes.</small></div>
 <div class="jg-card"><b>3 · ¡Clava!</b><small>Cuando el flotador se hunda y salga “¡PICA!”, pulsa “Clavar” rápido. Si lo haces antes de tiempo, se asusta.</small></div>
 <div class="jg-card"><b>4 · Cansa al pez con la rueda</b><small>Gira la rueda con el dedo (↻ en el sentido de las agujas del reloj) para recoger: cuanto más rápido giras, más tensión. Si el pez tira fuerte, <b>suelta la rueda y deja que saque hilo</b>; cuando se calme, vuelve a recoger. Si la tensión llega a rojo, se rompe el sedal; si el hilo va flojo mucho rato, se escapa. Los peces grandes sacan mucho hilo: ahí está la maña del pescador.</small></div>
+<div class="jg-card"><b>🦑 Calamares con egi</b><small>En el mar, con el <b>egi</b> (cómpralo en la tienda): lánzalo y <b>deja que se hunda</b>. Cuando salga ⚡ JERK, da <b>2 o 3 tirones</b> seguidos y <b>para</b> un segundo: ahí es cuando ataca el calamar. Mientras, gira la rueda <b>despacio</b> para recoger. Si recoges muy rápido o no haces pausas, no pica. De noche pican más.</small></div>
 <div class="jg-card"><b>5 · Pesca responsable</b><small>Si es pequeño o está protegido, suéltalo: ganas más experiencia. Si te quedas uno por debajo de la talla mínima o protegido, te ponen multa. ¡Y si pescas basura, recógela!</small></div>
 <button class="jg-btn w" onclick="LPG.cp()">¡A pescar!</button>`;
 }
@@ -797,6 +850,7 @@ function update(dt){
   const g = geo();
   if (GS.m === "charge"){ GS.pw += GS.pdir * dt * .9; if (GS.pw >= 1){ GS.pw = 1; GS.pdir = -1; } if (GS.pw <= 0){ GS.pw = 0; GS.pdir = 1; } }
   else if (GS.m === "vuelo"){ if (GS.t >= .65) empiezaEspera(); }
+  else if (GS.m === "eg" && GS.eg) stepEg(dt);
   else if (GS.m === "wait"){
     const b = GS.bite;
     if (GS.t >= b.wait){ if (b.junk){ GS.m = "bite"; GS.t = 0; GS.winT = 1.6; uiMain(); msg("¡Algo pica!", "warn", 1.2); SND.ping(); } else { GS.m = "bite"; GS.t = 0; GS.winT = GS.win; uiMain(); msg("¡PICA!", "warn", GS.win); SND.ping(); try { navigator.vibrate && navigator.vibrate(140); } catch (e) {} { const PB = proj(GS.d, GS.lat); salpica(PB.x, PB.y, 6, 40, PB.v); } } }
@@ -818,7 +872,7 @@ function update(dt){
   else if (GS.m === "land"){ if (GS.t >= 1.1){ GS.m = "result"; uiMain(); resultado(); } }
   // peces ambientales
   for (const a of ambient){ a.lat += a.v * dt; a.ph += dt * 6; if (a.lat < -.95) { a.v = Math.abs(a.v); a.hd = 0; } if (a.lat > .95) { a.v = -Math.abs(a.v); a.hd = Math.PI; } }
-  if (GS.m === "fight" && FL){ if (FL.vd > 0) reelAng -= Math.min(30, FL.vd * 60) * dt; if (WH.key) reelAng += 12 * dt; dibujaRueda(); }
+  if ((GS.m === "fight" && FL) || (GS.m === "eg" && GS.eg && GS.eg.ph === "jerk")){ if (FL && GS.m === "fight" && FL.vd > 0) reelAng -= Math.min(30, FL.vd * 60) * dt; if (WH.key) reelAng += 12 * dt; dibujaRueda(); }
 }
 function pezTop(c, x, y, len, f, ang, ph, al, sil){
   const k = f.sh; c.save(); c.translate(x, y); c.rotate(ang); c.globalAlpha = al == null ? 1 : al;
@@ -851,8 +905,8 @@ function draw(dt){
   if (!FT) dibujaPrimer(t);
   let bend = 0, ph = 0, tip;
   const fm = GS.m;
-  if (fm === "charge") ph = GS.pw * .9; else if (fm === "vuelo"){ const q = GS.t; ph = q < .18 ? lerp(.8, -.9, q / .18) : -.9 * Math.max(0, 1 - (q - .18) / .5); }
-  if (fm === "fight" && FL) bend = clamp(FL.T, 0, 1.2); else if (fm === "bite") bend = .45 + Math.sin(T0 * 28) * .1; else if (fm === "wait") bend = .12;
+  if (fm === "eg") ph = -GS.kick * .45; else if (fm === "charge") ph = GS.pw * .9; else if (fm === "vuelo"){ const q = GS.t; ph = q < .18 ? lerp(.8, -.9, q / .18) : -.9 * Math.max(0, 1 - (q - .18) / .5); }
+  if (fm === "fight" && FL) bend = clamp(FL.T, 0, 1.2); else if (fm === "bite") bend = .45 + Math.sin(T0 * 28) * .1; else if (fm === "wait") bend = .12; else if (fm === "eg") bend = .14 + GS.kick * .7;
   tip = rodTipPos(bend, ph);
   const B = proj(GS.d || .5, GS.lat || 0);
   if (fm === "idle" || fm === "charge") { cx.strokeStyle = "rgba(255,255,255,.8)"; cx.lineWidth = 1.1; cx.beginPath(); cx.moveTo(tip[0], tip[1]); cx.quadraticCurveTo(tip[0] - 3, tip[1] + 30, tip[0] - 5 + Math.sin(T0 * 2) * 3, tip[1] + 64); cx.stroke(); cx.fillStyle = "#cfd3d8"; cx.fillRect(tip[0] - 6 + Math.sin(T0 * 2) * 3, tip[1] + 62, 2, 5); }
@@ -862,15 +916,25 @@ function draw(dt){
     if (p > 0){ const pe = 1 - p, P = proj(clamp(GS.d + pe * .2, 0, 1), clamp(GS.lat + GS.sh.side * (.1 + pe * .85), -1.1, 1.1)), dx = B.x - P.x, dy = B.y + 4 - P.y, big = tallaPx(GS.sh.w, GS.sh.f) * P.v * 1.25;
       pezTop(cx, P.x, P.y, big, GS.sh.f, Math.atan2(dy, dx) + Math.sin(T0 * 3) * .12, T0 * 8, .5 * Math.min(1, p * 2.4), "#04141d"); }
   }
+  if (fm === "eg" && GS.sh && !GS.bite.junk && GS.eg.good >= 1){
+    const p = clamp(GS.eg.good / GS.eg.need, .2, 1) * (.75 + .25 * Math.min(1, GS.eg.since / 1.2)), pe = 1 - p, P = proj(clamp(GS.d + pe * .2, 0, 1), clamp(GS.lat + GS.sh.side * (.1 + pe * .85), -1.1, 1.1)), dx = B.x - P.x, dy = B.y + 4 - P.y, big = tallaPx(GS.sh.w, GS.sh.f) * P.v * 1.25;
+    pezTop(cx, P.x, P.y, big, GS.sh.f, Math.atan2(dy, dx) + Math.sin(T0 * 3) * .12, T0 * 8, .5 * Math.min(1, p * 2.4), "#04141d");
+  }
   if (fm === "bite" && GS.sh && !GS.bite.junk) pezTop(cx, B.x + 3 * B.v, B.y + 8 * B.v, tallaPx(GS.sh.w, GS.sh.f) * B.v * 1.25, GS.sh.f, -1.5 + Math.sin(T0 * 12) * .5, T0 * 16, .6, "#04141d");
   if (fm === "vuelo"){ const q = clamp((GS.t - .12) / .53, 0, 1), P = B, x = lerp(tip[0], P.x, q), y = lerp(tip[1], P.y, q) - Math.sin(q * Math.PI) * H * .13, s = lerp(1.1, P.v, q);
     if (GS.t > .12){ linea(tip, [x, y], .3, "rgba(255,255,255,.8)"); boya(x, y, 0, false, s); } }
+  else if (fm === "eg" && GS.eg){
+    const e = GS.eg, sink = e.ph === "sink" ? clamp(e.sT / e.sink, 0, 1) : 1, k = GS.kick, y = B.y + 3 * B.v - k * 15 * B.v;
+    if (e.ph === "sink" && Math.random() < dt * 2) anillo(B.x, B.y, B.v * .8);
+    linea(tip, [B.x, y - 2 * B.v], e.ph === "sink" ? .6 - .35 * sink : .1 + (1 - Math.min(1, k)) * .14, "rgba(255,255,255,.8)");
+    egiDib(B.x, y, B.v, sink, k);
+  }
   else if (fm === "wait" || fm === "bite" || fm === "basura"){
     let dip = 0; if (fm === "wait") for (const n of GS.nib){ const e = GS.t - n; if (e >= 0 && e < .35) dip = Math.sin(e / .35 * Math.PI) * 4; }
     if (fm === "bite") dip = 7 + Math.sin(T0 * 30) * 2; if (fm === "basura") dip = 4 + Math.sin(T0 * 12) * 3;
     const bob = Math.sin(T0 * 2.2 + 1) * .9 * B.v;
     cx.save(); cx.globalAlpha = .28; cx.fillStyle = "#fff"; cx.beginPath(); cx.ellipse(B.x, B.y + 1, 9 * B.v + 2, 2.6 * B.v + .5, 0, 0, 7); cx.fill(); cx.restore();
-    linea(tip, [B.x, B.y + dip * B.v - 4 * B.v], .15 + (fm === "wait" ? .12 : 0), "rgba(255,255,255,.8)"); boya(B.x, B.y + dip * B.v + bob, dip, fm === "bite", B.v);
+    linea(tip, [B.x, B.y + dip * B.v - 4 * B.v], .15 + (fm === "wait" ? .12 : 0), "rgba(255,255,255,.8)"); if (GS.egOn) egiDib(B.x, B.y + dip * B.v + bob + 3 * B.v, B.v, .5, 0); else boya(B.x, B.y + dip * B.v + bob, dip, fm === "bite", B.v);
   }
   else if (fm === "fight" && FL){
     const D = clamp(GS.d * FL.dist, 0, 1), run = FL.st === "run", jump = FL.st === "jump", amp = run ? .5 : jump ? .3 : .16, fq = run ? 2.3 : 1.1;
@@ -917,6 +981,17 @@ function draw(dt){
 }
 function linea(a, b, sag, col, T){
   const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 + sag * 26; cx.strokeStyle = col || "rgba(255,255,255,.85)"; cx.lineWidth = T > .8 ? 1.7 : 1.1; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.quadraticCurveTo(mx, my, b[0], b[1]); cx.stroke();
+}
+function egiDib(x, y, sc, sink, kick){
+  const s = Math.max(.45, sc * 1.35), a = lerp(1, .5, sink || 0), ang = -.5 + (kick || 0) * -.9 + Math.sin(T0 * 2.6) * .06;
+  cx.save(); cx.translate(x, y); cx.rotate(ang); cx.globalAlpha = a;
+  cx.fillStyle = "rgba(0,0,0,.2)"; cx.beginPath(); cx.ellipse(2 * s, 9 * s, 9 * s, 2.4 * s, 0, 0, 7); cx.fill();
+  cx.strokeStyle = "#ffd8a8"; cx.lineWidth = Math.max(1, 1.2 * s); cx.lineCap = "round"; for (let i = -1; i <= 1; i++){ cx.beginPath(); cx.moveTo(-8 * s, i * 2 * s); cx.lineTo(-15 * s, i * 4.2 * s + Math.sin(T0 * 7 + i) * 1.4 * s); cx.stroke(); }
+  const g = cx.createLinearGradient(0, -5 * s, 0, 5 * s); g.addColorStop(0, "#ff8fb8"); g.addColorStop(.55, "#ff5a8c"); g.addColorStop(1, "#c93a6a"); cx.fillStyle = g; cx.beginPath(); cx.ellipse(0, 0, 10 * s, 4.6 * s, 0, 0, 7); cx.fill();
+  cx.fillStyle = "rgba(255,255,255,.45)"; cx.beginPath(); cx.ellipse(-1 * s, -2 * s, 6 * s, 1.2 * s, 0, 0, 7); cx.fill();
+  cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(6 * s, -1 * s, 1.9 * s, 0, 7); cx.fill(); cx.fillStyle = "#111"; cx.beginPath(); cx.arc(6.5 * s, -1 * s, 1 * s, 0, 7); cx.fill();
+  cx.strokeStyle = "#cfd3d8"; cx.lineWidth = Math.max(.8, .9 * s); cx.beginPath(); cx.moveTo(10 * s, 1 * s); cx.lineTo(13 * s, 3 * s); cx.stroke();
+  cx.restore();
 }
 function boya(x, y, dip, bite, sc){
   sc = Math.max(.55, sc || 1) * 1.15; const night = S.tod === 3;
@@ -970,7 +1045,7 @@ const api = {
     else { SND.win(); msg(`Soltado ✨ +${r.xp} XP${r.rec ? " · ¡Récord!" : ""}`, "", 2.4); }
     FL = null; GS.m = "idle"; GS.sh = null; uiMain(); chips();
   },
-  _dbg: {get S(){ return S; }, get GS(){ return GS; }, get FL(){ return FL; }, FISH, SPOTS, RODS, BAITS, newFight, stepFight, simular, rollBite, rollPeso, lanzar, ferrar, finLucha, daily, pez, draw: () => { update(0); draw(0); }, ajusta, resetEstado, head, chips, uiMain, empiezaEspera, mainDown, mainUp, panel, update, nivelPanel, ganaXp}
+  _dbg: {jerk, get EG(){ return GS.eg; }, get S(){ return S; }, get GS(){ return GS; }, get FL(){ return FL; }, FISH, SPOTS, RODS, BAITS, newFight, stepFight, simular, rollBite, rollPeso, lanzar, ferrar, finLucha, daily, pez, draw: () => { update(0); draw(0); }, ajusta, resetEstado, head, chips, uiMain, empiezaEspera, mainDown, mainUp, panel, update, nivelPanel, ganaXp}
 };
 window.LPG = api;
 })();
