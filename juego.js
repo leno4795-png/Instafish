@@ -597,7 +597,7 @@ function aceptaCaptura(guardada){
   else { xp = Math.round(xp * 1.6); bk.rel++; S.st.rel++; }
   S.coins = Math.max(0, S.coins + coins); S.st.catches++; S.st.kg += w;
   dailyProg("catch", 1); dailyProg("kg", w); if (!guardada) dailyProg("rel", 1); dailyProg("sp", 1, GS.bite.id); dailyProg("spot", 1, S.spot);
-  ganaXp(xp); guardar(); head();
+  ganaXp(xp); guardar(); head(); subeRank();
   return {coins, xp, rec, ok};
 }
 function ganaXp(x){
@@ -650,7 +650,7 @@ function css(){
 .jg-main.sm{font-size:16px;padding:13px 10px;background:rgba(8,34,48,.85);color:#fff;border:1.5px solid rgba(43,192,208,.5);box-shadow:none}
 @keyframes jgp{from{transform:scale(1)}to{transform:scale(1.04)}}
 .jg-wheel{display:none;position:absolute;left:50%;bottom:calc(6px + var(--sb,0px));width:176px;height:176px;margin-left:-88px;touch-action:none;z-index:4}.jg-wheel canvas{width:100%;height:100%;display:block}
-.jg-nav{display:flex;gap:7px;margin-top:9px}.jg-nav button{flex:1;border:1px solid rgba(43,192,208,.35);background:rgba(8,34,48,.8);color:#cfeaf0;border-radius:13px;padding:9px 2px;font-size:12.5px;cursor:pointer}
+.jg-nav{display:flex;gap:5px;margin-top:9px}.jg-nav button{flex:1;min-width:0;white-space:nowrap;border:1px solid rgba(43,192,208,.35);background:rgba(8,34,48,.8);color:#cfeaf0;border-radius:13px;padding:9px 1px;font-size:11.5px;cursor:pointer}
 .jg-nav.off{visibility:hidden;pointer-events:none}
 .jg-pan{position:absolute;inset:0;z-index:10;background:rgba(4,18,27,.97);overflow-y:auto;padding:calc(12px + var(--st,0px)) 14px calc(24px + var(--sb,0px));touch-action:pan-y}
 .jg-pan.hidden{display:none}
@@ -677,7 +677,7 @@ function build(){
   d.innerHTML = `<canvas id="jgc"></canvas>
 <div class="jg-top"><button class="jg-ic" id="jgX" aria-label="Salir">‹</button><div class="jg-lv"><b id="jgLv">Nivel 1</b><i><u id="jgXp"></u></i></div><div class="jg-co">🪙 <b id="jgCo">0</b></div><button class="jg-ic" id="jgSnd" aria-label="Sonido">🔊</button></div>
 <div class="jg-cond" id="jgCond"></div><div class="jg-msg" id="jgMsg"></div>
-<div class="jg-bar"><div class="jg-chips" id="jgChips"></div><button class="jg-main" id="jgMain">LANZAR</button><div class="jg-wheel" id="jgWheel"><canvas id="jgWc" width="352" height="352"></canvas></div><div class="jg-nav" id="jgNav"><button data-a="spot">📍 Sitio</button><button data-a="shop">🛒 Tienda</button><button data-a="book">📖 Libro</button><button data-a="daily">🎯 Retos</button></div></div>
+<div class="jg-bar"><div class="jg-chips" id="jgChips"></div><button class="jg-main" id="jgMain">LANZAR</button><div class="jg-wheel" id="jgWheel"><canvas id="jgWc" width="352" height="352"></canvas></div><div class="jg-nav" id="jgNav"><button data-a="spot">📍 Sitio</button><button data-a="shop">🛒 Tienda</button><button data-a="book">📖 Libro</button><button data-a="daily">🎯 Retos</button><button data-a="rank">🏆 Ranking</button></div></div>
 <div class="jg-pan hidden" id="jgPan"></div>`;
   document.body.appendChild(d);
   cv = $("jgc"); cx = cv.getContext("2d");
@@ -764,7 +764,7 @@ function mainUp(){
 // ============================================================ PANELES
 function panel(a){
   const p = $("jgPan"); p.classList.remove("hidden");
-  if (a === "spot") pSitio(); else if (a === "shop") pTienda("rods"); else if (a === "book") pLibro(); else if (a === "daily") pRetos(); else if (a === "help") pAyuda();
+  if (a === "spot") pSitio(); else if (a === "shop") pTienda("rods"); else if (a === "book") pLibro(); else if (a === "daily") pRetos(); else if (a === "help") pAyuda(); else if (a === "rank") pRank("sc");
 }
 function cierraPanel(){ $("jgPan").classList.add("hidden"); $("jgPan").innerHTML = ""; if (GS) uiMain(); head(); chips(); }
 const hdr = (t) => `<div class="jg-ph"><h2>${t}</h2><button class="jg-btn gh" onclick="LPG.cp()">✕ Cerrar</button></div>`;
@@ -801,6 +801,37 @@ function pFicha(fid){
   $("jgPan").innerHTML = hdr(esc(f.n)) + `<div class="jg-card jg-res"><canvas width="360" height="150"></canvas><div class="sc">${esc(f.sc)}</div><div class="kg">${kg(b.best)}</div><div>${"★".repeat(f.r)}${"☆".repeat(4 - f.r)} · Pescadas ×${b.n} · Soltadas ×${b.rel}</div>` +
     (f.prot ? `<span class="jg-tag bad">⚠ Especie protegida o regulada</span>` : "") + (f.min ? `<span class="jg-tag">📏 Talla mínima ~${kg(f.min)}</span>` : "") + `<p class="jg-tip">${esc(f.tip)}</p></div><button class="jg-btn w" onclick="LPG.panel('book')">‹ Volver al libro</button>`;
   const c = $("jgPan").querySelector("canvas"), g = c.getContext("2d"); const gr = g.createLinearGradient(0, 0, 0, 150); gr.addColorStop(0, "#2a8fd6"); gr.addColorStop(1, "#0e4b6e"); g.fillStyle = gr; g.fillRect(0, 0, 360, 150); pez(g, 180, 78, Math.min(250, tallaPx(b.best || f.a[0], f) * 2.2), f, 1, 0, 1);
+}
+// ---- clasificación general (compartida entre todos los jugadores)
+let rkT = 0, rkNom = null;
+function cumXp(){ let t = S.xp; for (let l = 1; l < S.lvl; l++) t += NIVEL_XP(l); return t; }
+function hayRank(){ try { return typeof usaFB !== "undefined" && usaFB && firebase.auth().currentUser; } catch (e) { return false; } }
+async function subeRank(fuerza){
+  if (!hayRank()) return; const now = Date.now(); if (!fuerza && now - rkT < 25000) return; rkT = now;
+  try {
+    const U = firebase.auth().currentUser;
+    if (rkNom === null){ const d = await db.collection("users").doc(U.uid).get(); rkNom = d.exists && d.data().n ? String(d.data().n).slice(0, 30) : "Pescador"; }
+    let best = 0, bn = ""; for (const id in S.book){ if (FISH[id] && S.book[id].best > best){ best = S.book[id].best; bn = FISH[id].n; } }
+    await db.collection("ranking").doc(U.uid).set({uid: U.uid, n: rkNom, lvl: S.lvl, sc: cumXp(), kg: Math.round((S.st.kg || 0) * 10) / 10, best: Math.round(best * 100) / 100, bn, sp: Object.keys(S.book).length, t: Date.now()}, {merge: true});
+  } catch (e) {}
+}
+async function pRank(tab){
+  const T = {sc: ["🏆 General", "sc"], best: ["🐟 Mejor pieza", "best"], sp: ["📖 Especies", "sp"]};
+  const tabs = `<div class="jg-tabs">` + Object.keys(T).map(k => `<button class="${tab === k ? "on" : ""}" onclick="LPG.rank('${k}')">${T[k][0]}</button>`).join("") + `</div>`;
+  $("jgPan").innerHTML = hdr("🏆 Clasificación") + tabs + `<div class="jg-card" style="text-align:center">Cargando…</div>`;
+  if (!hayRank()){ $("jgPan").innerHTML = hdr("🏆 Clasificación") + `<div class="jg-card"><b>Necesitas iniciar sesión</b><small>Entra en tu cuenta de El Picadón para aparecer en la clasificación.</small></div>`; return; }
+  const my = firebase.auth().currentUser.uid;
+  try {
+    await subeRank(true);
+    const q = await db.collection("ranking").orderBy(T[tab][1], "desc").limit(50).get(), L = q.docs.map(d => d.data());
+    const val = r => tab === "sc" ? `Nivel ${r.lvl}<small style="display:block;opacity:.7">${(r.sc || 0).toLocaleString("es-ES")} XP</small>` : tab === "best" ? `${kg(r.best || 0)}<small style="display:block;opacity:.7">${esc(r.bn || "")}</small>` : `${r.sp || 0} / ${Object.keys(FISH).length}`;
+    let h = hdr("🏆 Clasificación") + tabs, mi = L.findIndex(r => r.uid === my);
+    h += `<div class="jg-card" style="text-align:center">${mi >= 0 ? `Vas el <b style="font-size:20px">nº ${mi + 1}</b> de ${L.length >= 50 ? "50+" : L.length} jugadores` : "Aún no estás entre los 50 primeros. ¡Sigue pescando!"}</div>`;
+    if (!L.length) h += `<div class="jg-card">Todavía no hay nadie. ¡Sé el primero!</div>`;
+    L.forEach((r, i) => { const m = ["🥇", "🥈", "🥉"][i] || (i + 1) + "º";
+      h += `<div class="jg-card${r.uid === my ? " on" : ""}"><div class="jg-r"><span style="font-size:${i < 3 ? 28 : 16}px;min-width:38px;text-align:center">${m}</span><div><b>${esc(r.n || "Pescador")}${r.uid === my ? " (tú)" : ""}</b><small>Nivel ${r.lvl} · ${kg(r.kg || 0)} pescados</small></div><span style="margin-left:auto;text-align:right;font-weight:700">${val(r)}</span></div></div>`; });
+    $("jgPan").innerHTML = h;
+  } catch (e) { $("jgPan").innerHTML = hdr("🏆 Clasificación") + `<div class="jg-card"><b>No se pudo cargar</b><small>${esc(e.code === "permission-denied" ? "Falta publicar las reglas nuevas en Firebase." : e.message)}</small></div>`; }
 }
 function pRetos(){
   const d = daily(); let h = hdr("🎯 Retos de hoy") + `<small style="display:block;margin:0 2px 10px;opacity:.8">Se renuevan cada día. Completa los tres para ganar monedas y experiencia.</small>`;
@@ -1023,7 +1054,7 @@ const api = {
     cargar(); css(); build(); inicioSesion(); $("jg").classList.remove("hidden"); ajusta(); resetEstado(); head(); chips(); uiMain(); $("jgSnd").textContent = S.snd ? "🔊" : "🔇"; arranca(); daily();
     if (!S.seen){ S.seen = true; guardar(); panel("help"); }
   },
-  close(){ parar(); guardar(); if ($("jg")) $("jg").classList.add("hidden"); $("jgPan") && ($("jgPan").innerHTML = "", $("jgPan").classList.add("hidden")); FL = null; if (GS) GS.m = "idle"; },
+  close(){ parar(); guardar(); subeRank(); if ($("jg")) $("jg").classList.add("hidden"); $("jgPan") && ($("jgPan").innerHTML = "", $("jgPan").classList.add("hidden")); FL = null; if (GS) GS.m = "idle"; },
   back(){
     if (!$("jg")) return false;
     if (!$("jgPan").classList.contains("hidden")){ if (GS && GS.m === "result") return true; cierraPanel(); return true; }
@@ -1031,6 +1062,7 @@ const api = {
     this.close(); if (window.__jgSalir) window.__jgSalir(); return true;
   },
   cp: () => cierraPanel(), panel: a => panel(a),
+  rank: k => pRank(k),
   setTod: i => { S.tod = i; guardar(); head(); pSitio(); montaAmbiente(); },
   go: id => { if (SPOTS[id].lvl > S.lvl) return; S.spot = id; inicioSesion(); guardar(); resetEstado(); head(); cierraPanel(); msg(SPOTS[id].em + " " + SPOTS[id].n, "big", 1.4); },
   shop: t => pTienda(t),
