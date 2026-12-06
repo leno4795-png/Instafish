@@ -61,6 +61,7 @@ const FISH = {
   mujol:     {n: "Mújol", sc: "Chelon labrosus", a: [.5, 4], r: 2, f: .9, j: 1, pr: 20, min: .3, c: ["#7d8b8b", "#eeeeea", "#4f5a5a"], sh: "fus", h: .19, z: [1.4, 1, .5], t: [1, 1.2, 1, .5], b: {maiz: 1.7, lombriz: 1.1, gamba: .5}, tip: "Muy desconfiado: salta por encima del sedal al verse atrapado."},
   pulpo:     {n: "Pulpo común", sc: "Octopus vulgaris", a: [.5, 6], r: 2, f: 1, pr: 38, c: ["#a95b45", "#d9a58e", "#7a3a2a"], sh: "pulpo", h: .3, z: [1.6, .9, .3], t: [.7, .5, 1, 2], b: {egi: .5, calamar: 1.9, gamba: 1.4, sardina: .8}, tip: "Tiene tres corazones y sangre azul. Es de los invertebrados más inteligentes."},
   calamar:   {n: "Calamar", sc: "Loligo vulgaris", a: [.2, 2], r: 2, f: .6, pr: 40, c: ["#d8bdb0", "#f2e6df", "#a8584e"], sh: "calamar", h: .18, z: [.8, 1.4, .8], t: [.5, .3, 1.3, 2.3], b: {vinilo: 2.1, gamba: .8, calamar: .6, egi: 3.4}, tip: "Se pesca de noche con señuelos tipo egi y suelta tinta para escapar."},
+  sepia:     {n: "Sepia", sc: "Sepia officinalis", a: [.3, 3.5], r: 2, f: .7, pr: 36, c: ["#b49a7c", "#e9dcc6", "#6b4f35"], sh: "calamar", h: .2, z: [1.2, 1.2, .5], t: [.6, .5, 1.2, 2], b: {egi: 2.8, vinilo: 1.2, gamba: 1.1, calamar: .8}, tip: "Se acerca a la costa a desovar. Suelta tinta marrón y su hueso interior (jibión) es el que se da a los pájaros."},
   morena:    {n: "Morena", sc: "Muraena helena", a: [1, 6], r: 3, f: 1.3, pr: 10, c: ["#5a4a2a", "#cdbb7a", "#2f2615"], sh: "largo", h: .08, z: [1.8, .8, .2], t: [.3, .3, 1, 2], b: {sardina: 2.1, calamar: 1.6}, tip: "Vive en grietas y tiene una segunda mandíbula dentro de la garganta."},
   palometon: {n: "Palometón", sc: "Lichia amia", a: [1, 15], r: 3, f: 1.5, j: 1, pr: 30, c: ["#6a8190", "#eef0ee", "#44606f"], sh: "fus", h: .22, z: [.3, 1.2, 1.4], t: [1.3, .8, 1.4, .8], b: {vinilo: 2.1, cucharilla: 1.6, vivo: 1.8}, tip: "Rápido y potente: se lanza sobre los bancos de pequeños peces."},
 
@@ -77,10 +78,10 @@ const JUNK = [["una bota vieja", "👢"], ["una lata", "🥫"], ["una bolsa de p
 const SPOTS = {
   rio:     {n: "Río", em: "🏞️", lvl: 1, fresh: 1, cur: 1, d: "Agua con corriente: trucha, barbo y cacho.", fish: {trucha: 30, barbo: 22, cacho: 22, carpa: 12, anguila: 6, lucio: 6, salmon: 2}},
   pantano: {n: "Pantano", em: "🌾", lvl: 3, fresh: 1, d: "Aguas tranquilas con cañas: black bass, perca y carpa.", fish: {bass: 28, lucioperca: 14, perca: 22, carpa: 18, lucio: 8, siluro: 4}},
-  playa:   {n: "Playa (surfcasting)", em: "🏖️", lvl: 5, d: "Lanza lejos: dorada, lubina, lenguado y salmonete.", fish: {dorada: 24, lubina: 16, sargo: 12, lenguado: 16, salmonete: 18, raya: 6}},
-  espigon: {n: "Espigón", em: "🗼", lvl: 8, d: "Muchas especies junto a las piedras, sobre todo de noche.", fish: {sargo: 18, dorada: 12, lubina: 10, caballa: 16, jurel: 12, mujol: 14, pulpo: 8, calamar: 8, morena: 4, palometon: 3}},
-  roca:    {n: "Costa rocosa (spinning)", em: "🪨", lvl: 10, d: "Aguas bravas: lubina, palometón y dentón a señuelo.", fish: {lubina: 20, palometon: 10, denton: 5, sargo: 14, pulpo: 10, morena: 8, caballa: 10, calamar: 8}},
-  barco:   {n: "Embarcación (altura)", em: "⛵", lvl: 14, deep: 1, d: "Mar abierto: bonito, lampuga y los grandes.", fish: {bonito: 24, lampuga: 16, merluza: 14, denton: 10, mero: 6, atun: 4, espada: 3, caballa: 8}}
+  playa:   {n: "Playa (surfcasting)", em: "🏖️", lvl: 5, d: "Lanza lejos: dorada, lubina, lenguado y salmonete.", fish: {dorada: 24, lubina: 16, sargo: 12, lenguado: 16, salmonete: 18, raya: 6, sepia: 6, calamar: 4}},
+  espigon: {n: "Espigón", em: "🗼", lvl: 8, d: "Muchas especies junto a las piedras, sobre todo de noche.", fish: {sargo: 18, dorada: 12, lubina: 10, caballa: 16, jurel: 12, mujol: 14, pulpo: 8, calamar: 8, sepia: 8, morena: 4, palometon: 3}},
+  roca:    {n: "Costa rocosa (spinning)", em: "🪨", lvl: 10, d: "Aguas bravas: lubina, palometón y dentón a señuelo.", fish: {lubina: 20, palometon: 10, denton: 5, sargo: 14, pulpo: 10, morena: 8, caballa: 10, calamar: 8, sepia: 6}},
+  barco:   {n: "Embarcación (altura)", em: "⛵", lvl: 14, deep: 1, d: "Mar abierto: bonito, lampuga y los grandes.", fish: {bonito: 24, lampuga: 16, merluza: 14, denton: 10, mero: 6, atun: 4, espada: 3, caballa: 8, calamar: 7, sepia: 4}}
 };
 const NIVEL_XP = l => Math.round(40 * Math.pow(l, 1.45));
 const NSP = Object.keys(SPOTS);
@@ -96,11 +97,14 @@ function guardar(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch 
 function rollBite(spot, bait, zone, tod, wx, tide){
   const sp = SPOTS[spot], lis = [];
   let tot = 0;
+  const solo = BAITS[bait] && BAITS[bait].eg;
   for (const id in sp.fish){
+    if (solo && !FISH[id].b[bait]) continue;
     const f = FISH[id], w = sp.fish[id] * (f.b[bait] || .15) * f.z[zone] * f.t[tod];
     lis.push([id, w]); tot += w;
   }
   let rate = clamp(tot / 110, .4, 2.2) * TIEMPOS[wx][2] * (sp.fresh || sp.deep ? 1 : MAREAS[tide][1]);
+  if (solo) rate = Math.max(rate, .85);
   let junk = Math.random() < .07 + (rate < .7 ? .1 : 0);
   let id = null;
   if (!junk){ let r = Math.random() * tot; for (const [i, w] of lis){ r -= w; if (r <= 0){ id = i; break; } } id = id || lis[lis.length - 1][0]; }
