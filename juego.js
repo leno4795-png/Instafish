@@ -91,7 +91,7 @@ const KEY = "lpg1";
 let S = null;
 function nuevo(){ return {v: 1, lvl: 1, xp: 0, coins: 120, rod: 0, rods: [0], stock: {lombriz: 999, maiz: 10}, lures: {}, bait: "lombriz", spot: "rio", tod: 1, book: {}, st: {casts: 0, catches: 0, rel: 0, kg: 0}, daily: null, snd: true, seen: false}; }
 function cargar(){ try { const j = JSON.parse(localStorage.getItem(KEY) || "null"); S = j && j.v === 1 ? Object.assign(nuevo(), j) : nuevo(); } catch (e) { S = nuevo(); } if (!SPOTS[S.spot]) S.spot = "rio"; }
-function guardar(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function guardar(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} subeNube(); }
 
 // ============================================================ LÓGICA
 function rollBite(spot, bait, zone, tod, wx, tide){
@@ -806,6 +806,26 @@ function pFicha(fid){
     (f.prot ? `<span class="jg-tag bad">⚠ Especie protegida o regulada</span>` : "") + (f.min ? `<span class="jg-tag">📏 Talla mínima ~${kg(f.min)}</span>` : "") + `<p class="jg-tip">${esc(f.tip)}</p></div><button class="jg-btn w" onclick="LPG.panel('book')">‹ Volver al libro</button>`;
   const c = $("jgPan").querySelector("canvas"), g = c.getContext("2d"); const gr = g.createLinearGradient(0, 0, 0, 150); gr.addColorStop(0, "#2a8fd6"); gr.addColorStop(1, "#0e4b6e"); g.fillStyle = gr; g.fillRect(0, 0, 360, 150); pez(g, 180, 78, Math.min(250, tallaPx(b.best || f.a[0], f) * 2.2), f, 1, 0, 1);
 }
+// ---- copia de seguridad en la cuenta (el progreso te sigue a cualquier móvil o dirección web)
+let nubeT = 0, nubeOk = false;
+function miUid(){ try { return hayRank() ? firebase.auth().currentUser.uid : null; } catch (e) { return null; } }
+async function subeNube(fuerza){
+  const u = miUid(); if (!u || !nubeOk) return; const now = Date.now(); if (!fuerza && now - nubeT < 20000) return; nubeT = now;
+  try { S.uid = u; await db.collection("users").doc(u).collection("game").doc("save").set({d: JSON.stringify(S), sc: cumXp(), t: now}); } catch (e) {}
+}
+async function bajaNube(){
+  const u = miUid(); if (!u) return;
+  try {
+    const d = await db.collection("users").doc(u).collection("game").doc("save").get(), loc = cumXp(), mio = !S.uid || S.uid === u;
+    if (d.exists){
+      const c = d.data(), j = JSON.parse(c.d);
+      if (!mio || (c.sc || 0) > loc){ S = Object.assign(nuevo(), j); S.uid = u; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} nubeOk = true;
+        if ($("jg") && !$("jg").classList.contains("hidden")){ if (!SPOTS[S.spot]) S.spot = "rio"; inicioSesion(); resetEstado(); head(); chips(); uiMain(); $("jgSnd").textContent = S.snd ? "🔊" : "🔇"; daily(); toast("Progreso recuperado de tu cuenta ☁️"); }
+        return; }
+    } else if (!mio){ S = nuevo(); S.uid = u; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if ($("jg")){ inicioSesion(); resetEstado(); head(); chips(); uiMain(); daily(); } }
+    S.uid = u; nubeOk = true; subeNube(true);
+  } catch (e) { nubeOk = false; }
+}
 // ---- clasificación general (compartida entre todos los jugadores)
 let rkT = 0, rkNom = null;
 function cumXp(){ let t = S.xp; for (let l = 1; l < S.lvl; l++) t += NIVEL_XP(l); return t; }
@@ -1057,8 +1077,9 @@ const api = {
   open(){
     cargar(); css(); build(); inicioSesion(); $("jg").classList.remove("hidden"); ajusta(); resetEstado(); head(); chips(); uiMain(); $("jgSnd").textContent = S.snd ? "🔊" : "🔇"; arranca(); daily();
     if (!S.seen){ S.seen = true; guardar(); panel("help"); }
+    nubeOk = false; bajaNube();
   },
-  close(){ parar(); guardar(); subeRank(); if ($("jg")) $("jg").classList.add("hidden"); $("jgPan") && ($("jgPan").innerHTML = "", $("jgPan").classList.add("hidden")); FL = null; if (GS) GS.m = "idle"; },
+  close(){ parar(); guardar(); subeNube(true); subeRank(); if ($("jg")) $("jg").classList.add("hidden"); $("jgPan") && ($("jgPan").innerHTML = "", $("jgPan").classList.add("hidden")); FL = null; if (GS) GS.m = "idle"; },
   back(){
     if (!$("jg")) return false;
     if (!$("jgPan").classList.contains("hidden")){ if (GS && GS.m === "result") return true; cierraPanel(); return true; }
