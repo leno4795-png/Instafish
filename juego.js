@@ -31,7 +31,9 @@ const RODS = [
   {n: "Spinning ligera", em: "🎣", cap: 6, reel: 1.15, range: .95, price: 450, lvl: 3, d: "Ligera y rápida. Hasta 6 kg."},
   {n: "Surfcasting 4,2 m", em: "🎣", cap: 12, reel: 1.05, range: 1.2, price: 1500, lvl: 6, d: "Lanza muy lejos. Aguanta 12 kg."},
   {n: "Carbono pro", em: "🎣", cap: 28, reel: 1.3, range: 1.1, price: 4500, lvl: 10, d: "Fuerte y rápida. Hasta 28 kg."},
-  {n: "Caña de altura", em: "🎣", cap: 130, reel: 1.55, range: 1.15, price: 14000, lvl: 14, d: "Para peces enormes. Hasta 130 kg."}
+  {n: "Caña de altura", em: "🎣", cap: 130, reel: 1.55, range: 1.15, price: 14000, lvl: 14, d: "Para peces enormes. Hasta 130 kg."},
+  {n: "Caña oceánica", em: "🎣", cap: 320, reel: 1.75, range: 1.2, price: 40000, lvl: 18, d: "Para los gigantes de altamar. Hasta 320 kg."},
+  {n: "Caña leyenda", em: "🎣", cap: 900, reel: 1.95, range: 1.3, price: 120000, lvl: 24, d: "La mejor del mundo. Hasta 900 kg."}
 ];
 
 // a: peso mín-máx (kg) · r: rareza · f: fuerza · j: salta · z: zona [cerca,medio,lejos] · t: hora [amanecer,día,atardecer,noche] · b: cebos
@@ -71,6 +73,9 @@ const FISH = {
   denton:    {n: "Dentón", sc: "Dentex dentex", a: [1, 10], r: 3, f: 1.3, pr: 60, min: .5, c: ["#7b8fa6", "#e8edf0", "#b25a63"], sh: "alto", h: .27, z: [.3, 1.2, 1.3], t: [1.3, .8, 1.3, .8], b: {vivo: 2, calamar: 1.9, sardina: 1.5, vinilo: 1.2}, tip: "Gran depredador de roca. Muy codiciado por su carne."},
   mero:      {n: "Mero", sc: "Epinephelus marginatus", a: [4, 40], r: 4, f: 1.6, pr: 40, prot: 1, c: ["#7b6a4a", "#d7c79e", "#4d412a"], sh: "alto", h: .3, z: [.1, 1.1, 1.2], t: [.9, .8, 1, 1.3], b: {vivo: 2.2, calamar: 1.9, sardina: 1.3}, tip: "Muy longevo y de crecimiento lento. En muchas zonas del Mediterráneo su captura está vedada."},
   atun:      {n: "Atún rojo", sc: "Thunnus thynnus", a: [25, 220], r: 4, f: 1.8, pr: 16, prot: 1, c: ["#1f3f66", "#dfe7ee", "#e0b020"], sh: "atun", h: .24, z: [.1, .9, 1.6], t: [1.2, .9, 1.2, .7], b: {vivo: 2.2, sardina: 2, calamar: 1.8}, tip: "Puede cruzar el Atlántico y su pesca recreativa está muy regulada."},
+  rabil:     {n: "Atún de aleta amarilla", sc: "Thunnus albacares", a: [8, 110], r: 3, f: 1.7, j: 1, pr: 18, c: ["#2b5f86", "#e8eef0", "#e6c21e"], sh: "atun", h: .22, z: [.1, .9, 1.6], t: [1.3, 1, 1.2, .5], b: {sardina: 2, vivo: 2, calamar: 1.6, vinilo: .8}, tip: "Rapidísimo y fuerte: aletas amarillas y fondo azul eléctrico."},
+  marrajo:   {n: "Marrajo dientuso", sc: "Isurus oxyrinchus", a: [30, 320], r: 4, f: 2, j: 1, pr: 14, prot: 1, c: ["#28455f", "#d5dde3", "#1a2d40"], sh: "atun", h: .25, z: [.1, .8, 1.7], t: [1, .6, 1.2, 1.6], b: {vivo: 2.4, sardina: 1.8, calamar: 1.4}, tip: "El tiburón más veloz del mar. Especie en peligro: devuélvelo siempre."},
+  marlin:    {n: "Marlín azul", sc: "Makaira nigricans", a: [60, 420], r: 4, f: 2.2, j: 1, pr: 22, prot: 1, c: ["#1c3f6e", "#dfe7ee", "#0f2646"], sh: "espada", h: .19, z: [.05, .7, 1.8], t: [1, 1.2, 1.1, .7], b: {vivo: 2.5, calamar: 2}, tip: "El gigante de los océanos: saltos de película y peleas de horas."},
   espada:    {n: "Pez espada", sc: "Xiphias gladius", a: [20, 140], r: 4, f: 1.9, j: 1, pr: 26, prot: 1, c: ["#3b4f68", "#dce2e8", "#26384d"], sh: "espada", h: .18, z: [.1, .8, 1.6], t: [.8, .3, 1.2, 2], b: {calamar: 2.3, vivo: 2}, tip: "Su espada sirve para aturdir a sus presas. De día baja a gran profundidad."}
 };
 const JUNK = [["una bota vieja", "👢"], ["una lata", "🥫"], ["una bolsa de plástico", "🛍️"], ["un trozo de red abandonada", "🕸️"], ["una botella", "🍾"]];
@@ -81,9 +86,10 @@ const SPOTS = {
   playa:   {n: "Playa (surfcasting)", em: "🏖️", lvl: 5, d: "Lanza lejos: dorada, lubina, lenguado y salmonete.", fish: {dorada: 24, lubina: 16, sargo: 12, lenguado: 16, salmonete: 18, raya: 6, sepia: 6, calamar: 4}},
   espigon: {n: "Espigón", em: "🗼", lvl: 8, d: "Muchas especies junto a las piedras, sobre todo de noche.", fish: {sargo: 18, dorada: 12, lubina: 10, caballa: 16, jurel: 12, mujol: 14, pulpo: 8, calamar: 8, sepia: 8, morena: 4, palometon: 3}},
   roca:    {n: "Costa rocosa (spinning)", em: "🪨", lvl: 10, d: "Aguas bravas: lubina, palometón y dentón a señuelo.", fish: {lubina: 20, palometon: 10, denton: 5, sargo: 14, pulpo: 10, morena: 8, caballa: 10, calamar: 8, sepia: 6}},
+  abismo:  {n: "Altamar profundo (gigantes)", em: "🌊", lvl: 18, deep: 1, like: "barco", d: "Aguas de más de mil metros: atunes enormes, marrajos y marlines. Solo para cañas fuertes.", fish: {rabil: 18, atun: 12, espada: 9, marrajo: 7, marlin: 4, lampuga: 8, mero: 5, bonito: 8, merluza: 6, calamar: 8}},
   barco:   {n: "Embarcación (altura)", em: "⛵", lvl: 14, deep: 1, d: "Mar abierto: bonito, lampuga y los grandes.", fish: {bonito: 24, lampuga: 16, merluza: 14, denton: 10, mero: 6, atun: 4, espada: 3, caballa: 8, calamar: 7, sepia: 4}}
 };
-const NIVEL_XP = l => Math.round(40 * Math.pow(l, 1.45));
+const NIVEL_XP = l => Math.round(40 * Math.pow(l, 1.45) * (l > 14 ? 1 + (l - 14) * .35 : 1));
 const NSP = Object.keys(SPOTS);
 
 // ============================================================ ESTADO
@@ -110,7 +116,7 @@ function rollBite(spot, bait, zone, tod, wx, tide){
   if (!junk){ let r = Math.random() * tot; for (const [i, w] of lis){ r -= w; if (r <= 0){ id = i; break; } } id = id || lis[lis.length - 1][0]; }
   return {id, junk, wait: rnd(4, 9) / rate, rate};
 }
-function rollPeso(f){ const q = Math.pow(Math.random(), 2.5 - .15 * f.r); return f.a[0] + (f.a[1] - f.a[0]) * q; }
+function rollPeso(f){ const q = Math.pow(Math.random(), 2.5 - .15 * f.r), w = f.a[0] + (f.a[1] - f.a[0]) * q; return f.r >= 3 && Math.random() < .02 ? f.a[1] * (1.02 + Math.random() * .18) : w; }
 
 // --- combate (puro, para poder probarlo)
 function newFight(f, w, rod){
@@ -192,16 +198,17 @@ const SKY = [
   [["#27345f", "#c96a5c", "#ffcf94"], .5], [["#2b8bd1", "#7cc2ef", "#cdeeff"], .8], [["#2f2556", "#d9573f", "#ffb36a"], .5], [["#030816", "#0a1d3f", "#14356a"], .2]
 ];
 // ---- fotos reales (fondos y caña). Si no cargan, se usa el dibujo de siempre
+const LIKE = id => (SPOTS[id] && SPOTS[id].like) || id;
 const HZ_FOTO = {rio: .342, pantano: .35, playa: .346, espigon: .347, roca: .34, barco: .366};
 const FOTO = {spot: "", img: null, ok: false}, ROD = {img: null, ok: false, tried: false, a: 0};
 function cargaFoto(){
   if (!ROD.tried){ ROD.tried = true; const r = new Image(); r.onload = () => { ROD.img = r; ROD.ok = true; }; r.src = "img/jg-cana.webp"; }
   if (!S || FOTO.spot === S.spot) return;
   const sp = S.spot; FOTO.spot = sp; FOTO.ok = false;
-  const im = new Image(); im.onload = () => { if (FOTO.spot === sp){ FOTO.img = im; FOTO.ok = true; } }; im.onerror = () => {}; im.src = "img/jg-" + sp + ".jpg";
+  const im = new Image(); im.onload = () => { if (FOTO.spot === sp){ FOTO.img = im; FOTO.ok = true; } }; im.onerror = () => {}; im.src = "img/jg-" + LIKE(sp) + ".jpg";
 }
 function fotoRect(){
-  const im = FOTO.img, sc = Math.max(W / im.width, H / im.height), dw = im.width * sc, dh = im.height * sc, hf = HZ_FOTO[S.spot] || .35;
+  const im = FOTO.img, sc = Math.max(W / im.width, H / im.height), dw = im.width * sc, dh = im.height * sc, hf = HZ_FOTO[LIKE(S.spot)] || .35;
   const dy = clamp(H * .36 - hf * dh, H - dh, 0);
   return {x: (W - dw) / 2, y: dy, w: dw, h: dh, wy: Math.round(dy + hf * dh)};
 }
@@ -244,7 +251,7 @@ function dibujaFondo(t){
   if (S.wx === 2 || S.wx === 1){ cx.fillStyle = "rgba(60,70,90,.28)"; cx.fillRect(0, 0, W, g.wy); }
   // paisaje lejano
   const dark = night ? .35 : tod === 1 ? 1 : .7, mix = (r, gg, b) => `rgb(${Math.round(r * dark)},${Math.round(gg * dark)},${Math.round(b * dark)})`;
-  const s = S.spot;
+  const s = LIKE(S.spot);
   cx.fillStyle = mix(60, 98, 84);
   if (s === "rio" || s === "pantano"){
     cx.beginPath(); cx.moveTo(0, g.wy); for (let x = 0; x <= W; x += 20) cx.lineTo(x, g.wy - 28 - 20 * Math.sin(x * .02 + 1) - 10 * Math.sin(x * .05)); cx.lineTo(W, g.wy); cx.fill();
@@ -328,7 +335,7 @@ function rocaDib(x, y, r, k, seed){
 }
 // primer plano en primera persona según el sitio
 function dibujaPrimer(t){
-  const fb = H - 215, hy = geo().wy, k = [1, 1, .8, .38][S.tod], R = (r, g, b) => `rgb(${r * k | 0},${g * k | 0},${b * k | 0})`, s = S.spot;
+  const fb = H - 215, hy = geo().wy, k = [1, 1, .8, .38][S.tod], R = (r, g, b) => `rgb(${r * k | 0},${g * k | 0},${b * k | 0})`, s = LIKE(S.spot);
   if (s === "rio" || s === "pantano"){
     const wide = s === "pantano";
     for (const side of [-1, 1]){
@@ -950,7 +957,7 @@ function anillo(x, y, sc){ rings.push({x, y, r: 2 * sc, l: 1, sc}); }
 
 function draw(dt){
   cx.clearRect(0, 0, W, H); const g = geo(), t = T0, hy = g.wy;
-  const rock = S.spot === "barco" ? Math.sin(t * .9) * .012 : S.wx === 3 ? Math.sin(t * 1.5) * .003 : 0;
+  const rock = LIKE(S.spot) === "barco" ? Math.sin(t * .9) * .012 : S.wx === 3 ? Math.sin(t * 1.5) * .003 : 0;
   cx.save(); if (rock){ cx.translate(W / 2, H * .6); cx.rotate(rock); cx.scale(1.04, 1.04); cx.translate(-W / 2, -H * .6); }
   cargaFoto(); const FT = FOTO.ok && FOTO.spot === S.spot;
   if (FT) dibujaFoto(t); else { dibujaFondo(t); dibujaAgua(t); }
