@@ -448,7 +448,7 @@ input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
   <p style="text-align:center;margin-top:14px"><a href="#" onclick="recuperar();return false" style="color:var(--ac);font-weight:600">¿Olvidaste tu contraseña?</a></p>
   <p class="mu" id="modo" style="margin-top:14px"></p>
   <p class="mu" style="text-align:center;margin-top:16px;font-size:13px;line-height:1.5">El Picadón es la red social para pescadores: comparte tus capturas reales, consulta mareas, tiempo y fases lunares, y compite en retos semanales con otros pescadores.</p>
-  <p class="mu" style="text-align:center;margin-top:12px">Al crear tu cuenta aceptas la <a href="privacidad.html" target="_blank" style="color:var(--pr)">Política de privacidad</a>. Debes tener 14 años o más.</p>
+  <p class="mu" style="text-align:center;margin-top:12px">Al crear tu cuenta aceptas la <a href="privacidad.html" target="_blank" style="color:var(--pr)">Política de privacidad</a> y las normas de la comunidad: nada de contenido ofensivo, violento o ilegal, respeta a los demás y no publiques fotos de otras personas sin permiso. Podemos retirar contenido y suspender cuentas que no las cumplan. Debes tener 14 años o más.</p>
 </section>
 
 <!-- APP -->
@@ -504,6 +504,11 @@ input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
     <div id="bloqueo" class="card lock">
       <p style="font-size:40px">🔒</p>
       <p id="lkt">Meteorología, mareas, ciclos lunares y los mejores días para pescar.</p>
+      <div id="planes" class="hidden" style="margin-top:14px;text-align:left">
+        <div style="border:2px solid var(--ac);border-radius:14px;padding:12px 14px;margin-bottom:8px"><b style="font-size:17px">10 € al año</b> <span class="tag">MEJOR PRECIO</span><div class="mu" style="font-size:13px">Menos de 1 € al mes · <b>1 mes gratis</b> para probar</div></div>
+        <div style="border:1px solid var(--bd);border-radius:14px;padding:12px 14px"><b style="font-size:17px">1,49 € al mes</b><div class="mu" style="font-size:13px">Sin compromiso · <b>1 mes gratis</b> para probar</div></div>
+        <p class="mu" style="font-size:12px;margin-top:8px">Cancela cuando quieras. Se avisará antes de cobrar el primer pago.</p>
+      </div>
       <button id="lkb" class="btn" style="margin-top:14px" onclick="activar()">Activar Premium (demo)</button>
     </div>
     <div id="pro" class="hidden">
@@ -594,7 +599,7 @@ async function auth(nuevo){
   } catch(e){ $("msg").textContent = e.message; }
 }
 async function salir(){ try { await quitarPush(); } catch(e){} if (unN) { unN(); unN = null; } if (unC) { unC(); unC = null; } if (unsub) { unsub(); unsub = null; } if (usaFB) firebase.auth().signOut(); ls.set("if_user", null); user = null; clearInterval(avTm); clearInterval(ulTm); bloq = new Set(); bloqMio = new Set(); BM = new Set(); STG = []; STMIAS = []; if ($("hbar")) $("hbar").innerHTML = ""; $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
-function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { setTimeout(hoyAuto, 5000); setTimeout(revisaLogros, 7000); comprobarBan(); cargaPro(); latido(); clearInterval(ulTm); ulTm = setInterval(latido, 300000); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else { ir("feed", true); modo("todas"); if (usaFB) setTimeout(bienvenida, 1200); } }
+function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { setTimeout(hoyAuto, 5000); setTimeout(revisaLogros, 7000); comprobarBan(); cargaPro(); latido(); clearInterval(ulTm); ulTm = setInterval(latido, 300000); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else { ir("feed", true); modo("todas"); if (usaFB) { setTimeout(bienvenida, 1200); setTimeout(avisoIphone, 25000); } } }
 
 document.addEventListener("gesturestart", e => e.preventDefault(), {passive:false});
 document.addEventListener("gesturechange", e => e.preventDefault(), {passive:false});
@@ -1374,6 +1379,12 @@ function avisoPruebas(){
   ls.set("if_beta1", true);
   hoja('<div class="bn"><div class="em">🧪</div><h3>Estamos en pruebas</h3><p class="mu" style="line-height:1.5">El Picadón está en fase de pruebas. Puede haber fallos y estamos mejorando cosas cada día.<br><br>Tu opinión nos ayuda mucho: si algo no funciona o tienes una idea, cuéntanoslo.</p></div><button class="btn" style="width:100%;margin-top:12px" onclick="cerrar();setTimeout(contacto,250)">💡 Enviar una sugerencia</button><button class="btn s" style="width:100%;margin-top:8px" onclick="cerrar()">Entendido</button>');
 }
+function avisoIphone(){
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), app = window.navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+  if (!usaFB || !ios || app || ls.get("if_ios1", false) || !$("ov").classList.contains("hidden")) return;
+  ls.set("if_ios1", true);
+  hoja('<div class="bn"><div class="em">📲</div><h3>Instálala en tu iPhone</h3><p class="mu" style="line-height:1.6;text-align:left">Para tenerla como una app y recibir avisos:<br><br><b>1.</b> Pulsa el botón <b>Compartir</b> (el cuadrado con una flecha ↑, abajo en Safari).<br><b>2.</b> Baja y toca <b>«Añadir a pantalla de inicio»</b>.<br><b>3.</b> Toca <b>Añadir</b>. Ábrela desde el nuevo icono.<br><br>Tiene que ser desde <b>Safari</b>.</p><button class="btn" style="width:100%;margin-top:10px" onclick="cerrar()">Entendido</button></div>');
+}
 function finBien(){
   ls.set("if_bien", true); cerrar(); setTimeout(avisoPruebas, 500);
   if (usaFB && !misSig.size && modoFeed === "amigos") modo("todas");
@@ -2123,7 +2134,7 @@ const LIM = {spinning:[25,1.5], surfcasting:[30,2.5], eging:[20,1], bote:[20,1],
 let cal = new Date(), caps = [];
 function pintarPro(){
   const p = esPro();
-  if (usaFB) { $("lkb").textContent = "Quiero probar Pesca Pro"; $("lkt").textContent = "Pesca Pro se abrirá pronto. Ahora lo estamos probando con un grupo reducido de pescadores: pídenos acceso y te lo activamos."; }
+  if (usaFB) { $("lkb").textContent = "Avisadme cuando esté (1 mes gratis)"; $("lkt").textContent = "Pesca Pro se abrirá pronto: tiempo, mareas, fases de luna y los mejores días para pescar. Ahora lo estamos probando con un grupo reducido de pescadores: pídenos acceso y te lo activamos."; $("planes").classList.remove("hidden"); }
   $("bloqueo").classList.toggle("hidden", p); $("pro").classList.toggle("hidden", !p);
   if (!p) return;
   $("tipo").value = ls.get("if_tipo", "spinning");
