@@ -105,12 +105,13 @@ function rollBite(spot, bait, zone, tod, wx, tide){
   let tot = 0;
   const solo = BAITS[bait] && BAITS[bait].eg;
   for (const id in sp.fish){
-    if (solo && !FISH[id].b[bait]) continue;
-    const f = FISH[id], w = sp.fish[id] * (f.b[bait] || .15) * f.z[zone] * f.t[tod];
+    if (!FISH[id].b[bait]) continue;
+    const f = FISH[id], w = sp.fish[id] * f.b[bait] * f.z[zone] * f.t[tod];
     lis.push([id, w]); tot += w;
   }
   let rate = clamp(tot / 110, .4, 2.2) * TIEMPOS[wx][2] * (sp.fresh || sp.deep ? 1 : MAREAS[tide][1]);
   if (solo) rate = Math.max(rate, .85);
+  if (!lis.length) return {id: null, junk: true, wait: rnd(9, 16), rate: .5, nada: true};
   let junk = Math.random() < .07 + (rate < .7 ? .1 : 0);
   let id = null;
   if (!junk){ let r = Math.random() * tot; for (const [i, w] of lis){ r -= w; if (r <= 0){ id = i; break; } } id = id || lis[lis.length - 1][0]; }
@@ -915,7 +916,7 @@ function update(dt){
   else if (GS.m === "eg" && GS.eg) stepEg(dt);
   else if (GS.m === "wait"){
     const b = GS.bite;
-    if (GS.t >= b.wait){ if (b.junk){ GS.m = "bite"; GS.t = 0; GS.winT = 1.6; uiMain(); msg("¡Algo pica!", "warn", 1.2); SND.ping(); } else { GS.m = "bite"; GS.t = 0; GS.winT = GS.win; uiMain(); msg("¡PICA!", "warn", GS.win); SND.ping(); try { navigator.vibrate && navigator.vibrate(140); } catch (e) {} { const PB = proj(GS.d, GS.lat); salpica(PB.x, PB.y, 6, 40, PB.v); } } }
+    if (GS.t >= b.wait){ if (b.nada){ consume(); GS.m = "idle"; GS.sh = null; SND.err(); msg("Aquí no pica nada con este cebo. Prueba con otro", "bad", 3.2); uiMain(); } else if (b.junk){ GS.m = "bite"; GS.t = 0; GS.winT = 1.6; uiMain(); msg("¡Algo pica!", "warn", 1.2); SND.ping(); } else { GS.m = "bite"; GS.t = 0; GS.winT = GS.win; uiMain(); msg("¡PICA!", "warn", GS.win); SND.ping(); try { navigator.vibrate && navigator.vibrate(140); } catch (e) {} { const PB = proj(GS.d, GS.lat); salpica(PB.x, PB.y, 6, 40, PB.v); } } }
     else if (GS.t > 16 && !GS.hint){ GS.hint = true; msg("No pica… prueba otro cebo, otra distancia o otra hora", "", 3); }
     else if (GS.t > 28){ recoger(); msg("Nada por aquí. Recoge y vuelve a lanzar", "", 2.2); }
     for (const n of GS.nib) if (GS.t >= n && GS.t < n + dt){ { const PB = proj(GS.d, GS.lat); salpica(PB.x, PB.y, 3, 25, PB.v); anillo(PB.x, PB.y, PB.v); } tono(520, .05, "sine", .03); }
