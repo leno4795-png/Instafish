@@ -2653,7 +2653,9 @@ async function borrarCuenta2(){
   for (const d of seg) { try { await db.collection("users").doc(d.id).collection("following").doc(me).delete(); } catch(e){} }
   try { const ps = await db.collection("posts").where("uid", "==", me).get(); for (const p of ps.docs) { await borra(p.ref.collection("comments")); try { await p.ref.delete(); } catch(e){} } } catch(e){}
   await borra(db.collection("stories").where("uid", "==", me));
-  for (const c of ["catches","saved","spots","notifs","tokens","blocks"]) await borra(R.collection(c));
+  for (const c of ["catches","saved","spots","notifs","tokens","blocks","game"]) await borra(R.collection(c));
+  try { await db.collection("ranking").doc(me).delete(); } catch(e){}
+  try { localStorage.removeItem("lpg1"); } catch(e){}
   try { const cs = await db.collection("chats").where("members", "array-contains", me).get(); for (const c of cs.docs) await borra(c.ref.collection("messages").where("from", "==", me)); } catch(e){}
   try { await R.delete(); } catch(e){}
   try { await U.delete(); }
