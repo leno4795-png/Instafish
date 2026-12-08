@@ -2088,12 +2088,12 @@ async function ajustesNotif(){
     !pushSoportado() ? '<p class="mu">Este navegador no admite avisos. En iPhone, añade primero la app a la pantalla de inicio (Compartir → Añadir a pantalla de inicio) y ábrela desde ahí. Hace falta iOS 16.4 o superior.</p>' :
     fila("<b>Recibir avisos en este dispositivo</b>", on, "togglePush(this)") + '<p class="mu">Elige cuáles quieres recibir:</p>' +
     Object.entries(TIPOS_NP).map(([k, v]) => fila(v, np[k] !== false, `setNp('${k}',this.checked)`)).join("") +
-    '<p class="mu">Para dejar de recibirlos, apaga el primer interruptor.</p>'));
+    '<p class="mu">Para dejar de recibirlos, apaga el primer interruptor.</p>') + '<button class="btn s" style="width:100%;margin-top:10px" onclick="diagPush()">🔧 Probar avisos</button>');
 }
 async function togglePush(cb){
   try {
     if (cb.checked) {
-      if (await Notification.requestPermission() !== "granted") { cb.checked = false; alert(Notification.permission === "denied" ? ("Los avisos están bloqueados en este móvil. Para activarlos: " + (/Android/.test(navigator.userAgent) ? "Ajustes del móvil → Aplicaciones → El Picadón → Notificaciones → Permitir. Si sigue igual: Chrome → ⋮ → Ajustes → Configuración del sitio → Notificaciones → picadon.casther.app → Permitir." : "pulsa el candado junto a la dirección → Notificaciones → Permitir.") + " Después vuelve a esta pantalla y marca la casilla.") : "No se han activado los avisos. Vuelve a marcar la casilla y pulsa «Permitir» cuando el móvil te lo pregunte."); return; }
+      if (await Notification.requestPermission() !== "granted") { cb.checked = false; alert(Notification.permission === "denied" ? ("Los avisos están bloqueados en este móvil. Para activarlos: " + (/Android/.test(navigator.userAgent) ? "Ajustes del móvil → Aplicaciones → El Picadón → Notificaciones → Permitir. Si sigue igual: Chrome → ⋮ → Ajustes → Configuración del sitio → Notificaciones → picadon.casther.app → Permitir." : "pulsa el candado junto a la dirección → Notificaciones → Permitir.") + " Después vuelve a esta pantalla y marca la casilla.") : "No se han activado los avisos. Vuelve a marcar la casilla y pulsa «Permitir» cuando el móvil te lo pregunte. (estado: " + Notification.permission + ", app: " + (matchMedia("(display-mode: standalone)").matches ? "instalada" : "navegador") + ")"); return; }
       const tk = await firebase.messaging().getToken({vapidKey: VAPID, serviceWorkerRegistration: await swReg()});
       if (!tk) throw new Error("no se pudo obtener el permiso");
       await db.collection("users").doc(uid()).collection("tokens").doc(tk).set({t: tk, c: firebase.firestore.FieldValue.serverTimestamp(), ua: navigator.userAgent.slice(0, 120)});
