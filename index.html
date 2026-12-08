@@ -1393,7 +1393,7 @@ function avisoPruebas(){
 }
 function ofrecerAvisos(intento){
   try {
-    if (!usaFB || !VAPID || !PUSH_URL || !pushSoportado() || ls.get("if_push_ask", false) || ls.get("if_push", false) || Notification.permission !== "default") return;
+    if (!usaFB || !VAPID || !PUSH_URL || !pushSoportado() || ls.get("if_push_ask", false) || ls.get("if_push", false) || Notification.permission === "denied") return;
     if (!$("ov").classList.contains("hidden")) { if ((intento || 0) < 20) setTimeout(() => ofrecerAvisos((intento || 0) + 1), 3000); return; }
     ls.set("if_push_ask", true);
     hoja('<div class="bn"><div class="em">🔔</div><h3>¿Quieres recibir avisos?</h3><p class="mu" style="line-height:1.5">Te avisamos cuando alguien te dé una picada, te comente, te siga o te etiquete. Puedes elegir cuáles quieres y apagarlos cuando quieras.</p></div><button class="btn" style="width:100%;margin-top:12px" onclick="activarAvisos()">Sí, activar avisos</button><button class="btn s" style="width:100%;margin-top:8px" onclick="cerrar()">Ahora no</button>');
