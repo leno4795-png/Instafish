@@ -62,8 +62,8 @@ const FISH = {
   jurel:     {n: "Jurel", sc: "Trachurus trachurus", a: [.2, 1], r: 1, f: .6, pr: 12, c: ["#6a8a96", "#e3eaea", "#3a5560"], sh: "fus", h: .18, z: [.5, 1.3, 1.1], t: [1.2, 1, 1.3, .6], b: {cucharilla: 1.4, sardina: 1.4, gamba: 1.1, vinilo: 1.2}, tip: "Tiene una línea de escudos óseos a lo largo de la cola."},
   mujol:     {n: "Mújol", sc: "Chelon labrosus", a: [.5, 4], r: 2, f: .9, j: 1, pr: 20, min: .3, c: ["#7d8b8b", "#eeeeea", "#4f5a5a"], sh: "fus", h: .19, z: [1.4, 1, .5], t: [1, 1.2, 1, .5], b: {maiz: 1.7, lombriz: 1.1, gamba: .5}, tip: "Muy desconfiado: salta por encima del sedal al verse atrapado."},
   pulpo:     {n: "Pulpo común", sc: "Octopus vulgaris", a: [.5, 6], r: 2, f: 1, pr: 38, c: ["#a95b45", "#d9a58e", "#7a3a2a"], sh: "pulpo", h: .3, z: [1.6, .9, .3], t: [.7, .5, 1, 2], b: {egi: .5, calamar: 1.9, gamba: 1.4, sardina: .8}, tip: "Tiene tres corazones y sangre azul. Es de los invertebrados más inteligentes."},
-  calamar:   {n: "Calamar", sc: "Loligo vulgaris", a: [.2, 2], r: 2, f: .6, pr: 40, c: ["#d8bdb0", "#f2e6df", "#a8584e"], sh: "calamar", h: .18, z: [.8, 1.4, .8], t: [.5, .3, 1.3, 2.3], b: {vinilo: 2.1, gamba: .8, calamar: .6, egi: 3.4}, tip: "Se pesca de noche con señuelos tipo egi y suelta tinta para escapar."},
-  sepia:     {n: "Sepia", sc: "Sepia officinalis", a: [.3, 3.5], r: 2, f: .7, pr: 36, c: ["#b49a7c", "#e9dcc6", "#6b4f35"], sh: "calamar", h: .2, z: [1.2, 1.2, .5], t: [.6, .5, 1.2, 2], b: {egi: 2.8, vinilo: 1.2, gamba: 1.1, calamar: .8}, tip: "Se acerca a la costa a desovar. Suelta tinta marrón y su hueso interior (jibión) es el que se da a los pájaros."},
+  calamar:   {n: "Calamar", sc: "Loligo vulgaris", a: [.2, 2], r: 2, f: .6, pr: 40, c: ["#d8bdb0", "#f2e6df", "#a8584e"], sh: "calamar", h: .18, z: [.8, 1.4, .8], t: [.5, .3, 1.3, 2.3], b: {egi: 3.4}, tip: "Se pesca de noche con señuelos tipo egi y suelta tinta para escapar."},
+  sepia:     {n: "Sepia", sc: "Sepia officinalis", a: [.3, 3.5], r: 2, f: .7, pr: 36, c: ["#b49a7c", "#e9dcc6", "#6b4f35"], sh: "calamar", h: .2, z: [1.2, 1.2, .5], t: [.6, .5, 1.2, 2], b: {egi: 2.8}, tip: "Se acerca a la costa a desovar. Suelta tinta marrón y su hueso interior (jibión) es el que se da a los pájaros."},
   morena:    {n: "Morena", sc: "Muraena helena", a: [1, 6], r: 3, f: 1.3, pr: 10, c: ["#5a4a2a", "#cdbb7a", "#2f2615"], sh: "largo", h: .08, z: [1.8, .8, .2], t: [.3, .3, 1, 2], b: {sardina: 2.1, calamar: 1.6}, tip: "Vive en grietas y tiene una segunda mandíbula dentro de la garganta."},
   palometon: {n: "Palometón", sc: "Lichia amia", a: [1, 15], r: 3, f: 1.5, j: 1, pr: 30, c: ["#6a8190", "#eef0ee", "#44606f"], sh: "fus", h: .22, z: [.3, 1.2, 1.4], t: [1.3, .8, 1.4, .8], b: {vinilo: 2.1, cucharilla: 1.6, vivo: 1.8}, tip: "Rápido y potente: se lanza sobre los bancos de pequeños peces."},
 
@@ -664,7 +664,7 @@ function css(){
 .jg-wheel{display:none;position:absolute;left:50%;bottom:calc(6px + var(--sb,0px));width:176px;height:176px;margin-left:-88px;touch-action:none;z-index:4}.jg-wheel canvas{width:100%;height:100%;display:block}
 .jg-nav{display:flex;gap:5px;margin-top:9px}.jg-nav button{flex:1;min-width:0;white-space:nowrap;border:1px solid rgba(43,192,208,.35);background:rgba(8,34,48,.8);color:#cfeaf0;border-radius:13px;padding:9px 1px;font-size:11.5px;cursor:pointer}
 .jg-nav.off{visibility:hidden;pointer-events:none}
-.jg-pan{position:absolute;inset:0;z-index:10;background:rgba(4,18,27,.97);overflow-y:auto;padding:calc(12px + var(--st,0px)) 14px calc(24px + var(--sb,0px));touch-action:pan-y}
+.jg-pan{position:absolute;inset:0;z-index:10;background:#04121b;overflow-y:auto;padding:calc(12px + var(--st,0px)) 14px calc(24px + var(--sb,0px));touch-action:pan-y}
 .jg-pan.hidden{display:none}
 .jg-ph{display:flex;align-items:center;gap:10px;margin-bottom:12px}.jg-ph h2{flex:1;font-size:21px;margin:0}
 .jg-card{border:1px solid rgba(43,192,208,.3);background:rgba(15,53,71,.65);border-radius:16px;padding:12px;margin-bottom:10px}
@@ -799,19 +799,20 @@ function pTienda(tab){
       (tiene ? `<span class="jg-tag ok">Comprado</span>` : lock ? `<span class="jg-tag">🔒 Nv ${b.lvl}</span>` : `<button class="jg-btn or" ${S.coins < b.price ? "disabled" : ""} onclick="LPG.buyBait('${id}')">🪙 ${b.price}</button>`) + `</div></div>`; }
   $("jgPan").innerHTML = h;
 }
+const cebosDe = f => Object.entries(f.b).filter(([k]) => BAITS[k]).sort((x, y) => y[1] - x[1]);
 function pLibro(){
   const tot = Object.keys(FISH).length, got = Object.keys(S.book).length;
   let h = hdr("📖 Libro de capturas") + `<div class="jg-card"><b>${got} de ${tot} especies</b><div class="jg-pbar"><i style="width:${100 * got / tot}%"></i></div><small>Pescadas: ${S.st.catches} · Soltadas: ${S.st.rel} · Total: ${kg(S.st.kg)} · ♻️ Basura: ${S.st.junk || 0}</small></div>`;
   for (const id of NSP){ const s = SPOTS[id]; h += `<h3 style="margin:14px 2px 8px;font-size:15px">${s.em} ${esc(s.n)}</h3><div class="jg-grid">`;
     for (const fid in s.fish){ const f = FISH[fid], b = S.book[fid];
-      h += `<div class="jg-card" ${b ? `onclick="LPG.ficha('${fid}')" style="cursor:pointer"` : ""}><canvas width="120" height="60" data-f="${fid}" data-s="${b ? 0 : 1}" style="width:100%;height:54px"></canvas><b style="font-size:13.5px;display:block">${b ? esc(f.n) : "???"}</b><small style="opacity:.75;font-size:11.5px">${b ? "Récord " + kg(b.best) + " · ×" + b.n : "Aún sin capturar"}</small></div>`; }
+      h += `<div class="jg-card" ${b ? `onclick="LPG.ficha('${fid}')" style="cursor:pointer"` : ""}><canvas width="120" height="60" data-f="${fid}" data-s="${b ? 0 : 1}" style="width:100%;height:54px"></canvas><b style="font-size:13.5px;display:block">${b ? esc(f.n) : "???"}</b><small style="opacity:.75;font-size:11.5px">${b ? "Récord " + kg(b.best) + " · ×" + b.n : "Aún sin capturar"}</small>${b ? `<div style="font-size:15px;margin-top:3px;letter-spacing:2px" title="Cebos">${cebosDe(f).map(([k]) => BAITS[k].em).join(" ")}</div>` : ""}</div>`; }
     h += "</div>"; }
   $("jgPan").innerHTML = h; $("jgPan").querySelectorAll("canvas[data-f]").forEach(c => { const f = FISH[c.dataset.f], g = c.getContext("2d"); pez(g, 60, 30, 78, f, 1, 0, 1, c.dataset.s === "1" ? "#102a38" : null); });
 }
 function pFicha(fid){
   const f = FISH[fid], b = S.book[fid] || {n: 0, best: 0, rel: 0};
   $("jgPan").innerHTML = hdr(esc(f.n)) + `<div class="jg-card jg-res"><canvas width="360" height="150"></canvas><div class="sc">${esc(f.sc)}</div><div class="kg">${kg(b.best)}</div><div>${"★".repeat(f.r)}${"☆".repeat(4 - f.r)} · Pescadas ×${b.n} · Soltadas ×${b.rel}</div>` +
-    (f.prot ? `<span class="jg-tag bad">⚠ Especie protegida o regulada</span>` : "") + (f.min ? `<span class="jg-tag">📏 Talla mínima ~${kg(f.min)}</span>` : "") + `<p class="jg-tip">${esc(f.tip)}</p></div><button class="jg-btn w" onclick="LPG.panel('book')">‹ Volver al libro</button>`;
+    (f.prot ? `<span class="jg-tag bad">⚠ Especie protegida o regulada</span>` : "") + (f.min ? `<span class="jg-tag">📏 Talla mínima ~${kg(f.min)}</span>` : "") + `<p class="jg-tip">${esc(f.tip)}</p><div style="text-align:left;margin-top:10px"><b>🎣 Cebos con los que pica</b>${(() => { const l = cebosDe(f), m = l.length ? l[0][1] : 1; return l.map(([k, w]) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid rgba(255,255,255,.08)"><span>${BAITS[k].em} ${esc(BAITS[k].n)}</span><span>${w >= m * .75 ? "⭐⭐⭐ Muy bueno" : w >= m * .4 ? "⭐⭐ Bueno" : "⭐ Regular"}</span></div>`).join(""); })()}</div></div><button class="jg-btn w" onclick="LPG.panel('book')">‹ Volver al libro</button>`;
   const c = $("jgPan").querySelector("canvas"), g = c.getContext("2d"); const gr = g.createLinearGradient(0, 0, 0, 150); gr.addColorStop(0, "#2a8fd6"); gr.addColorStop(1, "#0e4b6e"); g.fillStyle = gr; g.fillRect(0, 0, 360, 150); pez(g, 180, 78, Math.min(250, tallaPx(b.best || f.a[0], f) * 2.2), f, 1, 0, 1);
 }
 // ---- copia de seguridad en la cuenta (el progreso te sigue a cualquier móvil o dirección web)
