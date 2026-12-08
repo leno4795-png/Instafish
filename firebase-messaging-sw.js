@@ -10,15 +10,15 @@ firebase.initializeApp({
 firebase.messaging();
 
 // ===== Modo sin cobertura: guarda la app, los mapas y las librerías vistas
-const CACHE = "lapicada-v2";
-self.addEventListener("install", () => self.skipWaiting());
+const CACHE = "lapicada-v3";
+self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(["./", "index.html", "juego.js", "img/fondo.jpg", "manifest.webmanifest", "icon-192.png", "logo.png"].map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
 ));
 self.addEventListener("fetch", e => {
   const r = e.request; if (r.method !== "GET") return;
   const u = new URL(r.url), propio = u.origin === self.location.origin;
-  const estatico = /(^|\.)tile\.openstreetmap\.org$|arcgisonline\.com$|cdnjs\.cloudflare\.com$|fonts\.googleapis\.com$|fonts\.gstatic\.com$/.test(u.host);
+  const estatico = /(^|\.)tile\.openstreetmap\.org$|arcgisonline\.com$|cdnjs\.cloudflare\.com$|fonts\.googleapis\.com$|fonts\.gstatic\.com$/.test(u.host) || (u.host === "www.gstatic.com" && u.pathname.startsWith("/firebasejs/")) || (u.host === "res.cloudinary.com" && r.destination === "image");
   if (!propio && !estatico) return;
   if (propio) {
     // la app: primero internet (así siempre ves la última versión); sin internet, la copia guardada
