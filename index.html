@@ -1417,6 +1417,26 @@ async function postsDe(ids){
   const set = new Set(ids.filter(i => !bloq.has(i)));
   return (await postsRecientes(20000)).filter(p => set.has(p.uid)).sort(porFecha).slice(0, 40);
 }
+// Tirar hacia abajo para refrescar: solo en la lista de publicaciones
+(function(){
+  const f = $("feed"); if (!f) return;
+  let y0 = null, dy = 0, ind = null, ocupado = false;
+  const mk = () => { if (!ind) { ind = document.createElement("div"); ind.style.cssText = "position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:30;padding:6px 14px;border-radius:20px;background:rgba(10,30,45,.92);color:#fff;font-size:13px;pointer-events:none;opacity:0;transition:opacity .15s"; $("v-feed").style.position = "relative"; $("v-feed").appendChild(ind); } return ind; };
+  f.addEventListener("touchstart", e => { y0 = (f.scrollTop <= 0 && e.touches.length === 1 && !ocupado) ? e.touches[0].clientY : null; dy = 0; }, {passive:true});
+  f.addEventListener("touchmove", e => {
+    if (y0 === null) return;
+    dy = e.touches[0].clientY - y0;
+    if (dy > 20) { const i = mk(); i.textContent = dy > 90 ? "Suelta para actualizar" : "Tira para actualizar"; i.style.opacity = "1"; } else if (ind) ind.style.opacity = "0";
+  }, {passive:true});
+  f.addEventListener("touchend", async () => {
+    if (y0 === null) return;
+    const ok = dy > 90; y0 = null; dy = 0;
+    if (!ok) { if (ind) ind.style.opacity = "0"; return; }
+    ocupado = true; mk().textContent = "Actualizando…";
+    try { await pintarFeed(); f.scrollTop = 0; } catch(e){}
+    setTimeout(() => { if (ind) ind.style.opacity = "0"; ocupado = false; }, 500);
+  }, {passive:true});
+})();
 async function pintarFeed(){
   pintaBanner();
   if (!usaFB) { dibujar([...ls.get("if_posts", []), ...demoPosts]); return; }
