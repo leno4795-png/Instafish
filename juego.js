@@ -643,7 +643,7 @@ function css(){
   s.textContent = `
 #jg{position:fixed;inset:0;z-index:100;max-width:480px;margin:auto;background:#06141d;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:inherit;overflow:hidden}
 #jg.hidden{display:none}
-#jg canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#jgc,#jgWc{position:absolute;inset:0;width:100%;height:100%;display:block}.jg-card canvas{position:static;display:block;margin:0 auto}
 #jg button{font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .jg-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:calc(8px + var(--st,0px)) 10px 8px;background:linear-gradient(rgba(3,12,18,.78),transparent);z-index:3}
 .jg-ic{flex:none;width:40px;height:40px;border-radius:12px;border:1px solid rgba(43,192,208,.5);background:rgba(8,34,48,.75);color:#fff;font-size:19px;cursor:pointer}
