@@ -611,7 +611,7 @@ async function auth(nuevo){
   } catch(e){ $("msg").textContent = e.message; }
 }
 async function salir(){ try { await quitarPush(); } catch(e){} if (unN) { unN(); unN = null; } if (unC) { unC(); unC = null; } if (unsub) { unsub(); unsub = null; } if (usaFB) firebase.auth().signOut(); ls.set("if_user", null); user = null; clearInterval(avTm); clearInterval(ulTm); bloq = new Set(); bloqMio = new Set(); BM = new Set(); STG = []; STMIAS = []; if ($("hbar")) $("hbar").innerHTML = ""; $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
-function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { setTimeout(hoyAuto, 5000); setTimeout(revisaLogros, 7000); comprobarBan(); cargaPro(); latido(); clearInterval(ulTm); ulTm = setInterval(latido, 300000); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else { ir("feed", true); modo("todas"); if (usaFB) { setTimeout(bienvenida, 1200); setTimeout(avisoIphone, 25000); } } }
+function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { setTimeout(hoyAuto, 5000); setTimeout(revisaLogros, 7000); comprobarBan(); cargaPro(); latido(); clearInterval(ulTm); ulTm = setInterval(latido, 300000); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else { ir("feed", true); modo("todas"); if (usaFB) { setTimeout(bienvenida, 1200); setTimeout(avisoIphone, 25000); setTimeout(ofrecerAvisos, 30000); } } }
 
 document.addEventListener("gesturestart", e => e.preventDefault(), {passive:false});
 document.addEventListener("gesturechange", e => e.preventDefault(), {passive:false});
@@ -1391,6 +1391,18 @@ function avisoPruebas(){
   ls.set("if_beta1", true);
   hoja('<div class="bn"><div class="em">🧪</div><h3>Estamos en pruebas</h3><p class="mu" style="line-height:1.5">El Picadón está en fase de pruebas. Puede haber fallos y estamos mejorando cosas cada día.<br><br>Tu opinión nos ayuda mucho: si algo no funciona o tienes una idea, cuéntanoslo.</p></div><button class="btn" style="width:100%;margin-top:12px" onclick="cerrar();setTimeout(contacto,250)">💡 Enviar una sugerencia</button><button class="btn s" style="width:100%;margin-top:8px" onclick="cerrar()">Entendido</button>');
 }
+function ofrecerAvisos(intento){
+  try {
+    if (!usaFB || !VAPID || !PUSH_URL || !pushSoportado() || ls.get("if_push_ask", false) || ls.get("if_push", false) || Notification.permission !== "default") return;
+    if (!$("ov").classList.contains("hidden")) { if (!intento) setTimeout(() => ofrecerAvisos(1), 20000); return; }
+    ls.set("if_push_ask", true);
+    hoja('<div class="bn"><div class="em">🔔</div><h3>¿Quieres recibir avisos?</h3><p class="mu" style="line-height:1.5">Te avisamos cuando alguien te dé una picada, te comente, te siga o te etiquete. Puedes elegir cuáles quieres y apagarlos cuando quieras.</p></div><button class="btn" style="width:100%;margin-top:12px" onclick="activarAvisos()">Sí, activar avisos</button><button class="btn s" style="width:100%;margin-top:8px" onclick="cerrar()">Ahora no</button>');
+  } catch(e){}
+}
+async function activarAvisos(){
+  cerrar();
+  await togglePush({checked: true});
+}
 function avisoIphone(){
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), app = window.navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
   if (!usaFB || !ios || app || ls.get("if_ios1", false) || !$("ov").classList.contains("hidden")) return;
@@ -2082,7 +2094,7 @@ async function ajustesNotif(){
 async function togglePush(cb){
   try {
     if (cb.checked) {
-      if (await Notification.requestPermission() !== "granted") { cb.checked = false; alert("El navegador ha bloqueado los avisos. Actívalos en los ajustes del sitio (el candado junto a la dirección → Notificaciones → Permitir) y vuelve a probar."); return; }
+      if (await Notification.requestPermission() !== "granted") { cb.checked = false; alert(Notification.permission === "denied" ? ("Los avisos están bloqueados en este móvil. Para activarlos: " + (/Android/.test(navigator.userAgent) ? "Ajustes del móvil → Aplicaciones → El Picadón → Notificaciones → Permitir. Si sigue igual: Chrome → ⋮ → Ajustes → Configuración del sitio → Notificaciones → picadon.casther.app → Permitir." : "pulsa el candado junto a la dirección → Notificaciones → Permitir.") + " Después vuelve a esta pantalla y marca la casilla.") : "No se han activado los avisos. Vuelve a marcar la casilla y pulsa «Permitir» cuando el móvil te lo pregunte."); return; }
       const tk = await firebase.messaging().getToken({vapidKey: VAPID, serviceWorkerRegistration: await swReg()});
       if (!tk) throw new Error("no se pudo obtener el permiso");
       await db.collection("users").doc(uid()).collection("tokens").doc(tk).set({t: tk, c: firebase.firestore.FieldValue.serverTimestamp(), ua: navigator.userAgent.slice(0, 120)});
