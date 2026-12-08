@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.casther.picadon",
+      "sha256_cert_fingerprints": [
+        "45:8C:70:A6:1F:30:44:30:72:B6:9A:75:75:FD:C7:1A:52:AD:90:51:EA:E9:98:CC:54:38:1E:44:F7:30:74:FF"
+      ]
+    }
+  }
+]
