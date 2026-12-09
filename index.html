@@ -774,8 +774,10 @@ function verLikes(id){ verCom(id, "l"); }
 function like(id, b){ BQP.t = 0;
   if (b.dataset.y !== "1") { clic(); b.classList.remove("pic"); void b.offsetWidth; b.classList.add("pic"); lluvia(b, 4 + (+b.dataset.n || 0) * 2); }
   if (usaFB && id) {
-    const yo = b.dataset.y === "1", F = firebase.firestore.FieldValue;
-    db.collection("posts").doc(id).update({likes: yo ? F.arrayRemove(user) : F.arrayUnion(user)}); if (!yo) notif(b.dataset.o, "like", id);
+    const yo = b.dataset.y === "1", F = firebase.firestore.FieldValue, n0 = +b.dataset.n || 0, n1 = Math.max(0, n0 + (yo ? -1 : 1));
+    const pinta = (y, n) => { b.dataset.y = y ? "1" : "0"; b.dataset.n = n; b.innerHTML = pez(y) + "<small" + (n ? ' class="lkn" onclick="event.stopPropagation();verLikes(\'' + escj(id) + '\')"' : "") + ">" + n + "</small>"; };
+    pinta(!yo, n1);
+    db.collection("posts").doc(id).update({likes: yo ? F.arrayRemove(user) : F.arrayUnion(user)}).catch(() => pinta(yo, n0)); if (!yo) notif(b.dataset.o, "like", id);
   } else { b.dataset.n = +b.dataset.n + 1; b.innerHTML = pez(true) + "<small>" + b.dataset.n + "</small>"; }
 }
 
@@ -3254,7 +3256,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hb2").innerHTML = LIN("menu", 20); $(
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-09-h";
+const BUILD = "2026-12-09-i";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
