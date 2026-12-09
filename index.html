@@ -3196,6 +3196,16 @@ function calDia(d){ CALSEL = CALSEL === d ? null : d; dibCal(); }
 $("hb1").innerHTML = LIN("search", 20); $("hb2").innerHTML = LIN("menu", 20); $("hb3").innerHTML = LIN("search", 24);
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
+// Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
+const BUILD = "2026-12-09-b";
+let _vt = 0;
+async function buscaVersion(){
+  if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
+  try { const t = await (await fetch("index.html?_=" + Date.now(), {cache: "no-store"})).text(), m = /const BUILD = "([^"]+)"/.exec(t);
+    if (m && m[1] !== BUILD) toast("🔄 <b>Hay una versión nueva</b><br><span class=\"mu\">Toca aquí para actualizar</span>", () => location.reload()); } catch(e){}
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) buscaVersion(); });
+setTimeout(buscaVersion, 4000);
 // Recordar sesión
 if (usaFB) {
   firebase.auth().onAuthStateChanged(u => {
