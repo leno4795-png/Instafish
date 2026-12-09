@@ -278,6 +278,15 @@ html,body{overscroll-behavior-y:contain}
 #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .bar2{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--pr),var(--ac))}
 .stc{margin:8px 0}.stc .r{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px}.stc .r>span:first-child{width:118px;flex:none}
+.tl{background:linear-gradient(180deg,rgba(20,78,102,.55),rgba(8,36,52,.7));border:1px solid var(--bd);border-radius:16px;padding:12px 14px;min-width:0}.tl b{display:block;font-size:28px;line-height:1.1;color:var(--ac)}.tl span{font-size:13px;color:var(--mu)}
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 12px}.stg .tl.w{grid-column:1/-1}
+.mbar{display:flex;align-items:flex-end;gap:4px;height:110px;margin:6px 0 2px}.mbar div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--mu)}.mbar i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--pr),#14788a);min-height:3px}.mbar em{font-style:normal;color:var(--tx);font-weight:700;font-size:11px}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cg .h{text-align:center;font-size:11px;font-weight:800;color:var(--mu);padding:2px 0}
+.cd{position:relative;aspect-ratio:1/1.08;border-radius:10px;background:rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;cursor:pointer;border:1.5px solid transparent;min-width:0}
+.cd small{font-size:10px;line-height:1;opacity:.75;margin-top:1px}.cd.c{background:linear-gradient(160deg,var(--pr),#14788a);color:#001a24;font-weight:800}.cd.t{border-color:var(--ac)}.cd.s{outline:2.5px solid var(--ac);outline-offset:1px}
+.cd .n{position:absolute;top:-4px;right:-3px;background:var(--ac);color:#001a24;border-radius:9px;font-size:10px;font-weight:800;padding:1px 5px}
+.cc{display:flex;gap:10px;padding:10px;margin:8px 0}.cc img{width:84px!important;height:84px;max-height:none!important;border-radius:12px;object-fit:cover;flex:none;cursor:pointer}.cc .ph{width:84px;height:84px;border-radius:12px;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
+.fb{display:inline-block;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:700;margin-left:6px}.fb2{background:rgba(43,192,208,.2);color:#2bc0d0}.fb1{background:rgba(245,197,66,.2);color:#f5c542}.fb0{background:rgba(229,72,77,.22);color:#ff8084}
 .vd{display:inline-block;border-radius:20px;padding:2px 10px;font-weight:700;font-size:13px}
 .vd2{background:#2e9d4f;color:#fff}.vd1{background:#d4a017;color:#000}.vd0{background:#c0392b;color:#fff}
 .adm-tabs{display:flex;gap:4px;margin-bottom:12px;background:rgba(0,0,0,.28);padding:4px;border-radius:14px}.adm-tabs button{flex:1;border:0;background:transparent;color:var(--mu);font-size:13px;font-weight:700;padding:9px 4px;border-radius:11px;cursor:pointer}.adm-tabs button.on{background:var(--ac);color:#001a24}
@@ -536,7 +545,7 @@ a[onclick],a[target="_blank"]{display:inline-block;padding:8px 2px}
       <button id="lkb" class="btn" style="margin-top:14px" onclick="activar()">Activar Premium (demo)</button>
     </div>
     <div id="pro" class="hidden">
-      <div style="display:flex;gap:8px;margin-bottom:10px"><button id="pt-t" class="btn" style="flex:1;padding:10px 4px" onclick="proTab('t')">🌊 Tiempo</button><button id="pt-c" class="btn s" style="flex:1;padding:10px 4px" onclick="proTab('c')">📅 Calendario</button><button id="pt-s" class="btn s" style="flex:1;padding:10px 4px" onclick="proTab('s')">📈 Stats</button></div>
+      <div class="adm-tabs" style="margin:0 12px 10px"><button id="pt-t" onclick="proTab('t')">🌊 Tiempo</button><button id="pt-c" onclick="proTab('c')">📅 Calendario</button><button id="pt-s" onclick="proTab('s')">📈 Stats</button></div>
       <div id="pro-t">
       <div class="card pad"><div class="mu">Tu zona y tipo de pesca</div>
         <input id="zona" placeholder="Localidad (ej. Tarifa)">
@@ -2204,7 +2213,7 @@ function pintarPro(){
 function proTab(k){
   if (k !== "t" && k !== "c" && k !== "s") k = "t";
   ls.set("if_ptab", k);
-  ["t","c","s"].forEach(x => { $("pro-" + x).classList.toggle("hidden", k !== x); $("pt-" + x).className = "btn" + (k === x ? "" : " s"); $("pt-" + x).style.cssText = "flex:1;padding:10px 4px"; });
+  ["t","c","s"].forEach(x => { $("pro-" + x).classList.toggle("hidden", k !== x); $("pt-" + x).className = k === x ? "on" : ""; });
   if (k === "s") pintaStats();
   if (k === "t" && typeof SPMAP !== "undefined" && SPMAP) setTimeout(() => SPMAP.invalidateSize(), 50);
 }
@@ -2223,22 +2232,24 @@ async function cargarPro(){
   $("pronos").innerHTML = '<p class="mu box"><span class="boya"></span>Cargando…</p>';
   try {
     const q = `latitude=${z.lat}&longitude=${z.lon}&timezone=auto&forecast_days=7`;
-    const [w, m] = await Promise.all([
+    const [w, m, cw] = await Promise.all([
       fetch(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,pressure_msl,wind_speed_10m&hourly=wind_speed_10m,precipitation_probability`).then(r => r.json()),
-      fetch(`https://marine-api.open-meteo.com/v1/marine?${q}&current=sea_surface_temperature&hourly=wave_height,sea_level_height_msl`).then(r => r.json()).catch(() => ({}))]);
+      fetch(`https://marine-api.open-meteo.com/v1/marine?${q}&current=sea_surface_temperature&hourly=wave_height,sea_level_height_msl`).then(r => r.json()).catch(() => ({})),
+      fetch(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&models=${CM.join(",")}`).then(r => r.json()).catch(() => null)]);
     const H = w.hourly, M = m.hourly || {}, c = w.current || {}, mc = m.current || {};
+    const CW = cw && cw.hourly ? leeW(cw.hourly, CM, 1.852) : null;
     const av = (a, i) => { if (!a) return null; const v = a.slice(i*24+6, i*24+21).filter(n => n != null); return v.length ? v.reduce((s, n) => s + n, 0) / v.length : null; };
     let h = "";
     for (let i = 0; i < 7; i++) {
-      const f = new Date(H.time[i*24]), v = av(H.wind_speed_10m, i) || 0, o = av(M.wave_height, i), r = av(H.precipitation_probability, i) || 0;
+      const f = new Date(H.time[i*24]), v = (CW ? av(CW.v, i) : null) || av(H.wind_speed_10m, i) || 0, rf = CW ? fiab(av(CW.sp, i)) : null, rf2 = rf == null ? null : (i >= 5 ? Math.min(rf, 1) : rf), gu = CW ? av(CW.g, i) : null, o = av(M.wave_height, i), r = av(H.precipitation_probability, i) || 0;
       const lu = edadLuna(new Date(f.getTime() + 12*36e5)), near = Math.min(lu % 14.765, 14.765 - lu % 14.765);
       const s = Math.max(0, Math.min(100, Math.round(100 - Math.max(0, (v - L[0]) * 3) - Math.max(0, ((o || 0) - L[1]) * 30) - r * .3 + (near < 2 ? 10 : 0))));
-      h += `<div class="card pad"><b>${f.toLocaleDateString("es-ES",{weekday:"long",day:"numeric"})}</b> ${faseLuna(lu).slice(0,2)}<div class="bar"><i style="width:${s}%"></i></div><p class="mu">Índice ${s}/100 · viento ${Math.round(v)} km/h · oleaje ${o == null ? "—" : o.toFixed(1) + " m"} · lluvia ${Math.round(r)}%</p></div>`;
+      h += `<div class="card pad"><b>${f.toLocaleDateString("es-ES",{weekday:"long",day:"numeric"})}</b> ${faseLuna(lu).slice(0,2)}<div class="bar"><i style="width:${s}%"></i></div><p class="mu">Índice ${s}/100${rf2 == null ? "" : `<span class="fb fb${rf2}">${rf2 === 2 ? "🎯 Fiable" : rf2 === 1 ? "🎯 Medio" : "⚠️ Dudoso"}</span>`}</p><p class="mu">viento ${Math.round(v)} km/h${gu ? " (rachas " + Math.round(gu) + ")" : ""} · oleaje ${o == null ? "—" : o.toFixed(1) + " m"} · lluvia ${Math.round(r)}%</p></div>`;
     }
     let md = ""; const S = (M.sea_level_height_msl || []).slice(0, 24);
     if (S.length && S[0] != null) { const lo = Math.min(...S), hi = Math.max(...S); for (let k = 0; k < 24; k += 3) md += `<div class="mu" style="margin-top:6px">${String(k).padStart(2,"0")}:00 · ${S[k].toFixed(2)} m</div><div class="bar"><i style="width:${(S[k]-lo)/(hi-lo||1)*100}%"></i></div>`; }
     else md = '<p class="mu">Sin datos de marea para esta zona.</p>';
-    $("pronos").innerHTML = `<div class="card pad"><div class="mu">Ahora en ${esc(z.n)}</div><div class="grid" style="margin-top:8px"><div>🌡️ Aire<div class="big">${Math.round(c.temperature_2m)}°C</div></div><div>🌊 Agua<div class="big">${mc.sea_surface_temperature == null ? "—" : Math.round(mc.sea_surface_temperature) + "°C"}</div></div><div>💨 Viento<div class="big">${Math.round(c.wind_speed_10m)} km/h</div></div><div>🧭 Presión<div class="big">${Math.round(c.pressure_msl)} hPa</div></div></div></div><div class="card pad"><div class="mu">Mareas hoy (modelo global, orientativo)</div>${md}</div>` + h + '<p class="mu box">Datos: Open-Meteo. Son estimaciones de modelos meteorológicos y el índice de pesca es orientativo (viento, oleaje, lluvia y luna según tu tipo de pesca): ninguna fuente es 100% exacta.</p>';
+    $("pronos").innerHTML = `<div class="card pad"><div class="mu">Ahora en ${esc(z.n)}</div><div class="grid" style="margin-top:8px"><div>🌡️ Aire<div class="big">${Math.round(c.temperature_2m)}°C</div></div><div>🌊 Agua<div class="big">${mc.sea_surface_temperature == null ? "—" : Math.round(mc.sea_surface_temperature) + "°C"}</div></div><div>💨 Viento<div class="big">${Math.round(c.wind_speed_10m)} km/h</div></div><div>🧭 Presión<div class="big">${Math.round(c.pressure_msl)} hPa</div></div></div></div><div class="card pad"><div class="mu">Mareas hoy (modelo global, orientativo)</div>${md}</div>` + h + '<p class="mu box">Datos: Open-Meteo. El viento es la media de 3 modelos (ECMWF, GFS e ICON) y la etiqueta «Fiable/Medio/Dudoso» indica cuánto coinciden entre sí (los días lejanos nunca pasan de «Medio»). El índice es orientativo (viento, oleaje, lluvia y luna según tu tipo de pesca): ninguna fuente es 100% exacta.</p>';
     pintarMapa(z);
   } catch(e){ $("pronos").innerHTML = '<p class="mu box">No se pudo cargar el pronóstico. Revisa tu conexión.</p>'; }
 }
@@ -2455,10 +2466,16 @@ async function pintaStats(){
   const kgs = C.map(x => x.kg || 0), rec = Math.max(0, ...kgs), recC = C.find(x => x.kg === rec);
   const bloque = (t, L) => L.length ? `<div class="card pad"><b>${t}</b><div class="stc">${L.slice(0, 5).map(([k, n]) => `<div class="r"><span>${esc(k)}</span><div class="bar2" style="width:${Math.max(6, n / L[0][1] * 100)}%"></div><b>${n}</b></div>`).join("")}</div></div>` : "";
   const frase = (L, nom) => L.length && C.length >= 5 ? `${nom}: <b>${esc(L[0][0])}</b> (${Math.round(L[0][1] / C.length * 100)} % de tus capturas)` : "";
-  E.innerHTML = `<div class="card pad"><h3>📈 Tus estadísticas</h3><div style="display:flex;gap:14px;flex-wrap:wrap;margin:8px 0"><div><b style="font-size:26px">${C.length}</b><div class="mu">capturas</div></div><div><b style="font-size:26px">${esp.length}</b><div class="mu">especies</div></div><div><b style="font-size:26px">${sue}</b><div class="mu">💙 sueltas</div></div>${rec ? `<div><b style="font-size:26px">${String(rec).replace(".", ",")} kg</b><div class="mu">🏆 ${esc(recC.e || "récord")}</div></div>` : ""}${vm != null ? `<div><b style="font-size:26px">${vm}</b><div class="mu">km/h viento medio</div></div>` : ""}</div>` +
-    (C.length >= 5 ? '<p style="line-height:1.7">' + [frase(luna, "🌙 Tu mejor luna"), frase(hora, "⏰ Tu mejor momento"), frase(dia, "📅 Tu mejor día"), frase(mes, "🗓️ Tu mejor mes")].filter(Boolean).join("<br>") + '</p>' : '<p class="mu">Con 5 o más capturas empiezan a verse tus patrones.</p>') + '</div>' +
-    bloque("🌙 Por fase lunar", luna) + bloque("⏰ Por hora del día", hora) + bloque("📅 Por día de la semana", dia) + bloque("🗓️ Por mes", mes) + bloque("🐟 Tus especies", esp) +
-    '<p class="mu">La hora se guarda desde esta versión; las capturas antiguas no la tienen.</p>';
+  const tile = (v, t, w) => `<div class="tl${w ? " w" : ""}"><b>${v}</b><span>${t}</span></div>`;
+  const MN = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"], hoy = new Date(), m12 = [];
+  for (let i = 11; i >= 0; i--) { const d = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1), kk = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); m12.push([MN[d.getMonth()], C.filter(x => (x.d || "").slice(0, 7) === kk).length]); }
+  const mx = Math.max(1, ...m12.map(x => x[1])), zon = cuenta(x => (x.l || "").trim()), dsC = new Set(C.map(x => x.d).filter(Boolean)).size;
+  E.innerHTML = '<div class="stg">' + tile(C.length, "capturas") + tile(esp.length, "especies") + tile(dsC, "días de pesca") + tile(sue ? sue + " 💙" : "0", "piezas sueltas") +
+    (rec ? tile(String(rec).replace(".", ",") + " kg", "🏆 Récord: " + esc(recC.e || "sin especie")) : "") + (vm != null ? tile(vm + " km/h", "viento medio al picar") : "") + '</div>' +
+    '<div class="card pad"><b>🔮 Tus patrones</b>' + (C.length >= 5 ? '<p style="line-height:1.8;margin-top:6px">' + [frase(luna, "🌙 Mejor luna"), frase(hora, "⏰ Mejor momento"), frase(dia, "📅 Mejor día"), frase(mes, "🗓️ Mejor mes"), frase(zon, "📍 Mejor sitio")].filter(Boolean).join("<br>") + '</p>' : '<p class="mu">Con 5 o más capturas empiezan a verse tus patrones.</p>') + '</div>' +
+    `<div class="card pad"><b>📆 Últimos 12 meses</b><div class="mbar">${m12.map(([t, n]) => `<div>${n ? `<em>${n}</em>` : ""}<i style="height:${Math.max(3, n / mx * 80)}%${n ? "" : ";opacity:.25"}"></i>${t}</div>`).join("")}</div></div>` +
+    bloque("🌙 Por fase lunar", luna) + bloque("⏰ Por hora del día", hora) + bloque("📅 Por día de la semana", dia) + bloque("🗓️ Por mes", mes) + bloque("📍 Tus sitios", zon) + bloque("🐟 Tus especies", esp) +
+    '<p class="mu" style="margin:6px 14px">La hora se guarda desde esta versión; las capturas antiguas no la tienen.</p>';
 }
 
 // ===== Tallas mínimas (orientativas)
@@ -2730,8 +2747,27 @@ async function borrarCuenta2(){
 }
 // ===== Mapa de pesca único: viento, olas y marea hora a hora =====
 let SPMAP = null, SPMK = null, SPPT = null, SPD = null, SPH = 0, SPDIA = 0, SPNOW = 0, SPUD = "kn", SPLIST = [], SPCAPAS = null, SPSAT = false;
-let SPG = null, SPGTOK = 0, SPMOD = "ecmwf_ifs025", SPCAP = "ambos", SPLAY = null, SPTM = null, SPGRID = false, SPRAY = true, SPRAF = 0, SPP = [], SPW = {v: 0, d: 0, g: 0};
-const MODS = [["ecmwf_ifs025", "ECMWF"], ["gfs_seamless", "GFS"], ["icon_seamless", "ICON"]];
+let SPG = null, SPGTOK = 0, SPMOD = "cons", SPCAP = "ambos", SPLAY = null, SPTM = null, SPGRID = false, SPRAY = true, SPRAF = 0, SPP = [], SPW = {v: 0, d: 0, g: 0};
+const CM = ["ecmwf_ifs025", "gfs_seamless", "icon_seamless"], modQ = m => m === "cons" ? CM.join(",") : m;
+// media de varios modelos (dirección con vectores) + diferencia entre modelos (spread) en las unidades pedidas
+function leeW(h, keys, cv){
+  const n = (h.time || []).length, o = {v: [], g: [], d: [], sp: []}, K = cv || 1;
+  const gt = (b, k) => h[b + "_" + k] || (keys.length === 1 ? h[b] : null);
+  for (let i = 0; i < n; i++) {
+    const vs = [], gs = [], ds = [];
+    keys.forEach(k => { const v = gt("wind_speed_10m", k), g = gt("wind_gusts_10m", k), d = gt("wind_direction_10m", k);
+      if (v && v[i] != null) { vs.push(v[i]); if (g && g[i] != null) gs.push(g[i]); if (d && d[i] != null) ds.push([d[i], v[i]]); } });
+    if (!vs.length) { o.v.push(null); o.g.push(null); o.d.push(null); o.sp.push(null); continue; }
+    const m = a => a.reduce((x, y) => x + y, 0) / a.length;
+    o.v.push(m(vs)); o.g.push(gs.length ? m(gs) : null);
+    let sx = 0, sy = 0; ds.forEach(([d, v]) => { sx += Math.sin(d * Math.PI / 180) * (v + .1); sy += Math.cos(d * Math.PI / 180) * (v + .1); });
+    o.d.push(ds.length ? (Math.atan2(sx, sy) * 180 / Math.PI + 360) % 360 : null);
+    o.sp.push(vs.length > 1 ? (Math.max(...vs) - Math.min(...vs)) / K : null);
+  }
+  return o;
+}
+const fiab = sp => sp == null ? null : sp <= 3 ? 2 : sp <= 6 ? 1 : 0, FIAB = ["Dudoso", "Fiabilidad media", "Fiable"];
+const MODS = [["cons", "Consenso ★"], ["ecmwf_ifs025", "ECMWF"], ["gfs_seamless", "GFS"], ["icon_seamless", "ICON"]];
 const UD = {kn: ["nudos", v => Math.round(v)], ms: ["m/s", v => (v * 0.5144).toFixed(1).replace(".", ",")], kmh: ["km/h", v => Math.round(v * 1.852)]};
 const fv = v => v == null ? "—" : UD[SPUD][1](v);
 const num1 = v => v == null ? "—" : v.toFixed(1).replace(".", ",");
@@ -2782,7 +2818,7 @@ function chipsPuntos(){
 function setMod(m){ SPMOD = m; ls.set("if_mod", m); ctlPuntos(); rejilla(); if (SPPT) cargarPunto(true); }
 function setCap(c){ SPCAP = c; ctlPuntos(); pintaRejilla(); }
 async function iniPuntos(z){
-  SPUD = ls.get("if_ud", "kn"); SPLIST = ls.get("if_sp", []); SPSAT = ls.get("if_sat", false); SPMOD = ls.get("if_mod", "ecmwf_ifs025"); SPGRID = ls.get("if_rej", false); SPRAY = ls.get("if_ray", true);
+  SPUD = ls.get("if_ud", "kn"); SPLIST = ls.get("if_sp", []); SPSAT = ls.get("if_sat", false); SPMOD = ls.get("if_mod", "cons"); SPGRID = ls.get("if_rej", false); SPRAY = ls.get("if_ray", true);
   ctlPuntos(); chipsPuntos();
   try { await cargaLeaflet(); } catch(e){ if ($("spmap")) $("spmap").innerHTML = '<p class="mu box">No se pudo cargar el mapa. Revisa tu conexión.</p>'; return; }
   if (!$("spmap")) return;
@@ -2813,13 +2849,13 @@ async function rejilla(){
   const q = `latitude=${la.join(",")}&longitude=${lo.join(",")}&timezone=auto&forecast_days=3`;
   try {
     const [w, m] = await Promise.all([
-      fetch(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=kn&models=${SPMOD}`).then(r => r.json()),
+      fetch(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=kn&models=${modQ(SPMOD)}`).then(r => r.json()),
       fetch(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=wave_height,wave_direction,wave_period`).then(r => r.json()).catch(() => [])]);
     if (tok !== SPGTOK) return;
     const W2 = Array.isArray(w) ? w : [w], M2 = Array.isArray(m) ? m : [m];
     SPG = la.map((_, k) => {
-      const h = (W2[k] && W2[k].hourly) || {}, o = (M2[k] && M2[k].hourly) || {}, g = key => h[key] || h[key + "_" + SPMOD] || null;
-      return {lat: la[k], lon: lo[k], v: g("wind_speed_10m"), d: g("wind_direction_10m"), wh: o.wave_height || null, wd: o.wave_direction || null};
+      const h = (W2[k] && W2[k].hourly) || {}, o = (M2[k] && M2[k].hourly) || {}, LW = leeW(h, SPMOD === "cons" ? CM : [SPMOD]);
+      return {lat: la[k], lon: lo[k], v: LW.v, d: LW.d, wh: o.wave_height || null, wd: o.wave_direction || null};
     });
     pintaRejilla();
   } catch(e){}
@@ -2899,16 +2935,16 @@ async function cargarPunto(conservar){
   try {
     const q = `latitude=${p.lat}&longitude=${p.lon}&timezone=auto&forecast_days=3`;
     const [w, m] = await Promise.all([
-      fj(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=kn&models=${SPMOD}`),
+      fj(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=kn&models=${modQ(SPMOD)}`),
       fj(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=wave_height,wave_period,wave_direction,sea_level_height_msl,sea_surface_temperature`).catch(() => ({}))]);
     if (OFF.ts) toast("📴 Sin conexión · datos guardados de hace " + haceMs(OFF.ts));
     if (p !== SPPT || !$("sppanel")) return;
     const H = w.hourly, M = (m && m.hourly) || {}, mi = {};
     if (!H || !H.time) throw new Error("sin datos");
-    const g = key => H[key] || H[key + "_" + SPMOD] || H.time.map(() => null), n = H.time.length;
+    const LW = leeW(H, SPMOD === "cons" ? CM : [SPMOD]), g = key => H[key] || H[key + "_" + SPMOD] || H.time.map(() => null), n = H.time.length;
     (M.time || []).forEach((t, k) => mi[t] = k);
     const mar = k => H.time.map(t => (M[k] && mi[t] != null) ? M[k][mi[t]] : null);
-    SPD = {t: H.time, v: g("wind_speed_10m"), g: g("wind_gusts_10m"), d: g("wind_direction_10m"), wh: mar("wave_height"), wp: mar("wave_period"), wd: mar("wave_direction"), td: mar("sea_level_height_msl"), st: mar("sea_surface_temperature")};
+    SPD = {t: H.time, v: LW.v, g: LW.g.map((x, i) => x == null ? LW.v[i] : x), d: LW.d, sp: LW.sp, wh: mar("wave_height"), wp: mar("wave_period"), wd: mar("wave_direction"), td: mar("sea_level_height_msl"), st: mar("sea_surface_temperature")};
     const ahora = new Date(Date.now() + (w.utc_offset_seconds || 0) * 1000).toISOString().slice(0, 13);
     let k = H.time.findIndex(t => t.slice(0, 13) >= ahora); if (k < 0) k = 0;
     SPNOW = k; SPH = conservar ? Math.min(antes, n - 1) : k; SPDIA = Math.floor(SPH / 24);
@@ -2977,7 +3013,7 @@ function mareaTxt(i){
 }
 function resumen(i){
   const D = SPD, t = ls.get("if_tipo", "spinning"), L = LIM[t] || LIM.spinning, niv = nivel(i), v = D.v[i], wh = D.wh[i];
-  const col = ["#2bc0d0", "#f5c542", "#e5484d"][niv], tit = ["🟢 Buen momento para pescar", "🟡 Se puede pescar, con precaución", "🔴 Mejor esperar"][niv];
+  const fb = SPMOD === "cons" ? fiab(D.sp[i]) : null, col = ["#2bc0d0", "#f5c542", "#e5484d"][niv], tit = ["🟢 Buen momento para pescar", "🟡 Se puede pescar, con precaución", "🔴 Mejor esperar"][niv];
   const kv = v == null ? "Sin datos" : v < 1 ? "Calma" : v <= 5 ? "Viento flojo" : v <= 10 ? "Viento suave" : v <= 16 ? "Viento moderado" : v <= 22 ? "Viento fuerte" : "Viento muy fuerte";
   const mar = wh == null ? "Sin datos de oleaje aquí" : wh < .3 ? "Mar en calma" : wh < .8 ? "Mar tranquila" : wh < 1.5 ? "Olas moderadas" : wh < 2.5 ? "Mar movida" : "Mar muy gruesa";
   const rz = []; if ((v || 0) * 1.852 > L[0]) rz.push("el viento pasa de lo recomendado"); if ((wh || 0) > L[1]) rz.push("hay más ola de la recomendada");
@@ -2987,6 +3023,7 @@ function resumen(i){
   return `<div class="card pad" style="border-left:5px solid ${col};margin:8px 0"><div style="font-size:19px;font-weight:700">${tit}</div>` +
     (rz.length ? `<div class="mu" style="font-size:13px">Ahora ${rz.join(" y ")} para ${TIPOS[t] || t}.</div>` : "") +
     `<div style="display:grid;gap:6px;margin:10px 0;font-size:16px"><div>💨 <b>${kv}</b>${v == null ? "" : ` del ${rumbo(D.d[i])} · ${fv(v)} ${UD[SPUD][0]}`}</div><div>🌊 <b>${mar}</b>${wh == null ? "" : ` · ${num1(wh)} m`}</div><div>↕ <b>${mareaTxt(i)}</b></div></div>` +
+    (fb == null ? "" : `<div style="font-size:14px;margin-bottom:6px">🎯 Viento: <span class="fb fb${fb}" style="margin-left:0">${FIAB[fb]}</span> <span class="mu" style="font-size:12px">${SPMOD === "cons" ? "los 3 modelos difieren " + num1(D.sp[i]) + " " + UD.kn[0] : "elige «Consenso» en ⚙ para comparar modelos"}</span></div>`) +
     `<div style="font-size:15px">${mejor}</div><div class="mu" style="font-size:13px;margin-top:8px">Tipo de pesca: <select onchange="cambiaTipo(this.value)" style="width:auto;display:inline-block">${Object.keys(TIPOS).map(k => `<option value="${k}"${k === t ? " selected" : ""}>${TIPOS[k]}</option>`).join("")}</select></div></div>`;
 }
 function cambiaTipo(t){ ls.set("if_tipo", t); if ($("tipo")) $("tipo").value = t; pintaHora(); }
@@ -3104,15 +3141,28 @@ async function pintarCal(){
   const s = await db.collection("users").doc(uid()).collection("catches").orderBy("d","desc").limit(500).get();
   caps = s.docs.map(d => ({id:d.id, ...d.data()})); dibCal();
 }
+let CALSEL = null;
 function dibCal(){
-  const y = cal.getFullYear(), m = cal.getMonth(), ini = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
-  const k = d => y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
-  let g = "<div></div>".repeat(ini);
-  for (let d = 1; d <= n; d++) g += `<div style="text-align:center;padding:6px 0;border-radius:8px;${caps.some(x => x.d === k(d)) ? "background:var(--ac);color:#fff" : ""}">${d}</div>`;
-  const mes = caps.filter(x => x.d.slice(0, 7) === k(1).slice(0, 7));
-  $("cal").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><button class="btn s" onclick="cal.setMonth(cal.getMonth()-1);dibCal()">◀</button><b>${cal.toLocaleDateString("es-ES",{month:"long",year:"numeric"})}</b><button class="btn s" onclick="cal.setMonth(cal.getMonth()+1);dibCal()">▶</button></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0">${g}</div>` +
-    (mes.map(x => `<div class="card pad"><div style="display:flex;justify-content:space-between"><b>${x.d} · ${esc(x.e)}</b><span style="cursor:pointer" onclick="borrarCap('${escj(x.id)}')">🗑</span></div>${x.f ? `<img src="${esc(x.f)}" style="width:100%;border-radius:10px;margin:6px 0">` : ""}<p class="mu">📍 ${esc(x.l || "—")}${x.egi ? " · egi " + esc(x.egi) : ""}</p><p class="mu">${esc(x.k || "")}</p>${x.t ? `<p>${esc(x.t)}</p>` : ""}${x.n ? `<p class="mu">🔒 ${esc(x.n)}</p>` : ""}</div>`).join("") || '<p class="mu">Sin capturas este mes.</p>');
+  const y = cal.getFullYear(), m = cal.getMonth(), ini = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate(), hoy = new Date();
+  const k = d => y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0"), pre = k(1).slice(0, 7);
+  const por = {}; caps.forEach(x => { if (x.d) por[x.d] = (por[x.d] || 0) + 1; });
+  if (CALSEL && CALSEL.slice(0, 7) !== pre) CALSEL = null;
+  let g = ["L","M","X","J","V","S","D"].map(t => `<div class="h">${t}</div>`).join("") + "<div></div>".repeat(ini);
+  for (let d = 1; d <= n; d++) {
+    const c = por[k(d)] || 0, es = hoy.getFullYear() === y && hoy.getMonth() === m && hoy.getDate() === d, lu = faseLuna(edadLuna(new Date(y, m, d, 12))).slice(0, 2);
+    g += `<div class="cd${c ? " c" : ""}${es ? " t" : ""}${CALSEL === k(d) ? " s" : ""}" onclick="calDia('${k(d)}')">${c > 1 ? `<i class="n">${c}</i>` : ""}${d}<small>${lu}</small></div>`;
+  }
+  const mes = caps.filter(x => (x.d || "").slice(0, 7) === pre), vis = CALSEL ? mes.filter(x => x.d === CALSEL) : mes;
+  const kg = mes.reduce((a, x) => a + (+x.kg || 0), 0), esp = new Set(mes.map(x => (x.e || "").trim().toLowerCase()).filter(Boolean)).size, dias = new Set(mes.map(x => x.d)).size;
+  const chip = (v, t) => `<div class="tl" style="padding:8px 6px;text-align:center"><b style="font-size:21px">${v}</b><span style="font-size:11.5px">${t}</span></div>`;
+  const fecha = x => new Date(x.d + "T12:00").toLocaleDateString("es-ES", {weekday: "short", day: "numeric", month: "short"});
+  $("cal").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><button class="btn s" onclick="cal.setMonth(cal.getMonth()-1);dibCal()" ${bs}>◀</button><b style="font-size:17px">${cal.toLocaleDateString("es-ES",{month:"long",year:"numeric"}).replace(/^./, c => c.toUpperCase())}</b><button class="btn s" onclick="cal.setMonth(cal.getMonth()+1);dibCal()" ${bs}>▶</button></div>` +
+    `<div style="text-align:center;margin:6px 0"><button class="btn s" onclick="cal=new Date();cal.setDate(1);CALSEL=null;dibCal()" ${bs}>Hoy</button></div><div class="cg">${g}</div>` +
+    `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0">${chip(mes.length, "capturas")}${chip(dias, "días")}${chip(esp, "especies")}${chip(kg ? String(Math.round(kg * 10) / 10).replace(".", ",") : "—", "kg")}</div>` +
+    (CALSEL ? `<p class="mu" style="margin:4px 0">Mostrando ${new Date(CALSEL + "T12:00").toLocaleDateString("es-ES", {weekday: "long", day: "numeric", month: "long"})} · <a style="color:var(--pr);cursor:pointer" onclick="CALSEL=null;dibCal()">ver todo el mes</a></p>` : "") +
+    (vis.map(x => `<div class="card cc">${x.f ? `<img src="${esc(x.f)}" loading="lazy" onclick="window.open(this.src)">` : '<div class="ph">🐟</div>'}<div style="min-width:0;flex:1"><div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(x.e || "Captura")}${x.rl ? " 💙" : ""}</b><span style="cursor:pointer" onclick="borrarCap('${escj(x.id)}')">🗑</span></div><div class="mu" style="font-size:13px">${fecha(x)}${x.h ? " · " + esc(x.h.slice(0, 5)) : ""}${x.kg ? " · " + String(x.kg).replace(".", ",") + " kg" : ""}${x.cm ? " · " + esc(x.cm) + " cm" : ""}</div><div class="mu" style="font-size:13px">📍 ${esc(x.l || "—")}${x.egi ? " · egi " + esc(x.egi) : ""}</div>${x.k ? `<div class="mu" style="font-size:12px;margin-top:2px">${esc(x.k)}</div>` : ""}${x.t ? `<div style="font-size:14px;margin-top:2px">${esc(x.t)}</div>` : ""}${x.n ? `<div class="mu" style="font-size:12px">🔒 ${esc(x.n)}</div>` : ""}</div></div>`).join("") || `<p class="mu">${CALSEL ? "Ese día no hay capturas." : "Sin capturas este mes."}</p>`);
 }
+function calDia(d){ CALSEL = CALSEL === d ? null : d; dibCal(); }
 
 $("hb1").innerHTML = LIN("search", 20); $("hb2").innerHTML = LIN("menu", 20); $("hb3").innerHTML = LIN("search", 24);
 aplicaRojo();
