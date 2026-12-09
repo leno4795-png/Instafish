@@ -537,6 +537,7 @@ a[onclick],a[target="_blank"]{display:inline-block;padding:8px 2px}
     <div id="bloqueo" class="card lock">
       <p style="font-size:40px">🔒</p>
       <p id="lkt">Meteorología, mareas, ciclos lunares y los mejores días para pescar.</p>
+      <div style="text-align:left;margin:14px 0;font-size:15px;line-height:1.55;display:grid;gap:8px"><div>🎣 <b>¿Dónde pesco hoy?</b> Ranking de tus sitios con la mejor franja</div><div>🗺 <b>Mapa de viento y olas</b> hora a hora, con rayitas animadas</div><div>🎯 <b>Viento por consenso</b> de 3 modelos y aviso de fiabilidad</div><div>⭐ <b>Tus puntos de pesca</b> con notas privadas</div><div>📈 <b>Tus mejores condiciones</b> según tus propias capturas</div><div>📅 <b>Calendario y estadísticas</b> con luna, hora y sitio</div></div>
       <div id="planes" class="hidden" style="margin-top:14px;text-align:left">
         <div style="border:2px solid var(--ac);border-radius:14px;padding:12px 14px;margin-bottom:8px"><b style="font-size:17px">10 € al año</b> <span class="tag">MEJOR PRECIO</span><div class="mu" style="font-size:13px">Menos de 1 € al mes · <b>1 mes gratis</b> para probar</div></div>
         <div style="border:1px solid var(--bd);border-radius:14px;padding:12px 14px"><b style="font-size:17px">1,49 € al mes</b><div class="mu" style="font-size:13px">Sin compromiso · <b>1 mes gratis</b> para probar</div></div>
@@ -547,6 +548,7 @@ a[onclick],a[target="_blank"]{display:inline-block;padding:8px 2px}
     <div id="pro" class="hidden">
       <div class="adm-tabs" style="margin:0 12px 10px"><button id="pt-t" onclick="proTab('t')">🌊 Tiempo</button><button id="pt-c" onclick="proTab('c')">📅 Calendario</button><button id="pt-s" onclick="proTab('s')">📈 Stats</button></div>
       <div id="pro-t">
+      <button class="btn" style="margin:0 12px 4px;width:calc(100% - 24px);padding:14px;font-size:16px;background:linear-gradient(90deg,#f08a24,#ffb04d)" onclick="hoyPica()">🏆 ¿Dónde pesco hoy? · ranking de mis sitios</button>
       <div class="card pad"><div class="mu">Tu zona y tipo de pesca</div>
         <input id="zona" placeholder="Localidad (ej. Tarifa)">
         <select id="tipo" onchange="cargarPro()"><option value="spinning">Spinning</option><option value="surfcasting">Surfcasting</option><option value="eging">Eging (calamar)</option><option value="bote">Pesca en embarcación</option><option value="rio">Río / agua dulce</option><option value="mosca">Mosca</option></select>
@@ -2439,9 +2441,10 @@ async function hoyPica(){
   if (!L.length) { mostrar('<h3>🎣 ¿Hoy pica?</h3><p>Aún no tienes puntos de pesca guardados.</p><p class="mu" style="margin:8px 0 12px">Ve a 🌙 Pesca Pro, abre el mapa, toca tu spot y pulsa «Guardar punto». Aquí te diré cuándo hay buen día.</p><button class="btn" onclick="cerrar();ir(\'premium\')">Ir a Pesca Pro</button>'); return; }
   mostrar('<h3>🎣 ¿Hoy pica?</h3><p class="mu"><span class="boya"></span>Mirando el mar y el viento de tus puntos…</p>');
   OFF.ts = 0; const R = await Promise.all(L.slice(0, 8).map(async p => { try { return await hoyEval(p); } catch(e){ return {n:p.n, err:1}; } }));
-  const tp = ls.get("if_tipo", "spinning"), V = ["🔴 Mejor no", "🟡 Regular", "✅ Buen día"];
+  R.sort((a, b) => (a.err ? 1 : 0) - (b.err ? 1 : 0) || (b.verdict || 0) - (a.verdict || 0) || ((b.fin - b.ini) || 0) - ((a.fin - a.ini) || 0));
+  const tp = ls.get("if_tipo", "spinning"), V = ["🔴 Mejor no", "🟡 Regular", "✅ Buen día"], MED = ["🥇", "🥈", "🥉"];
   mostrar('<h3>🎣 ¿Hoy pica?</h3><p class="mu">Para <b>' + esc(TIPOS[tp] || tp) + '</b> en las próximas 24 h. Cambia la modalidad en Pesca Pro.</p>' + (OFF.ts ? `<div class="tw">📴 Sin conexión: datos guardados de hace ${haceMs(OFF.ts)}.</div>` : "") +
-    R.map(r => `<div class="card pad"><div style="display:flex;justify-content:space-between;gap:8px"><b>📍 ${esc(r.n)}</b>${r.err ? '<span class="mu">sin datos</span>' : `<span class="vd vd${r.verdict}">${V[r.verdict]}</span>`}</div>${r.err ? '<p class="mu">No se pudo consultar. Prueba con conexión.</p>' : `<p style="margin-top:6px">${hoyTxt(r)}</p>`}</div>`).join("") +
+    R.map((r, k) => `<div class="card pad"><div style="display:flex;justify-content:space-between;gap:8px"><b>${r.err || r.verdict === 0 ? "📍" : MED[k] || "📍"} ${esc(r.n)}</b>${r.err ? '<span class="mu">sin datos</span>' : `<span class="vd vd${r.verdict}">${V[r.verdict]}</span>`}</div>${r.err ? '<p class="mu">No se pudo consultar. Prueba con conexión.</p>' : `<p style="margin-top:6px">${hoyTxt(r)}</p>`}</div>`).join("") +
     '<p class="mu" style="margin-top:8px">Es una guía basada en viento, olas y lluvia según tus límites. Mira siempre el parte oficial y usa el sentido común en el mar.</p>');
 }
 async function hoyAuto(){
@@ -2466,6 +2469,15 @@ async function pintaStats(){
   const kgs = C.map(x => x.kg || 0), rec = Math.max(0, ...kgs), recC = C.find(x => x.kg === rec);
   const bloque = (t, L) => L.length ? `<div class="card pad"><b>${t}</b><div class="stc">${L.slice(0, 5).map(([k, n]) => `<div class="r"><span>${esc(k)}</span><div class="bar2" style="width:${Math.max(6, n / L[0][1] * 100)}%"></div><b>${n}</b></div>`).join("")}</div></div>` : "";
   const frase = (L, nom) => L.length && C.length >= 5 ? `${nom}: <b>${esc(L[0][0])}</b> (${Math.round(L[0][1] / C.length * 100)} % de tus capturas)` : "";
+  const cond = (() => {
+    const P = C.map(x => { const k = x.k || "", g = re => (re.exec(k) || [])[1];
+      return {v: g(/viento (\d+) km\/h/), p: g(/(\d{3,4}) hPa/), r: g(/lluvia ([\d.]+) mm/), t: g(/(-?\d+)°C/)}; });
+    const top = (arr, fn, nom) => { const m = {}; arr.forEach(x => { const k = fn(x); if (k) m[k] = (m[k] || 0) + 1; }); const e = Object.entries(m).sort((a, b) => b[1] - a[1])[0], n = arr.filter(fn).length; return e && n >= 5 ? `${nom}: <b>${e[0]}</b> (${Math.round(e[1] / n * 100)} %)` : ""; };
+    return [top(P, x => x.v == null ? "" : +x.v < 8 ? "flojo (menos de 8 km/h)" : +x.v <= 16 ? "moderado (8–16 km/h)" : "fuerte (más de 16 km/h)", "💨 Viento"),
+      top(P, x => x.p == null ? "" : +x.p < 1010 ? "baja (menos de 1010 hPa)" : +x.p <= 1020 ? "normal (1010–1020 hPa)" : "alta (más de 1020 hPa)", "🧭 Presión"),
+      top(P, x => x.r == null ? "" : +x.r < .2 ? "seco" : "con lluvia", "🌧 Tiempo"),
+      top(P, x => x.t == null ? "" : +x.t < 12 ? "frío (menos de 12 °C)" : +x.t <= 22 ? "templado (12–22 °C)" : "calor (más de 22 °C)", "🌡 Temperatura")].filter(Boolean);
+  })();
   const tile = (v, t, w) => `<div class="tl${w ? " w" : ""}"><b>${v}</b><span>${t}</span></div>`;
   const MN = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"], hoy = new Date(), m12 = [];
   for (let i = 11; i >= 0; i--) { const d = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1), kk = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); m12.push([MN[d.getMonth()], C.filter(x => (x.d || "").slice(0, 7) === kk).length]); }
@@ -2473,6 +2485,7 @@ async function pintaStats(){
   E.innerHTML = '<div class="stg">' + tile(C.length, "capturas") + tile(esp.length, "especies") + tile(dsC, "días de pesca") + tile(sue ? sue + " 💙" : "0", "piezas sueltas") +
     (rec ? tile(String(rec).replace(".", ",") + " kg", "🏆 Récord: " + esc(recC.e || "sin especie")) : "") + (vm != null ? tile(vm + " km/h", "viento medio al picar") : "") + '</div>' +
     '<div class="card pad"><b>🔮 Tus patrones</b>' + (C.length >= 5 ? '<p style="line-height:1.8;margin-top:6px">' + [frase(luna, "🌙 Mejor luna"), frase(hora, "⏰ Mejor momento"), frase(dia, "📅 Mejor día"), frase(mes, "🗓️ Mejor mes"), frase(zon, "📍 Mejor sitio")].filter(Boolean).join("<br>") + '</p>' : '<p class="mu">Con 5 o más capturas empiezan a verse tus patrones.</p>') + '</div>' +
+    (cond.length ? '<div class="card pad"><b>🎯 Tus mejores condiciones</b><p class="mu" style="margin-top:4px">Con qué tiempo te pican más las capturas, según lo que ya has subido.</p><p style="line-height:1.8;margin-top:6px">' + cond.join("<br>") + '</p></div>' : "") +
     `<div class="card pad"><b>📆 Últimos 12 meses</b><div class="mbar">${m12.map(([t, n]) => `<div>${n ? `<em>${n}</em>` : ""}<i style="height:${Math.max(3, n / mx * 80)}%${n ? "" : ";opacity:.25"}"></i>${t}</div>`).join("")}</div></div>` +
     bloque("🌙 Por fase lunar", luna) + bloque("⏰ Por hora del día", hora) + bloque("📅 Por día de la semana", dia) + bloque("🗓️ Por mes", mes) + bloque("📍 Tus sitios", zon) + bloque("🐟 Tus especies", esp) +
     '<p class="mu" style="margin:6px 14px">La hora se guarda desde esta versión; las capturas antiguas no la tienen.</p>';
