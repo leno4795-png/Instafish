@@ -279,7 +279,7 @@ html,body{overscroll-behavior-y:contain}
 .bar2{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--pr),var(--ac))}
 .stc{margin:8px 0}.stc .r{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px}.stc .r>span:first-child{width:118px;flex:none}
 .chw{display:flex;flex-direction:column;height:calc(100dvh - var(--st) - 92px);min-height:320px}
-.chw .chh{display:flex;gap:8px;flex:none;margin-bottom:6px}.chw .chh .btn{flex:1;padding:8px 6px;font-size:14px}
+.chtop{position:fixed;top:calc(var(--st) + 12px);right:calc(max(0px,(100vw - 480px) / 2) + 12px);display:flex;gap:6px;z-index:3}.chtop .btn{margin:0!important;padding:10px 9px!important;font-size:13px!important;white-space:nowrap}
 .chw .chm{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:10px 2px;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
 .chw .chb{display:flex;gap:8px;align-items:center;flex:none;padding:8px 0 calc(4px + env(safe-area-inset-bottom,0px))}
 .chw .chb input{flex:1;margin:0!important;height:44px;padding:0 14px}.chw .chb .btn{height:44px;padding:0 18px;font-size:15px;border-radius:14px!important;flex:none}
@@ -2073,7 +2073,7 @@ async function abrirChat(o){
   const cid = cidOf(o), R = db.collection("chats").doc(cid);
   try { await R.set({members: [uid(), o].sort()}, {merge:true}); } catch(e){ alert("No se pudo abrir el chat: " + e.message); return; }
   const od = await db.collection("users").doc(o).get(), nm = od.exists && od.data().n ? od.data().n : "Pescador";
-  mostrar(`<div class="chw"><h3 style="cursor:pointer;margin:0 0 8px" onclick="cerrar();verPerfil('${escj(o)}')">✉ ${esc(nm)}</h3><div class="chh"><button class="btn s" onclick="denunciar('user','${escj(o)}','${escj(o)}')">🚩 Denunciar</button><button class="btn s" onclick="bloquear('${escj(o)}')">🚫 Bloquear</button></div><div id="msgs" class="chm"></div><div class="chb"><input id="mi" placeholder="Escribe un mensaje…" onkeydown="if(event.key==='Enter')enviarMsg('${escj(o)}')"><button class="btn" onclick="enviarMsg('${escj(o)}')">Enviar</button></div></div>`);
+  mostrar(`<div class="chw"><h3 style="cursor:pointer;margin:0 0 8px" onclick="cerrar();verPerfil('${escj(o)}')">✉ ${esc(nm)}</h3><div class="chtop"><button class="btn s" onclick="denunciar('user','${escj(o)}','${escj(o)}')">🚩 Denunciar</button><button class="btn s" onclick="bloquear('${escj(o)}')">🚫 Bloquear</button></div><div id="msgs" class="chm"></div><div class="chb"><input id="mi" placeholder="Escribe un mensaje…" onkeydown="if(event.key==='Enter')enviarMsg('${escj(o)}')"><button class="btn" onclick="enviarMsg('${escj(o)}')">Enviar</button></div></div>`);
   ls.set("if_chat_" + cid, Date.now()); badge();
   let docs = [], rdo = 0, mio = 0;
   const pinta = () => {
@@ -3221,7 +3221,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hb2").innerHTML = LIN("menu", 20); $(
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-09-d";
+const BUILD = "2026-12-09-e";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
