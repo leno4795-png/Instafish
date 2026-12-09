@@ -8,14 +8,14 @@ const crypto = require("crypto");
 admin.initializeApp();
 const db = admin.firestore();
 const PACKAGE = "app.casther.picadon";
-const SKUS = ["pro"]; // id del producto de suscripción en Play Console
+const SKUS = ["pro_mensual", "pro_anual"]; // ids de las suscripciones en Play Console
 const OK = ["SUBSCRIPTION_STATE_ACTIVE", "SUBSCRIPTION_STATE_IN_GRACE_PERIOD", "SUBSCRIPTION_STATE_CANCELED"];
 
 exports.verificarCompra = onCall({ region: "europe-west1" }, async (req) => {
   if (!req.auth) throw new HttpsError("unauthenticated", "Inicia sesión primero.");
   const uid = req.auth.uid;
   const token = String((req.data && req.data.token) || "");
-  const sku = String((req.data && req.data.sku) || "pro");
+  const sku = String((req.data && req.data.sku) || "");
   if (!token || !SKUS.includes(sku)) throw new HttpsError("invalid-argument", "Comprobante no válido.");
 
   // Un comprobante solo puede pertenecer a una cuenta

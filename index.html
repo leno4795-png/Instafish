@@ -553,8 +553,8 @@ a[onclick],a[target="_blank"]{display:inline-block;padding:8px 2px}
       <p id="lkt">Meteorología, mareas, ciclos lunares y los mejores días para pescar.</p>
       <div style="text-align:left;margin:14px 0;font-size:15px;line-height:1.55;display:grid;gap:8px"><div>🎣 <b>¿Dónde pesco hoy?</b> Ranking de tus sitios con la mejor franja</div><div>🗺 <b>Mapa de viento y olas</b> hora a hora, con rayitas animadas</div><div>🎯 <b>Viento por consenso</b> de 3 modelos y aviso de fiabilidad</div><div>⭐ <b>Tus puntos de pesca</b> con notas privadas</div><div>📈 <b>Tus mejores condiciones</b> según tus propias capturas</div><div>📅 <b>Calendario y estadísticas</b> con luna, hora y sitio</div></div>
       <div id="planes" class="hidden" style="margin-top:14px;text-align:left">
-        <div style="border:2px solid var(--ac);border-radius:14px;padding:12px 14px;margin-bottom:8px"><b style="font-size:17px">15 € al año</b> <span class="tag">MEJOR PRECIO</span><div class="mu" style="font-size:13px">Solo 1,25 € al mes · <b>7 días gratis</b> para probar</div></div>
-        <div style="border:1px solid var(--bd);border-radius:14px;padding:12px 14px"><b style="font-size:17px">1,99 € al mes</b><div class="mu" style="font-size:13px">Sin compromiso · <b>7 días gratis</b> para probar</div></div>
+        <div id="pl-a" onclick="selPlan('anio')" style="cursor:pointer;border:2px solid var(--ac);border-radius:14px;padding:12px 14px;margin-bottom:8px"><b style="font-size:17px">15 € al año</b> <span class="tag">MEJOR PRECIO</span><div class="mu" style="font-size:13px">Solo 1,25 € al mes · <b>7 días gratis</b> para probar</div></div>
+        <div id="pl-m" onclick="selPlan('mes')" style="cursor:pointer;border:1px solid var(--bd);border-radius:14px;padding:12px 14px"><b style="font-size:17px">1,99 € al mes</b><div class="mu" style="font-size:13px">Sin compromiso · <b>7 días gratis</b> para probar</div></div>
         <p class="mu" style="font-size:12px;margin-top:8px">Cancela cuando quieras. Se avisará antes de cobrar el primer pago.</p>
       </div>
       <button id="lkb" class="btn" style="margin-top:14px" onclick="activar()">Activar Premium (demo)</button>
@@ -597,6 +597,7 @@ a[onclick],a[target="_blank"]{display:inline-block;padding:8px 2px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script>
 // ====== PASO FIREBASE: pega aquí tus datos (Consola Firebase > Configuración del proyecto) ======
 const FIREBASE_CONFIG = { apiKey: "AIzaSyCdeQN52QXP2-T5NWKYwZ9OWz6SQDteEUg", authDomain: "instafish-dea74.firebaseapp.com", projectId: "instafish-dea74", appId: "1:970821898333:web:a8ccf3faa985f9fe953db4", messagingSenderId: "970821898333" };
@@ -1174,6 +1175,29 @@ async function cargaPro(){
   if (!$("v-premium").classList.contains("hidden")) pintarPro();
 }
 function activar(){ if (!usaFB) { ls.set("if_premium", true); pintarPro(); } else pedirPro(); }
+const COBRO = false; // pasar a true cuando el servidor y las suscripciones estén listos
+const SKU_PRO = {anio: "pro_anual", mes: "pro_mensual"};
+let PLAN_SEL = "anio";
+const hayPlay = () => COBRO && typeof window.getDigitalGoodsService === "function";
+function selPlan(p){
+  PLAN_SEL = p;
+  [["pl-a","anio"],["pl-m","mes"]].forEach(([id,k]) => { const e = $(id); if (e) { e.style.borderWidth = k === p ? "2px" : "1px"; e.style.borderColor = k === p ? "var(--ac)" : "var(--bd)"; } });
+}
+async function comprarPro(){
+  if (!hayPlay()) return pedirPro();
+  const msg = (t, m) => mostrar('<h3>' + t + '</h3><p>' + m + '</p><button class="btn" style="margin-top:12px" onclick="cerrar()">Cerrar</button>');
+  try {
+    await window.getDigitalGoodsService("https://play.google.com/billing");
+    const sku = SKU_PRO[PLAN_SEL];
+    const r = await new PaymentRequest([{supportedMethods: "https://play.google.com/billing", data: {sku}}]).show();
+    const token = r.details && r.details.purchaseToken;
+    if (!token) { await r.complete("fail"); return msg("No se pudo completar", "Google no devolvió el comprobante. No se ha cobrado nada."); }
+    try { await firebase.app().functions("europe-west1").httpsCallable("verificarCompra")({token, sku}); await r.complete("success"); }
+    catch (e) { await r.complete("fail"); return msg("No se pudo confirmar el pago", esc(e.message || "Inténtalo de nuevo en un rato.")); }
+    await cargaPro(); pintarPro();
+    msg("⭐ ¡Ya eres Pesca Pro!", "Gracias por apoyar El Picadón. Ya tienes todo desbloqueado.");
+  } catch (e) { if (e && e.name === "AbortError") return; msg("No se pudo completar", esc((e && e.message) || "Inténtalo de nuevo.")); }
+}
 async function pedirPro(){
   const k = "if_pro_ped_" + uid();
   if (ls.get(k, 0)) { mostrar('<h3>⭐ Ya lo has pedido</h3><p>Tu solicitud de Pesca Pro ya está enviada. Te avisaremos por mensaje aquí en El Picadón en cuanto te lo activemos.</p><button class="btn" style="margin-top:12px" onclick="cerrar()">Cerrar</button>'); return; }
@@ -2242,7 +2266,8 @@ const LIM = {spinning:[25,1.5], surfcasting:[30,2.5], eging:[20,1], bote:[20,1],
 let cal = new Date(), caps = [];
 function pintarPro(){
   const p = esPro();
-  if (usaFB) { $("lkb").textContent = "Avisadme cuando esté (7 días gratis)"; $("lkt").textContent = "Pesca Pro se abrirá pronto: tiempo, mareas, fases de luna y los mejores días para pescar. Ahora lo estamos probando con un grupo reducido de pescadores: pídenos acceso y te lo activamos."; $("planes").classList.remove("hidden"); }
+  if (usaFB && hayPlay()) { $("lkb").textContent = "Empezar mis 7 días gratis"; $("lkb").onclick = comprarPro; $("lkt").textContent = "Meteorología, mareas, ciclos lunares y los mejores días para pescar. Elige tu plan: 7 días gratis y cancelas cuando quieras."; $("planes").classList.remove("hidden"); selPlan(PLAN_SEL); }
+  else if (usaFB) { $("lkb").onclick = comprarPro; $("lkb").textContent = "Avisadme cuando esté (7 días gratis)"; $("lkt").textContent = "Pesca Pro se abrirá pronto: tiempo, mareas, fases de luna y los mejores días para pescar. Ahora lo estamos probando con un grupo reducido de pescadores: pídenos acceso y te lo activamos."; $("planes").classList.remove("hidden"); }
   $("bloqueo").classList.toggle("hidden", p); $("pro").classList.toggle("hidden", !p);
   if (!p) return;
   $("tipo").value = ls.get("if_tipo", "spinning");
@@ -3229,7 +3254,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hb2").innerHTML = LIN("menu", 20); $(
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-09-g";
+const BUILD = "2026-12-09-h";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
