@@ -278,8 +278,14 @@ html,body{overscroll-behavior-y:contain}
 #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .bar2{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--pr),var(--ac))}
 .stc{margin:8px 0}.stc .r{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px}.stc .r>span:first-child{width:118px;flex:none}
-.chw{display:flex;flex-direction:column;height:calc(100dvh - var(--st) - 92px);min-height:320px}
-.chtop{position:fixed;top:calc(var(--st) + 12px);right:calc(max(0px,(100vw - 480px) / 2) + 12px);display:flex;gap:6px;z-index:3}.chtop .btn{margin:0!important;padding:10px 9px!important;font-size:13px!important;white-space:nowrap}
+.chw{display:flex;flex-direction:column;height:calc(100dvh - var(--st) - 14px);min-height:320px}
+#ov.chatmode>button{display:none!important}#ov.chatmode #ovc{padding:8px 12px 4px!important}
+.chbar{display:flex;align-items:center;gap:2px;flex:none;padding:4px;border-radius:18px;background:rgba(8,40,58,.78);border:1.5px solid rgba(43,192,208,.5);border-bottom-color:rgba(240,138,36,.85);box-shadow:0 0 14px rgba(43,192,208,.28),inset 0 0 10px rgba(43,192,208,.1)}
+.chbar .cb{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;border:0;background:transparent;color:var(--pr);font-weight:700;font-size:13px;line-height:1;font-family:inherit;padding:10px 4px;border-radius:14px;cursor:pointer;white-space:nowrap;min-width:0}
+.chbar .cb.x{background:linear-gradient(135deg,#f08a24,#ffb04d);color:#082230;box-shadow:0 2px 10px rgba(240,138,36,.35)}
+.chbar .cb svg{width:16px;height:16px;flex:none}
+.chnm{display:flex;align-items:center;gap:6px;margin:7px 6px 5px;font-size:13px;color:var(--mu);flex:none;cursor:pointer}.chnm b{color:var(--tx);font-size:14px}.chnm u{text-decoration:none;color:var(--pr);margin-left:auto;font-size:12px}
+
 .chw .chm{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:10px 2px;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
 .chw .chb{display:flex;gap:8px;align-items:center;flex:none;padding:8px 0 calc(4px + env(safe-area-inset-bottom,0px))}
 .chw .chb input{flex:1;margin:0!important;height:44px;padding:0 14px}.chw .chb .btn{height:44px;padding:0 18px;font-size:15px;border-radius:14px!important;flex:none}
@@ -1678,10 +1684,10 @@ function ovPon(h){ const k = (h.match(/>([^<>]{2,60})</) || [])[1] || h.slice(0,
   else { OVS = []; capaAbre(); }
   OVK = k; }
 const ovBtn = () => { $("ovat").style.display = OVS.length && !$("ov").classList.contains("hoja") ? "" : "none"; };
-const mostrar = h => { ovPon(h); $("ov").classList.remove("hoja"); $("ovc").innerHTML = h; $("ov").classList.remove("hidden"); ovBtn(); };
-const hoja = h => { h = '<div class="hd"></div>' + h; ovPon(h); $("ovc").innerHTML = h; $("ov").classList.add("hoja"); $("ov").classList.remove("hidden"); ovBtn(); };
-const cerrar = () => { if (unChat) { unChat(); unChat = null; } $("ov").classList.add("hidden"); $("ov").classList.remove("hoja"); OVS = []; OVK = ""; ovBtn(); };
-function ovAtras(){ const x = OVS.pop(); if (!x) { cerrar(); return; } $("ovc").innerHTML = x.h; $("ov").classList.toggle("hoja", x.hoja); OVK = x.k; ovBtn(); }
+const mostrar = h => { ovPon(h); $("ov").classList.remove("hoja", "chatmode"); $("ovc").innerHTML = h; $("ov").classList.remove("hidden"); ovBtn(); };
+const hoja = h => { h = '<div class="hd"></div>' + h; ovPon(h); $("ovc").innerHTML = h; $("ov").classList.remove("chatmode"); $("ov").classList.add("hoja"); $("ov").classList.remove("hidden"); ovBtn(); };
+const cerrar = () => { if (unChat) { unChat(); unChat = null; } $("ov").classList.add("hidden"); $("ov").classList.remove("hoja", "chatmode"); OVS = []; OVK = ""; ovBtn(); };
+function ovAtras(){ const x = OVS.pop(); if (!x) { cerrar(); return; } $("ovc").innerHTML = x.h; $("ov").classList.remove("chatmode"); $("ov").classList.toggle("hoja", x.hoja); OVK = x.k; ovBtn(); }
 $("ov").addEventListener("click", e => { if (e.target === $("ov") && $("ov").classList.contains("hoja")) ovAtras(); });
 const miNombre = () => nomCache[uid()] || user.split("@")[0];
 async function listaGente(id, tipo){
@@ -2066,6 +2072,7 @@ async function buscarMsg(){
   const s = await db.collection("users").where("nl", ">=", q).where("nl", "<=", q + "").limit(8).get();
   $("mres").innerHTML = s.docs.filter(d => d.id !== uid() && d.data().n && !bloq.has(d.id)).map(d => `<div class="card pad" style="cursor:pointer" onclick="abrirChat('${escj(d.id)}')"><b>${esc(d.data().n)}</b> <span class="mu">🎣 ${esc(d.data().t || "")}</span></div>`).join("") || '<p class="mu">No encontré a nadie con ese nombre.</p>';
 }
+const chatCab = (o, nm) => `<div class="chbar"><button class="cb x" onclick="cerrar()">${LIN("x", 16)}<span>Cerrar</span></button><button class="cb" onclick="denunciar('user','${escj(o)}','${escj(o)}')">🚩<span>Denunciar</span></button><button class="cb" onclick="bloquear('${escj(o)}')">🚫<span>Bloquear</span></button></div><div class="chnm" onclick="cerrar();verPerfil('${escj(o)}')">✉ <b>${esc(nm)}</b><u>Ver perfil ›</u></div>`;
 async function abrirChat(o){
   if (!usaFB || !o) return;
   if (BM.has(o) && !bloqMio.has(o)) { mostrar('<h3>No disponible</h3><p class="mu" style="margin:8px 0 14px">No puedes escribir a este usuario.</p>'); return; }
@@ -2073,7 +2080,7 @@ async function abrirChat(o){
   const cid = cidOf(o), R = db.collection("chats").doc(cid);
   try { await R.set({members: [uid(), o].sort()}, {merge:true}); } catch(e){ alert("No se pudo abrir el chat: " + e.message); return; }
   const od = await db.collection("users").doc(o).get(), nm = od.exists && od.data().n ? od.data().n : "Pescador";
-  mostrar(`<div class="chw"><h3 style="cursor:pointer;margin:0 0 8px" onclick="cerrar();verPerfil('${escj(o)}')">✉ ${esc(nm)}</h3><div class="chtop"><button class="btn s" onclick="denunciar('user','${escj(o)}','${escj(o)}')">🚩 Denunciar</button><button class="btn s" onclick="bloquear('${escj(o)}')">🚫 Bloquear</button></div><div id="msgs" class="chm"></div><div class="chb"><input id="mi" placeholder="Escribe un mensaje…" onkeydown="if(event.key==='Enter')enviarMsg('${escj(o)}')"><button class="btn" onclick="enviarMsg('${escj(o)}')">Enviar</button></div></div>`);
+  mostrar(`<div class="chw">${chatCab(o, nm)}<div id="msgs" class="chm"></div><div class="chb"><input id="mi" placeholder="Escribe un mensaje…" onkeydown="if(event.key==='Enter')enviarMsg('${escj(o)}')"><button class="btn" onclick="enviarMsg('${escj(o)}')">Enviar</button></div></div>`); $("ov").classList.add("chatmode");
   ls.set("if_chat_" + cid, Date.now()); badge();
   let docs = [], rdo = 0, mio = 0;
   const pinta = () => {
@@ -2446,6 +2453,7 @@ const LP = {
   target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
   flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
   trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
   clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'
 };
 const LIN = (n, z) => `<svg viewBox="0 0 24 24" width="${z || 22}" height="${z || 22}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;flex:none">${LP[n]}</svg>`;
@@ -3221,7 +3229,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hb2").innerHTML = LIN("menu", 20); $(
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-09-e";
+const BUILD = "2026-12-09-f";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
