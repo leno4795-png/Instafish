@@ -539,8 +539,8 @@ a[onclick],a[target="_blank"]{display:inline-block;padding:8px 2px}
       <p id="lkt">Meteorología, mareas, ciclos lunares y los mejores días para pescar.</p>
       <div style="text-align:left;margin:14px 0;font-size:15px;line-height:1.55;display:grid;gap:8px"><div>🎣 <b>¿Dónde pesco hoy?</b> Ranking de tus sitios con la mejor franja</div><div>🗺 <b>Mapa de viento y olas</b> hora a hora, con rayitas animadas</div><div>🎯 <b>Viento por consenso</b> de 3 modelos y aviso de fiabilidad</div><div>⭐ <b>Tus puntos de pesca</b> con notas privadas</div><div>📈 <b>Tus mejores condiciones</b> según tus propias capturas</div><div>📅 <b>Calendario y estadísticas</b> con luna, hora y sitio</div></div>
       <div id="planes" class="hidden" style="margin-top:14px;text-align:left">
-        <div style="border:2px solid var(--ac);border-radius:14px;padding:12px 14px;margin-bottom:8px"><b style="font-size:17px">10 € al año</b> <span class="tag">MEJOR PRECIO</span><div class="mu" style="font-size:13px">Menos de 1 € al mes · <b>1 mes gratis</b> para probar</div></div>
-        <div style="border:1px solid var(--bd);border-radius:14px;padding:12px 14px"><b style="font-size:17px">1,49 € al mes</b><div class="mu" style="font-size:13px">Sin compromiso · <b>1 mes gratis</b> para probar</div></div>
+        <div style="border:2px solid var(--ac);border-radius:14px;padding:12px 14px;margin-bottom:8px"><b style="font-size:17px">10 € al año</b> <span class="tag">MEJOR PRECIO</span><div class="mu" style="font-size:13px">Menos de 1 € al mes · <b>7 días gratis</b> para probar</div></div>
+        <div style="border:1px solid var(--bd);border-radius:14px;padding:12px 14px"><b style="font-size:17px">1,49 € al mes</b><div class="mu" style="font-size:13px">Sin compromiso · <b>7 días gratis</b> para probar</div></div>
         <p class="mu" style="font-size:12px;margin-top:8px">Cancela cuando quieras. Se avisará antes de cobrar el primer pago.</p>
       </div>
       <button id="lkb" class="btn" style="margin-top:14px" onclick="activar()">Activar Premium (demo)</button>
@@ -2203,7 +2203,7 @@ const LIM = {spinning:[25,1.5], surfcasting:[30,2.5], eging:[20,1], bote:[20,1],
 let cal = new Date(), caps = [];
 function pintarPro(){
   const p = esPro();
-  if (usaFB) { $("lkb").textContent = "Avisadme cuando esté (1 mes gratis)"; $("lkt").textContent = "Pesca Pro se abrirá pronto: tiempo, mareas, fases de luna y los mejores días para pescar. Ahora lo estamos probando con un grupo reducido de pescadores: pídenos acceso y te lo activamos."; $("planes").classList.remove("hidden"); }
+  if (usaFB) { $("lkb").textContent = "Avisadme cuando esté (7 días gratis)"; $("lkt").textContent = "Pesca Pro se abrirá pronto: tiempo, mareas, fases de luna y los mejores días para pescar. Ahora lo estamos probando con un grupo reducido de pescadores: pídenos acceso y te lo activamos."; $("planes").classList.remove("hidden"); }
   $("bloqueo").classList.toggle("hidden", p); $("pro").classList.toggle("hidden", !p);
   if (!p) return;
   $("tipo").value = ls.get("if_tipo", "spinning");
