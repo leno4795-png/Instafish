@@ -278,6 +278,14 @@ html,body{overscroll-behavior-y:contain}
 #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .bar2{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--pr),var(--ac))}
 .stc{margin:8px 0}.stc .r{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px}.stc .r>span:first-child{width:118px;flex:none}
+.chw{display:flex;flex-direction:column;height:calc(100dvh - var(--st) - 92px);min-height:320px}
+.chw .chh{display:flex;gap:8px;flex:none;margin-bottom:6px}.chw .chh .btn{flex:1;padding:8px 6px;font-size:14px}
+.chw .chm{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:10px 2px;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+.chw .chb{display:flex;gap:8px;align-items:center;flex:none;padding:8px 0 calc(4px + env(safe-area-inset-bottom,0px))}
+.chw .chb input{flex:1;margin:0!important;height:44px;padding:0 14px}.chw .chb .btn{height:44px;padding:0 18px;font-size:15px;border-radius:14px!important;flex:none}
+#ov:not(.hoja){background:#031017!important}
+.ay summary{cursor:pointer;font-weight:700;font-size:16px;padding:12px 2px;list-style:none;display:flex;justify-content:space-between;gap:8px}.ay summary::after{content:"＋";color:var(--ac)}.ay[open] summary::after{content:"－"}
+.ay{border-bottom:1px solid var(--bd)}.ay p{margin:0 0 12px;line-height:1.55;font-size:15px}
 .tl{background:linear-gradient(180deg,rgba(20,78,102,.55),rgba(8,36,52,.7));border:1px solid var(--bd);border-radius:16px;padding:12px 14px;min-width:0}.tl b{display:block;font-size:28px;line-height:1.1;color:var(--ac)}.tl span{font-size:13px;color:var(--mu)}
 .stg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 12px}.stg .tl.w{grid-column:1/-1}
 .mbar{display:flex;align-items:flex-end;gap:4px;height:110px;margin:6px 0 2px}.mbar div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--mu)}.mbar i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--pr),#14788a);min-height:3px}.mbar em{font-style:normal;color:var(--tx);font-weight:700;font-size:11px}
@@ -1859,10 +1867,26 @@ function menu(){
   const F = FILA, snd = ls.get("if_snd", 1) !== 0, G = (t, x) => x ? `<div class="gt">${t}</div><div class="lst">${x}</div>` : "";
   hoja('<div class="hj-t">Menú</div>' +
     G("Pesca", F("moon", "Pesca Pro", "cerrar();ir('premium')") + (usaFB ? F("anchor", "¿Hoy pica?", "hoyPica()") + F("award", "Retos de la semana", "retos('m')") : "") + F("game", "Juego de pesca", "abrirJuego()")) +
-    G("Comunidad", F("leaf", "Pesca limpia · #pesquerolimpio", "abrirMovimiento()") + (usaFB ? F("users", "Invitar a un amigo", "invitar()") : "") + F("doc", "Normas de la comunidad", "normas()") + (usaFB ? F("mail", "Contacto y sugerencias", "contacto()") : "")) +
+    G("Ayuda", F("book", "Ayuda · cómo funciona la app", "ayuda()")) + G("Comunidad", F("leaf", "Pesca limpia · #pesquerolimpio", "abrirMovimiento()") + (usaFB ? F("users", "Invitar a un amigo", "invitar()") : "") + F("doc", "Normas de la comunidad", "normas()") + (usaFB ? F("mail", "Contacto y sugerencias", "contacto()") : "")) +
     G("Ajustes", (usaFB ? F("bell", "Avisos en el móvil", "ajustesNotif()") : "") + F("vol", "Sonido de carrete", "alternaSnd()", {sw: snd}) + (usaFB ? F("ban", "Usuarios bloqueados", "listaBloq()") : "")) +
     (esAdmin() ? G("Administración", F("shield", 'Panel de moderación <b id="mcnt"></b>', "modPanel('p')")) : "") +
     G("Cuenta", F("lock", "Política de privacidad", "window.open('privacidad.html','_blank')") + (usaFB && !ADMIN_UID ? F("user", "Mi identificador (para el administrador)", "miId()") : "") + (usaFB ? F("trash", "Eliminar mi cuenta", "borrarCuenta()", {neg: 1}) : ""))); modCuenta();
+}
+function ayuda(){
+  const A = (t, x) => `<details class="ay"><summary>${t}</summary><p>${x}</p></details>`;
+  mostrar('<h3>❓ Ayuda · cómo funciona El Picadón</h3><p class="mu" style="margin:6px 0 4px">Toca cada tema para abrirlo.</p>' +
+    A("🏠 Inicio", "Aquí ves las capturas de la gente que sigues y de toda la comunidad. Toca el pez para dar «me gusta», la burbuja para comentar, el marcador para guardar y el avión para compartir. Para actualizar, tira de la pantalla hacia abajo estando arriba del todo.") +
+    A("➕ Subir una captura", "Toca el botón + del centro. Elige <b>Subir captura</b> (foto o vídeo, especie, peso, medida y zona), <b>Subir publicación</b> o <b>Subir historia</b> (dura 24 horas). En «Solo para ti» pones el cebo y tus notas: nadie más las ve y se guardan en tu calendario con el tiempo y la luna de ese día.") +
+    A("👥 Amigos y mensajes", "En <b>Amigos</b> buscas pescadores y los sigues. En <b>Mensajes</b> hablas en privado. Dentro de un chat puedes denunciar o bloquear a alguien.") +
+    A("🌙 Pesca Pro", "Menú → Pesca Pro. Pon tu localidad y ves el tiempo, el viento, las olas y la marea de 7 días, con un índice de pesca. En el mapa tocas tu spot y lo guardas con ⭐. El botón naranja «¿Dónde pesco hoy?» ordena tus sitios del mejor al peor. También tienes tu calendario de capturas y tus estadísticas.") +
+    A("🎣 ¿Hoy pica?", "Menú → ¿Hoy pica?. Mira el viento y las olas de tus puntos guardados y te dice cuál es la mejor franja de las próximas 24 horas.") +
+    A("🏆 Retos, rango y libro de especies", "Cada captura suma para tu rango (de Grumete a Lobo de mar), tus insignias, los retos de la semana y tu libro de especies. Menú → Retos de la semana.") +
+    A("🎮 Juego de pesca", "Menú → Juego de pesca. Lánzate al mar, pica peces y rellena tu libro de capturas con los cebos que usas para cada especie.") +
+    A("🌿 Pesca limpia", "Si recoges basura del agua o la orilla, súbelo como <b>#pesquerolimpio</b> y se publica con el sello verde.") +
+    A("🔔 Avisos", "Menú → Avisos en el móvil. Ahí activas o desactivas las notificaciones de me gusta, comentarios y mensajes.") +
+    A("🔒 Privacidad", "Tu perfil puede ser privado. Tus notas y tu calendario son solo para ti. Puedes bloquear y denunciar a quien te moleste, y borrar tu cuenta desde el menú.") +
+    A("✉️ ¿Algo no funciona o tienes una idea?", "Menú → Contacto y sugerencias. Te leemos personalmente.") +
+    '<button class="btn" style="width:100%;margin-top:14px" onclick="cerrar()">Entendido</button>');
 }
 function normas(){
   mostrar('<h3>📜 Normas de la comunidad</h3><div class="card pad"><p><b>Respeto.</b> Nada de insultos, acoso ni odio.</p><p style="margin-top:8px"><b>Solo pesca.</b> Comparte tus capturas y tu experiencia. Sin spam ni publicidad engañosa.</p><p style="margin-top:8px"><b>Pesca responsable.</b> No se admiten especies protegidas, piezas fuera de talla, zonas vedadas ni maltrato animal.</p><p style="margin-top:8px"><b>Contenido adecuado.</b> Nada sexual, violento ni ilegal. No publiques fotos de otras personas sin su permiso.</p><p style="margin-top:8px"><b>Tu seguridad.</b> Puedes denunciar 🚩 o bloquear 🚫 a cualquiera. Retiramos lo que incumple estas normas y podemos suspender cuentas.</p></div>');
@@ -2049,7 +2073,7 @@ async function abrirChat(o){
   const cid = cidOf(o), R = db.collection("chats").doc(cid);
   try { await R.set({members: [uid(), o].sort()}, {merge:true}); } catch(e){ alert("No se pudo abrir el chat: " + e.message); return; }
   const od = await db.collection("users").doc(o).get(), nm = od.exists && od.data().n ? od.data().n : "Pescador";
-  mostrar(`<h3 style="cursor:pointer" onclick="cerrar();verPerfil('${escj(o)}')">✉ ${esc(nm)}</h3><div style="display:flex;gap:8px;margin-bottom:6px"><button class="btn s" onclick="denunciar('user','${escj(o)}','${escj(o)}')">🚩 Denunciar</button><button class="btn s" onclick="bloquear('${escj(o)}')">🚫 Bloquear</button></div><div id="msgs" style="height:55vh;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:8px 0"></div><div style="display:flex;gap:6px"><input id="mi" placeholder="Escribe un mensaje…" onkeydown="if(event.key==='Enter')enviarMsg('${escj(o)}')"><button class="btn" onclick="enviarMsg('${escj(o)}')">Enviar</button></div>`);
+  mostrar(`<div class="chw"><h3 style="cursor:pointer;margin:0 0 8px" onclick="cerrar();verPerfil('${escj(o)}')">✉ ${esc(nm)}</h3><div class="chh"><button class="btn s" onclick="denunciar('user','${escj(o)}','${escj(o)}')">🚩 Denunciar</button><button class="btn s" onclick="bloquear('${escj(o)}')">🚫 Bloquear</button></div><div id="msgs" class="chm"></div><div class="chb"><input id="mi" placeholder="Escribe un mensaje…" onkeydown="if(event.key==='Enter')enviarMsg('${escj(o)}')"><button class="btn" onclick="enviarMsg('${escj(o)}')">Enviar</button></div></div>`);
   ls.set("if_chat_" + cid, Date.now()); badge();
   let docs = [], rdo = 0, mio = 0;
   const pinta = () => {
@@ -3197,7 +3221,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hb2").innerHTML = LIN("menu", 20); $(
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-09-c";
+const BUILD = "2026-12-09-d";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
