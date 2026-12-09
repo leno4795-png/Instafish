@@ -289,7 +289,7 @@ html,body{overscroll-behavior-y:contain}
 .fb{display:inline-block;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:700;margin-left:6px}.fb2{background:rgba(43,192,208,.2);color:#2bc0d0}.fb1{background:rgba(245,197,66,.2);color:#f5c542}.fb0{background:rgba(229,72,77,.22);color:#ff8084}
 .vd{display:inline-block;border-radius:20px;padding:2px 10px;font-weight:700;font-size:13px}
 .vd2{background:#2e9d4f;color:#fff}.vd1{background:#d4a017;color:#000}.vd0{background:#c0392b;color:#fff}
-.adm-tabs{display:flex;gap:4px;margin-bottom:12px;background:rgba(0,0,0,.28);padding:4px;border-radius:14px}.adm-tabs button{flex:1;border:0;background:transparent;color:var(--mu);font-size:13px;font-weight:700;padding:9px 4px;border-radius:11px;cursor:pointer}.adm-tabs button.on{background:var(--ac);color:#001a24}
+.adm-tabs{display:flex;gap:4px;margin-bottom:12px;background:rgba(0,0,0,.28);padding:4px;border-radius:14px}.adm-tabs button{flex:1;border:0;background:transparent;color:var(--mu);font-size:12px;font-weight:700;padding:9px 2px;border-radius:11px;cursor:pointer}.adm-tabs button.on{background:var(--ac);color:#001a24}
 .adm-sec{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mu);margin:18px 2px 8px;font-weight:800}
 .adm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.adm-grid.t3{grid-template-columns:1fr 1fr 1fr}
 .adm-t{background:rgba(8,34,48,.72);border:1px solid var(--bd);border-radius:14px;padding:11px 12px;text-align:left;cursor:pointer;color:var(--tx);font:inherit}.adm-t .i{float:right;font-size:18px}.adm-t .n{font-size:27px;font-weight:800;line-height:1.05}.adm-t .l{font-size:12px;color:var(--mu);margin-top:3px;line-height:1.2}.adm-t.big{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}.adm-t.big .n{font-size:32px}
@@ -1159,7 +1159,15 @@ async function cargaPro(){
   try { const d = await db.collection("pro").doc(uid()).get(); const x = d.exists ? d.data() : null; PRO = !!x && (!x.hasta || x.hasta.toMillis() > Date.now()); ls.set("if_pro_" + uid(), PRO); } catch(e){}
   if (!$("v-premium").classList.contains("hidden")) pintarPro();
 }
-function activar(){ if (!usaFB) { ls.set("if_premium", true); pintarPro(); } else contacto(); }
+function activar(){ if (!usaFB) { ls.set("if_premium", true); pintarPro(); } else pedirPro(); }
+async function pedirPro(){
+  const k = "if_pro_ped_" + uid();
+  if (ls.get(k, 0)) { mostrar('<h3>⭐ Ya lo has pedido</h3><p>Tu solicitud de Pesca Pro ya está enviada. Te avisaremos por mensaje aquí en El Picadón en cuanto te lo activemos.</p><button class="btn" style="margin-top:12px" onclick="cerrar()">Cerrar</button>'); return; }
+  try { await db.collection("reports").add({by: uid(), bn: miNombre(), tipo: "pro", motivo: "Quiere probar Pesca Pro", txt: "Solicita la prueba gratuita de Pesca Pro.", c: firebase.firestore.FieldValue.serverTimestamp()}); }
+  catch(e){ mostrar('<h3>No se pudo enviar</h3><p class="mu">' + esc(e.message) + '</p><button class="btn" style="margin-top:12px" onclick="cerrar()">Cerrar</button>'); return; }
+  ls.set(k, Date.now());
+  mostrar('<h3>⭐ ¡Solicitud enviada!</h3><p>Te activaremos la prueba de Pesca Pro lo antes posible y te avisaremos por mensaje aquí en El Picadón.</p><button class="btn" style="margin-top:12px" onclick="cerrar()">Cerrar</button>');
+}
 function edadLuna(d){ return (((d.getTime() - Date.UTC(2000,0,6,18,14)) / 864e5) % 29.530588853 + 29.530588853) % 29.530588853; }
 function faseLuna(a){
   const n = ["🌑 Nueva","🌒 Creciente","🌓 Cuarto creciente","🌔 Gibosa creciente","🌕 Llena","🌖 Gibosa menguante","🌗 Cuarto menguante","🌘 Menguante"];
@@ -2275,23 +2283,31 @@ async function contactoEnviar(){
 }
 let MOD = {L:[], ver:"p"};
 const esAdmin = () => usaFB && ADMIN_UID && uid() === ADMIN_UID;
-const admTabs = (act, pend) => '<div class="adm-tabs"><button class="' + (act === "p" ? "on" : "") + '" onclick="modPanel(\'p\')">🚩 Denuncias' + (pend ? " (" + pend + ")" : "") + '</button><button class="' + (act === "u" ? "on" : "") + '" onclick="modStats()">👥 Usuarios</button><button class="' + (act === "r" ? "on" : "") + '" onclick="modPanel(\'r\')">✅ Resueltas</button></div>';
+const admTabs = (act, pend, npro) => '<div class="adm-tabs"><button class="' + (act === "p" ? "on" : "") + '" onclick="modPanel(\'p\')">🚩 Denuncias' + (pend ? " (" + pend + ")" : "") + '</button><button class="' + (act === "s" ? "on" : "") + '" onclick="modPanel(\'s\')">⭐ Pro' + (npro ? " (" + npro + ")" : "") + '</button><button class="' + (act === "u" ? "on" : "") + '" onclick="modStats()">👥 Usuarios</button><button class="' + (act === "r" ? "on" : "") + '" onclick="modPanel(\'r\')">✅ Resueltas</button></div>';
 async function modPanel(ver){
   if (!esAdmin()) return; MOD.ver = ver || MOD.ver;
   mostrar('<h3>🛡️ Moderación</h3><p class="mu"><span class="boya"></span>Cargando…</p>');
   try { MOD.L = (await db.collection("reports").orderBy("c","desc").limit(80).get()).docs.map(d => ({id:d.id, ...d.data()})); }
   catch(e){ mostrar('<h3>🛡️ Moderación</h3><p>No se pudo leer: ' + esc(e.message) + '</p><p class="mu">¿Has pegado las reglas nuevas en Firebase?</p>'); return; }
   const nom = {}; await Promise.all([...new Set(MOD.L.flatMap(r => [r.by, r.dueno]).filter(Boolean))].map(async i => { try { const d = await db.collection("users").doc(i).get(); nom[i] = d.exists && d.data().n || "Pescador"; } catch(e){ nom[i] = "?"; } }));
-  const pend = MOD.L.filter(r => !r.estado), L = MOD.L.filter(r => MOD.ver === "p" ? !r.estado : !!r.estado);
-  const ic = {post:"🖼️ Publicación", user:"👤 Perfil", contacto:"✉️ Contacto"};
-  mostrar('<h3>🛡️ Administración</h3>' + admTabs(MOD.ver, pend.length) +
-    (L.length ? L.map(r => `<div class="adm-c"><div class="adm-h"><div class="adm-av" style="font-size:20px">${(ic[r.tipo] || "🚩").slice(0, 2)}</div><div style="flex:1;min-width:0"><b>${esc(r.motivo || "Denuncia")}</b><div class="mu">${(ic[r.tipo] || "🚩").slice(2).trim()}${r.c ? " · " + hace(r.c.seconds) : ""}</div></div></div>${r.txt ? `<div class="adm-m" style="white-space:pre-wrap;color:var(--tx)">${esc(r.txt)}</div>` : ""}<div class="adm-m">De: <b>${esc(r.bn || nom[r.by] || "?")}</b>${r.dueno ? " · Contra: <b>" + esc(nom[r.dueno] || "?") + "</b>" : ""}</div><div class="adm-a">` +
+  const pend = MOD.L.filter(r => !r.estado && r.tipo !== "pro"), npro = MOD.L.filter(r => !r.estado && r.tipo === "pro").length, L = MOD.L.filter(r => MOD.ver === "p" ? !r.estado && r.tipo !== "pro" : MOD.ver === "s" ? !r.estado && r.tipo === "pro" : !!r.estado);
+  const ic = {post:"🖼️ Publicación", user:"👤 Perfil", contacto:"✉️ Contacto", pro:"⭐ Pro"};
+  mostrar('<h3>🛡️ Administración</h3>' + admTabs(MOD.ver, pend.length, npro) +
+    (L.length ? L.map(r => r.tipo === "pro" && !r.estado ? `<div class="adm-c"><div class="adm-h"><div class="adm-av" style="font-size:20px">⭐</div><div style="flex:1;min-width:0"><b>${esc(nom[r.by] || r.bn || "Pescador")}</b><div class="mu">Quiere probar Pesca Pro${r.c ? " · " + hace(r.c.seconds) : ""}</div></div></div><div class="adm-a"><button class="adm-b g" onclick="modDarPro('${escj(r.id)}','${escj(r.by)}',7)">⭐ Dar 7 días</button><button class="adm-b" onclick="modDarPro('${escj(r.id)}','${escj(r.by)}',0)">⭐ Sin límite</button><button class="adm-b" onclick="cerrar();abrirChat('${escj(r.by)}')">💬 Avisar</button><button class="adm-b" onclick="modEstado('${escj(r.id)}','ok')">✅ Descartar</button></div></div>` : `<div class="adm-c"><div class="adm-h"><div class="adm-av" style="font-size:20px">${(ic[r.tipo] || "🚩").slice(0, 2)}</div><div style="flex:1;min-width:0"><b>${esc(r.motivo || "Denuncia")}</b><div class="mu">${(ic[r.tipo] || "🚩").slice(2).trim()}${r.c ? " · " + hace(r.c.seconds) : ""}</div></div></div>${r.txt ? `<div class="adm-m" style="white-space:pre-wrap;color:var(--tx)">${esc(r.txt)}</div>` : ""}<div class="adm-m">De: <b>${esc(r.bn || nom[r.by] || "?")}</b>${r.dueno ? " · Contra: <b>" + esc(nom[r.dueno] || "?") + "</b>" : ""}</div><div class="adm-a">` +
       (r.tipo === "post" ? `<button class="adm-b" onclick="cerrar();abrirPost('${escj(r.obj)}')">👁 Ver</button>` : "") +
       (r.dueno ? `<button class="adm-b" onclick="cerrar();verPerfil('${escj(r.dueno)}')">👤 Perfil</button>` : "") +
       `<button class="adm-b" onclick="cerrar();abrirChat('${escj(r.by)}')">💬 Responder</button>` +
       (r.tipo === "post" ? `<button class="adm-b" onclick="modBorraPost('${escj(r.id)}','${escj(r.obj)}')">🗑 Borrar post</button>` : "") +
       (r.dueno ? `<button class="adm-b r" onclick="modBan('${escj(r.id)}','${escj(r.dueno)}')">⛔ Expulsar</button>` : "") +
       (!r.estado ? `<button class="adm-b g" onclick="modEstado('${escj(r.id)}','ok')">✅ Resuelta</button>` : `<button class="adm-b" onclick="modEstado('${escj(r.id)}','')">↩️ Reabrir</button>`) + '</div></div>').join("") : '<p class="mu" style="text-align:center;margin-top:24px">Nada por aquí 🎣</p>'));
+}
+async function modDarPro(rid, u, dias){
+  try {
+    const d = {c: firebase.firestore.FieldValue.serverTimestamp(), por: uid()};
+    if (dias) d.hasta = firebase.firestore.Timestamp.fromMillis(Date.now() + dias * 864e5);
+    await db.collection("pro").doc(u).set(d); await db.collection("reports").doc(rid).update({estado: "ok"});
+  } catch(x){ alert("Error: " + x.message); return; }
+  mostrar('<h3>✅ Pro activado</h3><p>' + (dias ? "Tiene Pesca Pro durante " + dias + " días." : "Tiene Pesca Pro sin límite.") + ' Le sale al volver a abrir la app. Avísale por mensaje.</p><button class="btn" style="margin-top:12px" onclick="cerrar();abrirChat(\'' + escj(u) + '\')">💬 Avisarle</button> <button class="btn s" style="margin-top:12px" onclick="modPanel(\'s\')">Volver</button>');
 }
 async function modEstado(id, e){ try { await db.collection("reports").doc(id).update({estado: e}); } catch(x){ alert("Error: " + x.message); return; } modPanel(); }
 async function modBorraPost(rid, pid){ if (!confirm("¿Borrar esta publicación para siempre?")) return; try { await db.collection("posts").doc(pid).delete(); await db.collection("reports").doc(rid).update({estado:"ok"}); } catch(x){ alert("Error: " + x.message); return; } modPanel(); }
