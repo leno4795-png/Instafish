@@ -491,11 +491,14 @@ nav .pl b{background:radial-gradient(circle at 50% 35%,#0b2b3a,#04141c);border:3
 .rc .av{border-color:var(--ac)!important}
 .rc button[aria-label]{width:44px!important;height:44px!important}
 .rc{right:10px}
-/* Historias: que no tapen el botón de Perfil ni se corten */
-body.fv.ha #hbar{top:calc(58px + var(--st));height:88px;padding:8px 14px 4px}
+/* Historias: que no tapen el botón de Perfil ni se corten, y sin huecos donde se vea el fondo */
+body.fv{background:#000}
+body.fv::before{display:none}
+body.ha #ftop{box-shadow:0 6px 0 var(--bg)}
+body.fv.ha #hbar{top:calc(50px + var(--st));height:94px;padding:14px 14px 4px}
 body.fv.ha #rbn{top:152px}
-body.ha #feed{margin-top:calc(146px + var(--st));height:calc(100vh - var(--nv) - 146px - var(--st));height:calc(100dvh - var(--nv) - 146px - var(--st))}
-body.ha .vp{height:calc(100vh - var(--nv) - 146px - var(--st));height:calc(100dvh - var(--nv) - 146px - var(--st))}
+body.ha #feed{margin-top:calc(144px + var(--st));height:calc(100vh - var(--nv) - 144px - var(--st));height:calc(100dvh - var(--nv) - 144px - var(--st))}
+body.ha .vp{height:calc(100vh - var(--nv) - 144px - var(--st));height:calc(100dvh - var(--nv) - 144px - var(--st))}
 </style>
 </head>
 <body>
@@ -3276,7 +3279,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hb2").innerHTML = LIN("menu", 20); $(
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-10-a";
+const BUILD = "2026-12-10-b";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
