@@ -476,6 +476,26 @@ input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
 a[onclick],a[target="_blank"]{display:inline-block;padding:8px 2px}
 #offbar{position:fixed;left:0;right:0;top:0;z-index:99999;background:#b45309;color:#fff;font:600 13px/1.3 system-ui,sans-serif;text-align:center;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px;transform:translateY(-110%);transition:transform .25s}
 #offbar.on{transform:none}
+
+/* ===== Menú inferior con ola, botón + en aro y botones laterales con aro naranja (10 dic) ===== */
+nav{border-top:0;background:#04141c;overflow:visible;box-shadow:0 -6px 18px rgba(0,0,0,.45)}
+nav::before{content:"";position:absolute;left:0;right:0;top:-15px;height:16px;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 16' preserveAspectRatio='none'><path d='M0 9 C50 1 110 1 170 8 S300 16 360 8 S440 2 480 8 V16 H0 Z' fill='%2304141c'/><path d='M0 9 C50 1 110 1 170 8 S300 16 360 8 S440 2 480 8' fill='none' stroke='%23f08a24' stroke-width='1.6' vector-effect='non-scaling-stroke'/></svg>") center/100% 100% no-repeat;filter:drop-shadow(0 -2px 4px rgba(240,138,36,.55))}
+nav button{position:relative;color:#8fb0be}
+nav button.on{color:var(--ac)}
+nav button.on::after{content:"";position:absolute;left:50%;bottom:3px;width:22px;height:2px;margin-left:-11px;border-radius:2px;background:var(--ac);box-shadow:0 0 6px var(--ac)}
+nav .pl{width:54px;height:54px;margin-top:-30px}
+nav .pl::before{display:none}
+nav .pl::after{display:block;left:50%;right:auto;top:-7px;bottom:auto;width:8px;height:8px;margin-left:-4px;border-radius:50%;border:2px solid var(--ac);background:#04141c;z-index:2}
+nav .pl b{background:radial-gradient(circle at 50% 35%,#0b2b3a,#04141c);border:3px solid var(--ac);border-radius:50%;color:var(--ac);font-size:32px;font-weight:400;box-shadow:0 0 14px rgba(240,138,36,.6),inset 0 0 10px rgba(240,138,36,.25)}
+.rc svg,.rc button[aria-label]{background:rgba(4,20,28,.82)!important;border:2px solid var(--ac)!important;box-shadow:0 0 9px rgba(240,138,36,.4)}
+.rc .av{border-color:var(--ac)!important}
+.rc button[aria-label]{width:44px!important;height:44px!important}
+.rc{right:10px}
+/* Historias: que no tapen el botón de Perfil ni se corten */
+body.fv.ha #hbar{top:calc(58px + var(--st));height:88px;padding:8px 14px 4px}
+body.fv.ha #rbn{top:152px}
+body.ha #feed{margin-top:calc(146px + var(--st));height:calc(100vh - var(--nv) - 146px - var(--st));height:calc(100dvh - var(--nv) - 146px - var(--st))}
+body.ha .vp{height:calc(100vh - var(--nv) - 146px - var(--st));height:calc(100dvh - var(--nv) - 146px - var(--st))}
 </style>
 </head>
 <body>
@@ -3256,7 +3276,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hb2").innerHTML = LIN("menu", 20); $(
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-09-i";
+const BUILD = "2026-12-10-a";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
