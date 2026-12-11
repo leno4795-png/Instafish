@@ -555,6 +555,11 @@ body.ha .vp{height:calc(100vh - var(--nv) - 144px - var(--st));height:calc(100dv
 #v-msg .ms-rt{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:12.5px;color:var(--mu);align-self:flex-start;padding-top:4px}
 #v-msg .ms-r.nl .ms-rt span{color:var(--ac)}
 #v-msg .ms-dot{width:14px;height:14px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px rgba(240,138,36,.8)}
+
+body.vmsg #hb1{display:none!important}
+body.vmsg #hbn{display:inline-flex!important;align-items:center}
+#hbn #hbnb{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--ac);color:#062030;font:700 12px Barlow,sans-serif;display:grid;place-items:center;padding:0 5px;box-shadow:0 0 8px rgba(240,138,36,.8)}
+#hbn #hbnb.hidden{display:none}
 </style>
 </head>
 <body>
@@ -579,7 +584,7 @@ body.ha .vp{height:calc(100vh - var(--nv) - 144px - var(--st));height:calc(100dv
 
 <!-- APP -->
 <div id="app" class="hidden">
-  <header><h1 style="display:flex;align-items:center;gap:8px"><button class="btn s" id="hat" onclick="atrasVista()" aria-label="Atrás" style="display:none;font-size:22px;line-height:1;padding:4px 12px">‹</button><img src="logo.png" alt="" style="width:36px;height:36px;object-fit:contain"><span class="marca" style="font-size:26px">El Picadón</span></h1><div style="display:flex;gap:8px"><button class="btn s" onclick="lupa()" aria-label="Buscar" id="hb1"></button><button class="btn s" onclick="menu()" aria-label="Menú" id="hb2"></button><button class="btn s" onclick="salir()">Salir</button></div></header>
+  <header><h1 style="display:flex;align-items:center;gap:8px"><button class="btn s" id="hat" onclick="atrasVista()" aria-label="Atrás" style="display:none;font-size:22px;line-height:1;padding:4px 12px">‹</button><img src="logo.png" alt="" style="width:36px;height:36px;object-fit:contain"><span class="marca" style="font-size:26px">El Picadón</span></h1><div style="display:flex;gap:8px"><button class="btn s" onclick="lupa()" aria-label="Buscar" id="hb1"></button><button class="btn s" onclick="verNotifs()" aria-label="Notificaciones" id="hbn" style="display:none;position:relative"></button><button class="btn s" onclick="menu()" aria-label="Menú" id="hb2"></button><button class="btn s" onclick="salir()">Salir</button></div></header>
   <div id="ftop"><span class="lf" onclick="verPerfil()" aria-label="Perfil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Perfil</span><span id="t-amigos" onclick="modo('amigos')">Amigos</span><span id="t-sig" onclick="modo('sig')">Siguiendo<i class="dot hidden" id="dot-sig"></i></span><span id="t-todas" class="on" onclick="modo('todas')">Para ti</span><span class="lp" onclick="lupa()" id="hb3"></span></div>
   <div id="bbox" class="hidden pad"><input id="bq" placeholder="Buscar pescadores, especies o lugares" oninput="buscar()"><div id="busq"></div></div>
 
@@ -768,7 +773,7 @@ function atrasVista(){ ATR = true; try { ir(VST.pop() || "feed", true); } finall
 function ir(v, quieto){ const ant = vistaAct();
   if (v === "feed") VST.length = 0; else if (v !== ant && !ATR) { VST.push(ant); if (VST.length > 8) VST.shift(); capaAbre(); }
   if (v === "nuevo" && ant !== "nuevo" && TK === "h" && !HISTGO) tipoPub("c");
-  if ($("hat")) $("hat").style.display = v === "feed" ? "none" : ""; document.body.classList.toggle("bk", v !== "feed");
+  if ($("hat")) $("hat").style.display = v === "feed" ? "none" : ""; document.body.classList.toggle("bk", v !== "feed"); document.body.classList.toggle("vmsg", v === "msg");
   if (v !== "nuevo") mStop(); document.body.classList.toggle("fv", v === "feed");
   ["feed","nuevo","premium","perfil","msg"].forEach(x => $("v-"+x).classList.toggle("hidden", x !== v));
   navOn(v);
@@ -2156,18 +2161,19 @@ const sinLeer = c => c.ls && c.ls !== uid() && c.lastAt && c.lastAt.seconds * 10
 function badge(){
   const v = +ls.get("if_visto", 0), n = notifs.filter(x => x.c && x.c.seconds * 1000 > v).length + chatsData.filter(sinLeer).length;
   $("nb").textContent = n; $("nb").classList.toggle("hidden", !n);
+  const nn = notifs.filter(x => x.c && x.c.seconds * 1000 > v).length; if ($("hbnb")) { $("hbnb").textContent = nn; $("hbnb").classList.toggle("hidden", !nn); }
 }
 const cidOf = o => [uid(), o].sort().join("_");
 function verMsgs(){
   ir("msg");
   if (!usaFB) { $("v-msg").innerHTML = '<p class="mu">Los mensajes necesitan Firebase conectado.</p>'; return; }
-  $("v-msg").innerHTML = '<h2>Mensajes</h2><div class="ms-bus"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mq" placeholder="Buscar un pescador para escribirle…" oninput="buscarMsg()" autocomplete="off"></div><div id="mres" class="ms-lst"></div><div class="ms-not" onclick="verNotifs()"><span class="ms-ic">🔔</span><b>Notificaciones</b> <span id="nbn"></span><span class="ms-ch">›</span></div><div id="chl" class="ms-lst"></div>';
+  $("v-msg").innerHTML = '<h2>Mensajes</h2><div class="ms-bus"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mq" placeholder="Buscar un pescador para escribirle…" oninput="buscarMsg()" autocomplete="off"></div><div id="mres" class="ms-lst"></div><div id="chl" class="ms-lst"></div>';
   pintarMsgs();
 }
 function pintarMsgs(){
   if (!$("chl")) return;
   const v = +ls.get("if_visto", 0), n = notifs.filter(x => x.c && x.c.seconds * 1000 > v).length;
-  $("nbn").innerHTML = n ? `<span class="tag">${n}</span>` : "";
+  if ($("hbnb")) { $("hbnb").textContent = n; $("hbnb").classList.toggle("hidden", !n); }
   const hora = c => { if (!c.lastAt) return ""; const d = new Date(c.lastAt.seconds * 1000), h = new Date(), ay = new Date(h - 864e5); return d.toDateString() === h.toDateString() ? d.toLocaleTimeString("es-ES", {hour: "2-digit", minute: "2-digit"}) : d.toDateString() === ay.toDateString() ? "Ayer" : d.toLocaleDateString("es-ES", {day: "numeric", month: "short"}); };
   $("chl").innerHTML = chatsData.map(c => { const o = c.members.find(m => m !== uid()) || "", nl = sinLeer(c);
     return `<div class="ms-r${nl ? " nl" : ""}" onclick="abrirChat('${escj(o)}')"><div class="av" data-u="${esc(o)}">🎣</div><div class="ms-tx"><b class="nom" data-u="${esc(o)}">Pescador</b><div class="ms-pv">${c.ls === uid() ? "Tú: " : ""}${esc(c.last || "")}</div></div><div class="ms-rt"><span>${hora(c)}</span>${nl ? '<i class="ms-dot"></i>' : ""}</div></div>`; }).join("") ||
@@ -3401,11 +3407,11 @@ function dibCal(){
 }
 function calDia(d){ CALSEL = CALSEL === d ? null : d; dibCal(); }
 
-$("hb1").innerHTML = LIN("search", 20); $("hb2").innerHTML = LIN("menu", 20); $("hb3").innerHTML = LIN("search", 24);
+$("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '<b id="hbnb" class="hidden"></b>'; $("hb2").innerHTML = LIN("menu", 20); $("hb3").innerHTML = LIN("search", 24);
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-11-c";
+const BUILD = "2026-12-11-d";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
