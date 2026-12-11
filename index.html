@@ -499,6 +499,25 @@ body.fv.ha #hbar{top:calc(50px + var(--st));height:94px;padding:14px 14px 4px}
 body.fv.ha #rbn{top:152px}
 body.ha #feed{margin-top:calc(144px + var(--st));height:calc(100vh - var(--nv) - 144px - var(--st));height:calc(100dvh - var(--nv) - 144px - var(--st))}
 body.ha .vp{height:calc(100vh - var(--nv) - 144px - var(--st));height:calc(100dvh - var(--nv) - 144px - var(--st))}
+
+/* Menú lateral (cajón a la izquierda) */
+#ov.cajon:not(.hidden){flex-direction:row!important;justify-content:flex-start!important;align-items:stretch!important}
+#ov.cajon #ovc{width:min(84vw,340px);max-height:none!important;height:100%;border-radius:0 24px 24px 0!important;border-top:0!important;border-right:2px solid var(--ac)!important;padding:calc(14px + var(--st)) 12px calc(18px + var(--sb))!important;overflow-y:auto;animation:cj .24s ease-out!important;background:linear-gradient(180deg,rgba(3,16,24,.55),rgba(3,16,24,.82)),url("img/fondo.jpg") center/cover no-repeat,#071c28!important;box-shadow:8px 0 40px rgba(0,0,0,.55),2px 0 22px rgba(240,138,36,.35)!important;backdrop-filter:none!important}
+@keyframes cj{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
+#ov.cajon .hd{display:none}
+#ov.cajon .cj-cab{display:flex;align-items:center;gap:12px;padding:6px 4px 14px;border-bottom:1px solid rgba(240,138,36,.35);margin-bottom:6px}
+#ov.cajon .cj-av{width:54px;height:54px;border-radius:50%;border:2px solid var(--ac);box-shadow:0 0 14px rgba(240,138,36,.55);background:#0b2a3a;display:grid;place-items:center;font:600 22px Fredoka,sans-serif;color:var(--tx);overflow:hidden;flex:none}
+#ov.cajon .cj-nm{flex:1;min-width:0;display:flex;flex-direction:column}
+#ov.cajon .cj-nm b{font:600 18px Fredoka,sans-serif;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ov.cajon .cj-nm span{font-size:13px;color:var(--ac)}
+#ov.cajon .cj-x{background:none;border:1.5px solid var(--ac);color:var(--ac);width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer;display:grid!important;place-items:center}
+#ov.cajon .gt{color:var(--ac);margin:14px 6px 4px}
+#ov.cajon .lst{background:none!important;border:0!important;border-radius:0}
+#ov.cajon .row{background:none!important;border:0!important;box-shadow:none!important;border-radius:14px;padding:8px 10px;margin:2px 0}
+#ov.cajon .row:active{background:linear-gradient(90deg,rgba(240,138,36,.55),rgba(240,138,36,.15))!important}
+#ov.cajon .row .ic{width:38px;height:38px;border-radius:50%!important;background:rgba(5,22,32,.85)!important;border:2px solid var(--ac)!important;color:var(--ac)!important;box-shadow:0 0 10px rgba(240,138,36,.4)}
+#ov.cajon .row.neg .ic{border-color:#ff8a7a!important;color:#ff8a7a!important;box-shadow:0 0 10px rgba(255,138,122,.35)}
+#ov.cajon .row .tx{font-weight:500}
 </style>
 </head>
 <body>
@@ -1733,10 +1752,10 @@ function ovPon(h){ const k = (h.match(/>([^<>]{2,60})</) || [])[1] || h.slice(0,
   else { OVS = []; capaAbre(); }
   OVK = k; }
 const ovBtn = () => { $("ovat").style.display = OVS.length && !$("ov").classList.contains("hoja") ? "" : "none"; };
-const mostrar = h => { ovPon(h); $("ov").classList.remove("hoja", "chatmode"); $("ovc").innerHTML = h; $("ov").classList.remove("hidden"); ovBtn(); };
-const hoja = h => { h = '<div class="hd"></div>' + h; ovPon(h); $("ovc").innerHTML = h; $("ov").classList.remove("chatmode"); $("ov").classList.add("hoja"); $("ov").classList.remove("hidden"); ovBtn(); };
-const cerrar = () => { if (unChat) { unChat(); unChat = null; } $("ov").classList.add("hidden"); $("ov").classList.remove("hoja", "chatmode"); OVS = []; OVK = ""; ovBtn(); };
-function ovAtras(){ const x = OVS.pop(); if (!x) { cerrar(); return; } $("ovc").innerHTML = x.h; $("ov").classList.remove("chatmode"); $("ov").classList.toggle("hoja", x.hoja); OVK = x.k; ovBtn(); }
+const mostrar = h => { ovPon(h); $("ov").classList.remove("hoja", "chatmode", "cajon"); $("ovc").innerHTML = h; $("ov").classList.remove("hidden"); ovBtn(); };
+const hoja = h => { h = '<div class="hd"></div>' + h; ovPon(h); $("ovc").innerHTML = h; $("ov").classList.remove("chatmode", "cajon"); $("ov").classList.add("hoja"); $("ov").classList.remove("hidden"); ovBtn(); };
+const cerrar = () => { if (unChat) { unChat(); unChat = null; } $("ov").classList.add("hidden"); $("ov").classList.remove("hoja", "chatmode", "cajon"); OVS = []; OVK = ""; ovBtn(); };
+function ovAtras(){ const x = OVS.pop(); if (!x) { cerrar(); return; } $("ovc").innerHTML = x.h; $("ov").classList.remove("chatmode", "cajon"); $("ov").classList.toggle("hoja", x.hoja); OVK = x.k; ovBtn(); }
 $("ov").addEventListener("click", e => { if (e.target === $("ov") && $("ov").classList.contains("hoja")) ovAtras(); });
 const miNombre = () => nomCache[uid()] || user.split("@")[0];
 async function listaGente(id, tipo){
@@ -1920,12 +1939,13 @@ function alternaSnd(){ ls.set("if_snd", ls.get("if_snd", 1) === 0 ? 1 : 0); if (
 function miId(){ mostrar('<h3>🆔 Mi identificador</h3><p class="mu">Cópialo y envíaselo a quien te lo pida.</p><div class="card pad" style="word-break:break-all;user-select:all"><b>' + uid() + '</b></div><button class="btn" onclick="navigator.clipboard.writeText(\'' + uid() + '\').then(() => alert(\'Copiado\'))">Copiar</button>'); }
 function menu(){
   const F = FILA, snd = ls.get("if_snd", 1) !== 0, G = (t, x) => x ? `<div class="gt">${t}</div><div class="lst">${x}</div>` : "";
-  hoja('<div class="hj-t">Menú</div>' +
+  const cab = `<div class="cj-cab"><div class="cj-av av" data-u="${esc(uid())}">${esc((miNombre()||"?").charAt(0).toUpperCase())}</div><div class="cj-nm"><b>${esc(miNombre())}</b><span>El Picadón</span></div><button class="cj-x" onclick="cerrar()" aria-label="Cerrar">✕</button></div>`;
+  hoja(cab +
     G("Pesca", F("moon", "Pesca Pro", "cerrar();ir('premium')") + (usaFB ? F("anchor", "¿Hoy pica?", "hoyPica()") + F("award", "Retos de la semana", "retos('m')") : "") + F("game", "Juego de pesca", "abrirJuego()")) +
     G("Ayuda", F("book", "Ayuda · cómo funciona la app", "ayuda()")) + G("Comunidad", F("leaf", "Pesca limpia · #pesquerolimpio", "abrirMovimiento()") + (usaFB ? F("users", "Invitar a un amigo", "invitar()") : "") + F("doc", "Normas de la comunidad", "normas()") + (usaFB ? F("mail", "Contacto y sugerencias", "contacto()") : "")) +
     G("Ajustes", (usaFB ? F("bell", "Avisos en el móvil", "ajustesNotif()") : "") + F("vol", "Sonido de carrete", "alternaSnd()", {sw: snd}) + (usaFB ? F("ban", "Usuarios bloqueados", "listaBloq()") : "")) +
     (esAdmin() ? G("Administración", F("shield", 'Panel de moderación <b id="mcnt"></b>', "modPanel('p')")) : "") +
-    G("Cuenta", F("lock", "Política de privacidad", "window.open('privacidad.html','_blank')") + (usaFB && !ADMIN_UID ? F("user", "Mi identificador (para el administrador)", "miId()") : "") + (usaFB ? F("trash", "Eliminar mi cuenta", "borrarCuenta()", {neg: 1}) : ""))); modCuenta();
+    G("Cuenta", F("lock", "Política de privacidad", "window.open('privacidad.html','_blank')") + (usaFB && !ADMIN_UID ? F("user", "Mi identificador (para el administrador)", "miId()") : "") + (usaFB ? F("trash", "Eliminar mi cuenta", "borrarCuenta()", {neg: 1}) : ""))); $("ov").classList.add("cajon"); modCuenta(); try { if (typeof avCache !== "undefined") { const a = avCache[uid()]; if (a) document.querySelector(".cj-av").innerHTML = '<img src="' + esc(a) + '" style="width:100%;height:100%;object-fit:cover">'; } } catch(e){}
 }
 function ayuda(){
   const A = (t, x) => `<details class="ay"><summary>${t}</summary><p>${x}</p></details>`;
@@ -3279,7 +3299,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hb2").innerHTML = LIN("menu", 20); $(
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-10-b";
+const BUILD = "2026-12-11-a";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
