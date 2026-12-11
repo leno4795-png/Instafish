@@ -537,6 +537,24 @@ body.ha .vp{height:calc(100vh - var(--nv) - 144px - var(--st));height:calc(100dv
 .mp-ch{background:#eaf3f7;color:#10242e;border-radius:20px;padding:4px 10px;font-weight:600}
 .mp-bt{display:flex;gap:10px}.mp-bt button{flex:1;height:44px;border-radius:12px;border:0;font:600 15px Barlow,sans-serif;cursor:pointer}
 .mp-b1{background:#e6eaed;color:#10242e}.mp-b2{background:#f08a24;color:#fff}
+
+/* Mensajes: lista de conversaciones */
+#v-msg .ms-bus{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--ac);border-radius:16px;padding:0 14px;color:var(--ac);box-shadow:0 0 14px rgba(240,138,36,.25);margin:4px 0 12px}
+#v-msg .ms-bus input{flex:1;min-width:0;border:0!important;background:none!important;color:var(--tx)!important;height:46px;padding:0!important;margin:0!important;font-size:15px;outline:0;box-shadow:none!important}
+#v-msg .ms-lst{background:rgba(10,44,62,.85);border:1px solid var(--bd);border-radius:20px;overflow:hidden;margin:0 0 12px}
+#v-msg .ms-lst:empty{display:none}
+#v-msg .ms-not{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 12px;border-radius:16px;background:linear-gradient(90deg,rgba(240,138,36,.28),rgba(240,138,36,.06));border:1px solid rgba(240,138,36,.55);cursor:pointer}
+#v-msg .ms-ic{width:38px;height:38px;border-radius:50%;border:2px solid var(--ac);display:grid;place-items:center;background:rgba(5,22,32,.85);box-shadow:0 0 10px rgba(240,138,36,.4)}
+#v-msg .ms-ch{margin-left:auto;color:var(--ac);font-size:22px}
+#v-msg .ms-r{display:flex;align-items:center;gap:13px;padding:12px 14px;cursor:pointer;border-bottom:1px solid rgba(31,74,94,.8)}
+#v-msg .ms-r:last-child{border-bottom:0}#v-msg .ms-r:active{background:rgba(240,138,36,.12)}
+#v-msg .ms-r .av{width:54px;height:54px;border-radius:50%;border:2px solid var(--ac);box-shadow:0 0 10px rgba(240,138,36,.35);flex:none;overflow:hidden;display:grid;place-items:center;background:#0b2a3a}
+#v-msg .ms-tx{flex:1;min-width:0}#v-msg .ms-tx b{font-size:16px;color:var(--tx)}
+#v-msg .ms-pv{color:var(--mu);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#v-msg .ms-r.nl .ms-pv{color:var(--tx);font-weight:600}
+#v-msg .ms-rt{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:12.5px;color:var(--mu);align-self:flex-start;padding-top:4px}
+#v-msg .ms-r.nl .ms-rt span{color:var(--ac)}
+#v-msg .ms-dot{width:14px;height:14px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px rgba(240,138,36,.8)}
 </style>
 </head>
 <body>
@@ -2143,22 +2161,23 @@ const cidOf = o => [uid(), o].sort().join("_");
 function verMsgs(){
   ir("msg");
   if (!usaFB) { $("v-msg").innerHTML = '<p class="mu">Los mensajes necesitan Firebase conectado.</p>'; return; }
-  $("v-msg").innerHTML = '<h2>Mensajes</h2><div class="card pad" style="cursor:pointer" onclick="verNotifs()">🔔 <b>Notificaciones</b> <span id="nbn"></span></div><input id="mq" placeholder="🔍 Buscar un pescador para escribirle" oninput="buscarMsg()"><div id="mres"></div><div id="chl"></div>';
+  $("v-msg").innerHTML = '<h2>Mensajes</h2><div class="ms-bus"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mq" placeholder="Buscar un pescador para escribirle…" oninput="buscarMsg()" autocomplete="off"></div><div id="mres" class="ms-lst"></div><div class="ms-not" onclick="verNotifs()"><span class="ms-ic">🔔</span><b>Notificaciones</b> <span id="nbn"></span><span class="ms-ch">›</span></div><div id="chl" class="ms-lst"></div>';
   pintarMsgs();
 }
 function pintarMsgs(){
   if (!$("chl")) return;
   const v = +ls.get("if_visto", 0), n = notifs.filter(x => x.c && x.c.seconds * 1000 > v).length;
   $("nbn").innerHTML = n ? `<span class="tag">${n}</span>` : "";
-  $("chl").innerHTML = chatsData.map(c => { const o = c.members.find(m => m !== uid()) || "";
-    return `<div class="card pad" style="display:flex;gap:12px;align-items:center;cursor:pointer" onclick="abrirChat('${escj(o)}')"><div class="av" data-u="${esc(o)}">🎣</div><div style="flex:1;min-width:0"><b class="nom" data-u="${esc(o)}">Pescador</b><div class="mu" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.ls === uid() ? "Tú: " : ""}${esc(c.last || "")}</div></div>${sinLeer(c) ? '<span class="tag">●</span>' : ""}</div>`; }).join("") ||
-    '<p class="mu">Aún no tienes conversaciones. Busca a un pescador aquí arriba, o entra en su perfil y pulsa ✉ Mensaje.</p>';
+  const hora = c => { if (!c.lastAt) return ""; const d = new Date(c.lastAt.seconds * 1000), h = new Date(), ay = new Date(h - 864e5); return d.toDateString() === h.toDateString() ? d.toLocaleTimeString("es-ES", {hour: "2-digit", minute: "2-digit"}) : d.toDateString() === ay.toDateString() ? "Ayer" : d.toLocaleDateString("es-ES", {day: "numeric", month: "short"}); };
+  $("chl").innerHTML = chatsData.map(c => { const o = c.members.find(m => m !== uid()) || "", nl = sinLeer(c);
+    return `<div class="ms-r${nl ? " nl" : ""}" onclick="abrirChat('${escj(o)}')"><div class="av" data-u="${esc(o)}">🎣</div><div class="ms-tx"><b class="nom" data-u="${esc(o)}">Pescador</b><div class="ms-pv">${c.ls === uid() ? "Tú: " : ""}${esc(c.last || "")}</div></div><div class="ms-rt"><span>${hora(c)}</span>${nl ? '<i class="ms-dot"></i>' : ""}</div></div>`; }).join("") ||
+    '<p class="mu" style="padding:14px">Aún no tienes conversaciones. Busca a un pescador aquí arriba, o entra en su perfil y pulsa ✉ Mensaje.</p>';
   nombres();
 }
 async function buscarMsg(){
   const q = $("mq").value.trim().toLowerCase(); if (!q) { $("mres").innerHTML = ""; return; }
   const s = await db.collection("users").where("nl", ">=", q).where("nl", "<=", q + "").limit(8).get();
-  $("mres").innerHTML = s.docs.filter(d => d.id !== uid() && d.data().n && !bloq.has(d.id)).map(d => `<div class="card pad" style="cursor:pointer" onclick="abrirChat('${escj(d.id)}')"><b>${esc(d.data().n)}</b> <span class="mu">🎣 ${esc(d.data().t || "")}</span></div>`).join("") || '<p class="mu">No encontré a nadie con ese nombre.</p>';
+  $("mres").innerHTML = s.docs.filter(d => d.id !== uid() && d.data().n && !bloq.has(d.id)).map(d => `<div class="ms-r" onclick="abrirChat('${escj(d.id)}')"><div class="av" style="font-size:20px">🎣</div><div class="ms-tx"><b>${esc(d.data().n)}</b><div class="ms-pv">${esc(d.data().t || "Pescador")}</div></div></div>`).join("") || '<p class="mu">No encontré a nadie con ese nombre.</p>';
 }
 const chatCab = (o, nm) => `<div class="chbar"><button class="cb x" onclick="cerrar()">${LIN("x", 16)}<span>Cerrar</span></button><button class="cb" onclick="denunciar('user','${escj(o)}','${escj(o)}')">🚩<span>Denunciar</span></button><button class="cb" onclick="bloquear('${escj(o)}')">🚫<span>Bloquear</span></button></div><div class="chnm" onclick="cerrar();verPerfil('${escj(o)}')">✉ <b>${esc(nm)}</b><u>Ver perfil ›</u></div>`;
 async function abrirChat(o){
@@ -3386,7 +3405,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hb2").innerHTML = LIN("menu", 20); $(
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-11-b";
+const BUILD = "2026-12-11-c";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
