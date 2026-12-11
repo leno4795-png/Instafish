@@ -904,11 +904,29 @@ function reducir(file, w){ w = w || 700;
     r.readAsDataURL(file);
   });
 }
+// Buscador de lugares: OpenStreetMap (entiende nombres locales como Calpe/Calp, playas, calas) y, si falla, Open-Meteo.
+// Da prioridad a lo que está cerca de donde miras (el mapa o tu zona guardada).
+async function geoBuscar(q, n){
+  n = n || 6; q = String(q || "").trim(); if (!q) return [];
+  let c = null; try { if (typeof SPMAP !== "undefined" && SPMAP && $("spmap")) { const m = SPMAP.getCenter(); c = {lat: m.lat, lon: m.lng}; } } catch(e){}
+  if (!c) { const z = ls.get("if_zona", null); if (z) c = {lat: z.lat, lon: z.lon}; }
+  try {
+    const vb = c ? `&viewbox=${(c.lon - 1.5).toFixed(3)},${(c.lat + 1.2).toFixed(3)},${(c.lon + 1.5).toFixed(3)},${(c.lat - 1.2).toFixed(3)}` : "";
+    const r = await (await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=${n + 4}&accept-language=es&q=${encodeURIComponent(q)}${vb}`)).json();
+    const ok = r.filter(x => !["highway", "building", "amenity", "shop", "tourism", "railway", "office"].includes(x.category) || x.type === "beach").slice(0, n);
+    if (ok.length) return ok.map(x => { const a = x.address || {}, nm = x.name || x.display_name.split(",")[0]; return {name: nm, sub: [a.city || a.town || a.village || a.municipality || a.county, a.state, a.country].filter(v => v && v !== nm).join(", "), lat: +x.lat, lon: +x.lon}; });
+  } catch(e){}
+  try {
+    const r = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=" + n + "&language=es&name=" + encodeURIComponent(q))).json();
+    return (r.results || []).map(z => ({name: z.name, sub: [z.admin1, z.country].filter(Boolean).join(", "), lat: z.latitude, lon: z.longitude}));
+  } catch(e){}
+  return [];
+}
 async function condiciones(d, lugar){
   let z = null;
   for (const q of [lugar, ($("lug").value || "").trim()]) {
     if (!q) continue;
-    try { const r = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=es&name=" + encodeURIComponent(q))).json(); if (r.results) { z = {lat:r.results[0].latitude, lon:r.results[0].longitude}; break; } } catch(e){}
+    try { const r = await geoBuscar(q, 1); if (r.length) { z = {lat: r[0].lat, lon: r[0].lon}; break; } } catch(e){}
   }
   z = z || ls.get("if_zona", null);
   const luna = faseLuna(edadLuna(new Date(d + "T12:00")));
@@ -2408,9 +2426,9 @@ function proTab(k){
 async function buscarZona(){
   const q = $("zona").value.trim(); if (!q) return;
   try {
-    const r = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=es&name=" + encodeURIComponent(q))).json();
-    if (!r.results) { $("zn").textContent = "No encuentro ese lugar."; return; }
-    const z = r.results[0]; ls.set("if_zona", {n: z.name + (z.admin1 ? ", " + z.admin1 : ""), lat: z.latitude, lon: z.longitude});
+    const r = await geoBuscar(q, 1);
+    if (!r.length) { $("zn").textContent = "No encuentro ese lugar."; return; }
+    const z = r[0]; ls.set("if_zona", {n: z.name + (z.sub ? ", " + z.sub.split(", ")[0] : ""), lat: z.lat, lon: z.lon});
     $("zn").textContent = "📍 " + z.name; cargarPro();
   } catch(e){ $("zn").textContent = "No hay conexión con el servicio del tiempo."; }
 }
@@ -3186,17 +3204,17 @@ async function buscaLugarMapa(){
   const q = ($("mpq").value || "").trim(), R = $("mpres"); if (!R) return;
   if (q.length < 2) { R.innerHTML = ""; return; }
   try {
-    const r = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=6&language=es&name=" + encodeURIComponent(q))).json();
-    if (!r.results) { R.innerHTML = '<div class="mu" style="padding:10px 12px">No encuentro ese lugar.</div>'; return; }
-    window.MPR = r.results;
-    R.innerHTML = r.results.map((z, i) => `<div onclick="eligeLugarMapa(${i})"><b>${esc(z.name)}</b><span>${esc([z.admin1, z.country].filter(Boolean).join(", "))}</span></div>`).join("");
+    const r = await geoBuscar(q, 6);
+    if (!r.length) { R.innerHTML = '<div class="mu" style="padding:10px 12px">No encuentro ese lugar.</div>'; return; }
+    window.MPR = r;
+    R.innerHTML = r.map((z, i) => `<div onclick="eligeLugarMapa(${i})"><b>${esc(z.name)}</b><span>${esc(z.sub)}</span></div>`).join("");
   } catch(e){ R.innerHTML = '<div class="mu" style="padding:10px 12px">Sin conexión.</div>'; }
 }
 function eligeLugarMapa(i){
   const z = (window.MPR || [])[i]; if (!z) return;
   $("mpres").innerHTML = ""; $("mpq").value = z.name; $("mpq").blur();
-  SPMAP.flyTo([z.latitude, z.longitude], 13, {duration: .7});
-  elegirPunto(z.latitude, z.longitude, z.name, false);
+  SPMAP.flyTo([z.lat, z.lon], 13, {duration: .7});
+  elegirPunto(z.lat, z.lon, z.name, false);
 }
 async function nombreLugar(p){
   const k = p.lat.toFixed(3) + "," + p.lon.toFixed(3); if (SPNOMC[k] !== undefined) return SPNOMC[k];
@@ -3444,7 +3462,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-11-g";
+const BUILD = "2026-12-11-h";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
