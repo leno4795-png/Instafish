@@ -910,12 +910,15 @@ async function geoBuscar(q, n){
   n = n || 6; q = String(q || "").trim(); if (!q) return [];
   let c = null; try { if (typeof SPMAP !== "undefined" && SPMAP && $("spmap")) { const m = SPMAP.getCenter(); c = {lat: m.lat, lon: m.lng}; } } catch(e){}
   if (!c) { const z = ls.get("if_zona", null); if (z) c = {lat: z.lat, lon: z.lon}; }
-  try {
-    const vb = c ? `&viewbox=${(c.lon - 1.5).toFixed(3)},${(c.lat + 1.2).toFixed(3)},${(c.lon + 1.5).toFixed(3)},${(c.lat - 1.2).toFixed(3)}` : "";
-    const r = await (await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=${n + 4}&accept-language=es&q=${encodeURIComponent(q)}${vb}`)).json();
-    const ok = r.filter(x => !["highway", "building", "amenity", "shop", "tourism", "railway", "office"].includes(x.category) || x.type === "beach").slice(0, n);
-    if (ok.length) return ok.map(x => { const a = x.address || {}, nm = x.name || x.display_name.split(",")[0]; return {name: nm, sub: [a.city || a.town || a.village || a.municipality || a.county, a.state, a.country].filter(v => v && v !== nm).join(", "), lat: +x.lat, lon: +x.lon}; });
-  } catch(e){}
+  const nm = x => { const a = x.address || {}, t = x.name || x.display_name.split(",")[0]; return {name: t, sub: [a.city || a.town || a.village || a.municipality || a.county, a.state, a.country].filter(v => v && v !== t).join(", "), lat: +x.lat, lon: +x.lon}; };
+  const bueno = x => !["highway", "building", "amenity", "shop", "tourism", "railway", "office"].includes(x.category) || x.type === "beach";
+  const pide = async extra => { try { const r = await (await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=${n + 6}&accept-language=es&q=${encodeURIComponent(q)}${extra}`)).json(); return r.filter(bueno).slice(0, n).map(nm); } catch(e){ return []; } };
+  const cc = c || {lat: 39.5, lon: -0.4};
+  // 1) solo lo que cae cerca de donde miras; 2) solo España; 3) todo el mundo
+  let r = await pide(`&bounded=1&viewbox=${(cc.lon - 2).toFixed(3)},${(cc.lat + 1.6).toFixed(3)},${(cc.lon + 2).toFixed(3)},${(cc.lat - 1.6).toFixed(3)}`);
+  if (!r.length) r = await pide("&countrycodes=es");
+  if (!r.length) r = await pide("");
+  if (r.length) return r;
   try {
     const r = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=" + n + "&language=es&name=" + encodeURIComponent(q))).json();
     return (r.results || []).map(z => ({name: z.name, sub: [z.admin1, z.country].filter(Boolean).join(", "), lat: z.latitude, lon: z.longitude}));
@@ -3462,7 +3465,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-11-h";
+const BUILD = "2026-12-11-i";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
