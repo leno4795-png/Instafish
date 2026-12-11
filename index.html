@@ -518,6 +518,25 @@ body.ha .vp{height:calc(100vh - var(--nv) - 144px - var(--st));height:calc(100dv
 #ov.cajon .row .ic{width:38px;height:38px;border-radius:50%!important;background:rgba(5,22,32,.85)!important;border:2px solid var(--ac)!important;color:var(--ac)!important;box-shadow:0 0 10px rgba(240,138,36,.4)}
 #ov.cajon .row.neg .ic{border-color:#ff8a7a!important;color:#ff8a7a!important;box-shadow:0 0 10px rgba(255,138,122,.35)}
 #ov.cajon .row .tx{font-weight:500}
+
+/* Mapa de pesca: buscador, tarjeta del spot */
+#spmap .mp-bus{position:absolute;z-index:1000;left:10px;right:58px;top:10px;background:#fff;border-radius:14px;box-shadow:0 3px 14px rgba(0,0,0,.4);color:#1d2b33;display:flex;align-items:center;gap:8px;padding:0 12px;flex-wrap:wrap}
+#spmap .mp-bus input{flex:1;min-width:0;border:0!important;background:none!important;color:#1d2b33!important;font-size:15px;height:44px;padding:0!important;margin:0!important;outline:0;box-shadow:none!important}
+#spmap #mpres{flex-basis:100%;max-height:220px;overflow:auto;border-top:1px solid #e3e8ec;margin:0 -12px;empty-cells:hide}
+#spmap #mpres:empty{display:none}
+#spmap #mpres div{padding:10px 14px;border-bottom:1px solid #eef2f4;cursor:pointer;display:flex;flex-direction:column;font-size:15px}
+#spmap #mpres div span{font-size:12px;color:#6b7c86}
+#spmap .mp-sat{position:absolute;z-index:1000;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:2px solid var(--ac);background:rgba(5,22,32,.9);color:var(--ac);display:grid;place-items:center;cursor:pointer;box-shadow:0 0 12px rgba(240,138,36,.45)}
+#spmap .mp-card{position:absolute;z-index:1000;left:8px;right:8px;bottom:8px;background:#fff;color:#1d2b33;border-radius:18px;padding:12px 14px;box-shadow:0 6px 22px rgba(0,0,0,.5)}
+#spmap .mp-card:empty{display:none}
+.mp-top{display:flex;gap:10px;align-items:flex-start}.mp-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.mp-tx b{font:600 19px Fredoka,sans-serif;color:#10242e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp-tx span{font-size:13px;color:#5d7380}.mp-tx em{font-size:12.500px;color:#b8620f;font-style:normal;margin-top:2px}
+.mp-fav{background:none;border:0;color:#10242e;cursor:pointer;padding:2px}.mp-fav.on{color:#e5484d}
+.mp-dt{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px;font-size:13px}
+.mp-ch{background:#eaf3f7;color:#10242e;border-radius:20px;padding:4px 10px;font-weight:600}
+.mp-bt{display:flex;gap:10px}.mp-bt button{flex:1;height:44px;border-radius:12px;border:0;font:600 15px Barlow,sans-serif;cursor:pointer}
+.mp-b1{background:#e6eaed;color:#10242e}.mp-b2{background:#f08a24;color:#fff}
 </style>
 </head>
 <body>
@@ -2927,7 +2946,8 @@ let SPSTAR = null;
 function estrellas(){
   if (!SPMAP) return; if (SPSTAR) { try { SPMAP.removeLayer(SPSTAR); } catch(e){} }
   SPSTAR = L.layerGroup().addTo(SPMAP);
-  SPLIST.forEach((p, i) => L.marker([p.lat, p.lon], {icon: L.divIcon({className: "", iconSize: [0, 0], html: '<div style="transform:translate(-50%,-100%);font-size:22px;filter:drop-shadow(0 1px 2px #000)">⭐</div>'}), title: p.n}).on("click", () => irPunto(i)).addTo(SPSTAR));
+  const PIN = '<svg width="34" height="42" viewBox="0 0 34 42" style="position:absolute;left:-17px;top:-42px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))"><path d="M17 1C8.7 1 2 7.5 2 15.6 2 26 17 41 17 41s15-15 15-25.4C32 7.5 25.300 1 17 1z" fill="#f08a24" stroke="#fff" stroke-width="2"/><text x="17" y="21" text-anchor="middle" font-size="14">🐟</text></svg>';
+  SPLIST.forEach((p, i) => L.marker([p.lat, p.lon], {icon: L.divIcon({className: "", iconSize: [0, 0], html: PIN}), title: p.n}).on("click", () => irPunto(i)).addTo(SPSTAR));
 }
 async function sincPuntos(){
   if (!usaFB || !firebase.auth().currentUser) return;
@@ -2962,7 +2982,7 @@ async function iniPuntos(z){
   };
   SPCAPAS[SPSAT ? "sat" : "mapa"].addTo(SPMAP);
   const cv = document.createElement("canvas"); cv.id = "spcanvas"; cv.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:450";
-  $("spmap").appendChild(cv); SPP = []; animaViento();
+  $("spmap").appendChild(cv); SPP = []; animaViento(); ponCapasMapa();
   SPMAP.on("click", e => elegirPunto(e.latlng.lat, e.latlng.lng));
   SPMAP.on("moveend", () => { clearTimeout(SPTM); SPTM = setTimeout(rejilla, 600); });
   setTimeout(() => { if (SPMAP) SPMAP.invalidateSize(); }, 250);
@@ -3033,6 +3053,7 @@ function elegirPunto(lat, lon, n, vuelo, i){
   cargarPunto();
 }
 function cabeceraPunto(){
+  tarjetaPunto();
   const p = SPPT, el = $("sphead"); if (!p || !el) return;
   const nt = p.i != null && SPLIST[p.i] ? SPLIST[p.i].nt : "";
   el.innerHTML = `<div><b>${esc(p.n)}</b>${nt ? `<div style="font-size:13px;margin:2px 0;color:var(--ac)">📝 ${esc(nt)}</div>` : ""}<div class="mu" style="font-size:12px">${p.lat.toFixed(4)}, ${p.lon.toFixed(4)} · <a href="https://www.windy.com/${p.lat.toFixed(3)}/${p.lon.toFixed(3)}?${p.lat.toFixed(3)},${p.lon.toFixed(3)},11" target="_blank" rel="noopener" style="color:var(--pr)">abrir en Windy</a></div></div><div>` +
@@ -3089,6 +3110,72 @@ async function cargarPunto(conservar){
     cabeceraPunto(); pintaHora(); contrasteModelos({lat: p.lat, lon: p.lon});
   } catch(e){ P.innerHTML = '<p class="mu box">No se pudo cargar ese punto. Revisa tu conexión.</p>'; }
 }
+
+// ===== Mapa: buscador, tarjeta del spot con «Cómo llegar» y «Ver detalles»
+let SPNOMC = {}, SPQT = 0;
+function ponCapasMapa(){
+  const m = $("spmap"); if (!m) return;
+  m.insertAdjacentHTML("beforeend",
+    '<div class="mp-bus" id="mpbus"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mpq" type="search" placeholder="Buscar zona, playa o lugar…" autocomplete="off" enterkeyhint="search"><div id="mpres"></div></div>' +
+    '<button class="mp-sat" id="mpsat" aria-label="Mapa o satélite" onclick="cambiaSat()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>' +
+    '<div class="mp-card" id="mpcard"></div>');
+  ["mpbus", "mpsat", "mpcard"].forEach(i => { L.DomEvent.disableClickPropagation($(i)); L.DomEvent.disableScrollPropagation($(i)); });
+  $("mpq").addEventListener("input", () => { clearTimeout(SPQT); SPQT = setTimeout(buscaLugarMapa, 450); });
+  $("mpq").addEventListener("keydown", e => { if (e.key === "Enter") { clearTimeout(SPQT); buscaLugarMapa(); } });
+  tarjetaPunto();
+}
+async function buscaLugarMapa(){
+  const q = ($("mpq").value || "").trim(), R = $("mpres"); if (!R) return;
+  if (q.length < 2) { R.innerHTML = ""; return; }
+  try {
+    const r = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=6&language=es&name=" + encodeURIComponent(q))).json();
+    if (!r.results) { R.innerHTML = '<div class="mu" style="padding:10px 12px">No encuentro ese lugar.</div>'; return; }
+    window.MPR = r.results;
+    R.innerHTML = r.results.map((z, i) => `<div onclick="eligeLugarMapa(${i})"><b>${esc(z.name)}</b><span>${esc([z.admin1, z.country].filter(Boolean).join(", "))}</span></div>`).join("");
+  } catch(e){ R.innerHTML = '<div class="mu" style="padding:10px 12px">Sin conexión.</div>'; }
+}
+function eligeLugarMapa(i){
+  const z = (window.MPR || [])[i]; if (!z) return;
+  $("mpres").innerHTML = ""; $("mpq").value = z.name; $("mpq").blur();
+  SPMAP.flyTo([z.latitude, z.longitude], 13, {duration: .7});
+  elegirPunto(z.latitude, z.longitude, z.name, false);
+}
+async function nombreLugar(p){
+  const k = p.lat.toFixed(3) + "," + p.lon.toFixed(3); if (SPNOMC[k] !== undefined) return SPNOMC[k];
+  SPNOMC[k] = "";
+  try {
+    const r = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=es&lat=${p.lat}&lon=${p.lon}`)).json();
+    const a = r.address || {}; const c = a.city || a.town || a.village || a.municipality || a.county; SPNOMC[k] = c ? c + (a.state ? " (" + a.state + ")" : "") : (a.state || "");
+  } catch(e){}
+  return SPNOMC[k];
+}
+function tarjetaPunto(){
+  const el = $("mpcard"), p = SPPT; if (!el) return;
+  if (!p) { el.innerHTML = ""; return; }
+  const guard = p.i != null, nt = guard && SPLIST[p.i] ? SPLIST[p.i].nt : "", D = typeof SPD !== "undefined" ? SPD : null, i = typeof SPH !== "undefined" ? SPH : 0;
+  const ch = (ic, t) => `<span class="mp-ch">${ic} ${t}</span>`;
+  let datos = '<span class="mu">Cargando el tiempo…</span>';
+  if (D && D.v && D.v[i] != null) {
+    datos = ch("💨", fv(D.v[i]) + " " + UD[SPUD][0] + (D.d[i] != null ? " " + rumbo(D.d[i]) : "")) +
+      (D.wh[i] != null ? ch("🌊", num1(D.wh[i]) + " m") : "") + (D.st && D.st[i] != null ? ch("🌡", Math.round(D.st[i]) + "°") : "");
+  }
+  const k = p.lat.toFixed(3) + "," + p.lon.toFixed(3), lug = SPNOMC[k];
+  el.innerHTML = `<div class="mp-top"><div class="mp-tx"><b>${esc(p.n)}</b><span>${esc(lug || (p.lat.toFixed(4) + ", " + p.lon.toFixed(4)))}</span>${nt ? `<em>📝 ${esc(nt)}</em>` : ""}</div>` +
+    `<button class="mp-fav${guard ? " on" : ""}" aria-label="${guard ? "Quitar de mis puntos" : "Guardar punto"}" onclick="${guard ? "borrarPunto()" : "guardarPunto()"}"><svg viewBox="0 0 24 24" width="26" height="26" fill="${guard ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-8-5.4-8-11a4.500 4.500 0 018-2.800A4.500 4.500 0 0120 10c0 5.600-8 11-8 11z"/></svg></button></div>` +
+    `<div class="mp-dt">${datos}</div>` +
+    `<div class="mp-bt"><button class="mp-b1" onclick="comoLlegar()">📍 Cómo llegar</button><button class="mp-b2" onclick="verDetallesPunto()">Ver detalles</button></div>`;
+  if (lug === undefined) nombreLugar(p).then(x => { if (x && SPPT === p) tarjetaPunto(); });
+}
+function comoLlegar(){
+  const p = SPPT; if (!p) return;
+  window.open(`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=driving`, "_blank", "noopener");
+}
+function verDetallesPunto(){
+  const e = $("sphead") || $("sppanel"); if (!e) return;
+  e.scrollIntoView({behavior: "smooth", block: "start"});
+  const d = document.querySelector("#sppanel details"); if (d) d.open = true;
+}
+(function(){ const o = pintaHora; pintaHora = function(){ const r = o.apply(this, arguments); try { tarjetaPunto(); } catch(e){} return r; }; })();
 // rayitas de viento animadas: pocas y cortas con poco aire, muchas y largas con mucho
 function animaViento(){
   cancelAnimationFrame(SPRAF);
@@ -3239,7 +3326,7 @@ function pintarMapa(z){
     '<details style="margin:8px 0"><summary class="mu" style="cursor:pointer">⚙ Más opciones (modelo, unidades, flechas de la zona)</summary><div id="spctl"></div></details>' +
     '<div id="spchips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>' +
     '<div id="sptime"></div>' +
-    '<div id="spmap" style="height:430px;border-radius:12px;position:relative;z-index:0;isolation:isolate;background:#0a2a38"></div>' +
+    '<div id="spmap" style="height:500px;border-radius:12px;position:relative;z-index:0;isolation:isolate;background:#0a2a38"></div>' +
     '<p class="mu" style="font-size:12px;margin:6px 0 0">Toca el mapa para elegir tu punto y arrastra la barra para cambiar la hora. Las rayitas se mueven hacia donde sopla el viento: pocas y cortas con poco aire, muchas y largas cuando sube. La flecha marca la dirección y el rótulo azul es la altura de las olas.</p>' +
     '<div id="sppanel" style="margin-top:10px"></div></div>' +
     '<div class="card pad" id="cmcard"><div class="mu">Contraste de modelos en el punto elegido · viento en nudos</div><div id="cmod" class="mu" style="margin-top:8px"><span class="boya"></span>Cargando…</div></div>');
@@ -3299,7 +3386,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hb2").innerHTML = LIN("menu", 20); $(
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-11-a";
+const BUILD = "2026-12-11-b";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
