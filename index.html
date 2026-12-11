@@ -572,6 +572,23 @@ body.vmsg #hbn{display:inline-flex!important;align-items:center}
 #ov .nt-tx span{display:block;color:var(--mu);font-size:12.5px;margin-top:3px}
 #ov .nt-r.nu .nt-tx span{color:var(--ac)}
 #ov .ms-dot{width:14px;height:14px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px rgba(240,138,36,.8);flex:none}
+
+/* Todos los submenús (pantallas que se abren desde el Menú): mismo estilo naranja */
+#ov:not(.hoja):not(.cajon){background:linear-gradient(180deg,rgba(3,16,24,.8),rgba(3,16,24,.92)),url("img/fondo.jpg") center/cover no-repeat fixed,#031017!important}
+#ov:not(.hoja):not(.chatmode)>button.btn{background:rgba(5,22,32,.85)!important;border:1.5px solid var(--ac)!important;color:var(--ac)!important;border-radius:22px!important;box-shadow:0 0 12px rgba(240,138,36,.4)!important;font-weight:600}
+#ov .seg{background:rgba(5,22,32,.7);border:1.5px solid rgba(240,138,36,.55);border-radius:18px}
+.seg button.on,#ov .seg button.on{background:var(--ac)!important;color:#1a0f02!important;box-shadow:0 0 12px rgba(240,138,36,.5)}
+#ov .card,#ov .mis,#ov .rhe{background:rgba(10,44,62,.85)!important;border:1px solid var(--bd)!important;border-radius:20px!important;box-shadow:none!important;backdrop-filter:none!important}
+#ov .mis.ok{border-color:var(--ac)!important;background:linear-gradient(90deg,rgba(240,138,36,.22),rgba(10,44,62,.85))!important}
+#ov .mis .ic,#ov .rhe .fl{width:44px;height:44px;border-radius:50%!important;background:rgba(5,22,32,.85)!important;border:2px solid var(--ac);color:var(--ac)!important;box-shadow:0 0 10px rgba(240,138,36,.4)}
+#ov h3,#ov h2{font-family:Fredoka,sans-serif}
+#ov .btn:not(.s){background:var(--ac);color:#1a0f02;border:0;box-shadow:0 0 14px rgba(240,138,36,.45)}
+#ov .btn.s{background:rgba(5,22,32,.7);border:1.5px solid rgba(240,138,36,.6);color:var(--ac)}
+#ov .pk,#ov .chips button{background:rgba(5,22,32,.7);border:1.5px solid rgba(240,138,36,.5);color:var(--tx)}
+#ov .chips button.on{border-color:var(--ac);color:var(--ac)}
+#ov details.ay{background:rgba(10,44,62,.85);border:1px solid var(--bd);border-radius:16px;padding:4px 14px;margin:8px 0}
+#ov details.ay summary{color:var(--tx);font-weight:600}
+#ov input:not([type=range]):not(.sw),#ov textarea,#ov select{background:rgba(5,22,32,.85)!important;border:1.5px solid rgba(240,138,36,.5)!important;border-radius:14px!important;color:var(--tx)}
 </style>
 </head>
 <body>
@@ -3427,7 +3444,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-11-f";
+const BUILD = "2026-12-11-g";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
