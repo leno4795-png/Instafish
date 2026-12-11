@@ -560,6 +560,18 @@ body.vmsg #hb1{display:none!important}
 body.vmsg #hbn{display:inline-flex!important;align-items:center}
 #hbn #hbnb{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--ac);color:#062030;font:700 12px Barlow,sans-serif;display:grid;place-items:center;padding:0 5px;box-shadow:0 0 8px rgba(240,138,36,.8)}
 #hbn #hbnb.hidden{display:none}
+
+/* Notificaciones */
+#ov .nt h3{border:0!important;padding:0!important;font:600 28px Fredoka,sans-serif;margin:4px 0 10px}
+#ov .nt-aj{display:flex;align-items:center;gap:10px;padding:11px 14px;margin:0 0 14px;border-radius:16px;background:linear-gradient(90deg,rgba(240,138,36,.28),rgba(240,138,36,.06));border:1px solid rgba(240,138,36,.55);cursor:pointer;font-weight:600}
+#ov .nt-l{background:rgba(10,44,62,.85);border:1px solid var(--bd);border-radius:20px;overflow:hidden;margin-bottom:16px}
+#ov .nt-r{display:flex;align-items:center;gap:13px;padding:12px 14px;cursor:pointer;border-bottom:1px solid rgba(31,74,94,.8)}
+#ov .nt-r:last-child{border-bottom:0}#ov .nt-r:active{background:rgba(240,138,36,.12)}
+#ov .nt-r .av{width:50px;height:50px;border-radius:50%;border:2px solid var(--ac);box-shadow:0 0 10px rgba(240,138,36,.35);flex:none;overflow:hidden;display:grid;place-items:center;background:#0b2a3a}
+#ov .nt-tx{flex:1;min-width:0;font-size:15px;line-height:1.3}
+#ov .nt-tx span{display:block;color:var(--mu);font-size:12.5px;margin-top:3px}
+#ov .nt-r.nu .nt-tx span{color:var(--ac)}
+#ov .ms-dot{width:14px;height:14px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px rgba(240,138,36,.8);flex:none}
 </style>
 </head>
 <body>
@@ -2023,8 +2035,12 @@ function escucharNotifs(){
 }
 const TXT = {nuevo:"🎉 se ha registrado en El Picadón", slike:"🐟 ha picado tu historia", like:"🐟 ha picado tu captura", follow:"👤 empezó a seguirte", comment:"💬 comentó tu captura", share:"🔗 compartió tu captura", mention:"🏷️ te etiquetó", creply:"↩️ respondió a tu comentario", linv:"🏆 te ha invitado a una liga"};
 function verNotifs(){
+  const vis = +ls.get("if_visto", 0);
   ls.set("if_visto", Date.now()); badge(); pintarMsgs();
-  mostrar('<h3>Notificaciones <span class="mu" style="cursor:pointer;font-size:14px" onclick="ajustesNotif()">⚙️ Ajustes</span></h3>' + (notifs.map(x => `<div class="card pad" style="cursor:pointer" onclick="cerrar();${x.t === "linv" ? "RT.lg='m';retos('l')" : x.t === "follow" || x.t === "slike" || x.t === "nuevo" ? `verPerfil('${escj(x.from)}')` : `abrirPost('${escj(x.pid)}')`}"><b>${esc(x.fn || "Alguien")}</b> ${TXT[x.t] || ""}<div class="mu">${x.c ? new Date(x.c.seconds * 1000).toLocaleString("es-ES") : ""}</div></div>`).join("") || '<p class="mu">Aún no tienes notificaciones.</p>'));
+  const hora = c => { if (!c) return ""; const d = new Date(c.seconds * 1000), h = new Date(), ay = new Date(h - 864e5); return d.toDateString() === h.toDateString() ? d.toLocaleTimeString("es-ES", {hour: "2-digit", minute: "2-digit"}) : d.toDateString() === ay.toDateString() ? "Ayer" : d.toLocaleDateString("es-ES", {day: "numeric", month: "short"}); };
+  const acc = x => x.t === "linv" ? "RT.lg='m';retos('l')" : x.t === "follow" || x.t === "slike" || x.t === "nuevo" ? `verPerfil('${escj(x.from)}')` : `abrirPost('${escj(x.pid)}')`;
+  mostrar('<div class="nt"><h3>Notificaciones</h3><div class="nt-aj" onclick="ajustesNotif()"><span>⚙️</span> Ajustes de avisos</div>' + (notifs.length ? '<div class="nt-l">' + notifs.map(x => { const nu = x.c && x.c.seconds * 1000 > vis; return `<div class="nt-r${nu ? " nu" : ""}" onclick="cerrar();${acc(x)}"><div class="av" data-u="${esc(x.from || "")}">🎣</div><div class="nt-tx"><div><b>${esc(x.fn || "Alguien")}</b> ${TXT[x.t] || ""}</div><span>${hora(x.c)}</span></div>${nu ? '<i class="ms-dot"></i>' : ""}</div>`; }).join("") + '</div>' : '<p class="mu" style="padding:14px 2px">Aún no tienes notificaciones.</p>') + '</div>');
+  nombres();
 }
 const hn = n => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9_]/g, "");
 const fmt = t => esc(t).replace(/@([\p{L}\p{N}_]+)/gu, (m, h) => `<a style="color:var(--pr);cursor:pointer" onclick="irHandle('${escj(hn(h))}')">@${h}</a>`).replace(/(^|[^&\p{L}\p{N}_#])#([\p{L}\p{N}_]{2,30})/gu, (m, a, h) => `${a}<a style="color:var(--ac);cursor:pointer;font-weight:600" onclick="event.stopPropagation();verTag('${escj(hnTag(h))}')">#${h}</a>`);
@@ -3411,7 +3427,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-11-d";
+const BUILD = "2026-12-11-e";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
