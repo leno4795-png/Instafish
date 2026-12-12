@@ -1,0 +1,51 @@
+# Notas detalladas del proyecto (historial de decisiones)
+
+Complementa a `CLAUDE.md`. Aquí está lo hablado con el dueño y los errores ya cometidos, para no repetirlos.
+
+## Cuentas y servicios (sin secretos)
+- Play Console: login/contacto `leno4795@gmail.com`. Firebase (proyecto `instafish-dea74`): propietario `lapicada41@gmail.com`. Plan Blaze YA activo.
+- Hosting: GitHub Pages con dominio `picadon.casther.app` (Cloudflare). Fotos en Cloudinary.
+- Perfil de pagos Google: tipo Particular, a nombre del dueño. Cuenta bancaria verificada (acaba en 8497, alias "Surfcasting Benidorm", el dueño es el titular). Cuota del 15 % aceptada. Los abonos "bonificación pack viajes" de su banco NO son de Google.
+- No necesita empresa para monetizar; se le aconsejó consultar a un gestor (autónomo, IRPF, pluriempleo: trabaja por cuenta ajena desde agosto de 2026).
+
+## Cómo trabajar con él
+- Cero programación. Un paso por mensaje, con capturas suyas. Sin jerga. Lenguaje cálido y sencillo.
+- Mantiene la app probándola en su Samsung (Android) y manda capturas con círculos rojos; a veces desde otras apps (ChatGPT) como referencia de diseño: "haz algo parecido siempre con nuestros colores".
+- Nunca debe pegar contraseñas en el chat. Ha enseñado fotos con contraseñas visibles por error: no repetirlas, avisarle de que no las mande.
+- Acciones sensibles (aceptar términos, pagos, verificar cuenta, contraseñas) las hace él.
+- Tras cada cambio de la web: decirle que cierre la app del todo y la abra otra vez (o pulse el aviso "Hay una versión nueva").
+- Antes de decir "ya está" en algo que no se puede probar aquí (mapa real, búsqueda real), decirlo claro. En la sesión anterior el entorno no tenía red hacia Nominatim/Open-Meteo/picadon.casther.app; las pruebas se hacían con Playwright + un mock de Firebase en memoria (no incluido en el repo).
+
+## Paquete Android (PWABuilder, TWA)
+- Package ID: `app.casther.picadon`. Play App Signing activo; la clave de subida es `signing.keystore` en una carpeta del escritorio del dueño ("El picadon clave") junto a `signing-key-info`. Alias: `my-key-alias`. PWABuilder tiene DOS campos de contraseña (Key password y Key store password, la misma, ~12 caracteres): que las copie y pegue él.
+- Errores ya vividos: (1) versión 1/código 1 ya usado → Play rechaza ("código de versión 1 ya se ha usado"): cada subida necesita código MAYOR (ahora 2 = v1.0.0.1; el siguiente debe ser ≥3). (2) "keystore password was incorrect" por contraseña mal copiada/campo en blanco. (3) Package ID con valores de ejemplo. (4) Host/URLs con punto final `picadon.casther.app.` → quitarlo en Host, Icon URL, Maskable icon URL y Manifest URL. (5) El selector de firma estaba en "New": poner "Use mine".
+- En el siguiente paquete: activar "Google Play billing" (estaba apagado en 1.0.0.1).
+- Prueba cerrada: 12+ probadores; el contador no se ve en el panel. Los 14 días: el inicio no se ve; estimación ~23 dic (no seguro). Producción/abierta/interna muestran "Inactivo" (normal). Edad de la ficha: decidir 14+ vs 16+.
+
+## Cobros Pro (diseño acordado)
+- 1,99 €/mes y 15 €/año (equivale a 1,25 €/mes), 7 días gratis. Textos de la pantalla Pro ya actualizados.
+- Productos Play: `pro_mensual`, `pro_anual`. Cliente: `COBRO=false`, `comprarPro()`, `selPlan()`; servidor `verificarCompra` (callable, europe-west1) con Google Play Developer API (`purchases.subscriptionsv2.get`), reconoce la compra, escribe `pro/{uid}` {hasta, fuente:"play", sku} y `compras/{sha256(token)}`.
+- Seguridad: reglas de Firestore deben impedir que el cliente escriba `pro` y `compras`. Revisar también reports con tipo:"pro".
+- Idea futura (tras producción): promocionar publicaciones (compra suelta, Play Billing obligatorio en Android, 15 %), con etiqueta "Promocionado" y moderación.
+
+## Modelo de datos (Firestore)
+users, reports (tipo post/user/contacto/pro), pro (id = uid, `hasta` opcional), bans, posts (array `likes`), stories, catches, spots. Feed: "Para ti" con onSnapshot; "Amigos"/"Siguiendo" con consulta única (postsDe/postsRecientes, límite 200, caché BQP) y SIN listener.
+
+## Diseño (hecho el 10–11 dic)
+- Estilo: naranja (`--ac`) sobre azul marino/teal, fondo de mar (`img/fondo.jpg`). Menú inferior con ola naranja, pestaña activa con subrayado, botón + central en aro grande. Botones laterales del feed (`.rc`) circulares oscuros con aro naranja. Barra de historias bajada para no tapar "Perfil".
+- Feed: las fotos/vídeos ahora usan `object-fit:cover` (sin franjas negras; recorta fotos horizontales). Alternativa propuesta: fondo desenfocado y foto completa. El dueño no la ha elegido aún.
+- Menú: ahora es un cajón lateral izquierdo (`#ov.cajon`) con cabecera de perfil y filas con icono en círculo naranja. Se activa en `menu()`; mostrar()/hoja()/cerrar() quitan la clase.
+- Mensajes: lista tipo chat (`.ms-r`, hora, punto naranja sin leer), buscador en píldora; la lupa de la cabecera se cambia por una campana de notificaciones en esa pantalla (`body.vmsg`). Notificaciones con el mismo estilo (`.nt-r`).
+- Submenús (Retos, Ayuda, Normas, Pesca limpia, Avisos, Contacto…): estilo global `#ov:not(.hoja)` (fondo mar, paneles, pestañas `.seg` naranja, botones). Sin revisar aún: Juego, ¿Hoy pica?, Pesca Pro (pantalla propia).
+- El dueño no quiere que se toquen las OPCIONES del menú, solo su forma/estilo.
+
+## Mapa de Pesca Pro
+- Leaflet. Añadido: buscador (`ponCapasMapa`, `buscaLugarMapa`, `eligeLugarMapa`), botón de capas/satélite, chinchetas naranjas con pez, tarjeta inferior (`tarjetaPunto`: nombre, lugar por Nominatim inverso, viento/olas/temperatura del agua, corazón guardar, "Cómo llegar" → Google Maps, "Ver detalles" → baja al panel).
+- Sin estrellas ni fotos de spots porque no hay datos (no inventar).
+- Buscador de lugares `geoBuscar()`: Nominatim mundial ordenado por importancia (filtra calles/comercios), respaldo Open-Meteo. Se probó un enfoque de caja de 200 km y el dueño lo rechazó expresamente: quiere comportamiento TIPO GOOGLE MAPS (buscar Benidorm/Calpe/Madrid y que lo enseñe).
+- El dueño dice que con algunos nombres falla y con otros no, y quiere que "el mapa sea lo mejor de la app". Opción 2 propuesta: Google Places/Maps (clave + tarjeta en Google Cloud; gratis hasta 10.000 por SKU Essentials/mes, 5.000 Pro, 1.000 Enterprise; poner tope de gasto y avisos). Aplazado: hoy no tiene tiempo. Para afinar la opción gratuita hacen falta ejemplos de búsquedas que fallen (qué escribe, qué sale).
+
+## Otros asuntos
+- Botón "cambiar captura ↔ foto normal" del menú ⋯ de una publicación: solo aparece si `esAdmin()`; el resto ve Denunciar/Bloquear. Pendiente confirmar las reglas de Firestore (están en la consola de Firebase). Pedir al dueño que pegue las reglas (no son secretas) y revisarlas.
+- "Al dar me gusta desaparecen las capturas": no se pudo reproducir; ahora el me gusta se actualiza al instante en Amigos/Siguiendo. El dueño dijo después que ya no desaparecían.
+- Google Doc "Ficha de Google Play – El Picadón" tiene una lista de pendientes antigua (precios 1,49 €/10 €); está desactualizada.

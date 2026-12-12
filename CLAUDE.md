@@ -1,5 +1,7 @@
 # El Picadón (antes La Picada / Instafish)
 
+> Lee también `NOTAS-PROYECTO.md`: historial de decisiones, errores ya cometidos y detalles de diseño, mapa, cobros y paquete Android.
+
 Red social + juego de pesca para pescadores. Web app instalada como TWA en Google Play.
 - Web: https://picadon.casther.app/ (GitHub Pages, rama `main`, deploy automático al hacer push)
 - Repo: https://github.com/leno4795-png/Instafish
