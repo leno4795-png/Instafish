@@ -1,0 +1,32 @@
+# El Picadón (antes La Picada / Instafish)
+
+Red social + juego de pesca para pescadores. Web app instalada como TWA en Google Play.
+- Web: https://picadon.casther.app/ (GitHub Pages, rama `main`, deploy automático al hacer push)
+- Repo: https://github.com/leno4795-png/Instafish
+- Stack: un único `index.html` (JS vanilla, sin build) + `juego.js` (carga perezosa). Firebase (proyecto `instafish-dea74`: Auth, Firestore, Storage/Cloudinary para fotos), Cloudflare para el dominio.
+- Función de servidor: `servidor/index.js` (Cloud Function `verificarCompra`, europe-west1). **Escrita pero NO desplegada.**
+
+## Sobre el dueño (importante para cómo trabajar)
+Oscar Castaño Herreros. No programa nada. PC Windows (Edge) + móvil Samsung Android. Habla español.
+Quiere instrucciones muy simples, UN paso cada vez, y respuestas en español claro. Nunca pegar contraseñas/claves en el chat.
+Cada cambio: subir `BUILD` en `index.html` (const BUILD = "AAAA-MM-DD-x"), comprobar sintaxis del `<script>` principal con `node --check`, commit y push. La app avisa "Hay una versión nueva" al detectar otro BUILD.
+
+## Estado a 12-dic-2026
+- Google Play: cuenta personal, prueba cerrada con 12+ probadores (v1.0.0.1, código de versión 2). Faltan los 14 días para pedir producción (la fecha de inicio no se ve en el panel).
+- Perfil de pagos verificado (identidad + cuenta bancaria), cuota de servicio del 15 % registrada.
+- Paquete: PWABuilder, id `app.casther.picadon`, firma con clave de subida propia (el dueño la guarda en su PC; NO está en el repo). Ojo: en PWABuilder quitar puntos finales en Host/URLs (`picadon.casther.app.`).
+- Diseño nuevo (naranja sobre azul marino, menú inferior con ola y botón + central, menú lateral a la izquierda, mapa con buscador y tarjeta, Mensajes/Notificaciones/submenús unificados). Pendiente de revisar pantallas sueltas: Juego, ¿Hoy pica?, Pesca Pro.
+
+## Cobros (Pesca Pro)
+- Precios: 1,99 €/mes y 15 €/año, 7 días gratis. Productos Play: `pro_mensual`, `pro_anual`.
+- Cliente: `const COBRO = false;` en index.html (interruptor apagado). Al encenderlo usa Digital Goods API + PaymentRequest y llama a `verificarCompra`, que escribe `pro/{uid}` y `compras/{hash}`.
+- Pasos que faltan, en orden: (1) desplegar `servidor` (Cloud Shell, plan Blaze ya activo); (2) dar permiso a la cuenta de servicio en Play Console; (3) nuevo paquete PWABuilder con "Google Play billing" ON (código de versión 3+); (4) crear las dos suscripciones con 7 días gratis; (5) probar con licencia de prueba; (6) `COBRO = true`; (7) reglas de Firestore: el cliente NO debe poder escribir en `pro` ni `compras`.
+- Fase posterior (no empezar antes de producción): promocionar publicaciones con compra suelta por Google Play Billing (obligatorio en Android), etiqueta "Promocionado", moderación.
+
+## Pendientes conocidos
+- Mapa: la búsqueda usa Nominatim (OpenStreetMap), con Open-Meteo de respaldo; algunos lugares salen mal. Opción pensada: Google Places (necesita clave y tarjeta en Google Cloud, tramo gratis ~10.000 consultas/mes por servicio; poner tope de gasto). El dueño decidió dejarlo para otro día.
+- Reglas de Firestore: revisarlas (están en la consola de Firebase, no en el repo). Comprobar que nadie puede editar publicaciones ajenas (el botón de cambiar tipo de captura solo sale al administrador en la app).
+- "Capturas desaparecen al dar me gusta": no reproducido; se arregló el feedback del me gusta en Amigos/Siguiendo. Si vuelve, pedir pestaña y vídeo.
+- Ficha de Play: edad (14+ vs 16+), sitio web, segunda huella en assetlinks.
+- Extras Pro por decidir: aviso "Hoy pica", límites gratis vs Pro, compartir punto, modo sin conexión.
+- Abogado/gestor: el dueño debe consultar a un gestor (autónomo, IRPF, pluriempleo) antes de cobrar.
