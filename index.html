@@ -972,8 +972,13 @@ function geoCand(f, x, extra){
   }
   return Object.assign(z, extra);
 }
+// sitios conocidos cuyo nombre en el mapa solo está en catalán/gallego/vasco (por si Photon no responde)
+const GEOALIAS = {"delta del ebro": "Delta de l'Ebre", "parque natural del delta del ebro": "Delta de l'Ebre"};
+// ¿son el mismo nombre? (todas las palabras del corto se parecen a alguna del largo: «Rosas» y «Roses»)
+const geoMismo = (a, b) => { const x = a.split(/[\s\/'()-]+/), y = b.split(/[\s\/'()-]+/), [c, l] = x.length <= y.length ? [x, y] : [y, x]; return c.every(w => l.some(v => geoPal(w, v))); };
 async function geoBuscar(q, n){
   n = n || 6; q = String(q || "").trim(); if (!q) return [];
+  if (GEOALIAS[geoNorm(q)]) q = GEOALIAS[geoNorm(q)];
   const c0 = geoCentro(), ck = geoNorm(q) + "|" + c0.lat.toFixed(0) + "," + c0.lon.toFixed(0);
   if (GEOC.has(ck)) return GEOC.get(ck).slice(0, n);
   const tp = geoTipo(q), core = tp ? tp.core : geoNorm(q), cs = core.split(" ").filter(w => w.length > 1);
@@ -1015,11 +1020,12 @@ async function geoBuscar(q, n){
     z.s = s; z.n = nn; pt.push(z);
   }
   pt.sort((a, b) => b.s - a.s);
-  const out = [];
+  const out = [], hayIb = pt.some(z => ["ES", "PT", "AD", "GI"].includes(z.cc));
   for (const z of pt) {
     if (z.s < pt[0].s - 1.1) break;
+    if (hayIb && !["ES", "PT", "AD", "GI"].includes(z.cc)) continue; // si hay algo en España/Portugal, fuera lo de otros países
     // quita repetidos: mismo nombre cerca (o el mismo río en varios tramos)
-    if (out.some(o => (o.n === z.n || o.n.includes(z.n) || z.n.includes(o.n)) && geoDist(o.lat, o.lon, z.lat, z.lon) < (z.cat.startsWith("waterway/") ? 400 : 15))) continue;
+    if (out.some(o => (o.n.includes(z.n) || z.n.includes(o.n) || geoMismo(o.n, z.n)) && geoDist(o.lat, o.lon, z.lat, z.lon) < (z.cat.startsWith("waterway/") ? 400 : 15))) continue;
     out.push(z); if (out.length >= Math.max(n, 6)) break;
   }
   const res = out.map(z => {
