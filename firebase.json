@@ -1,0 +1,5 @@
+{
+  "functions": [
+    { "source": "servidor", "codebase": "default", "runtime": "nodejs20" }
+  ]
+}
