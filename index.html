@@ -1029,7 +1029,7 @@ async function geoBuscar(q, n){
   const out = [], hayIb = pt.some(z => ["ES", "PT", "AD", "GI"].includes(z.cc));
   for (const z of pt) {
     if (z.s < pt[0].s - 1.1) break;
-    if (hayIb && !["ES", "PT", "AD", "GI"].includes(z.cc)) continue; // si hay algo en España/Portugal, fuera lo de otros países
+    if (hayIb && !["ES", "PT", "AD", "GI"].includes(z.cc) && z.s < pt[0].s - 0.6) continue; // lo de otros países, solo si encaja muy bien (París, Marrakech…)
     // quita repetidos: mismo nombre cerca (o el mismo río en varios tramos)
     if (out.some(o => (o.n.includes(z.n) || z.n.includes(o.n) || geoMismo(o.n, z.n)) && geoDist(o.lat, o.lon, z.lat, z.lon) < (z.cat.startsWith("waterway/") ? 400 : geoTiene(GEOAGUA, z.cat) ? 40 : 15))) continue;
     out.push(z); if (out.length >= Math.max(n, 6)) break;
