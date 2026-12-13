@@ -29,7 +29,7 @@ Cada cambio: subir `BUILD` en `index.html` (const BUILD = "AAAA-MM-DD-x"), compr
 - Mapa: la búsqueda usa Nominatim (OpenStreetMap), con Open-Meteo de respaldo; algunos lugares salen mal. Opción pensada: Google Places (necesita clave y tarjeta en Google Cloud, tramo gratis ~10.000 consultas/mes por servicio; poner tope de gasto). El dueño decidió dejarlo para otro día.
 - Reglas de Firestore: HECHO 13-dic. Ahora están en `firestore.rules` (repo). Publicar con `firebase deploy --only firestore:rules --project instafish-dea74` o pegándolas en la consola (Firestore → Reglas). Probar antes con el emulador.
 - "Capturas desaparecen al dar me gusta": no reproducido; se arregló el feedback del me gusta en Amigos/Siguiendo. Si vuelve, pedir pestaña y vídeo.
-- Ficha de Play: edad (14+ vs 16+), sitio web, segunda huella en assetlinks.
+- Ficha de Play: edad (14+ vs 16+), sitio web. (Segunda huella en assetlinks: HECHO 13-dic, A4:03:52… = clave de firma de apps de Google Play.)
 - Extras Pro por decidir: aviso "Hoy pica", límites gratis vs Pro, compartir punto, modo sin conexión.
 - Abogado/gestor: el dueño debe consultar a un gestor (autónomo, IRPF, pluriempleo) antes de cobrar.
 
@@ -44,4 +44,4 @@ Cada cambio: subir `BUILD` en `index.html` (const BUILD = "AAAA-MM-DD-x"), compr
 ## Revisión completa 13-dic-2026 (tarde)
 - Arreglado: XSS en el feed (kg/cm/kgl se pintaban sin filtrar → función `num()` + regla `numOk`).
 - Cobros preparados (con `COBRO=false` no se ve nada): al abrir la app, si Pro falta o caduca en <2 días, `revisaComprasPlay()` pide a Google Play `listPurchases()` y vuelve a llamar a `verificarCompra` (así se renueva tras los 7 días gratis y cada mes). Botones "Restaurar mi compra" y "Gestionar suscripción" (Google lo exige). Política de privacidad: apartado de pagos.
-- Pendiente de la revisión: comprobar 2ª huella en `.well-known/assetlinks.json` (clave de firma de apps de Google Play, Play Console → Integridad de la app); ranking del juego falseable (cada uno escribe su puntuación); enlaces `?post=` no se ven sin cuenta (reglas piden login); al borrar cuenta quedan `emails/{uid}`, comentarios, likes y ligas; limitar el preset sin firmar de Cloudinary; el worker de avisos de Cloudflare (`instafhis-push`) no está en el repo.
+- Pendiente de la revisión: ranking del juego falseable (cada uno escribe su puntuación); enlaces `?post=` no se ven sin cuenta (reglas piden login); al borrar cuenta quedan `emails/{uid}`, comentarios, likes y ligas; limitar el preset sin firmar de Cloudinary; el worker de avisos de Cloudflare (`instafhis-push`) no está en el repo.

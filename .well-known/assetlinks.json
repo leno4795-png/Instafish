@@ -1,11 +1,14 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "app.casther.picadon",
       "sha256_cert_fingerprints": [
-        "45:8C:70:A6:1F:30:44:30:72:B6:9A:75:75:FD:C7:1A:52:AD:90:51:EA:E9:98:CC:54:38:1E:44:F7:30:74:FF"
+        "45:8C:70:A6:1F:30:44:30:72:B6:9A:75:75:FD:C7:1A:52:AD:90:51:EA:E9:98:CC:54:38:1E:44:F7:30:74:FF",
+        "A4:03:52:3B:C6:F0:4B:5A:9A:03:AA:1A:BC:05:73:31:96:71:4A:39:F9:99:FC:D3:E2:4D:9E:82:44:08:6E:CF"
       ]
     }
   }
