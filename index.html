@@ -936,13 +936,15 @@ const GEOMALOS = ["highway/", "building/", "shop/", "office/", "railway/", "craf
 const GEOAGUA = ["water/", "waterway/", "natural/", "leisure/marina", "leisure/nature_reserve", "landuse/harbour", "landuse/reservoir", "boundary/protected_area"];
 const GEOETQ = [["waterway/river", "Río"], ["waterway/", "Cauce"], ["water/reservoir", "Embalse"], ["landuse/reservoir", "Embalse"], ["water/lake", "Lago"], ["water/lagoon", "Laguna"], ["natural/water", "Agua"], ["natural/beach", "Playa"], ["natural/bay", "Bahía o cala"], ["natural/cape", "Cabo"], ["leisure/marina", "Puerto deportivo"], ["landuse/harbour", "Puerto"], ["harbour/", "Puerto"], ["amenity/ferry_terminal", "Puerto"], ["man_made/pier", "Muelle"], ["leisure/nature_reserve", "Paraje natural"], ["boundary/protected_area", "Paraje natural"], ["boundary/national_park", "Parque"], ["place/island", "Isla"]];
 const geoTiene = (lista, c) => lista.some(p => p.endsWith("/") ? c.startsWith(p) : c === p);
-// ¿se parecen dos palabras? (igual, o una letra distinta en palabras largas: Rosas/Roses, Ebro/Ebre)
+// ¿se parecen dos palabras? Igual (2), o casi (1): una vocal cambiada o letras que suenan igual (Rosas/Roses, Ebro/Ebre,
+// Mequinenza/Mequinensa, Bilbao/Vilbao); en palabras largas, una letra de más o de menos. Calpe y Caspe NO se parecen.
+const GEOSON = ["aeiou", "sz", "bv", "iy", "cz", "gj"];
 function geoPal(a, b){
   if (a === b) return 2;
   if (a.length < 4 || Math.abs(a.length - b.length) > 1) return 0;
   let i = 0; while (i < a.length && a[i] === b[i]) i++;
-  const r = (x, y) => x.slice(i + 1) === y.slice(i + 1) || x.slice(i + 1) === y.slice(i) || x.slice(i) === y.slice(i + 1);
-  return r(a, b) ? 1 : 0;
+  if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1) && GEOSON.some(g => g.includes(a[i]) && g.includes(b[i])) ? 1 : 0;
+  return Math.min(a.length, b.length) >= 6 && (a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1)) ? 1 : 0;
 }
 function geoDist(a, b, c, d){ const r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r; return 6371 * Math.sqrt(x * x + y * y); }
 async function geoFetch(url, ms){
@@ -979,18 +981,18 @@ async function geoBuscar(q, n){
   const PHO = `https://photon.komoot.io/api/?lang=default&bbox=-18.5,27.4,4.6,44.2&lat=${c0.lat.toFixed(3)}&lon=${c0.lon.toFixed(3)}&`;
   const lst = (p, f, extra) => p.then(r => (f === "p" ? r.features : f === "o" ? r.results : r) || []).then(r => r.map(x => geoCand(f, x, extra))).catch(() => []);
   const pedidos = [
-    lst(geoFetch(NOM + "limit=15&q=" + encodeURIComponent(q)), "n"),
-    lst(geoFetch(PHO + "limit=12&osm_tag=!highway&osm_tag=!building&osm_tag=!shop&osm_tag=!office&osm_tag=!railway&osm_tag=!amenity&q=" + encodeURIComponent(q), 5000), "p"),
-    lst(geoFetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language=es&name=" + encodeURIComponent(core), 5000), "o")];
+    lst(geoFetch(NOM + "limit=15&q=" + encodeURIComponent(q), 6000), "n"),
+    lst(geoFetch(PHO + "limit=12&osm_tag=!highway&osm_tag=!building&osm_tag=!shop&osm_tag=!office&osm_tag=!railway&osm_tag=!amenity&q=" + encodeURIComponent(q), 3500), "p"),
+    lst(geoFetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language=es&name=" + encodeURIComponent(core), 3500), "o")];
   // con tipo («embalse de X»): busca también X solo entre los sitios de ese tipo
-  if (tp) pedidos.push(lst(geoFetch(PHO + "limit=8&" + tp.cats.map(c => "osm_tag=" + c.replace(/\/$/, "").replace("/", ":")).join("&") + "&q=" + encodeURIComponent(core), 5000), "p", {nucleo: 1}));
+  if (tp) pedidos.push(lst(geoFetch(PHO + "limit=8&" + tp.cats.map(c => "osm_tag=" + c.replace(/\/$/, "").replace("/", ":")).join("&") + "&q=" + encodeURIComponent(core), 3500), "p", {nucleo: 1}));
   let cand = (await Promise.all(pedidos)).flat();
   // si nada encaja con el tipo: el nombre en catalán («Pantà de Sau») y Nominatim con el nombre solo
   // (espera 1 s: Nominatim pide no más de una consulta por segundo)
   if (tp && !cand.some(z => geoTiene(tp.cats, z.cat) && cs.every(w => geoNorm(z.name).split(/[\s\/'()-]+/).includes(w)))) {
-    const extra = tp.alt ? [lst(geoFetch(PHO + "limit=6&q=" + encodeURIComponent(tp.alt + " " + core), 5000), "p")] : [];
+    const extra = tp.alt ? [lst(geoFetch(PHO + "limit=6&q=" + encodeURIComponent(tp.alt + " " + core), 3500), "p")] : [];
     await new Promise(r => setTimeout(r, 1000));
-    extra.push(lst(geoFetch(NOM + "limit=10&q=" + encodeURIComponent(core)), "n", {nucleo: 1}));
+    extra.push(lst(geoFetch(NOM + "limit=10&q=" + encodeURIComponent(core), 4500), "n", {nucleo: 1}));
     cand = cand.concat((await Promise.all(extra)).flat());
   }
   const pt = [];
