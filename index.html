@@ -981,7 +981,7 @@ async function geoBuscar(q, n){
   if (GEOALIAS[geoNorm(q)]) q = GEOALIAS[geoNorm(q)];
   const c0 = geoCentro(), ck = geoNorm(q) + "|" + c0.lat.toFixed(0) + "," + c0.lon.toFixed(0);
   if (GEOC.has(ck)) return GEOC.get(ck).slice(0, n);
-  const tp = geoTipo(q), core = tp ? tp.core : geoNorm(q), cs = core.split(" ").filter(w => w.length > 1);
+  const tp = geoTipo(q), core = tp ? tp.core : geoNorm(q), cs = core.split(/[\s\/'()-]+/).filter(w => w.length > 1 && !/^(de|del|la|las|el|los|les|lo|da|do|dos|das)$/.test(w));
   const NOM = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&accept-language=es&countrycodes=es,pt,ad,gi&`;
   const PHO = `https://photon.komoot.io/api/?lang=default&bbox=-18.5,27.4,4.6,44.2&lat=${c0.lat.toFixed(3)}&lon=${c0.lon.toFixed(3)}&`;
   const lst = (p, f, extra) => p.then(r => (f === "p" ? r.features : f === "o" ? r.results : r) || []).then(r => r.map(x => geoCand(f, x, extra))).catch(() => []);
