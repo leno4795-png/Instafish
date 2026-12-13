@@ -2989,6 +2989,15 @@ async function borrarCuenta2(){
   await borra(db.collection("stories").where("uid", "==", me));
   for (const c of ["catches","saved","spots","notifs","tokens","blocks","game"]) await borra(R.collection(c));
   try { await db.collection("ranking").doc(me).delete(); } catch(e){}
+  // Restos en cosas de otros: mis comentarios, mis "me gusta", ligas y el correo guardado para el administrador
+  await borra(db.collectionGroup("comments").where("uid", "==", me));
+  try { const F = firebase.firestore.FieldValue, ps = await db.collection("posts").where("likes", "array-contains", me).get(); for (const p of ps.docs) { try { await p.ref.update({likes: F.arrayRemove(me)}); } catch(e){} } } catch(e){}
+  try { const F = firebase.firestore.FieldValue, L = db.collection("ligas");
+    for (const d of (await L.where("o", "==", me).get()).docs) { try { await d.ref.delete(); } catch(e){} }
+    for (const d of (await L.where("m", "array-contains", me).get()).docs) { try { await d.ref.update({m: F.arrayRemove(me)}); } catch(e){} }
+    for (const d of (await L.where("inv", "array-contains", me).get()).docs) { try { await d.ref.update({inv: F.arrayRemove(me)}); } catch(e){} } } catch(e){}
+  await borra(db.collection("ligaPub").where("uid", "==", me));
+  try { await db.collection("emails").doc(me).delete(); } catch(e){}
   try { localStorage.removeItem("lpg1"); } catch(e){}
   try { const cs = await db.collection("chats").where("members", "array-contains", me).get(); for (const c of cs.docs) await borra(c.ref.collection("messages").where("from", "==", me)); } catch(e){}
   try { await R.delete(); } catch(e){}
@@ -3488,7 +3497,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-13-a";
+const BUILD = "2026-12-13-b";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
