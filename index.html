@@ -726,6 +726,7 @@ body.vmsg #hbn{display:inline-flex!important;align-items:center}
     </div>
     <div id="pro" class="hidden">
       <p id="prgest" class="hidden mu" style="margin:0 12px 8px;font-size:13px;text-align:right"><a style="color:var(--pr);cursor:pointer" onclick="gestionarSub()">Gestionar o cancelar mi suscripción</a></p>
+      <p style="margin:0 12px 8px;font-size:14px"><a style="color:var(--pr);cursor:pointer" onclick="proIntro()">▶ Ver qué incluye Pesca Pro</a></p>
       <div class="adm-tabs" style="margin:0 12px 10px"><button id="pt-t" onclick="proTab('t')">🌊 Tiempo</button><button id="pt-c" onclick="proTab('c')">📅 Calendario</button><button id="pt-s" onclick="proTab('s')">📈 Stats</button></div>
       <div id="pro-t">
       <button class="btn" style="margin:0 12px 4px;width:calc(100% - 24px);padding:14px;font-size:16px;background:linear-gradient(90deg,#f08a24,#ffb04d)" onclick="hoyPica()">🏆 ¿Dónde pesco hoy? · ranking de mis sitios</button>
@@ -3845,7 +3846,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-13-i";
+const BUILD = "2026-12-13-j";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
