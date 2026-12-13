@@ -9,6 +9,18 @@ service cloud.firestore {
     function numOk(d) {
       return (!('kg' in d) || d.kg is number) && (!('cm' in d) || d.cm is number) && (!('kgl' in d) || d.kgl is number);
     }
+    // Clasificación del juego: valores con sentido (evita trampas groseras y textos raros)
+    function rankOk(d) {
+      return d.keys().hasOnly(['uid', 'n', 'lvl', 'sc', 'kg', 'best', 'bn', 'sp', 't'])
+        && (!('n' in d) || (d.n is string && d.n.size() <= 30))
+        && (!('bn' in d) || (d.bn is string && d.bn.size() <= 60))
+        && (!('lvl' in d) || (d.lvl is int && d.lvl >= 1 && d.lvl <= 300))
+        && (!('sc' in d) || (d.sc is number && d.sc >= 0 && d.sc <= 100000000))
+        && (!('kg' in d) || (d.kg is number && d.kg >= 0 && d.kg <= 10000000))
+        && (!('best' in d) || (d.best is number && d.best >= 0 && d.best <= 600))
+        && (!('sp' in d) || (d.sp is int && d.sp >= 0 && d.sp <= 100))
+        && (!('t' in d) || d.t is number);
+    }
     // Solo cambia la lista 'campo', y solo para meter o quitar MI propio id
     function soloYo(campo) {
       let antes = resource.data.get(campo, []).toSet();
@@ -47,8 +59,15 @@ service cloud.firestore {
       }
     }
 
-    match /posts/{p} {
+    // Para borrar mis comentarios en publicaciones de otros al eliminar la cuenta
+    match /{path=**}/comments/{c} {
       allow read: if signed();
+    }
+
+    match /posts/{p} {
+      // Una publicación de perfil público se puede abrir con su enlace aunque no tengas cuenta
+      allow get: if signed() || resource.data.get('pub', false) == true;
+      allow list: if signed();
       allow create: if signed() && !banned() && request.resource.data.uid == request.auth.uid && p.matches('^[A-Za-z0-9]+$') && numOk(request.resource.data);
       allow update: if signed() && (admin() || (resource.data.uid == request.auth.uid && numOk(request.resource.data))
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']) && soloYo('likes'))
@@ -84,7 +103,7 @@ service cloud.firestore {
 
     match /ranking/{u} {
       allow read: if signed();
-      allow create, update: if signed() && request.auth.uid == u && request.resource.data.uid == u;
+      allow create, update: if signed() && request.auth.uid == u && request.resource.data.uid == u && rankOk(request.resource.data);
       allow delete: if signed() && (request.auth.uid == u || admin());
     }
 
@@ -133,7 +152,7 @@ service cloud.firestore {
     }
 
     match /emails/{e} {
-      allow create, update: if signed() && request.auth.uid == e;
+      allow create, update, delete: if signed() && request.auth.uid == e;
       allow read: if admin();
     }
   }

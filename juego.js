@@ -857,12 +857,13 @@ async function pRank(tab){
   try {
     await subeRank(true);
     const q = await db.collection("ranking").orderBy(T[tab][1], "desc").limit(50).get(), L = q.docs.map(d => d.data());
-    const val = r => tab === "sc" ? `Nivel ${r.lvl}<small style="display:block;opacity:.7">${(r.sc || 0).toLocaleString("es-ES")} XP</small>` : tab === "best" ? `${kg(r.best || 0)}<small style="display:block;opacity:.7">${esc(r.bn || "")}</small>` : `${r.sp || 0} / ${Object.keys(FISH).length}`;
+    const N = v => { const x = Number(v); return isFinite(x) && x > 0 ? x : 0; };
+    const val = r => tab === "sc" ? `Nivel ${Math.floor(N(r.lvl))}<small style="display:block;opacity:.7">${N(r.sc).toLocaleString("es-ES")} XP</small>` : tab === "best" ? `${kg(N(r.best))}<small style="display:block;opacity:.7">${esc(r.bn || "")}</small>` : `${Math.floor(N(r.sp))} / ${Object.keys(FISH).length}`;
     let h = hdr("🏆 Clasificación") + tabs, mi = L.findIndex(r => r.uid === my);
     h += `<div class="jg-card" style="text-align:center">${mi >= 0 ? `Vas el <b style="font-size:20px">nº ${mi + 1}</b> de ${L.length >= 50 ? "50+" : L.length} jugadores` : "Aún no estás entre los 50 primeros. ¡Sigue pescando!"}</div>`;
     if (!L.length) h += `<div class="jg-card">Todavía no hay nadie. ¡Sé el primero!</div>`;
     L.forEach((r, i) => { const m = ["🥇", "🥈", "🥉"][i] || (i + 1) + "º";
-      h += `<div class="jg-card${r.uid === my ? " on" : ""}"><div class="jg-r"><span style="font-size:${i < 3 ? 28 : 16}px;min-width:38px;text-align:center">${m}</span><div><b>${esc(r.n || "Pescador")}${r.uid === my ? " (tú)" : ""}</b><small>Nivel ${r.lvl} · ${kg(r.kg || 0)} pescados</small></div><span style="margin-left:auto;text-align:right;font-weight:700">${val(r)}</span></div></div>`; });
+      h += `<div class="jg-card${r.uid === my ? " on" : ""}"><div class="jg-r"><span style="font-size:${i < 3 ? 28 : 16}px;min-width:38px;text-align:center">${m}</span><div><b>${esc(r.n || "Pescador")}${r.uid === my ? " (tú)" : ""}</b><small>Nivel ${Math.floor(N(r.lvl))} · ${kg(N(r.kg))} pescados</small></div><span style="margin-left:auto;text-align:right;font-weight:700">${val(r)}</span></div></div>`; });
     $("jgPan").innerHTML = h;
   } catch (e) { $("jgPan").innerHTML = hdr("🏆 Clasificación") + `<div class="jg-card"><b>No se pudo cargar</b><small>${esc(e.code === "permission-denied" ? "Falta publicar las reglas nuevas en Firebase." : e.message)}</small></div>`; }
 }
