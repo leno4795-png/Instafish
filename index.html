@@ -472,6 +472,7 @@ input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
 .bn .pt i.on{background:var(--ac)}
 /* ===== Pesca Pro: carteles de bienvenida ===== */
 #pin{position:fixed;inset:0;z-index:40;max-width:480px;margin:auto;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 0%,#14506a 0%,#0a2c3e 45%,#061a25 100%);color:var(--tx);padding:calc(10px + var(--st)) 20px calc(18px + var(--sb));box-sizing:border-box;overflow:hidden}
+#pin.hidden{display:none}
 #pin .top{display:flex;align-items:center;justify-content:space-between;min-height:40px}
 #pin .x{background:rgba(255,255,255,.08);border:1px solid var(--bd);color:var(--tx);border-radius:20px;padding:7px 14px;font-size:14px;cursor:pointer}
 #pin .pb{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--ac)}
@@ -3846,7 +3847,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-13-j";
+const BUILD = "2026-12-13-k";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
