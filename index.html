@@ -480,6 +480,7 @@ input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
 #pro .zbar{margin-top:0}
 .big-o{display:block;margin:0 12px 10px;width:calc(100% - 24px);padding:13px;font-size:17px;border-radius:14px;background:linear-gradient(90deg,#f08a24,#ffb04d)}
 .big-o small{display:block;font-size:12.5px;font-weight:600;opacity:.75;margin-top:2px}
+.dd2{position:absolute;inset:0;z-index:1000;display:grid;place-items:center;background:rgba(3,15,20,.55);color:#fff;font-weight:700;font-size:17px;text-align:center;padding:20px;pointer-events:none;opacity:0;transition:opacity .25s}.dd2.on{opacity:1}
 .mar{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:6px}.mar div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:10.5px;color:var(--mu)}.mar i{display:block;width:100%;max-width:18px;border-radius:5px 5px 2px 2px;background:linear-gradient(#2bc0d0,#1a7f8f);margin:2px 0}.mar div.on i{background:var(--ac)}.mar div.on{color:var(--tx);font-weight:700}.mar em{font-style:normal}
 .d7{display:grid;grid-template-columns:96px 1fr 40px;align-items:center;gap:4px 10px;padding:9px 0;border-top:1px solid rgba(31,74,94,.7)}
 .d7:first-of-type{border-top:0}
@@ -3346,7 +3347,10 @@ async function iniPuntos(z){
   if (!$("spmap")) return;
   if (SPMAP) { try { SPMAP.remove(); } catch(e){} SPMAP = null; }
   SPMK = null; SPLAY = null; SPG = null;
-  SPMAP = L.map("spmap").setView([z.lat, z.lon], 11);
+  // en el móvil: un dedo baja la página y dos dedos mueven/acercan el mapa (como Google Maps)
+  const tactil = L.Browser.mobile || matchMedia("(pointer:coarse)").matches;
+  SPMAP = L.map("spmap", {dragging: !tactil}).setView([z.lat, z.lon], 11);
+  if (tactil) avisoDosDedos($("spmap"));
   SPCAPAS = {
     mapa: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "© OpenStreetMap"}),
     // satélite con nombres encima (pueblos, playas, ríos y carreteras), como el modo híbrido de Google
@@ -3743,6 +3747,13 @@ function urlWindy(z){
 }
 function marcarWindy(){ document.querySelectorAll("#mapcard [data-w]").forEach(b => { b.className = "btn" + (b.dataset.w === WCAPA || b.dataset.w === WMOD ? "" : " s"); }); }
 function setWindy(k, v){ if (k === "o") WCAPA = v; else WMOD = v; const z = ls.get("if_zona", null); if (!z || !$("wif")) return; $("wif").src = urlWindy(z); marcarWindy(); }
+function avisoDosDedos(m){
+  if (!m || m.dataset.dd) return; m.dataset.dd = 1;
+  const a = document.createElement("div"); a.className = "dd2"; a.textContent = "Usa dos dedos para mover el mapa"; m.appendChild(a);
+  let t0 = null, tm = 0;
+  m.addEventListener("touchstart", e => { t0 = e.touches.length === 1 ? e.touches[0].clientY : null; if (e.touches.length > 1) a.classList.remove("on"); }, {passive: true});
+  m.addEventListener("touchmove", e => { if (t0 == null || e.touches.length !== 1 || Math.abs(e.touches[0].clientY - t0) < 12) return; a.classList.add("on"); clearTimeout(tm); tm = setTimeout(() => a.classList.remove("on"), 1300); }, {passive: true});
+}
 function pintarMapa(z){
   const caja = $("pro-mapa"); if (!caja) return;
   caja.innerHTML = "";
@@ -3751,8 +3762,8 @@ function pintarMapa(z){
     '<details style="margin:8px 0"><summary class="mu" style="cursor:pointer">⚙ Más opciones (modelo, unidades, flechas de la zona)</summary><div id="spctl"></div></details>' +
     '<div id="spchips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>' +
     '<div id="sptime"></div>' +
-    '<div id="spmap" style="height:500px;border-radius:12px;position:relative;z-index:0;isolation:isolate;background:#0a2a38"></div>' +
-    '<p class="mu" style="font-size:12px;margin:6px 0 0">Toca el mapa para elegir tu punto y arrastra la barra para cambiar la hora. Las rayitas se mueven hacia donde sopla el viento: pocas y cortas con poco aire, muchas y largas cuando sube. La flecha marca la dirección y el rótulo azul es la altura de las olas.</p>' +
+    '<div id="spmap" style="height:min(60vh,500px);border-radius:12px;position:relative;z-index:0;isolation:isolate;background:#0a2a38"></div>' +
+    '<p class="mu" style="font-size:12px;margin:6px 0 0">Toca el mapa para elegir tu punto (muévelo con dos dedos) y arrastra la barra para cambiar la hora. Las rayitas se mueven hacia donde sopla el viento: pocas y cortas con poco aire, muchas y largas cuando sube. La flecha marca la dirección y el rótulo azul es la altura de las olas.</p>' +
     '<div id="sppanel" style="margin-top:10px"></div></div>' +
     '<div class="card pad" id="cmcard"><div class="mu">Contraste de modelos en el punto elegido · viento en nudos</div><div id="cmod" class="mu" style="margin-top:8px"><span class="boya"></span>Cargando…</div></div>');
   iniPuntos(z);
