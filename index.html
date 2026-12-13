@@ -470,6 +470,56 @@ input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
 .bn .pt{display:flex;justify-content:center;gap:7px;margin:16px 0 4px}
 .bn .pt i{width:8px;height:8px;border-radius:50%;background:#1f4a5e}
 .bn .pt i.on{background:var(--ac)}
+/* ===== Pesca Pro: carteles de bienvenida ===== */
+#pin{position:fixed;inset:0;z-index:40;max-width:480px;margin:auto;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 0%,#14506a 0%,#0a2c3e 45%,#061a25 100%);color:var(--tx);padding:calc(10px + var(--st)) 20px calc(18px + var(--sb));box-sizing:border-box;overflow:hidden}
+#pin .top{display:flex;align-items:center;justify-content:space-between;min-height:40px}
+#pin .x{background:rgba(255,255,255,.08);border:1px solid var(--bd);color:var(--tx);border-radius:20px;padding:7px 14px;font-size:14px;cursor:pointer}
+#pin .pb{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--ac)}
+#pin .sl{flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding-top:min(7vh,56px);gap:16px;overflow-y:auto;animation:pinIn .35s ease-out}
+#pin h2{font-family:'Fredoka',sans-serif;font-size:29px;line-height:1.15;margin:0}
+#pin h2 em{font-style:normal;color:var(--ac)}
+#pin .sub{color:var(--mu);font-size:16px;line-height:1.5;margin:0}
+#pin ul{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+#pin li{display:flex;gap:12px;align-items:flex-start;font-size:15.5px;line-height:1.4}
+#pin li i{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:18px;background:rgba(240,138,36,.15)}
+#pin li b{color:#fff}
+#pin .vis{position:relative;border-radius:20px;border:1px solid rgba(43,192,208,.35);background:rgba(15,53,71,.85);box-shadow:0 14px 40px rgba(0,0,0,.45),0 0 0 4px rgba(240,138,36,.08);padding:14px;overflow:hidden}
+#pin .fc .fh{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mu)}
+#pin .fc .ix{display:flex;align-items:center;gap:12px;margin:10px 0 12px}
+#pin .fc .ix b{font-family:'Fredoka',sans-serif;font-size:40px;color:var(--ac);line-height:1}
+#pin .fc .bar{height:8px;border-radius:5px;background:#1f4a5e;overflow:hidden;flex:1}
+#pin .fc .bar i{display:block;height:100%;width:82%;background:linear-gradient(90deg,#2bc0d0,#f08a24);animation:pinBar 1.4s ease-out}
+#pin .fc .gr{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}
+#pin .fc .gr div{background:rgba(8,34,48,.7);border-radius:10px;padding:8px 10px}
+#pin .fc .gr small{display:block;color:var(--mu);font-size:11.5px}
+#pin .mp{height:190px;padding:0;background:radial-gradient(60% 55% at 85% 20%,#3d6b3a 0 48%,transparent 50%),radial-gradient(45% 40% at 10% 95%,#4b7a43 0 46%,transparent 48%),linear-gradient(160deg,#0e5a7a,#0a3d57)}
+#pin .mp .ry{position:absolute;height:2px;width:46px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff);opacity:0;animation:pinRy 2.4s linear infinite}
+#pin .mp .pinm{position:absolute;left:44%;top:40%;font-size:30px;filter:drop-shadow(0 3px 4px #0009);animation:pinPin 1.8s ease-in-out infinite}
+#pin .mp .bus{position:absolute;left:10px;right:10px;top:10px;background:rgba(6,26,37,.9);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--mu)}
+#pin .mp .tj{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(6,26,37,.92);border-radius:12px;padding:8px 12px;font-size:13px;display:flex;justify-content:space-between;gap:6px}
+#pin .rk{display:grid;gap:8px}
+#pin .rk div{display:flex;align-items:center;gap:10px;background:rgba(8,34,48,.7);border-radius:12px;padding:9px 12px;font-size:14px}
+#pin .rk div:first-child{outline:2px solid var(--ac)}
+#pin .rk .n{font-family:'Fredoka',sans-serif;font-size:20px;width:22px;color:var(--ac)}
+#pin .rk .s{margin-left:auto;text-align:right;font-weight:700}
+#pin .rk small{display:block;color:var(--mu);font-weight:400;font-size:11.5px}
+#pin .pl{border:1px solid var(--bd);border-radius:16px;padding:13px 15px;cursor:pointer;background:rgba(15,53,71,.75);display:flex;align-items:center;gap:12px}
+#pin .pl.on{border:2px solid var(--ac);background:rgba(240,138,36,.1)}
+#pin .pl .rd{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--mu)}
+#pin .pl.on .rd{border-color:var(--ac);background:radial-gradient(var(--ac) 45%,transparent 50%)}
+#pin .pl b{font-size:18px}
+#pin .leg{font-size:12.5px;color:var(--mu);line-height:1.5;margin:0}
+#pin .pie{display:grid;gap:8px;padding-top:12px}
+#pin .pie .btn{width:100%;padding:15px;font-size:17px;border-radius:14px;background:linear-gradient(90deg,#f08a24,#ffb04d)}
+#pin .pie .btn.s{background:transparent;color:var(--tx);border:1px solid var(--bd);font-weight:600;padding:12px;font-size:15px}
+#pin .pt{display:flex;justify-content:center;gap:7px}
+#pin .pt i{width:8px;height:8px;border-radius:5px;background:#1f4a5e;transition:width .2s}
+#pin .pt i.on{background:var(--ac);width:22px}
+@keyframes pinIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes pinBar{from{width:0}}
+@keyframes pinRy{0%{opacity:0;transform:translateX(0)}20%{opacity:.8}100%{opacity:0;transform:translateX(70px)}}
+@keyframes pinPin{50%{transform:translateY(-6px)}}
+@media (max-height:640px){#pin h2{font-size:24px}#pin .sl{gap:11px}#pin .mp{height:150px}#pin li{font-size:14.5px}}
 
 /* accesibilidad: zoom permitido, enlaces fáciles de pulsar y sin zoom raro al escribir */
 @media (pointer:coarse){input,textarea,select{font-size:16px}}
@@ -672,6 +722,7 @@ body.vmsg #hbn{display:inline-flex!important;align-items:center}
         <p id="plplay" class="hidden" style="font-size:13px;margin-top:6px;text-align:center"><a style="color:var(--pr);cursor:pointer" onclick="restaurarPro()">Ya pagué: restaurar mi compra</a> · <a style="color:var(--pr);cursor:pointer" onclick="gestionarSub()">Gestionar suscripción</a></p>
       </div>
       <button id="lkb" class="btn" style="margin-top:14px" onclick="activar()">Activar Premium (demo)</button>
+      <p style="margin-top:10px;font-size:14px"><a style="color:var(--pr);cursor:pointer" onclick="proIntro()">▶ Ver qué incluye Pesca Pro</a></p>
     </div>
     <div id="pro" class="hidden">
       <p id="prgest" class="hidden mu" style="margin:0 12px 8px;font-size:13px;text-align:right"><a style="color:var(--pr);cursor:pointer" onclick="gestionarSub()">Gestionar o cancelar mi suscripción</a></p>
@@ -705,6 +756,7 @@ body.vmsg #hbn{display:inline-flex!important;align-items:center}
 <div id="sv" class="hidden"></div>
 <div id="ov" class="hidden" style="position:fixed;inset:0;background:rgba(3,15,20,.97);z-index:20;overflow:auto;max-width:480px;margin:auto;padding-top:var(--st);box-sizing:border-box"><button id="ovat" class="btn s" style="margin:12px 0 12px 12px;display:none" onclick="ovAtras()">‹ Atrás</button><button class="btn s" style="margin:12px" onclick="cerrar()">✕ Cerrar</button><div id="ovc" class="box"></div></div>
 
+<div id="pin" class="hidden" role="dialog" aria-label="Pesca Pro"></div>
 <div id="mnb" class="hidden" style="position:fixed;z-index:30;background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden;box-shadow:0 6px 20px #0008"></div>
 
 <!-- Firebase (opcional): se carga solo si pegas tu configuración abajo -->
@@ -813,10 +865,10 @@ function ir(v, quieto){ const ant = vistaAct();
 
 window.addEventListener("popstate", () => {
   GUARD = false;
-  const t = window.LPG && LPG.isOpen() ? "jg" : camAbierta() ? "cam" : $("zm") ? "zm" : !$("sv").classList.contains("hidden") ? "sv" : ovAbierto() ? "ov" : vistaAct() !== "feed" ? "v" : "";
+  const t = !$("pin").classList.contains("hidden") ? "pin" : window.LPG && LPG.isOpen() ? "jg" : camAbierta() ? "cam" : $("zm") ? "zm" : !$("sv").classList.contains("hidden") ? "sv" : ovAbierto() ? "ov" : vistaAct() !== "feed" ? "v" : "";
   if (!t) { if (Date.now() < SALIR) { history.back(); return; } SALIR = Date.now() + 2200; toast("Pulsa atrás otra vez para salir"); capaAbre(); return; }
-  if (t === "jg") LPG.back(); else if (t === "cam") cerrarCam(); else if (t === "zm") $("zm").remove(); else if (t === "sv") cierraSV(); else if (t === "ov") ovAtras(); else atrasVista();
-  if ((window.LPG && LPG.isOpen()) || camAbierta() || $("zm") || !$("sv").classList.contains("hidden") || ovAbierto() || vistaAct() !== "feed") capaAbre();
+  if (t === "pin") pinFin(); else if (t === "jg") LPG.back(); else if (t === "cam") cerrarCam(); else if (t === "zm") $("zm").remove(); else if (t === "sv") cierraSV(); else if (t === "ov") ovAtras(); else atrasVista();
+  if (!$("pin").classList.contains("hidden") || (window.LPG && LPG.isOpen()) || camAbierta() || $("zm") || !$("sv").classList.contains("hidden") || ovAbierto() || vistaAct() !== "feed") capaAbre();
 });
 window.__jgBack = () => { if (GUARD) history.back(); else LPG.back(); };
 function abrirJuego(){ cerrar(); const go = () => { capaAbre(); LPG.open(); };
@@ -1738,17 +1790,64 @@ async function segSug(id, b){
 // ===== Bienvenida (solo la primera vez) =====
 const BIEN = [
   ["🎣", "Bienvenido a El Picadón", "La red de los que pescan. Comparte tus capturas reales, mira las de otros pescadores y aprende de ellos."],
-  ["🏆", "Retos y ligas", "Cada captura suma puntos. Compite en la liga del mes, en retos semanales o crea una liga privada con tus amigos."],
-  ["🌊", "Pesca Pro", "Mareas, viento, oleaje y fases lunares hora a hora. Guarda tus sitios de pesca en el mapa; solo los ves tú."]
+  ["🏆", "Retos y ligas", "Cada captura suma puntos. Compite en la liga del mes, en retos semanales o crea una liga privada con tus amigos."]
 ];
 let BI = 0;
 function bienvenida(){
-  if (ls.get("if_bien", false)) { setTimeout(avisoPruebas, 900); return; }
+  if (ls.get("if_bien", false)) { if (!ls.get("if_proin", false) && !esPro()) proIntro(); else setTimeout(avisoPruebas, 900); return; }
   BI = 0; pintaBien();
 }
 function pintaBien(){
   const b = BIEN[BI], ult = BI === BIEN.length - 1;
-  hoja(`<div class="bn"><div class="em">${b[0]}</div><h3>${b[1]}</h3><p class="mu" style="line-height:1.5">${b[2]}</p><div class="pt">${BIEN.map((x, i) => `<i class="${i === BI ? "on" : ""}"></i>`).join("")}</div></div><button class="btn" style="width:100%;margin-top:12px" onclick="${ult ? "finBien()" : "BI++;pintaBien()"}">${ult ? "¡Empezar!" : "Siguiente"}</button>${ult ? "" : '<button class="btn s" style="width:100%;margin-top:8px" onclick="finBien()">Saltar</button>'}`);
+  hoja(`<div class="bn"><div class="em">${b[0]}</div><h3>${b[1]}</h3><p class="mu" style="line-height:1.5">${b[2]}</p><div class="pt">${BIEN.map((x, i) => `<i class="${i === BI ? "on" : ""}"></i>`).join("")}</div></div><button class="btn" style="width:100%;margin-top:12px" onclick="${ult ? "finBien()" : "BI++;pintaBien()"}">Siguiente</button>${ult ? "" : '<button class="btn s" style="width:100%;margin-top:8px" onclick="finBien()">Saltar</button>'}`);
+}
+// ===== Pesca Pro: carteles a pantalla completa (salen una sola vez; también desde Pesca Pro → «Ver qué incluye») =====
+let PI = 0, PIX = null;
+const PIN_N = 4;
+function proIntro(i){
+  PI = i || 0; ls.set("if_proin", true);
+  const e = $("pin"); e.classList.remove("hidden"); pintaPin(); capaAbre();
+  if (!e.dataset.sw) { e.dataset.sw = 1;
+    e.addEventListener("touchstart", ev => { PIX = ev.touches[0].clientX; }, {passive: true});
+    e.addEventListener("touchend", ev => { if (PIX == null) return; const dx = ev.changedTouches[0].clientX - PIX; PIX = null; if (Math.abs(dx) > 60) pinIr(PI + (dx < 0 ? 1 : -1)); }, {passive: true}); }
+}
+function pinIr(i){ if (i < 0 || i >= PIN_N) return; PI = i; pintaPin(); }
+function pinFin(){ $("pin").classList.add("hidden"); $("pin").innerHTML = ""; setTimeout(avisoPruebas, 500); }
+function pinPlan(p){ PLAN_SEL = p; pintaPin(); }
+function pinEmpezar(){ $("pin").classList.add("hidden"); $("pin").innerHTML = ""; if (!usaFB) { ir("premium"); return; } if (hayPlay()) { ir("premium"); comprarPro(); } else pedirPro(); }
+function pintaPin(){
+  const ry = Array.from({length: 9}, (x, i) => `<span class="ry" style="left:${(i * 37) % 80 + 4}%;top:${(i * 23) % 70 + 18}%;animation-delay:${(i * .27).toFixed(2)}s;transform:rotate(-12deg)"></span>`).join("");
+  const S = [
+    `<h2>Sal a pescar cuando <em>de verdad pica</em></h2>
+     <p class="sub">El tiempo, el mar y la luna pensados para pescadores, en tu móvil.</p>
+     <div class="vis fc"><div class="fh"><span>📍 Tu zona · Hoy</span><span>🌔 Creciente</span></div>
+       <div class="ix"><b>82</b><div style="flex:1"><div style="font-size:13px;margin-bottom:5px">Índice de pesca <span class="mu">/ 100</span></div><div class="bar"><i></i></div></div></div>
+       <div class="gr"><div><small>Viento</small>💨 9 nudos NE</div><div><small>Olas</small>🌊 0,6 m</div><div><small>Marea</small>↕ Subiendo</div><div><small>Mejor hora</small>⏰ 07:00–10:00</div></div></div>
+     <ul><li><i>📅</i><span><b>7 días de previsión</b> hora a hora: viento, rachas, olas, marea y luna.</span></li>
+     <li><i>🎣</i><span><b>Según tu modalidad:</b> spinning, surfcasting, eging, embarcación, río o mosca.</span></li></ul>`,
+    `<h2>Tu <em>mapa de pesca</em></h2>
+     <div class="vis mp">${ry}<div class="bus">🔍 Busca un puerto, playa, río o embalse…</div><div class="pinm">📍</div><div class="tj"><span>⭐ Mi spot</span><span>💨 9 kn · 🌊 0,6 m · ↕ sube</span></div></div>
+     <ul><li><i>🗺</i><span><b>Viento y olas hora a hora</b> sobre el mapa, con rayitas animadas.</span></li>
+     <li><i>🔍</i><span><b>Buscador de sitios</b> y <b>vista satélite</b> con los nombres de pueblos, playas y ríos.</span></li>
+     <li><i>⭐</i><span><b>Guarda tus puntos</b> con notas privadas. Solo los ves tú.</span></li></ul>`,
+    `<h2>¿Dónde pesco <em>hoy</em>?</h2>
+     <p class="sub">Mira tus sitios guardados, los ordena del mejor al peor y te dice la mejor franja de las próximas 24 horas.</p>
+     <div class="vis rk"><div><span class="n">🥇</span><span>Mi playa<small>Mejor franja: 07–10 h</small></span><span class="s">✅ Buen día</span></div><div><span class="n">🥈</span><span>El espigón<small>Mejor franja: 19–21 h</small></span><span class="s">🟡 Regular</span></div><div><span class="n">📍</span><span>Las rocas<small>Demasiado viento</small></span><span class="s">🔴 Mejor no</span></div></div>
+     <ul><li><i>🎯</i><span><b>Viento por consenso</b> de 3 modelos y aviso cuando no se ponen de acuerdo.</span></li>
+     <li><i>📈</i><span><b>Aprende de tus capturas:</b> calendario, estadísticas y las condiciones en las que más pescas.</span></li></ul>`,
+    `<h2>Prueba Pesca Pro <em>7 días gratis</em></h2>
+     <div class="pl ${PLAN_SEL === "anio" ? "on" : ""}" onclick="pinPlan('anio')"><span class="rd"></span><div style="flex:1"><b>15 € al año</b> <span class="tag">MEJOR PRECIO</span><div class="mu" style="font-size:13.5px">Sale a 1,25 € al mes</div></div></div>
+     <div class="pl ${PLAN_SEL === "mes" ? "on" : ""}" onclick="pinPlan('mes')"><span class="rd"></span><div style="flex:1"><b>1,99 € al mes</b><div class="mu" style="font-size:13.5px">Sin permanencia</div></div></div>
+     ${hayPlay()
+       ? `<p class="leg">Los 7 primeros días son gratis (solo en tu primera suscripción). Después se cobran ${PLAN_SEL === "anio" ? "15 € cada año" : "1,99 € cada mes"} (IVA incluido) y se renueva sola hasta que la canceles. Puedes cancelar cuando quieras, también durante la prueba, en Google Play → Pagos y suscripciones → Suscripciones. Si cancelas antes de que acaben los 7 días, no se cobra nada.</p>`
+       : `<p class="leg">Pesca Pro se abre muy pronto. Ahora lo estamos probando con un grupo pequeño de pescadores: pulsa el botón y te avisamos (y te podemos activar la prueba). No se cobra nada.</p>`}`
+  ];
+  const ult = PI === PIN_N - 1;
+  $("pin").innerHTML = `<div class="top"><span class="pb">⭐ PESCA PRO</span><button class="x" onclick="pinFin()">${ult ? "✕ Ahora no" : "Saltar"}</button></div>
+    <div class="sl">${S[PI]}</div>
+    <div class="pie"><div class="pt">${S.map((x, i) => `<i class="${i === PI ? "on" : ""}" onclick="pinIr(${i})"></i>`).join("")}</div>
+    ${ult ? `<button class="btn" onclick="pinEmpezar()">${hayPlay() ? "Empezar mis 7 días gratis" : "Avisadme cuando esté"}</button><button class="btn s" onclick="pinFin()">Ahora no, seguir gratis</button>`
+          : `<button class="btn" onclick="pinIr(${PI + 1})">Siguiente</button>`}</div>`;
 }
 function avisoPruebas(){
   if (!usaFB || ls.get("if_beta1", false)) return;
@@ -1773,7 +1872,8 @@ function avisoIphone(){
   hoja('<div class="bn"><div class="em">📲</div><h3>Instálala en tu iPhone</h3><p class="mu" style="line-height:1.6;text-align:left">Para tenerla como una app y recibir avisos:<br><br><b>1.</b> Pulsa el botón <b>Compartir</b> (el cuadrado con una flecha ↑, abajo en Safari).<br><b>2.</b> Baja y toca <b>«Añadir a pantalla de inicio»</b>.<br><b>3.</b> Toca <b>Añadir</b>. Ábrela desde el nuevo icono.<br><br>Tiene que ser desde <b>Safari</b>.</p><button class="btn" style="width:100%;margin-top:10px" onclick="cerrar()">Entendido</button></div>');
 }
 function finBien(){
-  ls.set("if_bien", true); cerrar(); setTimeout(avisoPruebas, 500);
+  ls.set("if_bien", true); cerrar();
+  if (!ls.get("if_proin", false) && !esPro()) setTimeout(proIntro, 300); else setTimeout(avisoPruebas, 500);
   if (usaFB && !misSig.size && modoFeed === "amigos") modo("todas");
 }
 const porFecha = (a, b) => (b.c ? b.c.seconds : 0) - (a.c ? a.c.seconds : 0);
@@ -3684,7 +3784,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-13-g";
+const BUILD = "2026-12-13-h";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
