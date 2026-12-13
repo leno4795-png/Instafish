@@ -951,6 +951,12 @@ async function geoFetch(url, ms){
   const ac = typeof AbortController !== "undefined" ? new AbortController() : null, t = ac && setTimeout(() => ac.abort(), ms || 7000);
   try { const r = await fetch(url, ac ? {signal: ac.signal} : {}); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { if (t) clearTimeout(t); }
 }
+// Photon es un servidor gratuito sin garantías: si falla, no lo esperamos durante 10 minutos (así el buscador sigue rápido)
+let GEOPHOOFF = 0;
+function geoPhoton(url){
+  if (Date.now() < GEOPHOOFF) return Promise.reject(new Error("photon off"));
+  return geoFetch(url, 3500).catch(e => { GEOPHOOFF = Date.now() + 600000; throw e; });
+}
 function geoCentro(){
   try { if (typeof SPMAP !== "undefined" && SPMAP) { const c = SPMAP.getCenter(); return {lat: c.lat, lon: c.lng}; } } catch(e){}
   const z = ls.get("if_zona", null); return z && z.lat != null ? {lat: +z.lat, lon: +z.lon} : {lat: 40.2, lon: -3.7};
@@ -987,15 +993,15 @@ async function geoBuscar(q, n){
   const lst = (p, f, extra) => p.then(r => (f === "p" ? r.features : f === "o" ? r.results : r) || []).then(r => r.map(x => geoCand(f, x, extra))).catch(() => []);
   const pedidos = [
     lst(geoFetch(NOM + "limit=15&q=" + encodeURIComponent(q), 6000), "n"),
-    lst(geoFetch(PHO + "limit=12&osm_tag=!highway&osm_tag=!building&osm_tag=!shop&osm_tag=!office&osm_tag=!railway&osm_tag=!amenity&q=" + encodeURIComponent(q), 3500), "p"),
+    lst(geoPhoton(PHO + "limit=12&osm_tag=!highway&osm_tag=!building&osm_tag=!shop&osm_tag=!office&osm_tag=!railway&osm_tag=!amenity&q=" + encodeURIComponent(q)), "p"),
     lst(geoFetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language=es&name=" + encodeURIComponent(core), 3500), "o")];
   // con tipo («embalse de X»): busca también X solo entre los sitios de ese tipo
-  if (tp) pedidos.push(lst(geoFetch(PHO + "limit=8&" + tp.cats.map(c => "osm_tag=" + c.replace(/\/$/, "").replace("/", ":")).join("&") + "&q=" + encodeURIComponent(core), 3500), "p", {nucleo: 1}));
+  if (tp) pedidos.push(lst(geoPhoton(PHO + "limit=8&" + tp.cats.map(c => "osm_tag=" + c.replace(/\/$/, "").replace("/", ":")).join("&") + "&q=" + encodeURIComponent(core)), "p", {nucleo: 1}));
   let cand = (await Promise.all(pedidos)).flat();
   // si nada encaja con el tipo: el nombre en catalán («Pantà de Sau») y Nominatim con el nombre solo
   // (espera 1 s: Nominatim pide no más de una consulta por segundo)
   if (tp && !cand.some(z => geoTiene(tp.cats, z.cat) && cs.every(w => geoNorm(z.name).split(/[\s\/'()-]+/).includes(w)))) {
-    const extra = tp.alt ? [lst(geoFetch(PHO + "limit=6&q=" + encodeURIComponent(tp.alt + " " + core), 3500), "p")] : [];
+    const extra = tp.alt ? [lst(geoPhoton(PHO + "limit=6&q=" + encodeURIComponent(tp.alt + " " + core)), "p")] : [];
     await new Promise(r => setTimeout(r, 1000));
     extra.push(lst(geoFetch(NOM + "limit=10&q=" + encodeURIComponent(core), 4500), "n", {nucleo: 1}));
     cand = cand.concat((await Promise.all(extra)).flat());
