@@ -3371,7 +3371,7 @@ function ponCapasMapa(){
 // ===== Buscador de Google (Places API New) para el mapa, con los gratis de respaldo
 // La clave va en la web a propósito: está limitada en Google Cloud a picadon.casther.app y solo a Places API,
 // con tope diario de consultas (así no puede costar dinero). Vacía = solo buscadores gratis.
-const GPLACES = "";
+const GPLACES = "AIzaSyAWOm38hBexEXbcxLxvMUV2LPrbK06J6Ek";
 let GPOFF = 0, GPSES = "";
 const gpSes = () => GPSES || (GPSES = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2)));
 async function gpBuscar(q){
@@ -3382,7 +3382,12 @@ async function gpBuscar(q){
       body: JSON.stringify({input: q, languageCode: "es", regionCode: "es", sessionToken: gpSes(), locationBias: {circle: {center: {latitude: c.lat, longitude: c.lon}, radius: 50000}}})});
     if (!r.ok) throw new Error("google " + r.status);
     const j = await r.json();
-    return (j.suggestions || []).filter(x => x.placePrediction).slice(0, 6).map(x => { const p = x.placePrediction, f = p.structuredFormat || {};
+    // fuera calles, restaurantes, hoteles y tiendas (si queda algo más): al pescador le interesan pueblos, puertos, playas, embalses…
+    const nada = /^(route|street_address|premise|subpremise|food|restaurant|.*_restaurant|bar|cafe|lodging|hotel|store|.*_store|shopping_mall|supermarket|health|doctor|hospital|school|bank|car_.*|gas_station|parking|bus_station|transit_station)$/;
+    let sg = (j.suggestions || []).filter(x => x.placePrediction);
+    const buenos = sg.filter(x => !(x.placePrediction.types || []).some(t => nada.test(t)));
+    if (buenos.length) sg = buenos;
+    return sg.slice(0, 6).map(x => { const p = x.placePrediction, f = p.structuredFormat || {};
       return {name: (f.mainText || {}).text || (p.text || {}).text, sub: (f.secondaryText || {}).text || "", pid: p.placeId}; });
   } catch(e){ GPOFF = Date.now() + 600000; throw e; } // si Google falla o se pasa del tope, 10 min con los gratis
 }
