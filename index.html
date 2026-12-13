@@ -1542,7 +1542,11 @@ async function comprarPro(){
     catch (e) { await r.complete("fail"); return msg("No se pudo confirmar el pago", esc(e.message || "Inténtalo de nuevo en un rato.")); }
     await cargaPro(); pintarPro();
     msg("⭐ ¡Ya eres Pesca Pro!", "Gracias por apoyar El Picadón. Ya tienes todo desbloqueado.");
-  } catch (e) { if (e && e.name === "AbortError") return; msg("No se pudo completar", esc((e && e.message) || "Inténtalo de nuevo.")); }
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+    if (e && (e.name === "NotSupportedError" || /not supported/i.test(e.message || ""))) return msg("Falta actualizar la app", "Para pagar con Google Play necesitas la última versión de El Picadón. Abre Google Play, busca El Picadón y pulsa Actualizar. No se ha cobrado nada.");
+    msg("No se pudo completar", esc((e && e.message) || "Inténtalo de nuevo."));
+  }
 }
 async function pedirPro(){
   const k = "if_pro_ped_" + uid();
@@ -3847,7 +3851,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-13-k";
+const BUILD = "2026-12-13-l";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
