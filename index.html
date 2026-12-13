@@ -669,10 +669,12 @@ body.vmsg #hbn{display:inline-flex!important;align-items:center}
         <div id="pl-a" onclick="selPlan('anio')" style="cursor:pointer;border:2px solid var(--ac);border-radius:14px;padding:12px 14px;margin-bottom:8px"><b style="font-size:17px">15 € al año</b> <span class="tag">MEJOR PRECIO</span><div class="mu" style="font-size:13px">Solo 1,25 € al mes · <b>7 días gratis</b> para probar</div></div>
         <div id="pl-m" onclick="selPlan('mes')" style="cursor:pointer;border:1px solid var(--bd);border-radius:14px;padding:12px 14px"><b style="font-size:17px">1,99 € al mes</b><div class="mu" style="font-size:13px">Sin compromiso · <b>7 días gratis</b> para probar</div></div>
         <p class="mu" style="font-size:12px;margin-top:8px">Cancela cuando quieras. Se avisará antes de cobrar el primer pago.</p>
+        <p id="plplay" class="hidden" style="font-size:13px;margin-top:6px;text-align:center"><a style="color:var(--pr);cursor:pointer" onclick="restaurarPro()">Ya pagué: restaurar mi compra</a> · <a style="color:var(--pr);cursor:pointer" onclick="gestionarSub()">Gestionar suscripción</a></p>
       </div>
       <button id="lkb" class="btn" style="margin-top:14px" onclick="activar()">Activar Premium (demo)</button>
     </div>
     <div id="pro" class="hidden">
+      <p id="prgest" class="hidden mu" style="margin:0 12px 8px;font-size:13px;text-align:right"><a style="color:var(--pr);cursor:pointer" onclick="gestionarSub()">Gestionar o cancelar mi suscripción</a></p>
       <div class="adm-tabs" style="margin:0 12px 10px"><button id="pt-t" onclick="proTab('t')">🌊 Tiempo</button><button id="pt-c" onclick="proTab('c')">📅 Calendario</button><button id="pt-s" onclick="proTab('s')">📈 Stats</button></div>
       <div id="pro-t">
       <button class="btn" style="margin:0 12px 4px;width:calc(100% - 24px);padding:14px;font-size:16px;background:linear-gradient(90deg,#f08a24,#ffb04d)" onclick="hoyPica()">🏆 ¿Dónde pesco hoy? · ranking de mis sitios</button>
@@ -820,6 +822,7 @@ window.__jgBack = () => { if (GUARD) history.back(); else LPG.back(); };
 function abrirJuego(){ cerrar(); const go = () => { capaAbre(); LPG.open(); };
   if (window.LPG) return go();
   toast("Cargando juego…"); const sc = document.createElement("script"); sc.src = "juego.js?v=15"; sc.onload = go; sc.onerror = () => toast("No se pudo cargar el juego"); document.head.appendChild(sc); }
+function num(v){ const n = Number(v); return isFinite(n) ? Math.round(n * 100) / 100 : 0; }
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 // para meter un dato dentro de una cadena JS de un atributo onclick="f('...')": todo lo que no sea letra/número/_/- va como \uXXXX
 function escj(s){ return esc(String(s == null ? "" : s).replace(/[^A-Za-z0-9_-]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"))); }
@@ -851,7 +854,7 @@ function dibujar(todos, vacio){
       <button onclick="compartir('${escj(id)}')"><svg viewBox="0 0 24 22"><path d="M23 9L14 1v5C6 7 2 12 1 21c3-4 7-6 13-6v5z" fill="#fff"/></svg></button>
       ${mio ? `<button onclick="borrarPost('${escj(id)}')" aria-label="Borrar">🗑</button>` : ""}
       ${!mio && usaFB && u && id ? `<button onclick="menuPost('${escj(id)}','${escj(u)}')" aria-label="Más opciones">⋯</button>` : ""}
-    </div><div class="inf">${p.k === "limp" ? `<span class="pill" style="background:#1f9d55">♻️ Limpieza${p.kgl ? " · " + p.kgl + " kg recogidos" : ""}</span> ` : ""}${p.e ? `<span class="pill">${esc(p.e)}${p.kg ? " · " + p.kg + " kg" : ""}${p.cm ? " · " + p.cm + " cm" : ""}</span>${p.rl ? ' <span class="pill" style="background:#1d6fb8">💙 Lo suelto</span>' : ""}${p.ci ? `<i style="display:block;font-size:12px;opacity:.85">${esc(p.ci)}</i>` : ""}${p.mj && p.mj.i ? `<br><span class="mchip" data-ji="${esc(p.mj.i)}" data-n="${esc(p.mj.n)}" data-a="${esc(p.mj.a)}" onclick="jTog(this)">🎵 ${esc(p.mj.n)} — ${esc(p.mj.a)} ▶</span> <a href="${esc(urlOk(p.mj.s) || "https://www.jamendo.com")}" target="_blank" rel="noopener" style="color:#fff;font-size:11px;opacity:.8">Jamendo</a>` : ""}${p.mu && MUSICA.find(m => m.id === p.mu) ? `<br><span class="mchip" data-m="${esc(p.mu)}" onclick="mTog('${escj(p.mu)}',this)">🎵 ${MUSICA.find(m => m.id === p.mu).n} ▶</span>` : ""}` : ""}<b class="nom" data-u="${u}" ${u ? `style="cursor:pointer;font-size:22px" onclick="verPerfil('${escj(u)}')"` : 'style="font-size:22px"'}>@${esc(p.u)}</b><div class="cap">${fmt(p.t || "")}</div>${(p.t || "").length > 60 ? `<div class="mt" onclick="const c=this.previousElementSibling;c.classList.toggle('open');this.textContent=c.classList.contains('open')?'menos':'más'">más</div>` : ""}<div style="font-size:12px;opacity:.85;margin-top:2px">${p.l ? "📍 " + esc(p.l) : ""}</div></div></div>`;
+    </div><div class="inf">${p.k === "limp" ? `<span class="pill" style="background:#1f9d55">♻️ Limpieza${p.kgl ? " · " + num(p.kgl) + " kg recogidos" : ""}</span> ` : ""}${p.e ? `<span class="pill">${esc(p.e)}${p.kg ? " · " + num(p.kg) + " kg" : ""}${p.cm ? " · " + num(p.cm) + " cm" : ""}</span>${p.rl ? ' <span class="pill" style="background:#1d6fb8">💙 Lo suelto</span>' : ""}${p.ci ? `<i style="display:block;font-size:12px;opacity:.85">${esc(p.ci)}</i>` : ""}${p.mj && p.mj.i ? `<br><span class="mchip" data-ji="${esc(p.mj.i)}" data-n="${esc(p.mj.n)}" data-a="${esc(p.mj.a)}" onclick="jTog(this)">🎵 ${esc(p.mj.n)} — ${esc(p.mj.a)} ▶</span> <a href="${esc(urlOk(p.mj.s) || "https://www.jamendo.com")}" target="_blank" rel="noopener" style="color:#fff;font-size:11px;opacity:.8">Jamendo</a>` : ""}${p.mu && MUSICA.find(m => m.id === p.mu) ? `<br><span class="mchip" data-m="${esc(p.mu)}" onclick="mTog('${escj(p.mu)}',this)">🎵 ${MUSICA.find(m => m.id === p.mu).n} ▶</span>` : ""}` : ""}<b class="nom" data-u="${u}" ${u ? `style="cursor:pointer;font-size:22px" onclick="verPerfil('${escj(u)}')"` : 'style="font-size:22px"'}>@${esc(p.u)}</b><div class="cap">${fmt(p.t || "")}</div>${(p.t || "").length > 60 ? `<div class="mt" onclick="const c=this.previousElementSibling;c.classList.toggle('open');this.textContent=c.classList.contains('open')?'menos':'más'">más</div>` : ""}<div style="font-size:12px;opacity:.85;margin-top:2px">${p.l ? "📍 " + esc(p.l) : ""}</div></div></div>`;
   }).join("");
   $("feed").scrollTop = st;
   document.querySelectorAll(".vp").forEach(x => io.observe(x));
@@ -1299,12 +1302,35 @@ async function borrarCap(id){
 
 let PRO = false;
 const esPro = () => !usaFB ? ls.get("if_premium", false) : (esAdmin() || PRO);
-async function cargaPro(){
+let PRO_PLAY = false; // la suscripción viene de Google Play (para enseñar "Gestionar suscripción")
+async function cargaPro(renovar = true){
   if (!usaFB) return;
   try { PRO = !!ls.get("if_pro_" + uid(), false); } catch(e){}
-  try { const d = await db.collection("pro").doc(uid()).get(); const x = d.exists ? d.data() : null; PRO = !!x && (!x.hasta || x.hasta.toMillis() > Date.now()); ls.set("if_pro_" + uid(), PRO); } catch(e){}
+  let hasta = 0, leido = false;
+  try { const d = await db.collection("pro").doc(uid()).get(); const x = d.exists ? d.data() : null; leido = true; hasta = x && x.hasta ? x.hasta.toMillis() : 0; PRO = !!x && (!x.hasta || hasta > Date.now()); PRO_PLAY = !!x && x.fuente === "play"; ls.set("if_pro_" + uid(), PRO); } catch(e){}
   if (!$("v-premium").classList.contains("hidden")) pintarPro();
+  // Google renueva la suscripción cada mes/año (y al acabar los 7 días gratis), pero aquí solo está apuntada
+  // la fecha del periodo pagado. Si falta poco o ya pasó, se pregunta a Google Play y el servidor la pone al día.
+  if (renovar && leido && hayPlay() && (!PRO || (hasta && hasta - Date.now() < 2 * 864e5))) { if (await revisaComprasPlay()) await cargaPro(false); }
 }
+// Pregunta a Google Play qué suscripciones tiene este móvil y las vuelve a verificar en el servidor. Devuelve true si alguna vale.
+async function revisaComprasPlay(){
+  try {
+    const s = await window.getDigitalGoodsService("https://play.google.com/billing"); if (!s || !s.listPurchases) return false;
+    const L = (await s.listPurchases()).filter(p => Object.values(SKU_PRO).includes(p.itemId) && p.purchaseToken);
+    let ok = false;
+    for (const p of L) { try { await firebase.app().functions("europe-west1").httpsCallable("verificarCompra")({token: p.purchaseToken, sku: p.itemId}); ok = true; } catch(e){} }
+    return ok;
+  } catch(e){ return false; }
+}
+async function restaurarPro(){
+  const msg = (t, m) => mostrar('<h3>' + t + '</h3><p>' + m + '</p><button class="btn" style="margin-top:12px" onclick="cerrar()">Cerrar</button>');
+  if (!hayPlay()) return msg("No disponible", "Para restaurar la compra, abre El Picadón desde la app de Google Play.");
+  mostrar('<h3>Buscando tu compra…</h3><p class="mu"><span class="boya"></span>Un momento, lo estamos comprobando con Google Play.</p>');
+  if (await revisaComprasPlay()) { await cargaPro(false); pintarPro(); msg("⭐ ¡Listo!", "Hemos encontrado tu suscripción. Ya tienes Pesca Pro activado."); }
+  else msg("No encontramos ninguna suscripción", "No hay ninguna suscripción activa de Pesca Pro en la cuenta de Google de este móvil. Si crees que es un error, escríbenos desde Contacto.");
+}
+function gestionarSub(){ window.open("https://play.google.com/store/account/subscriptions?package=app.casther.picadon", "_blank"); }
 function activar(){ if (!usaFB) { ls.set("if_premium", true); pintarPro(); } else pedirPro(); }
 const COBRO = false; // pasar a true cuando el servidor y las suscripciones estén listos
 const SKU_PRO = {anio: "pro_anual", mes: "pro_mensual"};
@@ -1446,7 +1472,7 @@ function cuaderno(ps){
     o.n++; o.kg = Math.max(o.kg, p.kg || 0); o.cm = Math.max(o.cm, p.cm || 0); if ((p.d || "") > o.d) o.d = p.d || ""; if (p.l) o.z.add(p.l.trim()); });
   const L = Object.values(m).sort((a, b) => b.n - a.n);
   if (!L.length) return '<p class="mu" style="margin-top:16px">Tu cuaderno está en blanco. Aquí no pica nada todavía… 🎣</p>';
-  return '<div style="margin-top:12px">' + L.map(o => `<div class="card pad"><b style="font-size:18px">${esc(o.e)}</b> <span class="mu">· ${o.n} captura${o.n > 1 ? "s" : ""}</span><div class="mu" style="margin-top:4px">${o.kg ? "Mejor peso: " + String(o.kg).replace(".", ",") + " kg · " : ""}${o.cm ? "Más larga: " + o.cm + " cm · " : ""}${o.d ? "Última: " + o.d.split("-").reverse().join("/") : ""}</div>${o.z.size ? `<div class="mu">📍 ${[...o.z].slice(0, 5).map(esc).join(", ")}</div>` : ""}</div>`).join("") + '</div>';
+  return '<div style="margin-top:12px">' + L.map(o => `<div class="card pad"><b style="font-size:18px">${esc(o.e)}</b> <span class="mu">· ${o.n} captura${o.n > 1 ? "s" : ""}</span><div class="mu" style="margin-top:4px">${o.kg ? "Mejor peso: " + String(num(o.kg)).replace(".", ",") + " kg · " : ""}${o.cm ? "Más larga: " + num(o.cm) + " cm · " : ""}${o.d ? "Última: " + o.d.split("-").reverse().join("/") : ""}</div>${o.z.size ? `<div class="mu">📍 ${[...o.z].slice(0, 5).map(esc).join(", ")}</div>` : ""}</div>`).join("") + '</div>';
 }
 async function verPerfil(id, tab){
   if (id && BM.has(id) && !bloqMio.has(id)) { ir("perfil"); $("v-perfil").innerHTML = '<p class="mu" style="padding:40px 0;text-align:center">Este perfil no está disponible.</p>'; return; }
@@ -2407,6 +2433,7 @@ function pintarPro(){
   if (usaFB && hayPlay()) { $("lkb").textContent = "Empezar mis 7 días gratis"; $("lkb").onclick = comprarPro; $("lkt").textContent = "Meteorología, mareas, ciclos lunares y los mejores días para pescar. Elige tu plan: 7 días gratis y cancelas cuando quieras."; $("planes").classList.remove("hidden"); selPlan(PLAN_SEL); }
   else if (usaFB) { $("lkb").onclick = comprarPro; $("lkb").textContent = "Avisadme cuando esté (7 días gratis)"; $("lkt").textContent = "Pesca Pro se abrirá pronto: tiempo, mareas, fases de luna y los mejores días para pescar. Ahora lo estamos probando con un grupo reducido de pescadores: pídenos acceso y te lo activamos."; $("planes").classList.remove("hidden"); }
   $("bloqueo").classList.toggle("hidden", p); $("pro").classList.toggle("hidden", !p);
+  { const pl = $("plplay"), pg = $("prgest"), play = usaFB && hayPlay(); if (pl) pl.classList.toggle("hidden", !play); if (pg) pg.classList.toggle("hidden", !(play && PRO_PLAY)); }
   if (!p) return;
   $("tipo").value = ls.get("if_tipo", "spinning");
   const z = ls.get("if_zona", null); $("zn").textContent = z ? "📍 " + z.n : "Elige una localidad para ver tu pronóstico.";
@@ -2932,7 +2959,7 @@ function retosRec(){
   const L = Object.values(U), med = ["🥇", "🥈", "🥉", "4º", "5º"];
   const tabla = (t, arr, fmt) => `<div class="gt">${t}</div><div class="lst">` + (arr.length ? arr.slice(0, 5).map((o, i) => `<div class="row" style="${o.id === uid() ? "color:var(--ac)" : ""}" onclick="cerrar();verPerfil('${escj(o.id)}')"><span style="width:28px">${med[i]}</span><b class="tx">${esc(o.u || "Pescador")}</b><span class="mu" style="color:inherit">${fmt(o)}</span></div>`).join("") : '<div class="row mu">Aún nadie. ¡Sé el primero! 🎣</div>') + '</div>';
   return '<p class="mu" style="font-size:13px;margin:0 2px">Últimos 7 días · cuentan las capturas que publicas en el inicio.</p>' +
-    tabla("Pieza más grande", L.filter(o => o.kg > 0).sort((a, b) => b.kg - a.kg || b.cm - a.cm), o => String(o.kg).replace(".", ",") + " kg · " + (o.e || "")) +
+    tabla("Pieza más grande", L.filter(o => o.kg > 0).sort((a, b) => b.kg - a.kg || b.cm - a.cm), o => String(num(o.kg)).replace(".", ",") + " kg · " + (o.e || "")) +
     tabla("Más capturas", [...L].sort((a, b) => b.n - a.n), o => o.n) + tabla("Más especies distintas", [...L].sort((a, b) => b.esp.size - a.esp.size), o => o.esp.size) +
     tabla("Pescador responsable (más sueltas)", L.filter(o => o.sue > 0).sort((a, b) => b.sue - a.sue), o => o.sue);
 }
@@ -3461,7 +3488,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-11-j";
+const BUILD = "2026-12-13-a";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();

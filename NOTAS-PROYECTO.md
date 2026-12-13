@@ -52,4 +52,4 @@ users, reports (tipo post/user/contacto/pro), pro (id = uid, `hasta` opcional), 
 
 
 ## Cobros: estado 13-dic-2026
-- `verificarCompra` desplegada en europe-west1 (Node 20 estaba retirado → Node 22 en `servidor/package.json` y `firebase.json`). Cuenta de servicio de la función: `970821898333-compute@developer.gserviceaccount.com`, ya invitada en Play Console con permisos financieros y de pedidos/suscripciones solo para El Picadón. Falta: paquete PWABuilder con billing, crear suscripciones, probar, `COBRO=true`, reglas Firestore.
+- `verificarCompra` desplegada en europe-west1 (Node 20 estaba retirado → Node 22 en `servidor/package.json` y `firebase.json`). Cuenta de servicio de la función: `970821898333-compute@developer.gserviceaccount.com`, ya invitada en Play Console con permisos financieros y de pedidos/suscripciones solo para El Picadón. Falta: crear suscripciones (cuando Google apruebe la versión 3), probar con licencia de prueba, `COBRO=true`. Reglas Firestore: HECHO 13-dic.

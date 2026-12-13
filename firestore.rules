@@ -1,0 +1,140 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signed() { return request.auth != null; }
+    function admin() { return signed() && request.auth.uid == 'G6o5FWpb1YXPEXLmpSMBH6u4e5i1'; }
+    function banned() { return exists(/databases/$(database)/documents/bans/$(request.auth.uid)); }
+    // Kilos y centímetros de una captura: si están, tienen que ser números (evita publicaciones trampa)
+    function numOk(d) {
+      return (!('kg' in d) || d.kg is number) && (!('cm' in d) || d.cm is number) && (!('kgl' in d) || d.kgl is number);
+    }
+    // Solo cambia la lista 'campo', y solo para meter o quitar MI propio id
+    function soloYo(campo) {
+      let antes = resource.data.get(campo, []).toSet();
+      let despues = request.resource.data.get(campo, []).toSet();
+      return despues.difference(antes).hasOnly([request.auth.uid])
+          && antes.difference(despues).hasOnly([request.auth.uid]);
+    }
+
+    match /users/{u} {
+      allow read: if signed();
+      allow create: if signed() && request.auth.uid == u;
+      allow update: if signed() && request.auth.uid == u;
+      allow delete: if signed() && request.auth.uid == u;
+
+      match /followers/{f} {
+        allow read: if signed();
+        allow write: if signed() && (request.auth.uid == f || request.auth.uid == u);
+      }
+      match /following/{x} {
+        allow read: if signed();
+        allow write: if signed() && (request.auth.uid == u || request.auth.uid == x);
+      }
+      match /saved/{d} { allow read, write: if signed() && request.auth.uid == u; }
+      match /spots/{d} { allow read, write: if signed() && request.auth.uid == u; }
+      match /catches/{d} { allow read, write: if signed() && request.auth.uid == u; }
+      match /game/{d} { allow read, write: if signed() && request.auth.uid == u; }
+      match /tokens/{d} { allow read, write: if signed() && request.auth.uid == u; }
+      match /blocks/{d} { allow read, write: if signed() && request.auth.uid == u; }
+      match /blockedBy/{b} {
+        allow read: if signed() && request.auth.uid == u;
+        allow create, delete: if signed() && request.auth.uid == b;
+      }
+      match /notifs/{n} {
+        allow read, update, delete: if signed() && request.auth.uid == u;
+        allow create: if signed() && !banned() && request.resource.data.from == request.auth.uid;
+      }
+    }
+
+    match /posts/{p} {
+      allow read: if signed();
+      allow create: if signed() && !banned() && request.resource.data.uid == request.auth.uid && p.matches('^[A-Za-z0-9]+$') && numOk(request.resource.data);
+      allow update: if signed() && (admin() || (resource.data.uid == request.auth.uid && numOk(request.resource.data))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']) && soloYo('likes'))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vw']) && request.resource.data.vw == resource.data.get('vw', 0) + 1));
+      allow delete: if signed() && (resource.data.uid == request.auth.uid || admin());
+      match /comments/{c} {
+        allow read: if signed();
+        allow create: if signed() && !banned() && request.resource.data.uid == request.auth.uid;
+        allow update: if signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lk']) && soloYo('lk');
+        allow delete: if signed() && (resource.data.uid == request.auth.uid || admin()
+          || (exists(/databases/$(database)/documents/posts/$(p)) && get(/databases/$(database)/documents/posts/$(p)).data.uid == request.auth.uid));
+      }
+    }
+
+    match /stories/{s} {
+      allow read: if signed();
+      allow create: if signed() && !banned() && request.resource.data.uid == request.auth.uid;
+      allow update: if signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vistas', 'likes'])
+        && soloYo('vistas') && soloYo('likes');
+      allow delete: if signed() && (resource.data.uid == request.auth.uid || admin());
+    }
+
+    match /chats/{c} {
+      allow get: if signed() && request.auth.uid in c.split('_');
+      allow list: if signed() && request.auth.uid in resource.data.members;
+      allow create, update, delete: if signed() && request.auth.uid in c.split('_');
+      match /messages/{m} {
+        allow read: if signed() && request.auth.uid in c.split('_');
+        allow create: if signed() && request.auth.uid in c.split('_') && request.resource.data.from == request.auth.uid && !banned();
+        allow delete: if signed() && resource.data.from == request.auth.uid;
+      }
+    }
+
+    match /ranking/{u} {
+      allow read: if signed();
+      allow create, update: if signed() && request.auth.uid == u && request.resource.data.uid == u;
+      allow delete: if signed() && (request.auth.uid == u || admin());
+    }
+
+    match /reports/{r} {
+      allow create: if signed() && request.resource.data.by == request.auth.uid;
+      allow read, update, delete: if admin();
+    }
+
+    match /pro/{p} {
+      allow get: if signed() && (request.auth.uid == p || admin());
+      allow list: if admin();
+      allow write: if admin();
+    }
+
+    // Compras: solo el servidor de cobros (que no pasa por estas reglas)
+    match /compras/{c} {
+      allow read, write: if false;
+    }
+
+    match /ligaPub/{d} {
+      allow read: if signed();
+      allow create: if signed() && !banned() && request.resource.data.uid == request.auth.uid && d.matches('^[0-9]+_' + request.auth.uid + '$');
+      allow delete: if signed() && (resource.data.uid == request.auth.uid || admin());
+      allow update: if false;
+    }
+
+    match /ligas/{l} {
+      allow read: if signed();
+      allow create: if signed() && !banned() && request.resource.data.o == request.auth.uid && request.resource.data.m == [request.auth.uid] && request.resource.data.inv.size() <= 11;
+      allow update: if signed() && (resource.data.o == request.auth.uid
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m', 'inv'])
+            && request.resource.data.m.size() <= 12
+            && resource.data.inv.hasAll(request.resource.data.inv)
+            && (
+              (request.auth.uid in resource.data.inv && request.auth.uid in request.resource.data.m && request.resource.data.m.size() == resource.data.m.size() + 1 && request.resource.data.m.hasAll(resource.data.m))
+              || (request.auth.uid in resource.data.inv && request.resource.data.m == resource.data.m)
+              || (request.auth.uid in resource.data.m && !(request.auth.uid in request.resource.data.m) && request.resource.data.m.size() == resource.data.m.size() - 1 && resource.data.m.hasAll(request.resource.data.m) && request.resource.data.inv == resource.data.inv)
+            )));
+      allow delete: if signed() && (resource.data.o == request.auth.uid || admin());
+    }
+
+    match /bans/{b} {
+      allow get: if signed() && (request.auth.uid == b || admin());
+      allow list: if admin();
+      allow write: if admin();
+    }
+
+    match /emails/{e} {
+      allow create, update: if signed() && request.auth.uid == e;
+      allow read: if admin();
+    }
+  }
+}
