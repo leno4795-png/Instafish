@@ -10,7 +10,7 @@ firebase.initializeApp({
 firebase.messaging();
 
 // ===== Modo sin cobertura: guarda la app, los mapas y las librerías vistas
-const CACHE = "lapicada-v3";
+const CACHE = "lapicada-v4";
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(["./", "index.html", "juego.js", "img/fondo.jpg", "manifest.webmanifest", "icon-192.png", "logo.png"].map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
@@ -21,8 +21,10 @@ self.addEventListener("fetch", e => {
   const estatico = /(^|\.)tile\.openstreetmap\.org$|arcgisonline\.com$|cdnjs\.cloudflare\.com$|fonts\.googleapis\.com$|fonts\.gstatic\.com$/.test(u.host) || (u.host === "www.gstatic.com" && u.pathname.startsWith("/firebasejs/")) || (u.host === "res.cloudinary.com" && r.destination === "image");
   if (!propio && !estatico) return;
   if (propio) {
-    // la app: primero internet (así siempre ves la última versión); sin internet, la copia guardada
-    e.respondWith(fetch(r).then(res => { if (res.ok) { const c = res.clone(); caches.open(CACHE).then(ca => ca.put(r, c)); } return res; })
+    // la app: primero internet (así siempre ves la última versión); sin internet, la copia guardada.
+    // La página se pide «sin caché» (pregunta al servidor si cambió): si no, el móvil podía enseñar hasta 10 min la versión anterior.
+    const pag = r.mode === "navigate" || /\.(html|json|webmanifest)$|\/$/.test(u.pathname);
+    e.respondWith((pag ? fetch(u.href, {cache: "no-cache", credentials: "same-origin"}) : fetch(r)).then(res => { if (res.ok) { const c = res.clone(); caches.open(CACHE).then(ca => ca.put(r, c)); } return res; })
       .catch(() => caches.match(r).then(m => m || caches.match(self.registration.scope))));
   } else {
     // mapas y librerías: primero la copia guardada
