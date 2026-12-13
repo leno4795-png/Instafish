@@ -1031,7 +1031,7 @@ async function geoBuscar(q, n){
     if (z.s < pt[0].s - 1.1) break;
     if (hayIb && !["ES", "PT", "AD", "GI"].includes(z.cc)) continue; // si hay algo en España/Portugal, fuera lo de otros países
     // quita repetidos: mismo nombre cerca (o el mismo río en varios tramos)
-    if (out.some(o => (o.n.includes(z.n) || z.n.includes(o.n) || geoMismo(o.n, z.n)) && geoDist(o.lat, o.lon, z.lat, z.lon) < (z.cat.startsWith("waterway/") ? 400 : 15))) continue;
+    if (out.some(o => (o.n.includes(z.n) || z.n.includes(o.n) || geoMismo(o.n, z.n)) && geoDist(o.lat, o.lon, z.lat, z.lon) < (z.cat.startsWith("waterway/") ? 400 : geoTiene(GEOAGUA, z.cat) ? 40 : 15))) continue;
     out.push(z); if (out.length >= Math.max(n, 6)) break;
   }
   const res = out.map(z => {
