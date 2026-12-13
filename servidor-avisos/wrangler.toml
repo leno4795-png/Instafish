@@ -1,0 +1,11 @@
+# Copia del Cloudflare Worker "instafhis-push" (avisos al móvil + consejo diario de "La Picada").
+# El código vivo está en Cloudflare (Workers → instafhis-push). Esta copia se sacó el 13-dic-2026.
+# Secreto necesario (NO está aquí): SA = JSON de la cuenta de servicio de Firebase.
+#   Para poner o cambiar el secreto: npx wrangler secret put SA
+# Redesplegar desde esta carpeta: npx wrangler deploy
+name = "instafhis-push"
+main = "worker.js"
+compatibility_date = "2026-11-27"
+
+[triggers]
+crons = ["0 7 * * *"]  # consejo del día, 07:00 UTC
