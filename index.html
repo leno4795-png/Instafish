@@ -821,7 +821,7 @@ window.addEventListener("popstate", () => {
 window.__jgBack = () => { if (GUARD) history.back(); else LPG.back(); };
 function abrirJuego(){ cerrar(); const go = () => { capaAbre(); LPG.open(); };
   if (window.LPG) return go();
-  toast("Cargando juego…"); const sc = document.createElement("script"); sc.src = "juego.js?v=15"; sc.onload = go; sc.onerror = () => toast("No se pudo cargar el juego"); document.head.appendChild(sc); }
+  toast("Cargando juego…"); const sc = document.createElement("script"); sc.src = "juego.js?v=16"; sc.onload = go; sc.onerror = () => toast("No se pudo cargar el juego"); document.head.appendChild(sc); }
 function num(v){ const n = Number(v); return isFinite(n) ? Math.round(n * 100) / 100 : 0; }
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 // para meter un dato dentro de una cadena JS de un atributo onclick="f('...')": todo lo que no sea letra/número/_/- va como \uXXXX
@@ -2676,13 +2676,13 @@ async function hoyEval(pt){
 const hoyTxt = r => r.ini == null ? "Viento u olas fuera de tu límite en las próximas 24 h." : `Mejor ventana: <b>${String(r.ini).padStart(2, "0")}–${String(r.fin % 24).padStart(2, "0")} h</b> · viento ${r.v} km/h${r.wv ? " · olas " + r.wv.toFixed(1) + " m" : ""}${Math.abs(r.dp) >= 4 ? "<br>⚠️ La presión cambia rápido (" + (r.dp > 0 ? "+" : "") + Math.round(r.dp) + " hPa en 6 h)" : ""}`;
 async function hoyPica(){
   const L = ls.get("if_sp", []);
-  if (!L.length) { mostrar('<h3>🎣 ¿Hoy pica?</h3><p>Aún no tienes puntos de pesca guardados.</p><p class="mu" style="margin:8px 0 12px">Ve a 🌙 Pesca Pro, abre el mapa, toca tu spot y pulsa «Guardar punto». Aquí te diré cuándo hay buen día.</p><button class="btn" onclick="cerrar();ir(\'premium\')">Ir a Pesca Pro</button>'); return; }
+  if (!L.length) { mostrar('<h3>🎣 ¿Hoy pica?</h3><div class="card pad"><p><b>Aún no tienes puntos de pesca guardados.</b></p><p class="mu" style="margin:8px 0 12px">Ve a 🌙 Pesca Pro, abre el mapa, toca tu spot y pulsa «Guardar punto». Aquí te diré cuándo hay buen día.</p><button class="btn" onclick="cerrar();ir(\'premium\')">Ir a Pesca Pro</button></div>'); return; }
   mostrar('<h3>🎣 ¿Hoy pica?</h3><p class="mu"><span class="boya"></span>Mirando el mar y el viento de tus puntos…</p>');
   OFF.ts = 0; const R = await Promise.all(L.slice(0, 8).map(async p => { try { return await hoyEval(p); } catch(e){ return {n:p.n, err:1}; } }));
   R.sort((a, b) => (a.err ? 1 : 0) - (b.err ? 1 : 0) || (b.verdict || 0) - (a.verdict || 0) || ((b.fin - b.ini) || 0) - ((a.fin - a.ini) || 0));
   const tp = ls.get("if_tipo", "spinning"), V = ["🔴 Mejor no", "🟡 Regular", "✅ Buen día"], MED = ["🥇", "🥈", "🥉"];
   mostrar('<h3>🎣 ¿Hoy pica?</h3><p class="mu">Para <b>' + esc(TIPOS[tp] || tp) + '</b> en las próximas 24 h. Cambia la modalidad en Pesca Pro.</p>' + (OFF.ts ? `<div class="tw">📴 Sin conexión: datos guardados de hace ${haceMs(OFF.ts)}.</div>` : "") +
-    R.map((r, k) => `<div class="card pad"><div style="display:flex;justify-content:space-between;gap:8px"><b>${r.err || r.verdict === 0 ? "📍" : MED[k] || "📍"} ${esc(r.n)}</b>${r.err ? '<span class="mu">sin datos</span>' : `<span class="vd vd${r.verdict}">${V[r.verdict]}</span>`}</div>${r.err ? '<p class="mu">No se pudo consultar. Prueba con conexión.</p>' : `<p style="margin-top:6px">${hoyTxt(r)}</p>`}</div>`).join("") +
+    R.map((r, k) => `<div class="card pad"><div style="display:flex;justify-content:space-between;gap:8px"><b>${r.err || r.verdict === 0 ? "📍" : MED[k] || "📍"} ${esc(r.n)}</b>${r.err ? '<span class="mu">sin datos</span>' : `<span class="vd vd${r.verdict}">${V[r.verdict]}</span>`}</div>${r.err ? '<p class="mu">No se pudo consultar. Prueba con conexión.</p>' : `<p style="margin-top:6px;font-size:14.5px">${hoyTxt(r)}</p>`}</div>`).join("") +
     '<p class="mu" style="margin-top:8px">Es una guía basada en viento, olas y lluvia según tus límites. Mira siempre el parte oficial y usa el sentido común en el mar.</p>');
 }
 async function hoyAuto(){
@@ -3497,7 +3497,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-13-b";
+const BUILD = "2026-12-13-c";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
