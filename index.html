@@ -907,21 +907,139 @@ function reducir(file, w){ w = w || 700;
     r.readAsDataURL(file);
   });
 }
-// Buscador de lugares: OpenStreetMap (entiende nombres locales como Calpe/Calp, playas, calas) y, si falla, Open-Meteo.
-// Da prioridad a lo que está cerca de donde miras (el mapa o tu zona guardada).
+// Buscador de lugares (mapa, ¿Hoy pica?, condiciones). Junta tres fuentes gratis y elige lo más lógico para un pescador:
+// - Nominatim (OpenStreetMap): embalses, ríos, playas y puertos con su nombre oficial.
+// - Photon (OpenStreetMap): tolera faltas y nombres en catalán/gallego («Mequinensa», «Delta de l'Ebre», «Porto de Vigo»).
+// - Open-Meteo (GeoNames): pueblos y ciudades.
+// Prioriza España (y Portugal/Andorra), el tipo de sitio que escribes («puerto de…», «embalse de…», «río…») y lo que
+// está cerca de donde miras. Antes «Puerto de Vigo» llevaba a una aldea de Asturias y salían sitios de América.
+const GEOC = new Map();
+const geoNorm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’`´]/g, "'").replace(/\s+/g, " ").trim();
+const GEOTIPOS = [
+  [/^(puerto( deportivo| pesquero)?|port( esportiu)?|porto|darsena|muelle|marina)$/, "puerto", "port de", ["leisure/marina", "landuse/harbour", "harbour/", "amenity/ferry_terminal", "man_made/pier", "man_made/breakwater", "landuse/port", "industrial/port"]],
+  [/^(embalse|pantano|panta|presa|encoro|urtegia)$/, "embalse", "panta de", ["water/reservoir", "landuse/reservoir", "natural/water", "water/lake", "waterway/dam", "man_made/dam"]],
+  [/^(rio|riu|arroyo|riera|rambla|canal)$/, "rio", "riu", ["waterway/river", "waterway/canal", "waterway/stream", "water/river"]],
+  [/^(playa|platja|praia|cala|caleta)$/, "playa", "platja de", ["natural/beach", "natural/bay"]],
+  [/^(lago|laguna|estany|lagoa|albufera|charca|balsa)$/, "lago", "estany de", ["water/lake", "water/lagoon", "natural/water", "water/pond", "leisure/nature_reserve"]],
+  [/^(delta|bahia|cabo|cap|golfo|isla|illa|ria|parque natural|paraje|marisma|marismas)$/, "natural", "", ["natural/", "leisure/nature_reserve", "boundary/protected_area", "boundary/national_park", "place/island", "place/islet"]]];
+// «Puerto de Vigo» → {tipo puerto, núcleo «vigo»}; alt: cómo empieza en catalán, donde OSM suele tener solo ese nombre («Pantà de Sau»)
+function geoTipo(q){
+  const w = geoNorm(q).replace(/d'/g, "d' ").split(" ");
+  for (let k = Math.min(3, w.length - 1); k >= 1; k--) {
+    const t = GEOTIPOS.find(t => t[0].test(w.slice(0, k).join(" ")));
+    const core = w.slice(k).join(" ").replace(/^(de los|de las|de la|del|de|d')\s+/, "").trim();
+    if (t && core) return {t: t[1], alt: t[2], cats: t[3], core, pal: w.slice(0, k)};
+  }
+  return null;
+}
+const GEOMALOS = ["highway/", "building/", "shop/", "office/", "railway/", "craft/", "amenity/", "tourism/hotel", "tourism/apartment", "tourism/guest_house", "tourism/hostel", "tourism/camp_site", "information/", "public_transport/", "landuse/retail", "landuse/residential", "landuse/industrial", "landuse/commercial", "place/house", "place/city_block"];
+const GEOAGUA = ["water/", "waterway/", "natural/", "leisure/marina", "leisure/nature_reserve", "landuse/harbour", "landuse/reservoir", "boundary/protected_area"];
+const GEOETQ = [["waterway/river", "Río"], ["waterway/", "Cauce"], ["water/reservoir", "Embalse"], ["landuse/reservoir", "Embalse"], ["water/lake", "Lago"], ["water/lagoon", "Laguna"], ["natural/water", "Agua"], ["natural/beach", "Playa"], ["natural/bay", "Bahía o cala"], ["natural/cape", "Cabo"], ["leisure/marina", "Puerto deportivo"], ["landuse/harbour", "Puerto"], ["harbour/", "Puerto"], ["amenity/ferry_terminal", "Puerto"], ["man_made/pier", "Muelle"], ["leisure/nature_reserve", "Paraje natural"], ["boundary/protected_area", "Paraje natural"], ["boundary/national_park", "Parque"], ["place/island", "Isla"]];
+const geoTiene = (lista, c) => lista.some(p => p.endsWith("/") ? c.startsWith(p) : c === p);
+// ¿se parecen dos palabras? Igual (2), o casi (1): una vocal cambiada o letras que suenan igual (Rosas/Roses, Ebro/Ebre,
+// Mequinenza/Mequinensa, Bilbao/Vilbao); en palabras largas, una letra de más o de menos. Calpe y Caspe NO se parecen.
+const GEOSON = ["aeiou", "sz", "bv", "iy", "cz", "gj"];
+function geoPal(a, b){
+  if (a === b) return 2;
+  if (a.length < 4 || Math.abs(a.length - b.length) > 1) return 0;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1) && GEOSON.some(g => g.includes(a[i]) && g.includes(b[i])) ? 1 : 0;
+  return Math.min(a.length, b.length) >= 6 && (a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1)) ? 1 : 0;
+}
+function geoDist(a, b, c, d){ const r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r; return 6371 * Math.sqrt(x * x + y * y); }
+async function geoFetch(url, ms){
+  const ac = typeof AbortController !== "undefined" ? new AbortController() : null, t = ac && setTimeout(() => ac.abort(), ms || 7000);
+  try { const r = await fetch(url, ac ? {signal: ac.signal} : {}); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { if (t) clearTimeout(t); }
+}
+// Photon es un servidor gratuito sin garantías: si falla, no lo esperamos durante 10 minutos (así el buscador sigue rápido)
+let GEOPHOOFF = 0;
+function geoPhoton(url){
+  if (Date.now() < GEOPHOOFF) return Promise.reject(new Error("photon off"));
+  return geoFetch(url, 3500).catch(e => { GEOPHOOFF = Date.now() + 600000; throw e; });
+}
+function geoCentro(){
+  try { if (typeof SPMAP !== "undefined" && SPMAP) { const c = SPMAP.getCenter(); return {lat: c.lat, lon: c.lng}; } } catch(e){}
+  const z = ls.get("if_zona", null); return z && z.lat != null ? {lat: +z.lat, lon: +z.lon} : {lat: 40.2, lon: -3.7};
+}
+function geoCand(f, x, extra){
+  let z;
+  if (f === "n") {
+    const a = x.address || {};
+    z = {name: x.name || x.display_name.split(",")[0], cat: x.category + "/" + x.type, cc: (a.country_code || "").toUpperCase(), lat: +x.lat, lon: +x.lon, bb: x.boundingbox ? x.boundingbox.map(Number) : null,
+      lugar: a.city || a.town || a.village || a.municipality || a.county, reg: a.state, pais: a.country, base: +x.importance || 0, pueblo: /^(city|town|village|municipality|hamlet)$/.test(x.addresstype), barrio: /^(suburb|quarter|neighbourhood|city_district|borough|city_block)$/.test(x.addresstype)};
+  } else if (f === "p") {
+    const p = x.properties || {}, e = p.extent;
+    z = {name: p.name, cat: p.osm_key + "/" + p.osm_value, cc: (p.countrycode || "").toUpperCase(), lat: x.geometry.coordinates[1], lon: x.geometry.coordinates[0], bb: e ? [e[3], e[1], e[0], e[2]] : null,
+      lugar: p.city || p.county, reg: p.state, pais: p.country, base: p.osm_key === "place" && /city|town/.test(p.osm_value) ? 0.45 : 0.2, pueblo: p.osm_key === "place" && /^(city|town|village|hamlet)$/.test(p.osm_value), barrio: p.osm_key === "place" && /^(suburb|quarter|neighbourhood|city_block)$/.test(p.osm_value)};
+  } else {
+    const g = /^PPL(A|C)/.test(x.feature_code), p = /^PPL/.test(x.feature_code);
+    z = {name: x.name, cat: "place/" + (g ? "town" : p ? "village" : "otro"), cc: x.country_code, lat: x.latitude, lon: x.longitude, bb: null,
+      lugar: x.admin2, reg: x.admin1, pais: x.country, base: g ? 0.5 : p ? 0.3 : 0.1, pueblo: p};
+  }
+  return Object.assign(z, extra);
+}
+// sitios conocidos cuyo nombre en el mapa solo está en catalán/gallego/vasco (por si Photon no responde)
+const GEOALIAS = {"delta del ebro": "Delta de l'Ebre", "parque natural del delta del ebro": "Delta de l'Ebre"};
+// ¿son el mismo nombre? (todas las palabras del corto se parecen a alguna del largo: «Rosas» y «Roses»)
+const geoMismo = (a, b) => { const x = a.split(/[\s\/'()-]+/), y = b.split(/[\s\/'()-]+/), [c, l] = x.length <= y.length ? [x, y] : [y, x]; return c.every(w => l.some(v => geoPal(w, v))); };
 async function geoBuscar(q, n){
   n = n || 6; q = String(q || "").trim(); if (!q) return [];
-  const nm = x => { const a = x.address || {}, t = x.name || x.display_name.split(",")[0], bb = x.boundingbox ? x.boundingbox.map(Number) : null; return {name: t, sub: [a.city || a.town || a.village || a.municipality || a.county, a.state, a.country].filter(v => v && v !== t).join(", "), lat: +x.lat, lon: +x.lon, bb}; };
-  const bueno = x => !["highway", "building", "amenity", "shop", "tourism", "railway", "office"].includes(x.category) || x.type === "beach";
-  try {
-    const r = await (await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=${n + 6}&accept-language=es&q=${encodeURIComponent(q)}`)).json();
-    const ok = r.filter(bueno).slice(0, n).map(nm); if (ok.length) return ok;
-  } catch(e){}
-  try {
-    const r = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=" + n + "&language=es&name=" + encodeURIComponent(q))).json();
-    return (r.results || []).map(z => ({name: z.name, sub: [z.admin1, z.country].filter(Boolean).join(", "), lat: z.latitude, lon: z.longitude, bb: null}));
-  } catch(e){}
-  return [];
+  if (GEOALIAS[geoNorm(q)]) q = GEOALIAS[geoNorm(q)];
+  const c0 = geoCentro(), ck = geoNorm(q) + "|" + c0.lat.toFixed(0) + "," + c0.lon.toFixed(0);
+  if (GEOC.has(ck)) return GEOC.get(ck).slice(0, n);
+  const tp = geoTipo(q), core = tp ? tp.core : geoNorm(q), cs = core.split(/[\s\/'()-]+/).filter(w => w.length > 1 && !/^(de|del|la|las|el|los|les|lo|da|do|dos|das)$/.test(w));
+  const NOM = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&accept-language=es&countrycodes=es,pt,ad,gi&`;
+  const PHO = `https://photon.komoot.io/api/?lang=default&bbox=-18.5,27.4,4.6,44.2&lat=${c0.lat.toFixed(3)}&lon=${c0.lon.toFixed(3)}&`;
+  const lst = (p, f, extra) => p.then(r => (f === "p" ? r.features : f === "o" ? r.results : r) || []).then(r => r.map(x => geoCand(f, x, extra))).catch(() => []);
+  const pedidos = [
+    lst(geoFetch(NOM + "limit=15&q=" + encodeURIComponent(q), 6000), "n"),
+    lst(geoPhoton(PHO + "limit=12&osm_tag=!highway&osm_tag=!building&osm_tag=!shop&osm_tag=!office&osm_tag=!railway&osm_tag=!amenity&q=" + encodeURIComponent(q)), "p"),
+    lst(geoFetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language=es&name=" + encodeURIComponent(core), 3500), "o")];
+  // con tipo («embalse de X»): busca también X solo entre los sitios de ese tipo
+  if (tp) pedidos.push(lst(geoPhoton(PHO + "limit=8&" + tp.cats.map(c => "osm_tag=" + c.replace(/\/$/, "").replace("/", ":")).join("&") + "&q=" + encodeURIComponent(core)), "p", {nucleo: 1}));
+  let cand = (await Promise.all(pedidos)).flat();
+  // si nada encaja con el tipo: el nombre en catalán («Pantà de Sau») y Nominatim con el nombre solo
+  // (espera 1 s: Nominatim pide no más de una consulta por segundo)
+  if (tp && !cand.some(z => geoTiene(tp.cats, z.cat) && cs.every(w => geoNorm(z.name).split(/[\s\/'()-]+/).includes(w)))) {
+    const extra = tp.alt ? [lst(geoPhoton(PHO + "limit=6&q=" + encodeURIComponent(tp.alt + " " + core)), "p")] : [];
+    await new Promise(r => setTimeout(r, 1000));
+    extra.push(lst(geoFetch(NOM + "limit=10&q=" + encodeURIComponent(core), 4500), "n", {nucleo: 1}));
+    cand = cand.concat((await Promise.all(extra)).flat());
+  }
+  const pt = [];
+  for (const z of cand) {
+    if (!z.name || !isFinite(z.lat) || !isFinite(z.lon)) continue;
+    const nn = geoNorm(z.name), pal = nn.split(/[\s\/'()-]+/), esTipo = tp && geoTiene(tp.cats, z.cat);
+    if (geoTiene(GEOMALOS, z.cat) && !esTipo) continue;
+    const m = cs.map(w => Math.max(0, ...pal.map(p => geoPal(w, p)))), ib = ["ES", "PT", "AD", "GI"].includes(z.cc);
+    if (cs.length && m.every(v => !v)) continue; // el nombre no se parece en nada a lo escrito
+    let s = z.base + (m.every(v => v === 2) ? 0.5 : m.every(v => v) ? 0.35 : 0.05);
+    if (nn.split(" / ").some(x => x === geoNorm(q) || x === core)) s += 0.25;
+    if (tp && tp.pal.some(w => pal.includes(w))) s += 0.2; // «delta», «embalse»… también en el nombre
+    if (z.barrio) s -= 0.3;
+    const todas = m.every(v => v);
+    if (tp) s += esTipo ? 1.3 : z.pueblo && todas && tp.t === "puerto" ? 0.35 : z.pueblo && todas ? 0 : -0.3; // en «puerto de X», el pueblo X vale si no hay puerto
+    else s += z.pueblo ? 0.15 : geoTiene(GEOAGUA, z.cat) ? 0.15 : 0;
+    s += z.cc === "ES" ? 0.35 : ib ? 0.15 : -0.5;
+    const d = geoDist(c0.lat, c0.lon, z.lat, z.lon); s += 0.3 * Math.max(0, 1 - d / 600);
+    if (z.cat.startsWith("waterway/") && d < 80) s += 0.25; // en un río, el tramo que tienes cerca
+    z.s = s; z.n = nn; pt.push(z);
+  }
+  pt.sort((a, b) => b.s - a.s);
+  const out = [], hayIb = pt.some(z => ["ES", "PT", "AD", "GI"].includes(z.cc));
+  for (const z of pt) {
+    if (z.s < pt[0].s - 1.1) break;
+    if (hayIb && !["ES", "PT", "AD", "GI"].includes(z.cc) && z.s < pt[0].s - 0.6) continue; // lo de otros países, solo si encaja muy bien (París, Marrakech…)
+    // quita repetidos: mismo nombre cerca (o el mismo río en varios tramos)
+    if (out.some(o => (o.n.includes(z.n) || z.n.includes(o.n) || geoMismo(o.n, z.n)) && geoDist(o.lat, o.lon, z.lat, z.lon) < (z.cat.startsWith("waterway/") ? 400 : geoTiene(GEOAGUA, z.cat) ? 40 : 15))) continue;
+    out.push(z); if (out.length >= Math.max(n, 6)) break;
+  }
+  const res = out.map(z => {
+    const et = (GEOETQ.find(e => geoTiene([e[0]], z.cat)) || [])[1];
+    return {name: z.name, sub: [et, z.lugar, z.reg, z.cc === "ES" ? "" : z.pais].filter((v, i, a) => v && v !== z.name && a.indexOf(v) === i).join(", "), lat: z.lat, lon: z.lon, bb: z.bb};
+  });
+  if (res.length) { GEOC.set(ck, res); if (GEOC.size > 60) GEOC.delete(GEOC.keys().next().value); }
+  return res.slice(0, n);
 }
 async function condiciones(d, lugar){
   let z = null;
@@ -3230,23 +3348,29 @@ function ponCapasMapa(){
     '<button class="mp-sat" id="mpsat" aria-label="Mapa o satélite" onclick="cambiaSat()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>' +
     '<div class="mp-card" id="mpcard"></div>');
   ["mpbus", "mpsat", "mpcard"].forEach(i => { L.DomEvent.disableClickPropagation($(i)); L.DomEvent.disableScrollPropagation($(i)); });
-  $("mpq").addEventListener("input", () => { clearTimeout(SPQT); SPQT = setTimeout(buscaLugarMapa, 450); });
-  $("mpq").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); clearTimeout(SPQT); buscaLugarMapa().then(() => { if ((window.MPR || []).length && $("mpres").children.length) eligeLugarMapa(0); }); } });
+  $("mpq").addEventListener("input", () => { clearTimeout(SPQT); SPQT = setTimeout(buscaLugarMapa, 500); });
+  // Intro: busca lo escrito AHORA y va al primero (antes podía ir a un resultado de una búsqueda anterior a medio escribir)
+  $("mpq").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); clearTimeout(SPQT); buscaLugarMapa().then(ok => { if (ok) eligeLugarMapa(0); }); } });
   tarjetaPunto();
 }
+let MPSEQ = 0;
 async function buscaLugarMapa(){
-  const q = ($("mpq").value || "").trim(), R = $("mpres"); if (!R) return;
-  if (q.length < 2) { R.innerHTML = ""; return; }
+  const q = ($("mpq").value || "").trim(), R = $("mpres"), yo = ++MPSEQ; if (!R) return false;
+  window.MPR = [];
+  if (q.length < 2) { R.innerHTML = ""; return false; }
+  R.innerHTML = '<div class="mu" style="padding:10px 12px">Buscando…</div>';
   try {
     const r = await geoBuscar(q, 6);
-    if (!r.length) { R.innerHTML = '<div class="mu" style="padding:10px 12px">No encuentro ese lugar.</div>'; return; }
+    if (yo !== MPSEQ) return false; // ya has escrito otra cosa: esta respuesta llega tarde y no vale
+    if (!r.length) { R.innerHTML = '<div class="mu" style="padding:10px 12px">No encuentro ese lugar. Prueba con el pueblo más cercano.</div>'; return false; }
     window.MPR = r;
     R.innerHTML = r.map((z, i) => `<div onclick="eligeLugarMapa(${i})"><b>${esc(z.name)}</b><span>${esc(z.sub)}</span></div>`).join("");
-  } catch(e){ R.innerHTML = '<div class="mu" style="padding:10px 12px">Sin conexión.</div>'; }
+    return true;
+  } catch(e){ if (yo === MPSEQ) R.innerHTML = '<div class="mu" style="padding:10px 12px">Sin conexión.</div>'; return false; }
 }
 function eligeLugarMapa(i){
   const z = (window.MPR || [])[i]; if (!z) return;
-  $("mpres").innerHTML = ""; $("mpq").value = z.name; $("mpq").blur();
+  clearTimeout(SPQT); MPSEQ++; $("mpres").innerHTML = ""; $("mpq").value = z.name; $("mpq").blur();
   const bb = z.bb && z.bb.length === 4 && z.bb[1] - z.bb[0] > 0.0005 ? z.bb : null;
   if (bb) SPMAP.flyToBounds([[bb[0], bb[2]], [bb[1], bb[3]]], {maxZoom: 14, duration: .8, padding: [20, 20]}); else SPMAP.flyTo([z.lat, z.lon], 14, {duration: .8});
   elegirPunto(z.lat, z.lon, z.name, false);
@@ -3497,7 +3621,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-13-c";
+const BUILD = "2026-12-13-d";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
