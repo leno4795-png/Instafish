@@ -6,7 +6,7 @@ Red social + juego de pesca para pescadores. Web app instalada como TWA en Googl
 - Web: https://picadon.casther.app/ (GitHub Pages, rama `main`, deploy automático al hacer push)
 - Repo: https://github.com/leno4795-png/Instafish
 - Stack: un único `index.html` (JS vanilla, sin build) + `juego.js` (carga perezosa). Firebase (proyecto `instafish-dea74`: Auth, Firestore, Storage/Cloudinary para fotos), Cloudflare para el dominio.
-- Función de servidor: `servidor/index.js` (Cloud Function `verificarCompra`, europe-west1). **Escrita pero NO desplegada.**
+- Función de servidor: `servidor/index.js` (Cloud Function `verificarCompra`, europe-west1). **DESPLEGADA** (13-dic-2026, Node 22, 2ª gen; `firebase.json` + `.firebaserc` en la raíz; redeploy: `cd servidor && npm install && cd .. && firebase deploy --only functions --project instafish-dea74`).
 
 ## Sobre el dueño (importante para cómo trabajar)
 Oscar Castaño Herreros. No programa nada. PC Windows (Edge) + móvil Samsung Android. Habla español.
@@ -22,7 +22,7 @@ Cada cambio: subir `BUILD` en `index.html` (const BUILD = "AAAA-MM-DD-x"), compr
 ## Cobros (Pesca Pro)
 - Precios: 1,99 €/mes y 15 €/año, 7 días gratis. Productos Play: `pro_mensual`, `pro_anual`.
 - Cliente: `const COBRO = false;` en index.html (interruptor apagado). Al encenderlo usa Digital Goods API + PaymentRequest y llama a `verificarCompra`, que escribe `pro/{uid}` y `compras/{hash}`.
-- Pasos que faltan, en orden: (1) desplegar `servidor` (Cloud Shell, plan Blaze ya activo); (2) dar permiso a la cuenta de servicio en Play Console; (3) nuevo paquete PWABuilder con "Google Play billing" ON (código de versión 3+); (4) crear las dos suscripciones con 7 días gratis; (5) probar con licencia de prueba; (6) `COBRO = true`; (7) reglas de Firestore: el cliente NO debe poder escribir en `pro` ni `compras`.
+- Pasos que faltan, en orden: (1) HECHO: servidor desplegado; (2) HECHO 13-dic: cuenta de servicio `970821898333-compute@developer.gserviceaccount.com` invitada en Play Console (app El Picadón: Ver datos financieros + Gestionar pedidos y suscripciones; estado Activo). Si luego `verificarCompra` da 401/403, esperar (los permisos tardan hasta 24-48 h) y comprobar que la API "Google Play Android Developer" está activada en el proyecto de Google Cloud; (3) nuevo paquete PWABuilder con "Google Play billing" ON (código de versión 3+); (4) crear las dos suscripciones con 7 días gratis; (5) probar con licencia de prueba; (6) `COBRO = true`; (7) reglas de Firestore: el cliente NO debe poder escribir en `pro` ni `compras`.
 - Fase posterior (no empezar antes de producción): promocionar publicaciones con compra suelta por Google Play Billing (obligatorio en Android), etiqueta "Promocionado", moderación.
 
 ## Pendientes conocidos

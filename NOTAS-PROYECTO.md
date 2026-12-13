@@ -49,3 +49,7 @@ users, reports (tipo post/user/contacto/pro), pro (id = uid, `hasta` opcional), 
 - Botón "cambiar captura ↔ foto normal" del menú ⋯ de una publicación: solo aparece si `esAdmin()`; el resto ve Denunciar/Bloquear. Pendiente confirmar las reglas de Firestore (están en la consola de Firebase). Pedir al dueño que pegue las reglas (no son secretas) y revisarlas.
 - "Al dar me gusta desaparecen las capturas": no se pudo reproducir; ahora el me gusta se actualiza al instante en Amigos/Siguiendo. El dueño dijo después que ya no desaparecían.
 - Google Doc "Ficha de Google Play – El Picadón" tiene una lista de pendientes antigua (precios 1,49 €/10 €); está desactualizada.
+
+
+## Cobros: estado 13-dic-2026
+- `verificarCompra` desplegada en europe-west1 (Node 20 estaba retirado → Node 22 en `servidor/package.json` y `firebase.json`). Cuenta de servicio de la función: `970821898333-compute@developer.gserviceaccount.com`, ya invitada en Play Console con permisos financieros y de pedidos/suscripciones solo para El Picadón. Falta: paquete PWABuilder con billing, crear suscripciones, probar, `COBRO=true`, reglas Firestore.
