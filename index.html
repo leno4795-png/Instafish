@@ -473,6 +473,20 @@ input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
 /* ===== Pesca Pro: carteles de bienvenida ===== */
 #pin{position:fixed;inset:0;z-index:40;max-width:480px;margin:auto;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 0%,#14506a 0%,#0a2c3e 45%,#061a25 100%);color:var(--tx);padding:calc(10px + var(--st)) 20px calc(18px + var(--sb));box-sizing:border-box;overflow:hidden}
 #pin.hidden{display:none}
+.ptabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 12px 10px;padding:4px;border-radius:16px;background:rgba(4,20,30,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--bd)}
+.ptabs button{border:0;background:transparent;color:var(--mu);font-size:12.5px;font-weight:700;padding:7px 2px 6px;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+.ptabs button b{font-size:20px;line-height:1.2}
+.ptabs button.on{background:var(--ac);color:#001a24}
+#pro .zbar{margin-top:0}
+.big-o{display:block;margin:0 12px 10px;width:calc(100% - 24px);padding:13px;font-size:17px;border-radius:14px;background:linear-gradient(90deg,#f08a24,#ffb04d)}
+.big-o small{display:block;font-size:12.5px;font-weight:600;opacity:.75;margin-top:2px}
+.mar{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:6px}.mar div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:10.5px;color:var(--mu)}.mar i{display:block;width:100%;max-width:18px;border-radius:5px 5px 2px 2px;background:linear-gradient(#2bc0d0,#1a7f8f);margin:2px 0}.mar div.on i{background:var(--ac)}.mar div.on{color:var(--tx);font-weight:700}.mar em{font-style:normal}
+.d7{display:grid;grid-template-columns:96px 1fr 40px;align-items:center;gap:4px 10px;padding:9px 0;border-top:1px solid rgba(31,74,94,.7)}
+.d7:first-of-type{border-top:0}
+.d7 .bar{margin:0}
+.d7 .dd{font-weight:700;font-size:14.5px;text-transform:capitalize}
+.d7 .ix{font-family:'Fredoka',sans-serif;font-size:19px;text-align:right;color:var(--ac)}
+.d7 .mu{grid-column:1/-1;font-size:12.5px;margin:0}
 #pin .top{display:flex;align-items:center;justify-content:space-between;min-height:40px}
 #pin .x{background:rgba(255,255,255,.08);border:1px solid var(--bd);color:var(--tx);border-radius:20px;padding:7px 14px;font-size:14px;cursor:pointer}
 #pin .pb{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--ac)}
@@ -726,22 +740,23 @@ body.vmsg #hbn{display:inline-flex!important;align-items:center}
       <p style="margin-top:10px;font-size:14px"><a style="color:var(--pr);cursor:pointer" onclick="proIntro()">▶ Ver qué incluye Pesca Pro</a></p>
     </div>
     <div id="pro" class="hidden">
-      <p id="prgest" class="hidden mu" style="margin:0 12px 8px;font-size:13px;text-align:right"><a style="color:var(--pr);cursor:pointer" onclick="gestionarSub()">Gestionar o cancelar mi suscripción</a></p>
-      <p style="margin:0 12px 8px;font-size:14px"><a style="color:var(--pr);cursor:pointer" onclick="proIntro()">▶ Ver qué incluye Pesca Pro</a></p>
-      <div class="adm-tabs" style="margin:0 12px 10px"><button id="pt-t" onclick="proTab('t')">🌊 Tiempo</button><button id="pt-c" onclick="proTab('c')">📅 Calendario</button><button id="pt-s" onclick="proTab('s')">📈 Stats</button></div>
+      <div class="ptabs"><button id="pt-t" onclick="proTab('t')"><b>🌊</b>Hoy</button><button id="pt-m" onclick="proTab('m')"><b>🗺</b>Mapa</button><button id="pt-c" onclick="proTab('c')"><b>📅</b>Calendario</button><button id="pt-s" onclick="proTab('s')"><b>📈</b>Stats</button></div>
+      <div class="card pad zbar"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1;min-width:0"><div class="mu" style="font-size:12px">Tu zona y tu pesca</div><b id="zn2" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📍 Elige tu zona</b></div><button class="btn s" onclick="zonaForm()" style="flex:none">Cambiar</button></div>
+        <div id="zform" class="hidden" style="margin-top:10px">
+        <input id="zona" placeholder="Localidad (ej. Tarifa)" onkeydown="if(event.key==='Enter')buscarZona()">
+        <select id="tipo" onchange="cargarPro();zonaPinta()"><option value="spinning">Spinning</option><option value="surfcasting">Surfcasting</option><option value="eging">Eging (calamar)</option><option value="bote">Pesca en embarcación</option><option value="rio">Río / agua dulce</option><option value="mosca">Mosca</option></select>
+        <button class="btn" style="width:100%" onclick="buscarZona()">Ver pronóstico</button><p class="mu" id="zn" style="margin:6px 0 0"></p></div></div>
       <div id="pro-t">
-      <button class="btn" style="margin:0 12px 4px;width:calc(100% - 24px);padding:14px;font-size:16px;background:linear-gradient(90deg,#f08a24,#ffb04d)" onclick="hoyPica()">🏆 ¿Dónde pesco hoy? · ranking de mis sitios</button>
-      <div class="card pad"><div class="mu">Tu zona y tipo de pesca</div>
-        <input id="zona" placeholder="Localidad (ej. Tarifa)">
-        <select id="tipo" onchange="cargarPro()"><option value="spinning">Spinning</option><option value="surfcasting">Surfcasting</option><option value="eging">Eging (calamar)</option><option value="bote">Pesca en embarcación</option><option value="rio">Río / agua dulce</option><option value="mosca">Mosca</option></select>
-        <button class="btn" onclick="buscarZona()">Ver pronóstico</button><p class="mu" id="zn"></p></div>
+      <button class="btn big-o" onclick="hoyPica()">🏆 ¿Dónde pesco hoy?<small>Tus sitios guardados, del mejor al peor</small></button>
       <div id="pronos"></div>
       </div>
+      <div id="pro-m" class="hidden"><div id="pro-mapa"><p class="mu box">Elige tu zona arriba para ver el mapa.</p></div></div>
       <div id="pro-s" class="hidden"></div>
       <div id="pro-c" class="hidden">
       <div class="card pad"><h3>📅 Mi calendario de capturas</h3>
         <p class="mu">Tus capturas se guardan aquí solas cuando las subes desde ➕, con el tiempo y la luna de ese día.</p><div id="cal"></div></div>
       </div>
+      <p class="mu" style="margin:14px 12px 4px;font-size:13.5px;text-align:center"><a style="color:var(--pr);cursor:pointer" onclick="proIntro()">▶ Ver qué incluye Pesca Pro</a><span id="prgest" class="hidden"> · <a style="color:var(--pr);cursor:pointer" onclick="gestionarSub()">Gestionar o cancelar mi suscripción</a></span></p>
     </div>
   </section>
 
@@ -2678,17 +2693,21 @@ function pintarPro(){
   { const pl = $("plplay"), pg = $("prgest"), play = usaFB && hayPlay(); if (pl) pl.classList.toggle("hidden", !play); if (pg) pg.classList.toggle("hidden", !(play && PRO_PLAY)); }
   if (!p) return;
   $("tipo").value = ls.get("if_tipo", "spinning");
-  const z = ls.get("if_zona", null); $("zn").textContent = z ? "📍 " + z.n : "Elige una localidad para ver tu pronóstico.";
+  const z = ls.get("if_zona", null); $("zn").textContent = z ? "" : "Elige una localidad para ver tu pronóstico."; zonaPinta(); $("zform").classList.toggle("hidden", !!z);
   if (z) cargarPro();
   cal = new Date(); cal.setDate(1); if (CALIR) { cal = new Date(CALIR + "T12:00"); cal.setDate(1); CALSEL = CALIR; CALIR = null; ls.set("if_ptab", "c"); } pintarCal();
   proTab(ls.get("if_ptab", "t"));
 }
+function zonaPinta(){ const z = ls.get("if_zona", null), e = $("zn2"); if (e) e.textContent = (z ? "📍 " + z.n : "📍 Elige tu zona") + " · 🎣 " + ($("tipo").selectedOptions[0] || {}).text; }
+function zonaForm(){ const f = $("zform"); f.classList.toggle("hidden"); if (!f.classList.contains("hidden")) $("zona").focus(); }
 function proTab(k){
-  if (k !== "t" && k !== "c" && k !== "s") k = "t";
+  if (!["t","m","c","s"].includes(k)) k = "t";
   ls.set("if_ptab", k);
-  ["t","c","s"].forEach(x => { $("pro-" + x).classList.toggle("hidden", k !== x); $("pt-" + x).className = k === x ? "on" : ""; });
+  if (k === "m") { const z = ls.get("if_zona", null); if (z && !$("spcard")) pintarMapa(z); }
+  { const zb = document.querySelector("#pro .zbar"); if (zb) zb.classList.toggle("hidden", k === "c" || k === "s"); }
+  ["t","m","c","s"].forEach(x => { $("pro-" + x).classList.toggle("hidden", k !== x); $("pt-" + x).className = k === x ? "on" : ""; });
   if (k === "s") pintaStats();
-  if (k === "t" && typeof SPMAP !== "undefined" && SPMAP) setTimeout(() => SPMAP.invalidateSize(), 50);
+  if (k === "m" && typeof SPMAP !== "undefined" && SPMAP) setTimeout(() => SPMAP.invalidateSize(), 50);
 }
 async function buscarZona(){
   const q = $("zona").value.trim(); if (!q) return;
@@ -2696,7 +2715,7 @@ async function buscarZona(){
     const r = await geoBuscar(q, 1);
     if (!r.length) { $("zn").textContent = "No encuentro ese lugar."; return; }
     const z = r[0]; ls.set("if_zona", {n: z.name + (z.sub ? ", " + z.sub.split(", ")[0] : ""), lat: z.lat, lon: z.lon});
-    $("zn").textContent = "📍 " + z.name; cargarPro();
+    $("zn").textContent = ""; $("zform").classList.add("hidden"); zonaPinta(); cargarPro();
   } catch(e){ $("zn").textContent = "No hay conexión con el servicio del tiempo."; }
 }
 async function cargarPro(){
@@ -2717,13 +2736,13 @@ async function cargarPro(){
       const f = new Date(H.time[i*24]), v = (CW ? av(CW.v, i) : null) || av(H.wind_speed_10m, i) || 0, rf = CW ? fiab(av(CW.sp, i)) : null, rf2 = rf == null ? null : (i >= 5 ? Math.min(rf, 1) : rf), gu = CW ? av(CW.g, i) : null, o = av(M.wave_height, i), r = av(H.precipitation_probability, i) || 0;
       const lu = edadLuna(new Date(f.getTime() + 12*36e5)), near = Math.min(lu % 14.765, 14.765 - lu % 14.765);
       const s = Math.max(0, Math.min(100, Math.round(100 - Math.max(0, (v - L[0]) * 3) - Math.max(0, ((o || 0) - L[1]) * 30) - r * .3 + (near < 2 ? 10 : 0))));
-      h += `<div class="card pad"><b>${f.toLocaleDateString("es-ES",{weekday:"long",day:"numeric"})}</b> ${faseLuna(lu).slice(0,2)}<div class="bar"><i style="width:${s}%"></i></div><p class="mu">Índice ${s}/100${rf2 == null ? "" : `<span class="fb fb${rf2}">${rf2 === 2 ? "🎯 Fiable" : rf2 === 1 ? "🎯 Medio" : "⚠️ Dudoso"}</span>`}</p><p class="mu">viento ${Math.round(v)} km/h${gu ? " (rachas " + Math.round(gu) + ")" : ""} · oleaje ${o == null ? "—" : o.toFixed(1) + " m"} · lluvia ${Math.round(r)}%</p></div>`;
+      h += `<div class="d7"><span class="dd">${i === 0 ? "Hoy" : i === 1 ? "Mañana" : f.toLocaleDateString("es-ES",{weekday:"short",day:"numeric"})} ${faseLuna(lu).slice(0,2)}</span><div class="bar"><i style="width:${s}%"></i></div><span class="ix">${s}</span><p class="mu">${rf2 == null ? "" : `<span class="fb fb${rf2}">${rf2 === 2 ? "🎯 Fiable" : rf2 === 1 ? "🎯 Medio" : "⚠️ Dudoso"}</span> `}💨 ${Math.round(v)} km/h${gu ? " (rachas " + Math.round(gu) + ")" : ""} · 🌊 ${o == null ? "—" : o.toFixed(1) + " m"} · 🌧 ${Math.round(r)}%</p></div>`;
     }
     let md = ""; const S = (M.sea_level_height_msl || []).slice(0, 24);
-    if (S.length && S[0] != null) { const lo = Math.min(...S), hi = Math.max(...S); for (let k = 0; k < 24; k += 3) md += `<div class="mu" style="margin-top:6px">${String(k).padStart(2,"0")}:00 · ${S[k].toFixed(2)} m</div><div class="bar"><i style="width:${(S[k]-lo)/(hi-lo||1)*100}%"></i></div>`; }
+    if (S.length && S[0] != null) { const lo = Math.min(...S), hi = Math.max(...S); const hn = new Date().getHours(); md = '<div class="mar">'; for (let k = 0; k < 24; k += 2) md += `<div class="${k === hn - hn % 2 ? "on" : ""}"><em>${S[k].toFixed(1).replace(".", ",")}</em><i style="height:${Math.max(6, (S[k]-lo)/(hi-lo||1)*100)}%"></i><span>${k}h</span></div>`; md += '</div>'; }
     else md = '<p class="mu">Sin datos de marea para esta zona.</p>';
-    $("pronos").innerHTML = `<div class="card pad"><div class="mu">Ahora en ${esc(z.n)}</div><div class="grid" style="margin-top:8px"><div>🌡️ Aire<div class="big">${Math.round(c.temperature_2m)}°C</div></div><div>🌊 Agua<div class="big">${mc.sea_surface_temperature == null ? "—" : Math.round(mc.sea_surface_temperature) + "°C"}</div></div><div>💨 Viento<div class="big">${Math.round(c.wind_speed_10m)} km/h</div></div><div>🧭 Presión<div class="big">${Math.round(c.pressure_msl)} hPa</div></div></div></div><div class="card pad"><div class="mu">Mareas hoy (modelo global, orientativo)</div>${md}</div>` + h + '<p class="mu box">Datos: Open-Meteo. El viento es la media de 3 modelos (ECMWF, GFS e ICON) y la etiqueta «Fiable/Medio/Dudoso» indica cuánto coinciden entre sí (los días lejanos nunca pasan de «Medio»). El índice es orientativo (viento, oleaje, lluvia y luna según tu tipo de pesca): ninguna fuente es 100% exacta.</p>';
-    pintarMapa(z); pintaParecidos(z);
+    $("pronos").innerHTML = `<div class="card pad"><div class="mu">Ahora en ${esc(z.n)}</div><div class="grid" style="margin-top:8px"><div>🌡️ Aire<div class="big">${Math.round(c.temperature_2m)}°C</div></div><div>🌊 Agua<div class="big">${mc.sea_surface_temperature == null ? "—" : Math.round(mc.sea_surface_temperature) + "°C"}</div></div><div>💨 Viento<div class="big">${Math.round(c.wind_speed_10m)} km/h</div></div><div>🧭 Presión<div class="big">${Math.round(c.pressure_msl)} hPa</div></div></div></div><div class="card pad"><b>📅 Próximos 7 días</b><p class="mu" style="font-size:12.5px;margin:2px 0 6px">Índice de pesca de 0 a 100 para tu modalidad</p>${h}</div><div class="card pad"><b>↕ Marea de hoy</b><p class="mu" style="font-size:12.5px;margin:2px 0 6px">Altura en metros cada 2 horas (modelo global, orientativo)</p>${md}</div>` + '<p class="mu box">Datos: Open-Meteo. El viento es la media de 3 modelos (ECMWF, GFS e ICON) y la etiqueta «Fiable/Medio/Dudoso» indica cuánto coinciden entre sí (los días lejanos nunca pasan de «Medio»). El índice es orientativo (viento, oleaje, lluvia y luna según tu tipo de pesca): ninguna fuente es 100% exacta.</p>';
+    if ($("pro-mapa")) $("pro-mapa").innerHTML = ""; if (ls.get("if_ptab", "t") === "m") pintarMapa(z); pintaParecidos(z);
   } catch(e){ $("pronos").innerHTML = '<p class="mu box">No se pudo cargar el pronóstico. Revisa tu conexión.</p>'; }
 }
 
@@ -3725,8 +3744,9 @@ function urlWindy(z){
 function marcarWindy(){ document.querySelectorAll("#mapcard [data-w]").forEach(b => { b.className = "btn" + (b.dataset.w === WCAPA || b.dataset.w === WMOD ? "" : " s"); }); }
 function setWindy(k, v){ if (k === "o") WCAPA = v; else WMOD = v; const z = ls.get("if_zona", null); if (!z || !$("wif")) return; $("wif").src = urlWindy(z); marcarWindy(); }
 function pintarMapa(z){
-  const caja = $("pronos").firstElementChild; if (!caja) return;
-  caja.insertAdjacentHTML("afterend",
+  const caja = $("pro-mapa"); if (!caja) return;
+  caja.innerHTML = "";
+  caja.insertAdjacentHTML("beforeend",
     '<div class="card pad" id="spcard"><div class="mu">🗺 Mapa de pesca · viento, olas y marea hora a hora</div>' +
     '<details style="margin:8px 0"><summary class="mu" style="cursor:pointer">⚙ Más opciones (modelo, unidades, flechas de la zona)</summary><div id="spctl"></div></details>' +
     '<div id="spchips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>' +
@@ -3837,7 +3857,7 @@ async function memoriaPesca(){
 }
 async function pintaParecidos(z){
   const E = $("pronos"); if (!E || !usaFB) return;
-  let box = $("parec"); if (!box) { E.insertAdjacentHTML("afterbegin", '<div id="parec" class="card pad"></div>'); box = $("parec"); }
+  let box = $("parec"); if (!box) { (E.firstElementChild || E).insertAdjacentHTML(E.firstElementChild ? "afterend" : "afterbegin", '<div id="parec" class="card pad"></div>'); box = $("parec"); }
   box.innerHTML = '<b>🎯 Días como tus días de pesca</b><p class="mu"><span class="boya"></span>Comparando con tus capturas…</p>';
   try { const {n, D} = await diasParecidos(z, await capsMias());
     if (n < 3) { box.innerHTML = `<b>🎯 Días como tus días de pesca</b><p class="mu" style="margin-top:4px">Cada captura que subes guarda el tiempo de ese día. Cuando tengas <b>3 capturas</b> con tiempo guardado (llevas ${n}), aquí te diré qué días de esta semana se parecen a los días en que pescaste.</p>`; return; }
