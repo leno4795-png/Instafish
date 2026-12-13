@@ -1465,10 +1465,12 @@ async function restaurarPro(){
 }
 function gestionarSub(){ window.open("https://play.google.com/store/account/subscriptions?package=app.casther.picadon", "_blank"); }
 function activar(){ if (!usaFB) { ls.set("if_premium", true); pintarPro(); } else pedirPro(); }
-const COBRO = false; // pasar a true cuando el servidor y las suscripciones estén listos
+const COBRO = false; // pasar a true cuando la compra de prueba salga bien (entonces lo verá todo el mundo)
+// Modo prueba: mientras COBRO = false, la compra con Google Play solo se le enseña a la cuenta de administrador (para la compra de prueba con licencia de prueba).
 const SKU_PRO = {anio: "pro_anual", mes: "pro_mensual"};
 let PLAN_SEL = "anio";
-const hayPlay = () => COBRO && typeof window.getDigitalGoodsService === "function";
+const cobroPrueba = () => { try { return esAdmin(); } catch(e){ return false; } };
+const hayPlay = () => (COBRO || cobroPrueba()) && typeof window.getDigitalGoodsService === "function";
 function selPlan(p){
   PLAN_SEL = p;
   [["pl-a","anio"],["pl-m","mes"]].forEach(([id,k]) => { const e = $(id); if (e) { e.style.borderWidth = k === p ? "2px" : "1px"; e.style.borderColor = k === p ? "var(--ac)" : "var(--bd)"; } });
@@ -3682,7 +3684,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-13-f";
+const BUILD = "2026-12-13-g";
 let _vt = 0;
 async function buscaVersion(){
   if (Date.now() - _vt < 5 * 6e4) return; _vt = Date.now();
