@@ -3387,8 +3387,12 @@ async function gpBuscar(q){
     let sg = (j.suggestions || []).filter(x => x.placePrediction);
     const buenos = sg.filter(x => !(x.placePrediction.types || []).some(t => nada.test(t)));
     if (buenos.length) sg = buenos;
-    return sg.slice(0, 6).map(x => { const p = x.placePrediction, f = p.structuredFormat || {};
-      return {name: (f.mainText || {}).text || (p.text || {}).text, sub: (f.secondaryText || {}).text || "", pid: p.placeId}; });
+    // primero los que tienen todas las palabras escritas (Google pone «Embalse de Saucelle» antes que «Embalse de Sau»)
+    const pq = geoNorm(q).split(/[\s,\/'()-]+/).filter(w => w.length > 1 && !/^(de|del|la|las|el|los|en)$/.test(w));
+    const lista = sg.map((x, i) => { const p = x.placePrediction, f = p.structuredFormat || {}, name = (f.mainText || {}).text || (p.text || {}).text, sub = (f.secondaryText || {}).text || "";
+      const pal = geoNorm(name + " " + sub).split(/[\s,\/'()-]+/); return {name, sub, pid: p.placeId, k: pq.filter(w => pal.includes(w)).length, i}; });
+    lista.sort((a, b) => b.k - a.k || a.i - b.i);
+    return lista.slice(0, 6).map(({name, sub, pid}) => ({name, sub, pid}));
   } catch(e){ GPOFF = Date.now() + 600000; throw e; } // si Google falla o se pasa del tope, 10 min con los gratis
 }
 async function gpSitio(z){
