@@ -1159,7 +1159,7 @@ function sugEsp(){
   const v = sinAc($("esp").value.trim()), B = $("sugs"), ex = ESPECIES.find(e => sinAc(e[0]) === v);
   $("sci").innerHTML = ex ? "🔬 <i>" + esc(ex[1]) + "</i>" : ""; if (ex) setAg(aguaDe(ex[0]));
   if (!v) { B.classList.add("hidden"); return; }
-  const L = ESPECIES.filter(e => sinAc(e[0]).includes(v) || sinAc(e[1]).includes(v)).slice(0, 6);
+  const L = ESPECIES.filter(e => (LANG === "es" || e[2] || !TRAD[LANG] || (TRAD[LANG][e[0]] || e[0]) === e[0]) && (sinAc(e[0]).includes(v) || sinAc(e[1]).includes(v))).slice(0, 6);
   if (!L.length || (L.length === 1 && sinAc(L[0][0]) === v)) { B.classList.add("hidden"); return; }
   B.innerHTML = L.map(e => `<div onclick="eligeEsp('${escj(e[0])}')"><b>${esc(e[0])}</b><i>${esc(e[1])}</i></div>`).join(""); B.classList.remove("hidden");
 }
@@ -2356,9 +2356,13 @@ async function aplicaIdioma(){
   if (LANG === "es") return;
   try { TRAD[LANG] = await (await fetch("i18n/" + LANG + ".json?v=" + BUILD)).json(); } catch(e){ return; }
   const D = TRAD[LANG];
+  // Especies: el nombre traducido se añade como otro nombre de la misma especie (los posts guardan también el nombre científico)
+  for (const e of ESPECIES.slice()) { const t = D[e[0]]; if (t && !ESPECIES.some(x => x[0] === t)) { ESPECIES.push([t, e[1], 1]); if (RIO.has(sinAc(e[0]))) RIO.add(sinAc(t)); } }
+  // Textos pintados en el juego (canvas)
+  { const P = CanvasRenderingContext2D.prototype; for (const f of ["fillText", "strokeText", "measureText"]) { const o = P[f]; P[f] = function(t, ...r){ return o.call(this, typeof t === "string" ? tr(t) : t, ...r); }; } }
   for (const f of ["alert", "confirm", "prompt"]) { const o = window[f].bind(window); window[f] = (m, ...r) => o(typeof m === "string" ? tr(m) : m, ...r); }
-  const tx = n => { const t = n.nodeValue, k = t.trim(); if (k && D[k]) n.nodeValue = t.replace(k, D[k]); };
-  const at = e => { for (const a of ["placeholder", "title", "aria-label"]) { const v = e.getAttribute && e.getAttribute(a); if (v && D[v.trim()]) e.setAttribute(a, D[v.trim()]); } };
+  const tx = n => { const t = n.nodeValue, k = t.trim(); if (k && D[k] && D[k] !== k) n.nodeValue = t.replace(k, D[k]); };
+  const at = e => { for (const a of ["placeholder", "title", "aria-label"]) { const v = e.getAttribute && e.getAttribute(a); if (v && D[v.trim()] && D[v.trim()] !== v.trim()) e.setAttribute(a, D[v.trim()]); } };
   const rec = r => { if (r.nodeType === 3) return tx(r); if (r.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(r.tagName)) return; at(r); const w = document.createTreeWalker(r, 5); let n; while ((n = w.nextNode())) n.nodeType === 3 ? tx(n) : at(n); };
   rec(document.body);
   new MutationObserver(L => L.forEach(m => m.type === "characterData" ? tx(m.target) : m.addedNodes.forEach(rec))).observe(document.body, {childList: true, subtree: true, characterData: true});
@@ -4148,7 +4152,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-14-e";
+const BUILD = "2026-12-14-f";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
