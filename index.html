@@ -488,6 +488,8 @@ input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
 #pin .pgan b{font-family:'Fredoka',sans-serif;font-size:26px}
 #pin .pgan .vv{background:rgba(240,138,36,.18);color:var(--ac);border-radius:20px;padding:4px 14px;font-weight:700}
 #pin .rk.sg div:first-child{outline:0}
+#pin.anual{background:radial-gradient(120% 70% at 50% 0%,#5a4312 0%,#2a2208 45%,#120e04 100%)}
+#pin.anual h2 em,#pin.anual .prm .cop{color:#ffd56a}
 #pin .pfot{width:100%;max-height:34vh;object-fit:cover;border-radius:16px;border:1px solid var(--bd);cursor:pointer}
 .ins.oro{background:linear-gradient(90deg,#ffd56a,#f0a830);color:#2b1800;border-color:#ffd56a;font-weight:700;cursor:pointer}
 .ins.med{border-color:#d4a017}
@@ -2078,6 +2080,9 @@ function proIntro(i){
 // Solo cuentan las capturas cuya foto se hizo en los 3 días antes de subirla (campo fd = fecha de la foto).
 const PREM_CAT = [["cap", "🎣", "Pescador del mes", "Más capturas"], ["pie", "🐟", "Pieza del mes", "La captura más grande"], ["lik", "❤️", "La captura más picada", "La que más me gusta recibió"], ["lim", "💚", "Guardián del mar", "Más kilos de basura recogidos"]];
 let PRM = null, PERF_ID = "";
+const PREM_AN = {cap: "Pescador del año", pie: "Pieza del año", lik: "Captura más picada del año", lim: "Guardián del mar del año"};
+const POD = [["🥇", "1 año"], ["🥈", "6 meses"], ["🥉", "3 meses"]];
+const premAnual = d => String(d && d.id).length === 4, premNom = (c, an) => an ? PREM_AN[c[0]] : c[2];
 const mesId = (y, m) => y + "-" + String(m).padStart(2, "0");
 const mesAnt = () => { const d = new Date(); return d.getMonth() ? mesId(d.getFullYear(), d.getMonth()) : mesId(d.getFullYear() - 1, 12); };
 const mesNom = id => MESES[+String(id).slice(5, 7) - 1] || "";
@@ -2091,64 +2096,75 @@ function pinSwipe(){
 async function premiosAuto(intento){
   try {
     if (!usaFB || new Date().getDate() > 7) return;
-    const id = mesAnt(); if (ls.get("if_prem_" + id, false)) return;
+    const an = String(new Date().getFullYear() - 1), hayAn = new Date().getMonth() === 0 && !ls.get("if_prem_" + an, false);
+    const id = hayAn ? an : mesAnt(); if (ls.get("if_prem_" + id, false)) return;
     if (!$("pin").classList.contains("hidden") || !$("ov").classList.contains("hidden") || !ls.get("if_pfi", false)) { if ((intento || 0) < 20) setTimeout(() => premiosAuto((intento || 0) + 1), 4000); return; }
-    const d = await db.collection("premios").doc(id).get(); if (!d.exists) return;
-    ls.set("if_prem_" + id, true); premiosVer({id, ...d.data()});
+    const d = await db.collection("premios").doc(id).get();
+    // Los del año solo se enseñan cuando ya están revisados (estado «activado»); hasta entonces se pasa a los del mes
+    if (hayAn && (!d.exists || d.data().estado !== "activado")) { const m = await db.collection("premios").doc(mesAnt()).get(); if (m.exists && !ls.get("if_prem_" + m.id, false)) { ls.set("if_prem_" + m.id, true); premiosVer({id: m.id, ...m.data()}, true); } return; }
+    if (!d.exists) return;
+    ls.set("if_prem_" + id, true); premiosVer({id, ...d.data()}, true);
   } catch(e){}
 }
 async function premiosMenu(){
   if (!usaFB) return;
   let L = [];
   try { L = (await db.collection("premios").orderBy(firebase.firestore.FieldPath.documentId(), "desc").limit(1).get()).docs.map(d => ({id: d.id, ...d.data()})); } catch(e){}
-  if (L.length) { premiosVer(L[0]); return; }
-  hoja(`<div class="bn"><div class="em">🏆</div><h3>Premios del mes</h3><p class="mu" style="line-height:1.5">El día 1 de cada mes salen los ganadores del mes anterior. Los primeros, el 1 de enero.</p></div>
+  let A = null; try { const a = await db.collection("premios").doc(String(new Date().getFullYear() - 1)).get(); if (a.exists && (a.data().estado === "activado" || esAdmin())) A = {id: a.id, ...a.data()}; } catch(e){}
+  if (L.length) { premiosVer({...L[0], anualVer: A}); return; }
+  if (A) { premiosVer(A); return; }
+  hoja(`<div class="bn"><div class="em">🏆</div><h3>Premios del mes</h3><p class="mu" style="line-height:1.5">El día 1 de cada mes salen los ganadores del mes anterior. Los primeros, el 1 de enero.<br><br>👑 Y cada año, los <b>Premios del año</b>: los 3 primeros de cada categoría se llevan Pesca Pro gratis (1 año, 6 meses y 3 meses).</p></div>
     <div class="card pad" style="margin-top:10px">${PREM_CAT.map(c => `<p style="margin:6px 0">${c[1]} <b>${c[2]}</b><br><span class="mu">${c[3]}</span></p>`).join("")}</div>
     <p class="mu" style="margin:10px 4px;font-size:13px;line-height:1.5">${PREM_REG}</p>
+    ${esAdmin() ? `<button class="btn s" style="width:100%;margin-top:8px" onclick="cerrar();premiosPrueba(1)">👑 Vista previa (solo admin): cómo va el año</button>` : ""}
     ${esAdmin() ? `<button class="btn s" style="width:100%;margin-top:8px" onclick="cerrar();premiosPrueba()">👀 Vista previa (solo admin): cómo va este mes</button>` : ""}`);
 }
+const PREM_REG_AN = "Cuentan todas las capturas del año con las mismas normas que los premios del mes: foto hecha en los 3 días antes de subirla y como mucho 3 capturas al día. Los 3 primeros de cada categoría se llevan Pesca Pro gratis (1 año, 6 meses y 3 meses) y su medalla para siempre.";
 const PREM_REG = "Solo cuentan las capturas con la foto hecha en los 3 días antes de subirla (o con la cámara de la app), y como mucho 3 capturas al día. Los me gusta cuentan si son de cuentas con más de una semana. El ganador lleva una insignia dorada todo el mes y una medalla para siempre en su perfil.";
 // Solo admin: lo que saldría si el mes acabara hoy (lo calcula el servidor, no guarda nada)
-async function premiosPrueba(){
+async function premiosPrueba(anual){
   toast("Calculando…");
-  try { const d = new Date(), id = mesId(d.getFullYear(), d.getMonth() + 1), r = await fetch(PUSH_URL + "/premios?mes=" + id); const j = await r.json(); if (!r.ok || j.error) throw new Error(j.error || r.status); premiosVer({...j, id, prueba: true}); }
+  try { const d = new Date(), id = anual ? String(d.getFullYear()) : mesId(d.getFullYear(), d.getMonth() + 1), r = await fetch(PUSH_URL + "/premios?mes=" + id); const j = await r.json(); if (!r.ok || j.error) throw new Error(j.error || r.status); premiosVer({...j, id, prueba: true}); }
   catch(e){ toast("No se pudo calcular: " + e.message); }
 }
-function premiosVer(d){
+function premiosVer(d, auto){
   const cats = (d && d.cats) || {}, G = PREM_CAT.filter(c => cats[c[0]] && cats[c[0]].length);
-  if (!G.length) { toast("Aún no hay ganadores este mes"); return; }
-  PRM = {d, G, i: 0, fotos: {}};
-  const e = $("pin"); e.dataset.m = "pr"; e.classList.remove("hidden"); capaAbre(); pinSwipe(); pintaPrem();
+  if (!G.length) { toast(premAnual(d) ? "Aún no hay ganadores este año" : "Aún no hay ganadores este mes"); return; }
+  PRM = {d, G, i: 0, fotos: {}, auto: !!auto};
+  const e = $("pin"); e.dataset.m = "pr"; e.classList.toggle("anual", premAnual(d)); e.classList.remove("hidden"); capaAbre(); pinSwipe(); pintaPrem();
   G.forEach(c => { const g = cats[c[0]][0]; if (g.pid && !PRM.fotos[g.pid]) db.collection("posts").doc(g.pid).get().then(async x => { if (!x.exists) return; PRM.fotos[g.pid] = await pFotoAsync({id: x.id, ...x.data()}); if (PRM && $("pin").dataset.m === "pr") pintaPrem(); }).catch(() => {}); });
 }
 function premIr(i){ if (!PRM || i < 0 || i > PRM.G.length) return; PRM.i = i; pintaPrem(); }
-function premFin(){ PRM = null; const e = $("pin"); e.classList.add("hidden"); e.innerHTML = ""; e.dataset.m = ""; }
+function premFin(){ const a = PRM && PRM.auto; PRM = null; const e = $("pin"); e.classList.add("hidden"); e.classList.remove("anual"); e.innerHTML = ""; e.dataset.m = ""; if (a) setTimeout(premiosAuto, 900); }
 function pintaPrem(){
-  const {d, G, i} = PRM, n = G.length, mes = mesNom(d.id), cats = d.cats, ult = i === n;
+  const {d, G, i} = PRM, n = G.length, an = premAnual(d), mes = an ? d.id : mesNom(d.id), cats = d.cats, ult = i === n;
+  const fPro = d.pro && d.pro.toDate ? d.pro.toDate().toLocaleDateString("es-ES", {day: "numeric", month: "long"}) : "";
   const av = (u, z) => `<div class="av pav" data-u="${esc(u)}" style="width:${z}px;height:${z}px;font-size:${Math.round(z * .42)}px">🎣</div>`;
   let h;
-  if (!i) h = `<div class="prm"><div class="cop">🏆</div><h2>Premios de <em>${esc(mes)}</em></h2><p class="sub">${d.prueba ? "VISTA PREVIA: así va el mes hasta hoy (no se guarda)." : "Los mejores pescadores de El Picadón el mes pasado."}</p>
-    <div class="rk">${G.map((c, k) => { const g = cats[c[0]][0]; return `<div onclick="premIr(${k + 1})" style="cursor:pointer"><span style="font-size:22px">${c[1]}</span>${av(g.u, 38)}<span style="flex:1;min-width:0"><small>${esc(c[2])}</small><b class="nom" data-u="${esc(g.u)}">${esc(g.n || "Pescador")}</b></span><span class="s">›</span></div>`; }).join("")}</div></div>`;
+  if (!i) h = `<div class="prm"><div class="cop">${an ? "👑" : "🏆"}</div><h2>${an ? "Premios del año" : "Premios de"} <em>${esc(mes)}</em></h2><p class="sub">${d.prueba ? `VISTA PREVIA: así va ${an ? "el año" : "el mes"} hasta hoy (no se guarda).` : an ? "Los mejores pescadores de El Picadón de todo el año. Podio en cada categoría con Pesca Pro gratis: 🥇 1 año, 🥈 6 meses y 🥉 3 meses. ⭐" : "Los mejores pescadores de El Picadón el mes pasado."}</p>
+    ${an && d.estado === "revision" && esAdmin() ? `<p class="leg" style="color:var(--ac);text-align:center">🔍 Solo lo ves tú. El Pro gratis se activa solo el ${esc(fPro)} a las 8:00. Si ves trampa, quita al ganador antes.</p>` : ""}
+    <div class="rk">${G.map((c, k) => { const g = cats[c[0]][0]; return `<div onclick="premIr(${k + 1})" style="cursor:pointer"><span style="font-size:22px">${c[1]}</span>${av(g.u, 38)}<span style="flex:1;min-width:0"><small>${esc(premNom(c, an))}</small><b class="nom" data-u="${esc(g.u)}">${esc(g.n || "Pescador")}</b></span><span class="s">›</span></div>`; }).join("")}</div>
+    ${d.anualVer ? `<button class="x" style="margin-top:12px;width:100%" onclick="premiosVer(PRM.d.anualVer)">👑 Ver los premios del año ${esc(d.anualVer.id)}</button>` : ""}</div>`;
   else {
     const c = G[i - 1], L = cats[c[0]], g = L[0], f = g.pid && PRM.fotos[g.pid];
-    h = `<div class="prm"><p class="sub" style="margin:0">${c[1]} ${esc(c[3])} · ${esc(mes)}</p><h2><em>${esc(c[2])}</em></h2>
-      <div class="pgan" onclick="premFin();verPerfil('${escj(g.u)}')"><div class="aro">${av(g.u, 120)}</div><b class="nom" data-u="${esc(g.u)}">${esc(g.n || "Pescador")}</b><span class="vv">${esc(premVal(c[0], g))}</span></div>
+    h = `<div class="prm"><p class="sub" style="margin:0">${c[1]} ${esc(c[3])} · ${esc(mes)}</p><h2><em>${esc(premNom(c, an))}</em></h2>
+      <div class="pgan" onclick="premFin();verPerfil('${escj(g.u)}')"><div class="aro">${av(g.u, 120)}</div><b class="nom" data-u="${esc(g.u)}">${esc(g.n || "Pescador")}</b><span class="vv">${esc(premVal(c[0], g))}</span>${an ? '<span class="vv" style="background:linear-gradient(90deg,#ffd56a,#f0a830);color:#2b1800">🥇 1 año de Pesca Pro gratis</span>' : ""}</div>
       ${f ? `<img class="pfot" src="${esc(f)}" alt="" onclick="premFin();abrirPost('${escj(g.pid)}')">` : ""}
-      ${L.length > 1 ? `<div class="rk sg" style="margin-top:10px">${L.slice(1, 3).map((x, k) => `<div><span class="n">${k + 2}</span>${av(x.u, 30)}<b class="nom" data-u="${esc(x.u)}" style="flex:1">${esc(x.n || "Pescador")}</b><span class="s">${esc(premVal(c[0], x))}</span></div>`).join("")}</div>` : ""}
-      ${esAdmin() && !d.prueba ? `<button class="x" style="margin-top:10px" onclick="premQuitar('${escj(c[0])}')">🚫 Quitar este ganador (admin)</button>` : ""}</div>`;
+      ${L.length > 1 ? `<div class="rk sg" style="margin-top:10px">${L.slice(1, 3).map((x, k) => `<div><span class="n">${an ? POD[k + 1][0] : k + 2}</span>${av(x.u, 30)}<b class="nom" data-u="${esc(x.u)}" style="flex:1">${esc(x.n || "Pescador")}</b><span class="s">${esc(premVal(c[0], x))}${an ? `<small>⭐ ${POD[k + 1][1]} de Pro</small>` : ""}</span>${esAdmin() && an && d.estado === "revision" ? `<span style="cursor:pointer;margin-left:6px" title="Quitar" onclick="premQuitar('${escj(c[0])}',${k + 1})">🚫</span>` : ""}</div>`).join("")}</div>` : ""}
+      ${esAdmin() && !d.prueba && (!an || d.estado === "revision") ? `<button class="x" style="margin-top:10px" onclick="premQuitar('${escj(c[0])}')">🚫 Quitar este ganador (admin)</button>` : ""}</div>`;
   }
-  $("pin").innerHTML = `<div class="top"><span class="mu" style="font-size:13px">🏆 Premios del mes</span><button class="x" onclick="premFin()">Cerrar</button></div>
+  $("pin").innerHTML = `<div class="top"><span class="mu" style="font-size:13px">${an ? "👑 Premios del año" : "🏆 Premios del mes"}</span><button class="x" onclick="premFin()">Cerrar</button></div>
     <div class="cuerpo" style="flex:1;overflow:auto">${h}</div>
     <div class="pie"><div class="pt">${Array.from({length: n + 1}, (x, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</div>
     <button class="btn" onclick="${ult ? "premFin()" : "premIr(" + (i + 1) + ")"}">${ult ? "¡Enhorabuena a todos! 🎉" : i ? "Siguiente premio ›" : "Ver los premios ›"}</button>
-    ${!i ? `<p class="leg">${esc(PREM_REG)}</p>` : ""}</div>`;
+    ${!i ? `<p class="leg">${esc(an ? PREM_REG_AN : PREM_REG)}</p>` : ""}</div>`;
   nombres();
 }
 // Solo admin: si un ganador hizo trampa, se quita y gana el siguiente
-async function premQuitar(k){
+async function premQuitar(k, pos){
   const d = PRM && PRM.d; if (!d || !esAdmin() || !confirm("¿Quitar a este ganador? Pasará a ganar el siguiente.")) return;
-  const cats = JSON.parse(JSON.stringify(d.cats)); cats[k] = (cats[k] || []).slice(1); if (!cats[k].length) delete cats[k];
-  const gan = [...new Set(Object.values(cats).map(L => L[0] && L[0].u).filter(Boolean))];
+  const cats = JSON.parse(JSON.stringify(d.cats)); cats[k] = (cats[k] || []).filter((x, i) => i !== (pos || 0)); if (!cats[k].length) delete cats[k];
+  const gan = [...new Set(Object.values(cats).flatMap(L => L.slice(0, premAnual(d) ? 3 : 1).map(x => x.u)).filter(Boolean))];
   try { await db.collection("premios").doc(d.id).update({cats, gan}); } catch(e){ alert("No se pudo: " + e.message); return; }
   d.cats = cats; d.gan = gan; premiosVer(d);
 }
@@ -2157,8 +2173,11 @@ async function premiosPerfil(id){
   if (!usaFB) return;
   let L = []; try { L = (await db.collection("premios").where("gan", "array-contains", id).get()).docs.map(d => ({id: d.id, ...d.data()})); } catch(e){ return; }
   const ant = mesAnt(), out = [];
+  // Del año: podio (los 3 primeros de cada categoría), solo cuando ya está revisado
+  L.filter(d => premAnual(d) && d.estado === "activado").sort((a, b) => a.id < b.id ? 1 : -1).forEach(d => PREM_CAT.forEach(c => { const i = ((d.cats || {})[c[0]] || []).slice(0, 3).findIndex(g => g && g.u === id); if (i >= 0) out.push(`<span class="ins oro">${POD[i][0]} ${i ? (i + 1) + "º " : ""}${esc(PREM_AN[c[0]])} ${esc(d.id)}</span>`); }));
   L.sort((a, b) => a.id < b.id ? 1 : -1).forEach(d => PREM_CAT.forEach(c => { const g = (d.cats || {})[c[0]]; if (!g || !g[0] || g[0].u !== id) return;
     const y = d.id.slice(0, 4), m = mesNom(d.id);
+    if (premAnual(d)) return;
     out.push(d.id === ant ? `<span class="ins oro" onclick="premiosVer(${esc(JSON.stringify({id: d.id, cats: d.cats}))})">🏆 ${esc(c[2].replace(" del mes", ""))} de ${esc(m)}</span>` : `<span class="ins med" title="${esc(c[2])}">🏅 ${esc(c[2])} · ${esc(m.slice(0, 3))} ${esc(y)}</span>`); }));
   const el = $("pmed"); if (el && PERF_ID === id) el.innerHTML = out.join("");
 }
@@ -4660,7 +4679,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-14-r";
+const BUILD = "2026-12-14-s";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
