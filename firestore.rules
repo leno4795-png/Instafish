@@ -29,10 +29,18 @@ service cloud.firestore {
           && antes.difference(despues).hasOnly([request.auth.uid]);
     }
 
+    // Insignia PRO (campo 'pp' de la ficha): solo te la puedes poner si de verdad tienes Pesca Pro
+    function proVale() {
+      let r = /databases/$(database)/documents/pro/$(request.auth.uid);
+      return exists(r) && (!('hasta' in get(r).data) || get(r).data.hasta > request.time);
+    }
+    function ppNuevo() { return request.resource.data.get('pp', false) != true || admin() || proVale(); }
+
     match /users/{u} {
       allow read: if signed();
-      allow create: if signed() && request.auth.uid == u;
-      allow update: if signed() && request.auth.uid == u;
+      allow create: if signed() && request.auth.uid == u && ppNuevo();
+      allow update: if signed() && request.auth.uid == u
+        && (request.resource.data.get('pp', false) == resource.data.get('pp', false) || ppNuevo());
       allow delete: if signed() && request.auth.uid == u;
 
       match /followers/{f} {
@@ -116,6 +124,18 @@ service cloud.firestore {
       allow get: if signed() && (request.auth.uid == p || admin());
       allow list: if admin();
       allow write: if admin();
+    }
+
+    // Chivato de errores de la app: cada usuario apunta los suyos; solo el administrador los lee y borra
+    match /errores/{e} {
+      allow create: if signed() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'm', 's', 'p', 'b', 'ua', 'c'])
+        && request.resource.data.m is string && request.resource.data.m.size() <= 300
+        && request.resource.data.get('s', '') is string && request.resource.data.get('s', '').size() <= 800
+        && request.resource.data.get('p', '') is string && request.resource.data.get('p', '').size() <= 80
+        && request.resource.data.get('b', '') is string && request.resource.data.get('b', '').size() <= 20
+        && request.resource.data.get('ua', '') is string && request.resource.data.get('ua', '').size() <= 160;
+      allow read, delete: if admin();
     }
 
     // Compras: solo el servidor de cobros (que no pasa por estas reglas)

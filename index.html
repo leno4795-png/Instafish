@@ -684,6 +684,13 @@ body.vmsg #hbn{display:inline-flex!important;align-items:center}
 #ov details.ay{background:rgba(10,44,62,.85);border:1px solid var(--bd);border-radius:16px;padding:4px 14px;margin:8px 0}
 #ov details.ay summary{color:var(--tx);font-weight:600}
 #ov input:not([type=range]):not(.sw),#ov textarea,#ov select{background:rgba(5,22,32,.85)!important;border:1.5px solid rgba(240,138,36,.5)!important;border-radius:14px!important;color:var(--tx)}
+.ppb{display:inline-block;margin-left:6px;background:linear-gradient(90deg,#f08a24,#f5c542);color:#082230;font:800 10px/1.3 Barlow,sans-serif;padding:1px 6px;border-radius:6px;vertical-align:2px;letter-spacing:.4px;white-space:nowrap}
+.av.pp{box-shadow:0 0 0 2.5px #f5c542,0 0 10px #f5c54299!important}
+.asm{border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin:6px 0 12px;text-align:left;background:rgba(8,34,48,.35)}
+.asm-bl{position:relative}.asm-bl>div:first-child{filter:blur(5px);pointer-events:none;user-select:none}
+.asm-lk{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:700;font-size:15px;text-shadow:0 1px 4px #000}
+.asm-h{margin:8px 0 4px;font-size:15px}.asm-h i{font-style:normal;white-space:nowrap;filter:blur(4px);user-select:none}
+.mh-r{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mh-r span{background:rgba(240,138,36,.15);border:1px solid rgba(240,138,36,.5);border-radius:10px;padding:3px 9px;font-size:13px}
 </style>
 </head>
 <body>
@@ -759,6 +766,7 @@ body.vmsg #hbn{display:inline-flex!important;align-items:center}
     <div id="bloqueo" class="card lock">
       <p style="font-size:40px">🔒</p>
       <p id="lkt">Meteorología, mareas, ciclos lunares y los mejores días para pescar.</p>
+      <div id="asomo"></div>
       <div style="text-align:left;margin:14px 0;font-size:15px;line-height:1.55;display:grid;gap:8px"><div>🎣 <b>¿Dónde pesco hoy?</b> Ranking de tus sitios con la mejor franja</div><div>🗺 <b>Mapa de viento y olas</b> hora a hora, con rayitas animadas</div><div>🎯 <b>Viento por consenso</b> de 3 modelos y aviso de fiabilidad</div><div>⭐ <b>Tus puntos de pesca</b> con notas privadas</div><div>📈 <b>Tus mejores condiciones</b> según tus propias capturas</div><div>📅 <b>Calendario y estadísticas</b> con luna, hora y sitio</div></div>
       <div id="planes" class="hidden" style="margin-top:14px;text-align:left">
         <div id="pl-a" onclick="selPlan('anio')" style="cursor:pointer;border:2px solid var(--ac);border-radius:14px;padding:12px 14px;margin-bottom:8px"><b style="font-size:17px"><span class="pr-a">15 €</span> al año</b> <span class="tag">MEJOR PRECIO</span><div class="mu" style="font-size:13px">Solo <span class="pr-am">1,25 €</span> al mes · <b>7 días gratis</b> para probar</div></div>
@@ -823,6 +831,23 @@ const usaFB = !!FIREBASE_CONFIG.apiKey && typeof firebase !== "undefined";
 if (usaFB) firebase.initializeApp(FIREBASE_CONFIG);
 const db = usaFB ? firebase.firestore() : null;
 try { if (db) db.enablePersistence({synchronizeTabs: true}).catch(() => {}); } catch(e){}
+// ===== Chivato de errores: si a alguien le falla algo, se apunta en «errores» (sin datos personales) para poder arreglarlo.
+// Como mucho 5 por sesión y sin repetir el mismo. Se ven en Menú → Administración → 🐞 Fallos.
+const ERRV = new Set(); let ERRN = 0;
+function apuntaError(m, st){
+  try {
+    m = String(m || "").slice(0, 300); st = String(st || "").slice(0, 800);
+    if (!m || ERRN >= 5 || ERRV.has(m)) return;
+    if (/ResizeObserver loop|^Script error\.?$|AbortError|aborted|Load failed|NetworkError|Failed to fetch|network-request-failed|chrome-extension|moz-extension|safari-extension/i.test(m + " " + st)) return;
+    if (!usaFB || !firebase.auth().currentUser) return;
+    ERRV.add(m); ERRN++;
+    let pan = ""; try { pan = ((document.querySelector('section[id^="v-"]:not(.hidden)') || {}).id || "") + (ovAbierto() ? " / " + OVK : ""); } catch(e){}
+    let bu = ""; try { bu = BUILD; } catch(e){}
+    db.collection("errores").add({uid: firebase.auth().currentUser.uid, m, s: st, p: String(pan).slice(0, 80), b: String(bu).slice(0, 20), ua: navigator.userAgent.slice(0, 160), c: firebase.firestore.FieldValue.serverTimestamp()}).catch(() => {});
+  } catch(e){}
+}
+addEventListener("error", e => apuntaError(e.message || (e.error && e.error.message), e.error && e.error.stack));
+addEventListener("unhandledrejection", e => { const r = e.reason; apuntaError((r && r.message) || String(r), r && r.stack); });
 (function(){ const b = document.createElement("div"); b.id = "offbar"; b.setAttribute("role", "status"); b.textContent = "Sin cobertura: verás lo último guardado y lo que hagas se enviará al volver la señal"; document.body.appendChild(b);
   const f = () => b.classList.toggle("on", !navigator.onLine); addEventListener("online", f); addEventListener("offline", f); f(); })();
 let unsub = null;
@@ -1540,6 +1565,8 @@ async function cargaPro(renovar = true){
   try { PRO = !!ls.get("if_pro_" + uid(), false); } catch(e){}
   let hasta = 0, leido = false;
   try { const d = await db.collection("pro").doc(uid()).get(); const x = d.exists ? d.data() : null; leido = true; hasta = x && x.hasta ? x.hasta.toMillis() : 0; PRO = !!x && (!x.hasta || hasta > Date.now()); PRO_PLAY = !!x && x.fuente === "play"; ls.set("if_pro_" + uid(), PRO); } catch(e){}
+  // Insignia PRO en el perfil y en las publicaciones: se apunta en tu ficha (las reglas comprueban que de verdad eres Pro)
+  if (leido) try { const yo = esPro(), kp = "if_pp_" + uid(); if (ls.get(kp, null) !== yo) { await db.collection("users").doc(uid()).update({pp: yo}); ls.set(kp, yo); delete nomCache[uid()]; } } catch(e){}
   if (!$("v-premium").classList.contains("hidden")) pintarPro();
   // Google renueva la suscripción cada mes/año (y al acabar los 7 días gratis), pero aquí solo está apuntada
   // la fecha del periodo pagado. Si falta poco o ya pasó, se pregunta a Google Play y el servidor la pone al día.
@@ -1759,7 +1786,7 @@ async function verPerfil(id, tab){
   const tb = (k, ic) => `<button onclick="verPerfil('${escj(id)}','${escj(k)}')" style="background:none;border:0;padding:10px 22px;font-size:20px;color:${pTab === k ? "var(--tx)" : "var(--mu)"};cursor:pointer;border-bottom:2px solid ${pTab === k ? "var(--pr)" : "transparent"}">${ic}</button>`;
   const st = (n, t, k) => `<div style="cursor:pointer" onclick="listaGente('${escj(id)}','${escj(k)}')"><b style="font-size:22px">${n}</b><div class="mu">${t}</div></div>`;
   el.innerHTML = `<input type="file" id="avi" accept="image/*" class="hidden" onchange="cambiarAvatar(this)"><input type="file" id="his" accept="image/*" class="hidden" onchange="subirHist(this)">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h2 style="font-size:28px">${esc(d.n||"Pescador")}</h2><p class="mu">${d.nh ? "@" + esc(d.nh) : ""}${d.z ? (d.nh ? " · " : "") + "📍 " + esc(d.z) : ""}</p>${id === BOT_UID ? '<span class="rg">✔ Cuenta oficial</span>' : `<span class="rg" style="cursor:pointer" onclick="verRango()">${rg.r[0]} ${rg.r[1]} ›</span>`}</div>${av}</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h2 style="font-size:28px">${esc(d.n||"Pescador")}${(me ? esPro() : d.pp === true) ? '<span class="ppb" style="font-size:12px;vertical-align:5px">⭐ PRO</span>' : ""}</h2><p class="mu">${d.nh ? "@" + esc(d.nh) : ""}${d.z ? (d.nh ? " · " : "") + "📍 " + esc(d.z) : ""}</p>${id === BOT_UID ? '<span class="rg">✔ Cuenta oficial</span>' : `<span class="rg" style="cursor:pointer" onclick="verRango()">${rg.r[0]} ${rg.r[1]} ›</span>`}</div>${av}</div>
   ${(() => { const m = MODAL.filter(x => (Array.isArray(d.mod) ? d.mod : []).includes(x[0])); return m.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px">${m.map(x => `<span class="ins" style="margin:0">${x[1]} <span>${x[2]}</span></span>`).join("")}</div>` : ""; })()}
   <div>${rg.B.concat(limpB(posts)).map(b => `<span class="ins">${b}</span>`).join("")}</div>
   ${(() => { const a = albCuenta(caps); return `<div style="display:flex;gap:8px;margin:10px 0 2px"><span class="ins" style="cursor:pointer" onclick="AGP='m';verPerfil('${escj(id)}','cua')">🌊 Mar ${a.m[0]}/${a.m[1]}</span><span class="ins" style="cursor:pointer" onclick="AGP='r';verPerfil('${escj(id)}','cua')">🏞️ Río ${a.r[0]}/${a.r[1]}</span></div>`; })()}
@@ -2205,7 +2232,7 @@ async function seguir(id, sigo, quieto){
 }
 
 const pez = on => `<svg width="26" height="24" viewBox="0 0 32 30" style="vertical-align:middle"><path d="M16 28S2 19 2 9.5C2 5 5.5 2 9.5 2c3 0 5.3 1.6 6.5 4C17.2 3.6 19.5 2 22.5 2 26.5 2 30 5 30 9.5 30 19 16 28 16 28z" fill="${on ? "#ff4d6d" : "none"}" stroke="${on ? "#ff4d6d" : "#fff"}" stroke-width="2" stroke-linejoin="round"/><path d="M9 14.5c2.8-4 8-4 11 0l3-2.6v5.6l-3-2.6c-3 4-8.2 4-11 0z" fill="#fff"/><circle cx="12.2" cy="13.6" r="1" fill="${on ? "#ff4d6d" : "#555"}"/></svg>`;
-const nomCache = {}, avCache = {};
+const nomCache = {}, avCache = {}, ppCache = {};
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const t = e.target; clearTimeout(t._vt); t._vt = setTimeout(() => contarVista(t), 1500); } else clearTimeout(e.target._vt); if (!e.isIntersecting && MP.chip && e.target.contains(MP.chip)) mStop(); if (e.isIntersecting && e.target.dataset.mio === "1" && !e.target.dataset.fl) { e.target.dataset.fl = 1; const bt = e.target.querySelector(".rc button[data-n]"), n = bt ? +bt.dataset.n : 0; if (n > 0) setTimeout(() => lluvia(bt, Math.min(n * 2, 20)), 400); } const v = e.target.querySelector("video"); if (!v) return; if (e.isIntersecting) { v.muted = true; v.play().catch(() => {}); } else v.pause(); }), {threshold:.7});
 let REP = null, ABR = new Set(), CAUT = {};
 let CTAB = "c", CLK = {};
@@ -2242,9 +2269,9 @@ function fcom(c){ if (!c || !c.seconds) return "ahora"; const m = Math.floor((Da
 async function nombres(){
   const els = [...document.querySelectorAll(".nom")].filter(e => e.dataset.u);
   const ids = [...new Set(els.map(e => e.dataset.u))].filter(i => !(i in nomCache));
-  await Promise.all(ids.map(async i => { try { const d = await db.collection("users").doc(i).get(); nomCache[i] = d.exists && d.data().n ? d.data().n : ""; avCache[i] = (d.exists && d.data().av) || ""; } catch(e){ nomCache[i] = ""; } }));
-  els.forEach(e => { if (nomCache[e.dataset.u]) e.textContent = nomCache[e.dataset.u] + (e.dataset.u === BOT_UID ? " ✔" : ""); });
-  document.querySelectorAll(".av[data-u]").forEach(e => { const a = avCache[e.dataset.u]; if (a) e.innerHTML = '<img src="' + esc(a) + '" style="width:100%;height:100%;object-fit:cover">'; });
+  await Promise.all(ids.map(async i => { try { const d = await db.collection("users").doc(i).get(); nomCache[i] = d.exists && d.data().n ? d.data().n : ""; avCache[i] = (d.exists && d.data().av) || ""; ppCache[i] = !!(d.exists && d.data().pp === true); } catch(e){ nomCache[i] = ""; } }));
+  els.forEach(e => { if (nomCache[e.dataset.u]) e.textContent = nomCache[e.dataset.u] + (e.dataset.u === BOT_UID ? " ✔" : ""); if (ppCache[e.dataset.u] && !e.querySelector(".ppb")) e.insertAdjacentHTML("beforeend", '<span class="ppb">PRO</span>'); });
+  document.querySelectorAll(".av[data-u]").forEach(e => { const a = avCache[e.dataset.u]; if (a) e.innerHTML = '<img src="' + esc(a) + '" style="width:100%;height:100%;object-fit:cover">'; e.classList.toggle("pp", !!ppCache[e.dataset.u]); });
 }
 function ovPon(h){ const k = (h.match(/>([^<>]{2,60})</) || [])[1] || h.slice(0, 60);
   if (ovAbierto()) { if (!unChat && k !== OVK) { OVS.push({h: $("ovc").innerHTML, hoja: $("ov").classList.contains("hoja"), k: OVK}); if (OVS.length > 12) OVS.shift(); } }
@@ -2868,6 +2895,7 @@ function pintarPro(){
   if (usaFB && hayPlay()) { $("lkb").textContent = "Empezar mis 7 días gratis"; $("lkb").onclick = comprarPro; $("lkt").textContent = "Meteorología, mareas, ciclos lunares y los mejores días para pescar. Elige tu plan: 7 días gratis y cancelas cuando quieras."; $("planes").classList.remove("hidden"); selPlan(PLAN_SEL); preciosPlay(); }
   else if (usaFB) { $("lkb").onclick = comprarPro; $("lkb").textContent = "Avisadme cuando esté (7 días gratis)"; $("lkt").textContent = "Pesca Pro se abrirá pronto: tiempo, mareas, fases de luna y los mejores días para pescar. Ahora lo estamos probando con un grupo reducido de pescadores: pídenos acceso y te lo activamos."; $("planes").classList.remove("hidden"); }
   $("bloqueo").classList.toggle("hidden", p); $("pro").classList.toggle("hidden", !p);
+  if (!p) asomoPro();
   { const pl = $("plplay"), pg = $("prgest"), play = usaFB && hayPlay(); if (pl) pl.classList.toggle("hidden", !play); if (pg) pg.classList.toggle("hidden", !(play && PRO_PLAY)); const pp = $("prprueba"); if (pp) pp.classList.toggle("hidden", !(play && !COBRO && cobroPrueba())); const pv = $("prpfv"); if (pv) pv.classList.toggle("hidden", !(usaFB && cobroPrueba())); }
   if (!p) return;
   $("tipo").value = ls.get("if_tipo", "spinning");
@@ -2896,6 +2924,107 @@ async function buscarZona(){
     $("zn").textContent = ""; $("zform").classList.add("hidden"); zonaPinta(); cargarPro();
   } catch(e){ $("zn").textContent = "No hay conexión con el servicio del tiempo."; }
 }
+// ===== Vista previa de Pesca Pro para quien aún no es Pro: la nota de hoy de verdad, y el resto se intuye borroso
+function notaDia(H, M, i, L){
+  const av = a => { if (!a) return null; const v = a.slice(i*24+6, i*24+21).filter(n => n != null); return v.length ? v.reduce((s, n) => s + n, 0) / v.length : null; };
+  const v = av(H.wind_speed_10m) || 0, o = av(M.wave_height), r = av(H.precipitation_probability) || 0;
+  const lu = edadLuna(new Date(new Date(H.time[i*24]).getTime() + 12*36e5)), near = Math.min(lu % 14.765, 14.765 - lu % 14.765);
+  return {s: Math.max(0, Math.min(100, Math.round(100 - Math.max(0, (v - L[0]) * 3) - Math.max(0, ((o || 0) - L[1]) * 30) - r * .3 + (near < 2 ? 10 : 0)))), lu, v, o};
+}
+let ASOMO = {k: "", h: ""};
+async function asomoPro(){
+  const E = $("asomo"); if (!E) return;
+  const z = ls.get("if_zona", null) || ls.get("if_sp", [])[0] || null;
+  if (!z || z.lat == null) { E.innerHTML = '<div class="asm"><b>🎣 Mira cómo está hoy tu zona</b><div style="display:flex;gap:8px;margin-top:8px"><input id="asz" placeholder="Tu playa, puerto o pueblo" onkeydown="if(event.key===\'Enter\')asomoZona()" autocomplete="off"><button class="btn s" style="flex:none;width:auto" onclick="asomoZona()">Ver</button></div><p id="asmm" class="mu" style="font-size:13px;margin:6px 0 0"></p></div>'; return; }
+  const t = ls.get("if_tipo", "spinning"), L = LIM[t] || LIM.spinning, k = (+z.lat).toFixed(2) + "," + (+z.lon).toFixed(2) + "|" + t + "|" + new Date().toDateString();
+  if (ASOMO.k === k && ASOMO.h) { E.innerHTML = ASOMO.h; return; }
+  E.innerHTML = '<div class="asm"><p class="mu" style="margin:0"><span class="boya"></span>Mirando el mar en ' + esc(z.n || "tu zona") + '…</p></div>';
+  try {
+    const q = `latitude=${z.lat}&longitude=${z.lon}&timezone=auto&forecast_days=1`;
+    const [w, m] = await Promise.all([fj(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_speed_10m,precipitation_probability`), fj(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=wave_height`).catch(() => ({}))]);
+    if (!w || !w.hourly || !w.hourly.time) throw new Error("sin datos");
+    const d = notaDia(w.hourly, (m && m.hourly) || {}, 0, L), s = d.s;
+    const txt = s >= 70 ? "✅ Hoy pinta bien para salir" : s >= 45 ? "🟡 Hoy se puede, con matices" : "🔴 Hoy mejor esperar";
+    const dias = [1, 2, 3, 4, 5, 6].map(i => { const f = new Date(Date.now() + i * 864e5); return i === 1 ? "Mañana" : f.toLocaleDateString(LOC(), {weekday: "short", day: "numeric"}); });
+    const fake = [64, 47, 78, 55, 83, 41];
+    const h = '<div class="asm"><div class="mu" style="font-size:13px">Hoy en 📍 ' + esc(z.n || "tu zona") + ' · ' + esc(TIPOS[t] || t) + '</div>' +
+      `<div class="d7" style="border-top:0"><span class="dd">Hoy ${faseLuna(d.lu).slice(0, 2)}</span><div class="bar"><i style="width:${s}%"></i></div><span class="ix">${s}</span></div>` +
+      '<div style="font-size:15px">' + txt + '</div>' +
+      '<div class="asm-h">⏰ Tu mejor hora de hoy: <i>08:30 – 10:30</i> 🔒</div>' +
+      '<div class="asm-bl"><div>' + dias.map((n, i) => `<div class="d7"><span class="dd">${esc(n)}</span><div class="bar"><i style="width:${fake[i]}%"></i></div><span class="ix">${fake[i]}</span></div>`).join("") + '</div>' +
+      '<div class="asm-lk">🔒 Mañana y toda la semana<br>con Pesca Pro</div></div>' +
+      '<button class="btn" style="margin-top:10px" onclick="$(\'lkb\').click()">⭐ Ver toda la semana · 7 días gratis</button></div>';
+    ASOMO = {k, h}; if ($("asomo")) $("asomo").innerHTML = h;
+  } catch(e){ E.innerHTML = ""; }
+}
+async function asomoZona(){
+  const q = ($("asz") || {}).value ? $("asz").value.trim() : ""; if (!q) return;
+  const mm = $("asmm"); if (mm) mm.textContent = "Buscando…";
+  try { const r = await geoBuscar(q, 1); if (!r.length) { if (mm) mm.textContent = "No encuentro ese lugar. Prueba con el nombre del pueblo."; return; }
+    const z = r[0]; ls.set("if_zona", {n: z.name + (z.sub ? ", " + z.sub.split(", ")[0] : ""), lat: z.lat, lon: z.lon}); ASOMO.k = ""; asomoPro(); }
+  catch(e){ if (mm) mm.textContent = "No hay conexión con el servicio del tiempo."; }
+}
+
+// ===== Tu mejor hora de hoy: viento y ola dentro de tus límites + luna (horas solunares) + amanecer/atardecer + cambio de marea
+// Posición de la luna: fórmulas de SunCalc (Vladimir Agafonkin, licencia BSD-2), simplificadas.
+function lunaPos(ms, lat, lon){
+  const R = Math.PI / 180, d = ms / 864e5 - 0.5 + 2440588 - 2451545, e = R * 23.4397;
+  const Lm = R * (218.316 + 13.176396 * d), Mm = R * (134.963 + 13.064993 * d), F = R * (93.272 + 13.22935 * d);
+  const l = Lm + R * 6.289 * Math.sin(Mm), b = R * 5.128 * Math.sin(F);
+  const ra = Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l)), dec = Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l));
+  const H = R * (280.16 + 360.9856235 * d) + R * lon - ra, phi = R * lat;
+  return {alt: Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H)), H: Math.atan2(Math.sin(H), Math.cos(H))};
+}
+// Momentos de la luna en un día (t0 = medianoche del lugar, en ms): alta (encima), baja (debajo), sale, se pone
+function solunar(t0, lat, lon){
+  const ev = []; let a = lunaPos(t0, lat, lon);
+  for (let t = t0 + 3e5; t <= t0 + 864e5; t += 3e5) {
+    const b = lunaPos(t, lat, lon);
+    if (a.H < 0 && b.H >= 0 && a.H > -1.5) ev.push({t, k: "alta"});
+    if (a.H > 1.5 && b.H < -1.5) ev.push({t, k: "baja"});
+    if (a.alt < 0 && b.alt >= 0) ev.push({t, k: "sale"});
+    if (a.alt >= 0 && b.alt < 0) ev.push({t, k: "pone"});
+    a = b;
+  }
+  return ev;
+}
+function mejorHoraHtml(z, w, M, L){
+  const H = w.hourly, off = (w.utc_offset_seconds || 0) * 1000, hhmm = ms => new Date(ms + off).toISOString().slice(11, 16);
+  const ahora = new Date(Date.now() + off).toISOString().slice(0, 13); let k0 = H.time.findIndex(t => t.slice(0, 13) >= ahora); if (k0 < 0) k0 = 0;
+  const dia = k0 >= 21 ? 1 : 0, a = Math.max(k0, dia * 24), b = dia * 24 + 24; if (b > H.time.length) return "";
+  const t0 = Date.parse(H.time[dia * 24] + ":00Z") - off, hms = j => t0 + (j - dia * 24) * 36e5;
+  const lun = solunar(t0, +z.lat, +z.lon);
+  const sol = [];
+  try { [w.daily.sunrise[dia], w.daily.sunset[dia]].forEach((x, i) => { if (x) sol.push({t: Date.parse(x + ":00Z") - off, k: i ? "atardecer" : "amanecer"}); }); } catch(e){}
+  const td = M.sea_level_height_msl || [], mar = [];
+  for (let k = Math.max(1, dia * 24 - 2); k < Math.min(td.length - 1, b + 2); k++) if (td[k] != null && td[k - 1] != null && td[k + 1] != null) {
+    if (td[k] > td[k - 1] && td[k] >= td[k + 1]) mar.push({t: hms(k), k: "pleamar"}); else if (td[k] < td[k - 1] && td[k] <= td[k + 1]) mar.push({t: hms(k), k: "bajamar"}); }
+  const cerca = (L2, j, h) => L2.filter(e => Math.abs(e.t - (hms(j) + 18e5)) <= h * 36e5);
+  const P = [];
+  for (let j = a; j < b; j++) {
+    const v = H.wind_speed_10m[j], o = M.wave_height ? M.wave_height[j] : null, r = H.precipitation_probability ? H.precipitation_probability[j] : 0;
+    const ok = v != null && v <= L[0] && (o == null || o <= L[1]) && (r || 0) < 60;
+    const mayor = cerca(lun.filter(e => e.k === "alta" || e.k === "baja"), j, 1), menor = cerca(lun.filter(e => e.k === "sale" || e.k === "pone"), j, .6), so = cerca(sol, j, 1), ma = cerca(mar, j, 1.5);
+    P.push({j, ok, v, sc: ok ? 1 + 3 * !!mayor.length + 1.5 * !!menor.length + 2 * !!so.length + 2 * !!ma.length - (v || 0) / 50 : -99, mayor, menor, so, ma});
+  }
+  let best = null;
+  for (let i = 0; i < P.length; i++) { const x = P[i], y = P[i + 1]; const sc = x.sc + (y && y.ok ? y.sc : -50); if (x.ok && (!best || sc > best.sc)) best = {sc, i, n: y && y.ok ? 2 : 1}; }
+  const lunaTxt = lun.filter(e => e.k === "alta" || e.k === "baja").map(e => (e.k === "alta" ? "🌕 Luna en lo alto " : "🌑 Luna por debajo ") + hhmm(e.t)).join(" · ");
+  const quien = dia ? "mañana" : "hoy";
+  if (!best) return `<div class="card pad" style="border-left:5px solid #e5484d"><b>⏰ Tu mejor hora ${quien}</b><p style="margin:6px 0 0">El viento o la ola pasan de lo recomendado para ${esc(TIPOS[ls.get("if_tipo", "spinning")] || "tu pesca")} el resto del día.</p>${lunaTxt ? `<p class="mu" style="font-size:13px;margin:6px 0 0">${lunaTxt}</p>` : ""}</div>`;
+  const S = P.slice(best.i, best.i + best.n), ini = hms(S[0].j), fin = hms(S[S.length - 1].j) + 36e5;
+  const uni = (f) => [...new Map(S.flatMap(f).map(e => [e.k + e.t, e])).values()];
+  const R = [];
+  uni(x => x.mayor).forEach(e => R.push("🌙 " + (e.k === "alta" ? "Luna en lo alto" : "Luna por debajo") + " " + hhmm(e.t)));
+  uni(x => x.menor).forEach(e => R.push("🌙 " + (e.k === "sale" ? "Sale la luna" : "Se pone la luna") + " " + hhmm(e.t)));
+  uni(x => x.so).forEach(e => R.push((e.k === "amanecer" ? "🌅 Amanecer " : "🌇 Atardecer ") + hhmm(e.t)));
+  uni(x => x.ma).forEach(e => R.push("🌊 " + (e.k === "pleamar" ? "Pleamar" : "Bajamar") + " " + hhmm(e.t)));
+  const vm = Math.round(S.reduce((s2, x) => s2 + (x.v || 0), 0) / S.length); R.push("💨 Viento " + vm + " km/h");
+  return `<div class="card pad" style="border-left:5px solid var(--ac)"><div class="mu" style="font-size:13px">⏰ Tu mejor hora ${quien}</div><div style="font-family:'Fredoka',sans-serif;font-size:30px;color:var(--ac);line-height:1.2">${hhmm(ini)} – ${hhmm(fin)}</div>` +
+    `<div class="mh-r">${R.map(t => `<span>${esc(t)}</span>`).join("")}</div>` +
+    (lunaTxt ? `<p class="mu" style="font-size:12.5px;margin:8px 0 0">Horas fuertes de la luna ${quien}: ${lunaTxt}</p>` : "") +
+    `<p class="mu" style="font-size:12px;margin:4px 0 0">Junta tus límites de viento y ola, la luna, la luz y la marea. Es una guía: el mar manda.</p></div>`;
+}
 async function cargarPro(){
   const z = ls.get("if_zona", null); if (!z) return;
   const t = $("tipo").value; ls.set("if_tipo", t); const L = LIM[t];
@@ -2903,7 +3032,7 @@ async function cargarPro(){
   try {
     const q = `latitude=${z.lat}&longitude=${z.lon}&timezone=auto&forecast_days=7`;
     const [w, m, cw] = await Promise.all([
-      fetch(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,pressure_msl,wind_speed_10m&hourly=wind_speed_10m,precipitation_probability`).then(r => r.json()),
+      fetch(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,pressure_msl,wind_speed_10m&hourly=wind_speed_10m,precipitation_probability&daily=sunrise,sunset`).then(r => r.json()),
       fetch(`https://marine-api.open-meteo.com/v1/marine?${q}&current=sea_surface_temperature&hourly=wave_height,sea_level_height_msl`).then(r => r.json()).catch(() => ({})),
       fetch(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&models=${CM.join(",")}`).then(r => r.json()).catch(() => null)]);
     const H = w.hourly, M = m.hourly || {}, c = w.current || {}, mc = m.current || {};
@@ -2919,7 +3048,8 @@ async function cargarPro(){
     let md = ""; const S = (M.sea_level_height_msl || []).slice(0, 24);
     if (S.length && S[0] != null) { const lo = Math.min(...S), hi = Math.max(...S); const hn = new Date().getHours(); md = '<div class="mar">'; for (let k = 0; k < 24; k += 2) md += `<div class="${k === hn - hn % 2 ? "on" : ""}"><em>${S[k].toFixed(1).replace(".", ",")}</em><i style="height:${Math.max(6, (S[k]-lo)/(hi-lo||1)*100)}%"></i><span>${k}h</span></div>`; md += '</div>'; }
     else md = '<p class="mu">Sin datos de marea para esta zona.</p>';
-    $("pronos").innerHTML = `<div class="card pad"><div class="mu">Ahora en ${esc(z.n)}</div><div class="grid" style="margin-top:8px"><div>🌡️ Aire<div class="big">${Math.round(c.temperature_2m)}°C</div></div><div>🌊 Agua<div class="big">${mc.sea_surface_temperature == null ? "—" : Math.round(mc.sea_surface_temperature) + "°C"}</div></div><div>💨 Viento<div class="big">${Math.round(c.wind_speed_10m)} km/h</div></div><div>🧭 Presión<div class="big">${Math.round(c.pressure_msl)} hPa</div></div></div></div><div class="card pad"><b>📅 Próximos 7 días</b><p class="mu" style="font-size:12.5px;margin:2px 0 6px">Índice de pesca de 0 a 100 para tu modalidad</p>${h}</div><div class="card pad"><b>↕ Marea de hoy</b><p class="mu" style="font-size:12.5px;margin:2px 0 6px">Altura en metros cada 2 horas (modelo global, orientativo)</p>${md}</div>` + '<p class="mu box">Datos: Open-Meteo. El viento es la media de 3 modelos (ECMWF, GFS e ICON) y la etiqueta «Fiable/Medio/Dudoso» indica cuánto coinciden entre sí (los días lejanos nunca pasan de «Medio»). El índice es orientativo (viento, oleaje, lluvia y luna según tu tipo de pesca): ninguna fuente es 100% exacta.</p>';
+    let mh = ""; try { mh = mejorHoraHtml(z, w, M, L); } catch(e){}
+    $("pronos").innerHTML = mh + `<div class="card pad"><div class="mu">Ahora en ${esc(z.n)}</div><div class="grid" style="margin-top:8px"><div>🌡️ Aire<div class="big">${Math.round(c.temperature_2m)}°C</div></div><div>🌊 Agua<div class="big">${mc.sea_surface_temperature == null ? "—" : Math.round(mc.sea_surface_temperature) + "°C"}</div></div><div>💨 Viento<div class="big">${Math.round(c.wind_speed_10m)} km/h</div></div><div>🧭 Presión<div class="big">${Math.round(c.pressure_msl)} hPa</div></div></div></div><div class="card pad"><b>📅 Próximos 7 días</b><p class="mu" style="font-size:12.5px;margin:2px 0 6px">Índice de pesca de 0 a 100 para tu modalidad</p>${h}</div><div class="card pad"><b>↕ Marea de hoy</b><p class="mu" style="font-size:12.5px;margin:2px 0 6px">Altura en metros cada 2 horas (modelo global, orientativo)</p>${md}</div>` + '<p class="mu box">Datos: Open-Meteo. El viento es la media de 3 modelos (ECMWF, GFS e ICON) y la etiqueta «Fiable/Medio/Dudoso» indica cuánto coinciden entre sí (los días lejanos nunca pasan de «Medio»). El índice es orientativo (viento, oleaje, lluvia y luna según tu tipo de pesca): ninguna fuente es 100% exacta.</p>';
     if ($("pro-mapa")) $("pro-mapa").innerHTML = ""; if (ls.get("if_ptab", "t") === "m") pintarMapa(z); pintaParecidos(z);
   } catch(e){ $("pronos").innerHTML = '<p class="mu box">No se pudo cargar el pronóstico. Revisa tu conexión.</p>'; }
 }
@@ -2943,7 +3073,7 @@ async function contactoEnviar(){
 }
 let MOD = {L:[], ver:"p"};
 const esAdmin = () => usaFB && ADMIN_UID && uid() === ADMIN_UID;
-const admTabs = (act, pend, npro) => '<div class="adm-tabs"><button class="' + (act === "p" ? "on" : "") + '" onclick="modPanel(\'p\')">🚩 Quejas' + (pend ? " (" + pend + ")" : "") + '</button><button class="' + (act === "s" ? "on" : "") + '" onclick="modPanel(\'s\')">⭐ Pro' + (npro ? " (" + npro + ")" : "") + '</button><button class="' + (act === "u" ? "on" : "") + '" onclick="modStats()">👥 Usuarios</button><button class="' + (act === "r" ? "on" : "") + '" onclick="modPanel(\'r\')">✅ Resueltas</button></div>';
+const admTabs = (act, pend, npro) => '<div class="adm-tabs"><button class="' + (act === "p" ? "on" : "") + '" onclick="modPanel(\'p\')">🚩 Quejas' + (pend ? " (" + pend + ")" : "") + '</button><button class="' + (act === "s" ? "on" : "") + '" onclick="modPanel(\'s\')">⭐ Pro' + (npro ? " (" + npro + ")" : "") + '</button><button class="' + (act === "u" ? "on" : "") + '" onclick="modStats()">👥 Usuarios</button><button class="' + (act === "r" ? "on" : "") + '" onclick="modPanel(\'r\')">✅ Resueltas</button><button class="' + (act === "e" ? "on" : "") + '" onclick="modErrores()">🐞 Fallos</button></div>';
 async function modPanel(ver){
   if (!esAdmin()) return; MOD.ver = ver || MOD.ver;
   mostrar('<h3>🛡️ Moderación</h3><p class="mu"><span class="boya"></span>Cargando…</p>');
@@ -2983,6 +3113,24 @@ async function latido(){
     if (U.email) db.collection("emails").doc(U.uid).set({e:U.email}).catch(() => {});
     comprobarBan();
   } catch(e){}
+}
+async function modErrores(){
+  if (!esAdmin()) return;
+  mostrar('<h3>🐞 Fallos</h3><p class="mu"><span class="boya"></span>Cargando…</p>');
+  let L = [];
+  try { L = (await db.collection("errores").orderBy("c", "desc").limit(150).get()).docs.map(d => ({id: d.id, ...d.data()})); }
+  catch(e){ mostrar('<h3>🐞 Fallos</h3>' + admTabs("e") + '<p>No se pudo leer: ' + esc(e.message) + '</p>'); return; }
+  const G = {}; L.forEach(x => { const g = G[x.m] || (G[x.m] = {m: x.m, n: 0, us: new Set(), ult: x, ids: []}); g.n++; g.us.add(x.uid); g.ids.push(x.id); });
+  const A = Object.values(G).sort((a, b) => b.us.size - a.us.size || b.n - a.n);
+  window.ERRIDS = L.map(x => x.id);
+  mostrar('<h3>🐞 Fallos</h3>' + admTabs("e") + '<p class="mu">Errores que han visto los usuarios (los últimos 150). Si aquí no hay nada, ¡todo va bien!</p>' +
+    (A.length ? A.map(g => `<div class="adm-c"><b style="word-break:break-word">${esc(g.m)}</b><div class="mu" style="font-size:13px;margin-top:4px">${g.n} vez${g.n > 1 ? "es" : ""} · ${g.us.size} usuario${g.us.size > 1 ? "s" : ""}${g.ult.c ? " · último " + hace(g.ult.c.seconds) : ""} · versión ${esc(g.ult.b || "?")} · pantalla ${esc(g.ult.p || "?")}</div><div class="mu" style="font-size:11px;word-break:break-word;margin-top:4px">${esc((g.ult.s || "").split("\n").slice(0, 3).join(" · "))}</div></div>`).join("") +
+      '<button class="btn" style="margin-top:10px;background:transparent;color:var(--pr)" onclick="modErroresBorrar()">🗑 Borrar la lista (ya los he mirado)</button>' : '<div class="card pad">✅ No hay fallos apuntados.</div>'));
+}
+async function modErroresBorrar(){
+  if (!esAdmin() || !confirm("¿Borrar la lista de fallos?")) return;
+  try { await Promise.all((window.ERRIDS || []).map(i => db.collection("errores").doc(i).delete())); } catch(e){}
+  modErrores();
 }
 async function modStats(){
   if (!esAdmin()) return;
@@ -4266,7 +4414,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-14-l";
+const BUILD = "2026-12-14-m";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
