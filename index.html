@@ -531,6 +531,31 @@ input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
 #pin .pt{display:flex;justify-content:center;gap:7px}
 #pin .pt i{width:8px;height:8px;border-radius:5px;background:#1f4a5e;transition:width .2s}
 #pin .pt i.on{background:var(--ac);width:22px}
+#pin .cm{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+#pin .cm>div{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#8fc6e0 0 38%,#2a7fa3 39%,#11506e 100%)}
+#pin .cm>div:nth-child(2){background:linear-gradient(180deg,#f3b27a 0 34%,#c9876a 35%,#3a6f8c 36%,#164a64 100%)}
+#pin .cm>div:nth-child(3){background:linear-gradient(180deg,#a9c9d8 0 44%,#3f8aa8 45%,#1b5c78 100%)}
+#pin .cm>div:nth-child(4){background:linear-gradient(180deg,#7fb2d0 0 30%,#5a8f6a 31% 42%,#2f7896 43%,#124c66 100%)}
+#pin .cm .ola{position:absolute;left:-20%;right:-20%;bottom:18%;height:6px;border-radius:50%;background:rgba(255,255,255,.75);animation:pinOla 2.6s ease-in-out infinite}
+#pin .cm>div:nth-child(2n) .ola{animation-delay:-1.3s;bottom:26%}
+#pin .cm .vv{position:absolute;left:6px;top:6px;background:#d62839;color:#fff;font-size:10px;font-weight:800;letter-spacing:.05em;border-radius:5px;padding:2px 6px}
+#pin .cm .vv::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;margin-right:4px;vertical-align:1px;animation:pinRec 1.2s steps(2) infinite}
+#pin .cm .cn{position:absolute;left:0;right:0;bottom:0;padding:12px 8px 5px;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+@keyframes pinOla{50%{transform:translateX(12%) scaleY(1.6)}}
+@keyframes pinRec{50%{opacity:0}}
+#pin .pf label{display:block;font-weight:700;font-size:15px;margin:4px 0 6px}
+#pin .pf input,#pin .pf textarea{width:100%;font-family:inherit;box-sizing:border-box;background:rgba(8,34,48,.85);border:1px solid #2b6177;border-radius:12px;padding:12px;font-size:16px;color:var(--tx)}
+#pin .pf input:focus,#pin .pf textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px rgba(240,138,36,.2)}
+#pin .pf .pfav{display:flex;align-items:center;gap:14px;cursor:pointer}
+#pin .pf .pfav>div{position:relative;flex:none;width:84px;height:84px;border-radius:50%;border:3px solid var(--ac);background:rgba(8,34,48,.85);display:grid;place-items:center;font-size:36px}
+#pin .pf .pfav img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#pin .pf .pfav span.c{position:absolute;right:-4px;bottom:-4px;width:28px;height:28px;border-radius:50%;background:var(--ac);display:grid;place-items:center;font-size:14px}
+#pin .pf .md{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#pin .pf .md button{display:flex;align-items:center;gap:8px;text-align:left;background:rgba(15,53,71,.75);border:1px solid var(--bd);border-radius:14px;color:var(--tx);font-size:15px;font-weight:600;padding:12px 10px;cursor:pointer}
+#pin .pf .md button i{font-style:normal;font-size:22px}
+#pin .pf .md button.on{border:2px solid var(--ac);background:rgba(240,138,36,.14)}
+#pin .pf .er{color:#ff8a8a;font-size:14px;min-height:18px;margin:0}
+#pin .pf .swr{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:4px}
 @keyframes pinIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
 @keyframes pinBar{from{width:0}}
 @keyframes pinRy{0%{opacity:0;transform:translateX(0)}20%{opacity:.8}100%{opacity:0;transform:translateX(70px)}}
@@ -1735,6 +1760,7 @@ async function verPerfil(id, tab){
   const st = (n, t, k) => `<div style="cursor:pointer" onclick="listaGente('${escj(id)}','${escj(k)}')"><b style="font-size:22px">${n}</b><div class="mu">${t}</div></div>`;
   el.innerHTML = `<input type="file" id="avi" accept="image/*" class="hidden" onchange="cambiarAvatar(this)"><input type="file" id="his" accept="image/*" class="hidden" onchange="subirHist(this)">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h2 style="font-size:28px">${esc(d.n||"Pescador")}</h2><p class="mu">${d.nh ? "@" + esc(d.nh) : ""}${d.z ? (d.nh ? " · " : "") + "📍 " + esc(d.z) : ""}</p>${id === BOT_UID ? '<span class="rg">✔ Cuenta oficial</span>' : `<span class="rg" style="cursor:pointer" onclick="verRango()">${rg.r[0]} ${rg.r[1]} ›</span>`}</div>${av}</div>
+  ${(() => { const m = MODAL.filter(x => (Array.isArray(d.mod) ? d.mod : []).includes(x[0])); return m.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px">${m.map(x => `<span class="ins" style="margin:0">${x[1]} <span>${x[2]}</span></span>`).join("")}</div>` : ""; })()}
   <div>${rg.B.concat(limpB(posts)).map(b => `<span class="ins">${b}</span>`).join("")}</div>
   ${(() => { const a = albCuenta(caps); return `<div style="display:flex;gap:8px;margin:10px 0 2px"><span class="ins" style="cursor:pointer" onclick="AGP='m';verPerfil('${escj(id)}','cua')">🌊 Mar ${a.m[0]}/${a.m[1]}</span><span class="ins" style="cursor:pointer" onclick="AGP='r';verPerfil('${escj(id)}','cua')">🏞️ Río ${a.r[0]}/${a.r[1]}</span></div>`; })()}
   <div style="display:flex;gap:26px;margin:14px 0">${st(nf,"Siguiendo","following")}${st(fs.size,"Seguidores","followers")}${st(likes,"Picadas","")}</div>
@@ -1746,6 +1772,8 @@ async function verPerfil(id, tab){
       <input id="pn" maxlength="30" placeholder="Cómo te verán los demás" value="${esc(d.n||"")}">
       <label class="eft">📍 Zona o localidad <span class="mu">· opcional</span></label>
       <input id="pz" maxlength="40" placeholder="Ej. Tarifa, Cádiz" value="${esc(d.z||"")}">
+      <label class="eft">🎣 Tipo de pesca</label>
+      <div id="pmd" class="chips" style="margin-top:6px">${MODAL.map(([k, ic, n]) => `<button type="button" data-k="${k}" class="${(Array.isArray(d.mod) ? d.mod : []).includes(k) ? "on" : ""}" onclick="this.classList.toggle('on')">${ic} <span>${n}</span></button>`).join("")}</div>
       <label class="eft">✍️ Descripción</label>
       <textarea id="pb" data-mn rows="3" maxlength="150" oninput="$('pbc').textContent=this.value.length+'/150'" placeholder="Cuéntanos qué pescas, tus modalidades favoritas…">${esc(d.b||"")}</textarea>
       <div id="pbc" class="mu" style="text-align:right">${(d.b||"").length}/150</div>
@@ -1847,6 +1875,7 @@ const BIEN = [
 ];
 let BI = 0;
 function bienvenida(){
+  if (!ls.get("if_pfi", false)) { perfilInicio(); return; }
   if (ls.get("if_bien", false)) { if (!ls.get("if_proin", false) && !esPro()) proIntro(); else setTimeout(avisoPruebas, 900); return; }
   BI = 0; pintaBien();
 }
@@ -1856,13 +1885,13 @@ function pintaBien(){
 }
 // ===== Pesca Pro: carteles a pantalla completa (salen una sola vez; también desde Pesca Pro → «Ver qué incluye») =====
 let PI = 0, PIX = null;
-const PIN_N = 4;
+const PIN_N = 5;
 function proIntro(i){
   PI = i || 0; ls.set("if_proin", true);
-  const e = $("pin"); e.classList.remove("hidden"); pintaPin(); capaAbre(); preciosPlay();
+  const e = $("pin"); e.dataset.m = ""; e.classList.remove("hidden"); pintaPin(); capaAbre(); preciosPlay();
   if (!e.dataset.sw) { e.dataset.sw = 1;
     e.addEventListener("touchstart", ev => { PIX = ev.touches[0].clientX; }, {passive: true});
-    e.addEventListener("touchend", ev => { if (PIX == null) return; const dx = ev.changedTouches[0].clientX - PIX; PIX = null; if (Math.abs(dx) > 60) pinIr(PI + (dx < 0 ? 1 : -1)); }, {passive: true}); }
+    e.addEventListener("touchend", ev => { if (PIX == null || e.dataset.m === "pf") return; const dx = ev.changedTouches[0].clientX - PIX; PIX = null; if (Math.abs(dx) > 60) pinIr(PI + (dx < 0 ? 1 : -1)); }, {passive: true}); }
 }
 function pinIr(i){ if (i < 0 || i >= PIN_N) return; PI = i; pintaPin(); }
 function pinFin(){ $("pin").classList.add("hidden"); $("pin").innerHTML = ""; setTimeout(avisoPruebas, 500); }
@@ -1889,6 +1918,12 @@ function pintaPin(){
      <ul><li><i>🎯</i><span><b>Viento por consenso</b> de 3 modelos y aviso cuando no se ponen de acuerdo.</span></li>
      <li><i>🧠</i><span><b>Aprende de tus capturas</b> y te avisa de los días con un tiempo parecido a los días en que pescaste.</span></li>
      <li><i>📅</i><span><b>Tu calendario</b> guarda tus capturas y cada año te recuerda lo que pescaste ese mismo día.</span></li></ul>`,
+    `<h2>Mira el mar <em>antes de salir</em></h2>
+     <p class="sub">Cámaras web de la costa en directo, junto a cada sitio de tu mapa.</p>
+     <div class="vis cm">${["El puerto", "Tu playa", "El espigón", "La cala"].map(n => `<div><i class="ola"></i><span class="vv">EN DIRECTO</span><span class="cn">📷 <b>${n}</b></span></div>`).join("")}</div>
+     <ul><li><i>📷</i><span><b>Más de 140 cámaras</b> de puertos y playas de España, y muchas más de Windy.</span></li>
+     <li><i>🌊</i><span><b>Mira el oleaje y el agua</b> en directo antes de coger el coche.</span></li>
+     <li><i>📍</i><span><b>Elige un sitio en el mapa</b> y te salen las cámaras que hay a menos de 40 km.</span></li></ul>`,
     `<h2>Prueba Pesca Pro <em>7 días gratis</em></h2>
      <div class="pl ${PLAN_SEL === "anio" ? "on" : ""}" onclick="pinPlan('anio')"><span class="rd"></span><div style="flex:1"><b>${PRECIO.anio} al año</b> <span class="tag">MEJOR PRECIO</span><div class="mu" style="font-size:13.5px">Sale a ${PRECIO.am} al mes</div></div></div>
      <div class="pl ${PLAN_SEL === "mes" ? "on" : ""}" onclick="pinPlan('mes')"><span class="rd"></span><div style="flex:1"><b>${PRECIO.mes} al mes</b><div class="mu" style="font-size:13.5px">Sin permanencia</div></div></div>
@@ -1902,6 +1937,65 @@ function pintaPin(){
     <div class="pie"><div class="pt">${S.map((x, i) => `<i class="${i === PI ? "on" : ""}" onclick="pinIr(${i})"></i>`).join("")}</div>
     ${ult ? `<button class="btn" onclick="pinEmpezar()">${hayPlay() ? "Empezar mis 7 días gratis" : "Avisadme cuando esté"}</button><button class="btn s" onclick="pinFin()">Ahora no, seguir gratis</button>`
           : `<button class="btn" onclick="pinIr(${PI + 1})">Siguiente</button>`}</div>`;
+}
+// ===== Completa tu perfil: sale una vez al entrar si aún no tienes nombre de usuario (nombre, foto, zona, modalidades, descripción) =====
+const MODAL = [["spinning", "🎣", "Spinning"], ["surfcasting", "🏖️", "Surfcasting"], ["eging", "🦑", "Eging (calamar)"], ["bote", "🚤", "Embarcación"], ["rio", "🏞️", "Río / agua dulce"], ["mosca", "🪰", "Mosca"], ["roca", "🪨", "Rockfishing"], ["sub", "🤿", "Pesca submarina"]];
+const MODN = k => (MODAL.find(m => m[0] === k) || [0, "🎣", k]).slice(1).join(" ");
+let PF = null;
+async function perfilInicio(){
+  let d = {};
+  try { const u = await db.collection("users").doc(uid()).get(); d = u.exists ? u.data() : {}; } catch(e){ return; }
+  if (d.n) { ls.set("if_pfi", true); bienvenida(); return; }
+  PF = {p: 0, n: "", z: "", b: "", av: d.av || "", mod: [], pub: true};
+  const e = $("pin"); e.dataset.m = "pf"; e.classList.remove("hidden"); capaAbre(); pintaPf();
+}
+function pfLee(){ for (const k of ["n", "z", "b"]) { const i = $("pf_" + k); if (i) PF[k] = i.value.trim(); } const c = $("pf_pub"); if (c) PF.pub = c.checked; }
+function pfMod(k){ pfLee(); const i = PF.mod.indexOf(k); if (i < 0) PF.mod.push(k); else PF.mod.splice(i, 1); pintaPf(); }
+async function pfFoto(inp){ const f = inp.files[0]; if (!f) return; pfLee(); try { PF.av = await reducir(f, 200); PF.avN = true; } catch(e){} pintaPf(); }
+async function pfIr(p){
+  pfLee(); const er = $("pf_er");
+  if (PF.p === 0 && p > 0) {
+    if (!PF.n) { er.textContent = tr("Pon un nombre de usuario."); $("pf_n").focus(); return; }
+    const h = hn(PF.n);
+    try { if (h) { const q = await db.collection("users").where("nh", "==", h).limit(2).get(); if (q.docs.some(x => x.id !== uid())) { er.textContent = tr("Ese nombre ya lo usa otra persona. Prueba con otro."); return; } } } catch(e){}
+  }
+  PF.p = p; pintaPf();
+}
+async function pfGuardar(){
+  pfLee(); const b = $("pf_ok"); if (b) b.disabled = true;
+  const n = PF.n, o = {n, nl: n.toLowerCase(), nh: hn(n), z: PF.z, b: PF.b, pub: PF.pub, mod: PF.mod.slice(0, 8)};
+  if (PF.avN) o.av = PF.av;
+  try { await db.collection("users").doc(uid()).set(o, {merge: true}); }
+  catch(e){ if (b) b.disabled = false; $("pf_er").textContent = tr("No se pudo guardar. Revisa la conexión e inténtalo otra vez."); return; }
+  delete nomCache[uid()]; delete avCache[uid()];
+  const t = PF.mod.find(k => TIPOS[k]); if (t) ls.set("if_tipo", t);
+  pfFin();
+}
+function pfFin(){ ls.set("if_pfi", true); const e = $("pin"); e.classList.add("hidden"); e.innerHTML = ""; e.dataset.m = ""; PF = null; setTimeout(bienvenida, 300); }
+function pintaPf(){
+  const P = PF, S = [
+    `<h2>Crea tu <em>perfil de pescador</em></h2>
+     <p class="sub">Así te verán los demás. Lo puedes cambiar cuando quieras.</p>
+     <div class="pf" style="display:grid;gap:14px">
+       <div class="pfav" onclick="$('pf_f').click()"><div>${P.av ? `<img src="${esc(P.av)}" alt="">` : "🎣"}<span class="c">📷</span></div><span class="mu">Toca para poner tu foto</span></div>
+       <input type="file" id="pf_f" accept="image/*" class="hidden" onchange="pfFoto(this)">
+       <div><label>👤 Nombre de usuario</label><input id="pf_n" maxlength="30" autocomplete="nickname" placeholder="Cómo te verán los demás" value="${esc(P.n)}"></div>
+       <div><label>📍 Zona o localidad <span class="mu">· opcional</span></label><input id="pf_z" maxlength="40" placeholder="Ej. Tarifa, Cádiz" value="${esc(P.z)}"></div>
+       <p id="pf_er" class="er"></p></div>`,
+    `<h2>¿Qué tipo de <em>pesca practicas</em>?</h2>
+     <p class="sub">Elige todas las que quieras. Saldrán en tu perfil y el índice de pesca se ajusta a la primera.</p>
+     <div class="pf"><div class="md">${MODAL.map(([k, ic, n]) => `<button class="${P.mod.includes(k) ? "on" : ""}" onclick="pfMod('${k}')"><i>${ic}</i><span>${n}</span></button>`).join("")}</div><p id="pf_er" class="er"></p></div>`,
+    `<h2>Cuéntanos <em>algo de ti</em></h2>
+     <p class="sub">Una frase sobre cómo pescas. También es opcional.</p>
+     <div class="pf" style="display:grid;gap:14px">
+       <div><label>✍️ Descripción</label><textarea id="pf_b" rows="3" maxlength="150" placeholder="Cuéntanos qué pescas, tus modalidades favoritas…">${esc(P.b)}</textarea></div>
+       <label class="swr"><span><b>🌐 Perfil público</b><br><span class="mu">Mis capturas se pueden compartir con un enlace</span></span><input type="checkbox" id="pf_pub" class="sw" ${P.pub ? "checked" : ""}></label>
+       <p id="pf_er" class="er"></p></div>`
+  ], ult = P.p === S.length - 1;
+  $("pin").innerHTML = `<div class="top">${P.p ? `<button class="x" onclick="pfIr(${P.p - 1})">‹ Atrás</button>` : `<span class="pb">👤 TU PERFIL</span>`}<button class="x" onclick="${P.p ? "pfGuardar()" : "pfFin()"}">Saltar</button></div>
+    <div class="sl">${S[P.p]}</div>
+    <div class="pie"><div class="pt">${S.map((x, i) => `<i class="${i === P.p ? "on" : ""}"></i>`).join("")}</div>
+    ${ult ? `<button class="btn" id="pf_ok" onclick="pfGuardar()">💾 Guardar y empezar</button>` : `<button class="btn" onclick="pfIr(${P.p + 1})">Siguiente</button>`}</div>`;
 }
 function avisoPruebas(){
   if (!usaFB || ls.get("if_beta1", false)) return;
@@ -2097,7 +2191,7 @@ async function guardarPerfil(){
   const n = $("pn").value.trim(), pub = $("pp").checked; if (!n) { alert("Pon un nombre de usuario."); return; } delete nomCache[uid()];
   const h = hn(n);
   if (h) { const q = await db.collection("users").where("nh","==",h).limit(2).get(); if (q.docs.some(x => x.id !== uid())) { alert("Ese nombre ya lo usa otra persona. Prueba con otro."); return; } }
-  await db.collection("users").doc(uid()).set({n, nl:n.toLowerCase(), nh:h, z:$("pz").value.trim(), b:$("pb").value.trim(), pub}, {merge:true});
+  await db.collection("users").doc(uid()).set({n, nl:n.toLowerCase(), nh:h, z:$("pz").value.trim(), b:$("pb").value.trim(), pub, mod:[...document.querySelectorAll("#pmd button.on")].map(x => x.dataset.k)}, {merge:true});
   const ps = await db.collection("posts").where("uid","==",uid()).get(), bt = db.batch();
   ps.docs.forEach(d => bt.update(d.ref, {pub})); await bt.commit(); verPerfil();
 }
@@ -4169,7 +4263,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-14-j";
+const BUILD = "2026-12-14-k";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
