@@ -2352,7 +2352,8 @@ const trRe = (L, k) => { for (const [r, b] of L) { const m = r.exec(k); if (m) r
 const LOC = () => ({en: "en-GB", fr: "fr-FR", it: "it-IT"})[LANG] || "es-ES";
 const trT = k => { const D = TRAD[LANG]; if (!D || !k) return null; if (typeof D[k] === "string" && k[0] !== "_") return D[k]; const r = trRe(TRX, k); if (r != null) return r;
   // trozos de frases que se montan con datos (nombres, números): se cambian dentro del texto
-  let v = k; for (const [a, b] of (D._sub || [])) if (v.includes(a)) v = v.split(a).join(b); return v !== k ? v : null; };
+  // (con un espacio a cada lado, para que también valgan los trozos que empiezan o acaban el texto)
+  let v = " " + k + " "; for (const [a, b] of (D._sub || [])) if (v.includes(a)) v = v.split(a).join(b); v = v.slice(1, -1); return v !== k ? v : null; };
 const tr = s => trT(s) || s;
 function idioma(){
   hoja('<div class="hj-t">Idioma</div><div class="lst">' + IDIOMAS.map(([c, n, b]) => `<div class="row" onclick="ponIdioma('${c}')"><span class="ic" style="font-size:19px">${b}</span><span class="tx">${n}</span><span class="ch">${c === LANG ? LIN("check", 18) : ""}</span></div>`).join("") + '</div>' +
@@ -4168,7 +4169,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-14-i";
+const BUILD = "2026-12-14-j";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
