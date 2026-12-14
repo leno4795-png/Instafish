@@ -603,6 +603,10 @@ body.ha .vp{height:calc(100vh - var(--nv) - 144px - var(--st));height:calc(100dv
 .mp-ch{background:#eaf3f7;color:#10242e;border-radius:20px;padding:4px 10px;font-weight:600}
 .mp-bt{display:flex;gap:10px}.mp-bt button{flex:1;height:44px;border-radius:12px;border:0;font:600 15px Barlow,sans-serif;cursor:pointer}
 .mp-b1{background:#e6eaed;color:#10242e}.mp-b2{background:#f08a24;color:#fff}
+.mp-cam{margin-top:10px;font-size:13px;background:#fff;color:#1d2b33;border-radius:14px;padding:10px 12px}.mp-cam>b{display:block;margin-bottom:6px}.mp-cams{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.mp-cams a{flex:0 0 128px;text-decoration:none;color:#10242e}.mp-cams img{width:128px;height:72px;object-fit:cover;border-radius:10px;background:#dfe7ec;display:block}.mp-cams span{display:block;font-size:12px;line-height:1.25;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp-cam>.mu{display:block;font-size:12px;margin:-4px 0 8px}.mp-camx a{display:block;padding:8px 0;border-top:1px solid #e6eaed;color:#10242e;text-decoration:none;font-weight:600}.mp-camx{margin-top:6px}
+.mp-cam small{display:block;color:#6b7a83;margin-top:6px}.mp-cam small a{color:#6b7a83}
 
 /* Mensajes: lista de conversaciones */
 #v-msg .ms-bus{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--ac);border-radius:16px;padding:0 14px;color:var(--ac);box-shadow:0 0 14px rgba(240,138,36,.25);margin:4px 0 12px}
@@ -3586,7 +3590,7 @@ async function nombreLugar(p){
 }
 function tarjetaPunto(){
   const el = $("mpcard"), p = SPPT; if (!el) return;
-  if (!p) { el.innerHTML = ""; return; }
+  if (!p) { el.innerHTML = ""; if ($("spcams")) $("spcams").innerHTML = ""; return; }
   const guard = p.i != null, nt = guard && SPLIST[p.i] ? SPLIST[p.i].nt : "", D = typeof SPD !== "undefined" ? SPD : null, i = typeof SPH !== "undefined" ? SPH : 0;
   const ch = (ic, t) => `<span class="mp-ch">${ic} ${t}</span>`;
   let datos = '<span class="mu">Cargando el tiempo…</span>';
@@ -3599,7 +3603,186 @@ function tarjetaPunto(){
     `<button class="mp-fav${guard ? " on" : ""}" aria-label="${guard ? "Quitar de mis puntos" : "Guardar punto"}" onclick="${guard ? "borrarPunto()" : "guardarPunto()"}"><svg viewBox="0 0 24 24" width="26" height="26" fill="${guard ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-8-5.4-8-11a4.500 4.500 0 018-2.800A4.500 4.500 0 0120 10c0 5.600-8 11-8 11z"/></svg></button></div>` +
     `<div class="mp-dt">${datos}</div>` +
     `<div class="mp-bt"><button class="mp-b1" onclick="comoLlegar()">📍 Cómo llegar</button><button class="mp-b2" onclick="verDetallesPunto()">Ver detalles</button></div>`;
+  const cz = $("spcams"); if (cz) cz.innerHTML = camarasHTML(p);
   if (lug === undefined) nombreLugar(p).then(x => { if (x && SPPT === p) tarjetaPunto(); });
+}
+// ===== Cámaras web cerca del punto (solo Pro: el mapa está dentro de Pesca Pro)
+// 1) Windy Webcams API, plan gratis: cada foto enlaza a su página en windy.com y se cita "Webcams provided by windy.com".
+//    Las fotos caducan a los 10 min, por eso se guardan solo 9 min. Clave limitada en Windy al dominio casther.app.
+// 2) CAMX: lista hecha a mano de cámaras públicas (solo enlace a la página de cada web, sin copiar el vídeo).
+// Lista a mano (14-dic-2026): SkylineWebcams y Turisme Comunitat Valenciana. [nombre, lat, lon, página]
+const CAMX = [
+["Playa de Los Cristianos - Tenerife", 28.0501, -16.7179, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/playa-los-cristianos.html"],
+["Playa de Las Vistas - Tenerife", 28.051, -16.7222, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/playa-las-vistas.html"],
+["Playa de Troya - Tenerife", 28.0684, -16.733, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/playa-troya.html"],
+["Costa Adeje - Playa La Pinta", 28.0799, -16.7353, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/playa-la-pinta.html"],
+["Playa de Fañabé - Tenerife", 28.0898, -16.733, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/playa-de-fanabe.html"],
+["Puerto de la Cruz - Tenerife", 28.4159, -16.5533, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/puerto-de-la-cruz-tenerife.html"],
+["Benidorm - Playa de Poniente", 38.5321, -0.1578, "https://www.skylinewebcams.com/es/webcam/espana/comunidad-valenciana/alicante/benidorm-playa-poniente-sur.html"],
+["Las Canteras - Playa Grande", 28.1396, -15.4366, "https://www.skylinewebcams.com/es/webcam/espana/canarias/las-palmas-gran-canaria/playa-grande-las-canteras.html"],
+["Playa de El Médano - Tenerife", 28.0438, -16.539, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/playa-de-el-medano.html"],
+["Santander - Playa del Sardinero", 43.4773, -3.7872, "https://www.skylinewebcams.com/es/webcam/espana/cantabria/santander/playa-del-sardinero.html"],
+["Playa del Duque - Tenerife", 28.0908, -16.7419, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/playa-del-duque.html"],
+["Yaiza - Playa Blanca", 28.8632, -13.8299, "https://www.skylinewebcams.com/es/webcam/espana/canarias/las-palmas/yaiza-playa-blanca.html"],
+["Bahía de Los Cristianos", 28.0504, -16.7196, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/bahia-los-cristianos.html"],
+["Grandes Playas Corralejo", 28.7257, -13.8514, "https://www.skylinewebcams.com/es/webcam/espana/canarias/corralejo/grandes-playas-corralejo.html"],
+["Patalavaca - Anfi del Mar", 27.7701, -15.6886, "https://www.skylinewebcams.com/es/webcam/espana/canarias/las-palmas-gran-canaria/patalavaca.html"],
+["Playa del Duque - El Beril", 28.0908, -16.7419, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/playa-del-duque-el-beril.html"],
+["Costa Adeje - Tenerife", 28.087, -16.7358, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/costa-adeje.html"],
+["Playa de la Barrosa - Chiclana de la Frontera", 36.3432, -6.167, "https://www.skylinewebcams.com/es/webcam/espana/andalucia/cadiz/chiclana-de-la-frontera-playa-de-la-barrosa.html"],
+["Puerto de la Cruz - Lago Martiánez", 28.4193, -16.5436, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/puerto-de-la-cruz-lago-martianez.html"],
+["El Médano - surf y kite", 28.0438, -16.539, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/surf-kitesurf-medano.html"],
+["Puerto de la Cruz - Playa San Telmo", 28.4175, -16.5465, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/puerto-de-la-cruz-playa-san-telmo.html"],
+["Benidorm - Playa de Poniente - Puerto", 38.5406, -0.1291, "https://www.skylinewebcams.com/es/webcam/espana/comunidad-valenciana/alicante/benidorm-playa-poniente.html"],
+["Puerto del Carmen - Playa Los Pocillos", 28.9247, -13.6377, "https://www.skylinewebcams.com/es/webcam/espana/canarias/las-palmas-gran-canaria/puerto-del-carmen-playa-los-pocillos.html"],
+["Benidorm - Playa de Levante", 38.5341, -0.1113, "https://www.skylinewebcams.com/es/webcam/espana/comunidad-valenciana/alicante/benidorm-playa-alicante.html"],
+["Formentera - Es Pujols", 38.7225, 1.4566, "https://www.skylinewebcams.com/es/webcam/espana/islas-baleares/formentera/playa-es-pujols.html"],
+["Puerto del Carmen - Lanzarote", 28.9254, -13.64, "https://www.skylinewebcams.com/es/webcam/espana/canarias/las-palmas-gran-canaria/lanzarote-puerto-del-carmen-tias.html"],
+["Pulpí - Playa de los Cocedores", 37.4079, -1.7477, "https://www.skylinewebcams.com/es/webcam/espana/andalucia/almeria/pulpi-playa-de-los-cocedores.html"],
+["Puerto de la Cruz - Punta Brava", 28.4112, -16.5655, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/punta-brava.html"],
+["Santiago del Teide - Puerto de Santiago", 28.238, -16.8408, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/santiago-del-teide-puerto-de-santiago.html"],
+["Calpe - Peñón de Ifach", 38.635, 0.0745, "https://www.skylinewebcams.com/es/webcam/espana/comunidad-valenciana/alicante/calpe-penon-de-ifach.html"],
+["Santa Pola - Gran Playa", 38.1912, -0.5747, "https://www.skylinewebcams.com/es/webcam/espana/comunidad-valenciana/santa-pola/gran-playa.html"],
+["Barcelona - Port Olímpic", 41.3861, 2.1998, "https://www.skylinewebcams.com/es/webcam/espana/cataluna/barcelona/catamaran.html"],
+["Formentera - Playa de Es Pujols", 38.7062, 1.4334, "https://www.skylinewebcams.com/es/webcam/espana/islas-baleares/formentera/playa-es-pujols-formentera.html"],
+["Benidorm - Playa de Levante", 38.5341, -0.1113, "https://www.skylinewebcams.com/es/webcam/espana/comunidad-valenciana/alicante/benidorm-playa-levante.html"],
+["Tenerife - Punta del Hidalgo", 28.5692, -16.3217, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/punta-del-hidalgo.html"],
+["Mogán - Playa de Puerto Rico", 27.7847, -15.7137, "https://www.skylinewebcams.com/es/webcam/espana/canarias/las-palmas-gran-canaria/mogan-playa-de-puerto-rico.html"],
+["Puerto Rico de Gran Canaria - Playa de Amadores", 27.7906, -15.7065, "https://www.skylinewebcams.com/es/webcam/espana/canarias/las-palmas-gran-canaria/puerto-rico-de-gran-canaria-playa-amadores.html"],
+["Las Palmas - Playa de Las Canteras", 28.1396, -15.4366, "https://www.skylinewebcams.com/es/webcam/espana/canarias/las-palmas-gran-canaria/playa-las-canteras.html"],
+["Mogán - Playa del Cura", 27.7983, -15.7326, "https://www.skylinewebcams.com/es/webcam/espana/canarias/las-palmas-gran-canaria/mogan-playa-del-cura.html"],
+["Mogán - Playa Taurito", 27.8142, -15.7529, "https://www.skylinewebcams.com/es/webcam/espana/canarias/las-palmas-gran-canaria/mogan-playa-taurito.html"],
+["Arguineguín - Playa de El Perchel", 27.7591, -15.6813, "https://www.skylinewebcams.com/es/webcam/espana/canarias/las-palmas-gran-canaria/arguineguin-playa-de-el-perchel.html"],
+["Calafell - Tarragona", 41.2011, 1.5687, "https://www.skylinewebcams.com/es/webcam/espana/cataluna/tarragona/calafell.html"],
+["Marbella", 36.5075, -4.8047, "https://www.skylinewebcams.com/es/webcam/espana/andalucia/malaga/marbella.html"],
+["La Caleta - Costa Adeje", 28.1007, -16.7555, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/la-caleta-costa-adeje.html"],
+["Suances - Playa de la Concha", 43.4357, -4.0435, "https://www.skylinewebcams.com/es/webcam/espana/cantabria/suances/playa-de-la-concha.html"],
+["Balerma - Varadero", 36.7314, -2.8871, "https://www.skylinewebcams.com/es/webcam/espana/andalucia/almeria/balerma.html"],
+["Ibiza - Cala Vadella", 38.9186, 1.2619, "https://www.skylinewebcams.com/es/webcam/espana/islas-baleares/ibiza/cala-vadella.html"],
+["Los Gigantes - Tenerife", 28.2456, -16.8401, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/los-gigantes.html"],
+["Santa Cruz de Tenerife - Playa de Benijo", 28.5762, -16.1851, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/santa-cruz-de-tenerife-playa-de-benijo.html"],
+["Costa Adeje - Playa de Torviscas", 28.0852, -16.737, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/costa-adeje-playa-torviscas.html"],
+["Santa Cruz de Tenerife - Cabo Llanos", 28.4612, -16.2479, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/santa-cruz-de-tenerife-torre-1-cabo-llanos.html"],
+["Playa de Maspalomas", 27.7359, -15.585, "https://www.skylinewebcams.com/es/webcam/espana/canarias/las-palmas-gran-canaria/playa-de-maspalomas.html"],
+["Anfi del Mar", 27.7738, -15.694, "https://www.skylinewebcams.com/es/webcam/espana/canarias/las-palmas-gran-canaria/anfi-del-mar.html"],
+["Playa de Santiago - La Gomera", 28.0297, -17.1918, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/la-gomera.html"],
+["Guardamar del Segura", 38.09, -0.6538, "https://www.skylinewebcams.com/es/webcam/espana/comunidad-valenciana/alicante/guardamar-del-segura.html"],
+["San Sebastián de la Gomera", 28.091, -17.111, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/san-sebastian-de-la-gomera.html"],
+["Bajamar - Tenerife", 28.5538, -16.3457, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/san-cristobal-de-la-laguna-bajamar.html"],
+["San Bartolomé de Tirajana", 27.8499, -15.5879, "https://www.skylinewebcams.com/es/webcam/espana/canarias/las-palmas/san-bartolome-de-tirajana.html"],
+["Puerto Naos - La Palma", 28.5824, -17.9069, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/los-llanos-de-aridane-isla-de-la-palma.html"],
+["Mogán - Puerto Rico", 27.7866, -15.7118, "https://www.skylinewebcams.com/es/webcam/espana/canarias/las-palmas-gran-canaria/mogan-puerto-rico.html"],
+["Formentera - Es Pujols", 38.7225, 1.4566, "https://www.skylinewebcams.com/es/webcam/espana/islas-baleares/formentera/es-pujols.html"],
+["Lloret de Mar", 41.6974, 2.8392, "https://www.skylinewebcams.com/es/webcam/espana/cataluna/gerona/lloret-de-mar-costa-brava.html"],
+["Candelaria - Tenerife", 28.377, -16.3983, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/candelaria.html"],
+["Tacoronte - Mesa del Mar", 28.5034, -16.4239, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/tacoronte-mesa-del-mar.html"],
+["La Manga del Mar Menor", 37.6459, -0.7175, "https://www.skylinewebcams.com/es/webcam/espana/region-de-murcia/murcia/manga-mar-menor.html"],
+["Puerto de la Cruz", 28.4159, -16.5533, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/tenerife-puerto-de-la-cruz.html"],
+["Barbate - Playa del Carmen", 36.1837, -5.9118, "https://www.skylinewebcams.com/es/webcam/espana/andalucia/cadiz/barbate-playa-del-carmen.html"],
+["Cádiz - Playa Santa María del Mar", 36.5202, -6.2868, "https://www.skylinewebcams.com/es/webcam/espana/andalucia/cadiz/playa-santa-maria-del-mar.html"],
+["Sitges - Playa de la Ribera", 41.2342, 1.8069, "https://www.skylinewebcams.com/es/webcam/espana/cataluna/barcelona/sitges.html"],
+["Calella de Palafrugell", 41.8897, 3.1806, "https://www.skylinewebcams.com/es/webcam/espana/cataluna/gerona/calella-de-palafrugell-costa-brava.html"],
+["Can Pastilla - Playa de Palma", 39.5313, 2.7265, "https://www.skylinewebcams.com/es/webcam/espana/islas-baleares/mallorca/can-pastilla-playa-de-palma.html"],
+["Puerto de la Cruz", 28.4159, -16.5533, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/puerto-de-la-cruz.html"],
+["Mojácar - Playa", 37.161, -1.8237, "https://www.skylinewebcams.com/es/webcam/espana/andalucia/almeria/playa-de-mojacar.html"],
+["Santander - Muelle de Calderón", 43.462, -3.7976, "https://www.skylinewebcams.com/es/webcam/espana/cantabria/santander/muelle-calderon.html"],
+["Callao Salvaje - Playa de Ajabo", 28.1273, -16.782, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/callao-salvaje.html"],
+["Santa Pola - Paseo Marítimo", 38.1924, -0.5555, "https://www.skylinewebcams.com/es/webcam/espana/comunidad-valenciana/santa-pola/paseo-maritimo.html"],
+["Alicante - Playa de la Almadraba", 38.3603, -0.4348, "https://www.skylinewebcams.com/es/webcam/espana/comunidad-valenciana/alicante/alicante-playa-almadraba.html"],
+["Garachico - Tenerife", 28.3266, -16.752, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/garachico.html"],
+["El Médano - Playa La Tejita", 28.0311, -16.5539, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/el-medano-playa-la-tejita.html"],
+["Chiclana - Salina Santa María de Jesús", 36.4195, -6.1683, "https://www.skylinewebcams.com/es/webcam/espana/andalucia/cadiz/salina-santa-maria-de-jesus-chiclana.html"],
+["Caleta de Sebo - La Graciosa", 29.2289, -13.5126, "https://www.skylinewebcams.com/es/webcam/espana/canarias/las-palmas/lanzarote-caleta-de-sebo.html"],
+["El Hierro - La Frontera", 27.754, -18.006, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/el-hierro.html"],
+["El Médano - Playa El Cabezo", 28.0453, -16.5335, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/playa-el-cabezo.html"],
+["Islantilla", 37.2066, -7.2367, "https://www.skylinewebcams.com/es/webcam/espana/andalucia/huelva/islantilla.html"],
+["Cádiz - Santa María del Mar", 36.5208, -6.2862, "https://www.skylinewebcams.com/es/webcam/espana/andalucia/cadiz/cadiz-santa-maria-del-mar.html"],
+["Águilas - Playa de La Carolina", 37.3763, -1.6283, "https://www.skylinewebcams.com/es/webcam/espana/region-de-murcia/murcia/playa-de-la-carolina-aguilas.html"],
+["La Palma - Charco Azul", 28.8355, -17.7646, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/la-palma-el-charco-azul-de-san-andres-y-sauces.html"],
+["Lanzarote - Playa de las Cucharas", 28.9986, -13.4884, "https://www.skylinewebcams.com/es/webcam/espana/canarias/las-palmas/playa-las-cucharas.html"],
+["Candelaria - Playa de Punta Larga", 28.3709, -16.3616, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/candelaria-playa-de-las-caletillas.html"],
+["Las Galletas - Marina del Sur", 28.0076, -16.6583, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/las-galletas.html"],
+["Marbella - Puerto Deportivo", 36.4861, -4.9523, "https://www.skylinewebcams.com/es/webcam/espana/andalucia/malaga/marbella-puerto-deportivo.html"],
+["Malpica de Bergantiños", 43.2984, -8.8248, "https://www.skylinewebcams.com/es/webcam/espana/galicia/provincia-de-la-coruna/malpica-de-bergantinos.html"],
+["Oropesa del Mar", 40.0932, 0.1358, "https://www.skylinewebcams.com/es/webcam/espana/comunidad-valenciana/castellon/oropesa-del-mar.html"],
+["Tarragona - Balcó del Mediterrani", 41.1138, 1.2565, "https://www.skylinewebcams.com/es/webcam/espana/cataluna/tarragona/tarragona-balco-del-mediterrani.html"],
+["Suances - Bahía", 43.426, -4.0416, "https://www.skylinewebcams.com/es/webcam/espana/cantabria/suances/bahia-de-suances.html"],
+["Águilas - Bahía de Levante", 37.41, -1.5805, "https://www.skylinewebcams.com/es/webcam/espana/region-de-murcia/murcia/aguilas-bahia-de-levante.html"],
+["Sancti Petri - Puerto", 36.4459, -6.1755, "https://www.skylinewebcams.com/es/webcam/espana/andalucia/cadiz/puerto-de-sancti-petri.html"],
+["El Puerto de Santa María - Playa del Aculadero", 36.6004, -6.2253, "https://www.skylinewebcams.com/es/webcam/espana/andalucia/cadiz/playa-del-aculadero-el-puerto-de-santa-maria.html"],
+["Villajoyosa", 38.5101, -0.2296, "https://www.skylinewebcams.com/es/webcam/espana/comunidad-valenciana/alicante/villajoyosa.html"],
+["La Mamola - Playa", 36.7441, -3.2833, "https://www.skylinewebcams.com/es/webcam/espana/andalucia/granada/la-mamola.html"],
+["La Mamola", 36.7478, -3.2756, "https://www.skylinewebcams.com/es/webcam/espana/andalucia/granada/la-mamola-granada.html"],
+["Cádiz - Playa Victoria", 36.5062, -6.2793, "https://www.skylinewebcams.com/es/webcam/espana/andalucia/cadiz/playa-victoria.html"],
+["Águilas", 37.41, -1.5805, "https://www.skylinewebcams.com/es/webcam/espana/region-de-murcia/murcia/aguilas.html"],
+["Águilas - Puerto deportivo", 37.3972, -1.5999, "https://www.skylinewebcams.com/es/webcam/espana/region-de-murcia/murcia/marina-di-aguilas.html"],
+["Águilas - Club Náutico", 37.4072, -1.5731, "https://www.skylinewebcams.com/es/webcam/espana/region-de-murcia/murcia/aguilas-yacht-club.html"],
+["Almerimar", 36.7079, -2.8075, "https://www.skylinewebcams.com/es/webcam/espana/andalucia/almeria/almerimar.html"],
+["Cala Ratjada - Mallorca", 39.7098, 3.4564, "https://www.skylinewebcams.com/es/webcam/espana/islas-baleares/mallorca/cala-rajada-son-moll.html"],
+["Sant Antoni de Portmany - Ibiza", 38.9831, 1.3009, "https://www.skylinewebcams.com/es/webcam/espana/islas-baleares/ibiza/sant-antoni-de-portmany.html"],
+["Alcúdia - Mallorca", 39.8536, 3.1219, "https://www.skylinewebcams.com/es/webcam/espana/islas-baleares/mallorca/mallorca-alcudia.html"],
+["El Hierro - Timijiraque", 27.7671, -17.914, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/el-hierro-timijiraque.html"],
+["El Médano - Playa", 28.0501, -16.5301, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/playa-el-medano.html"],
+["Orihuela Costa", 37.9375, -0.7453, "https://www.skylinewebcams.com/es/webcam/espana/comunidad-valenciana/alicante/orihuela-costa.html"],
+["La Manga - Cartagena", 37.6459, -0.7175, "https://www.skylinewebcams.com/es/webcam/espana/region-de-murcia/murcia/manga-mar-menor-cartagena.html"],
+["Bahía de Pollença - Mallorca", 39.9064, 3.1579, "https://www.skylinewebcams.com/es/webcam/espana/islas-baleares/mallorca/pollenca-bay.html"],
+["El Pinar - El Hierro", 27.7077, -17.9771, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/el-hierro-el-pinar.html"],
+["Elche - Arenales del Sol", 38.2542, -0.5192, "https://www.skylinewebcams.com/es/webcam/espana/comunidad-valenciana/alicante/elche-arenales-del-sol.html"],
+["Los Gigantes", 28.2456, -16.8401, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/santiago-del-teide-los-gigantes.html"],
+["Mogán - Playa la Lajilla", 27.7617, -15.6845, "https://www.skylinewebcams.com/es/webcam/espana/canarias/las-palmas-gran-canaria/mogan-playa-la-lajilla.html"],
+["Taliarte - Playa Melenara", 27.9917, -15.3713, "https://www.skylinewebcams.com/es/webcam/espana/canarias/las-palmas/taliarte-playa-melenara.html"],
+["La Graciosa", 29.2538, -13.5062, "https://www.skylinewebcams.com/es/webcam/espana/canarias/las-palmas/lanzarote-isla-de-la-graciosa.html"],
+["Costa Adeje - Playa del Bobo", 28.087, -16.7358, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/costa-adeje-playa-del-bobo.html"],
+["La Palma - Piscinas de La Fajana", 28.8429, -17.7898, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/la-palma-piscinas-de-la-fajana.html"],
+["La Palma - Charco Verde", 28.6129, -17.9271, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/los-llanos-de-aridane-charco-verde.html"],
+["Benidorm - Panorámica", 38.5406, -0.1291, "https://www.skylinewebcams.com/es/webcam/espana/comunidad-valenciana/alicante/benidorm-skyline.html"],
+["Garachico - Panorámica", 28.3266, -16.752, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/panorama-garachico.html"],
+["Calella de Palafrugell", 41.8897, 3.1806, "https://www.skylinewebcams.com/es/webcam/espana/cataluna/gerona/palafrugell.html"],
+["Casares - Playa Ancha", 36.4433, -5.2729, "https://www.skylinewebcams.com/es/webcam/espana/andalucia/casares/playa-ancha.html"],
+["Puerto del Carmen", 28.9204, -13.6507, "https://www.skylinewebcams.com/es/webcam/espana/canarias/las-palmas-gran-canaria/puerto-del-carmen.html"],
+["Playa del Inglés - Maspalomas", 27.7597, -15.5685, "https://www.skylinewebcams.com/es/webcam/espana/canarias/las-palmas-gran-canaria/panorama-de-playa-del-ingles.html"],
+["Playa de las Américas - Tenerife", 28.0642, -16.7274, "https://www.skylinewebcams.com/es/webcam/espana/canarias/santa-cruz-de-tenerife/playa-de-las-americas.html"],
+["Salinas - Playa (Asturias)", 43.5767, -5.9599, "https://www.skylinewebcams.com/es/webcam/espana/asturias/salinas/playa-de-salinas.html"],
+["Altea - Villa Gadea", 38.6203, -0.0254, "https://www.comunitatvalenciana.com/es/alacant-alicante/altea/webcams/altea-villa-gadea"],
+["Alicante - Puerto", 38.3392, -0.4813, "https://www.comunitatvalenciana.com/es/alacant-alicante/alacant-alicante/webcams/alicante-puerto"],
+["Altea - Marítimo", 38.6028, -0.0472, "https://www.comunitatvalenciana.com/es/alacant-alicante/altea/webcams/altea-maritimo"],
+["Benicàssim - Vela", 40.0439, 0.0586, "https://www.comunitatvalenciana.com/es/castello-castellon/benicassim-benicasim/webcams/benicassim-vela"],
+["Benicàssim - Palasiet", 40.057, 0.0892, "https://www.comunitatvalenciana.com/es/castello-castellon/benicassim-benicasim/webcams/benicassim-palasiet"],
+["Benissa - Costa", 38.7178, 0.0445, "https://www.comunitatvalenciana.com/es/alacant-alicante/benissa/webcams/benissa-1"],
+["Burriana - Playa", 39.8651, -0.0778, "https://www.comunitatvalenciana.com/es/castello-castellon/borriana-burriana/webcams/burriana"],
+["Cullera - Castillo", 39.166, -0.2499, "https://www.comunitatvalenciana.com/es/valencia/cullera/webcams/castillo-de-cullera-1"],
+["Benidorm - Playa de Levante", 38.5341, -0.1113, "https://www.comunitatvalenciana.com/es/alacant-alicante/benidorm/webcams/benidorm-levante-beach"]];
+const WINDY = "Up82BAuPktRlPaauPJbOZZx9aj3rrVHI";
+let CAMS = {};
+const CAM_MAR = ["beach", "coast", "port", "lake", "island", "water", "underwater"], CAM_NO = ["mountain", "forest", "indoor", "traffic", "building", "park", "square", "sportArea", "pool", "observatory"];
+const camDist = (a, la, lo) => { const r = x => x * Math.PI / 180, h = Math.sin(r(la - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(la)) * Math.sin(r(lo - a.lon) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
+const camKm = km => km < 1 ? "a menos de 1 km" : "a " + Math.round(km) + " km";
+function camarasHTML(p){
+  const k = p.lat.toFixed(2) + "," + p.lon.toFixed(2), c = CAMS[k];
+  if (WINDY && (!c || Date.now() - c.t > 540000)) { if (!c || !c.cargando) cargaCamaras(p, k); }
+  const w = c ? c.l : [];
+  const x = (typeof CAMX !== "undefined" ? CAMX : []).map(e => ({n: e[0], u: e[3], km: camDist(p, e[1], e[2])})).filter(e => e.km <= 40).sort((a, b) => a.km - b.km).slice(0, 8);
+  if (!w.length && !x.length) return "";
+  const web = u => /skylinewebcams/.test(u) ? "SkylineWebcams" : /comunitatvalenciana/.test(u) ? "Turisme Comunitat Valenciana" : new URL(u).hostname.replace(/^www\./, "");
+  return `<div class="mp-cam"><b>📷 Cámaras de la zona</b><span class="mu">Mira cómo está el mar antes de ir</span>` +
+    (w.length ? `<div class="mp-cams">` + w.map(v => `<a href="${esc(v.u)}" target="_blank" rel="noopener"><img src="${esc(v.img)}" alt="" loading="lazy"><span>${esc(v.n)}</span><span class="mu">${camKm(v.km)}</span></a>`).join("") +
+      `</div><small>Webcams provided by <a href="https://www.windy.com/" target="_blank" rel="noopener">windy.com</a> · <a href="https://www.windy.com/webcams/add" target="_blank" rel="noopener">añadir una cámara</a></small>` : "") +
+    (x.length ? `<div class="mp-camx">` + x.map(v => `<a href="${esc(v.u)}" target="_blank" rel="noopener">▶ ${esc(v.n)}<span class="mu"> · ${camKm(v.km)} · ${esc(web(v.u))}</span></a>`).join("") + `</div>` : "") +
+    `<small><a href="https://www.windy.com/-Webcams/webcams?${p.lat.toFixed(3)},${p.lon.toFixed(3)},11" target="_blank" rel="noopener">Ver más cámaras en el mapa de Windy ›</a></small></div>`;
+}
+async function cargaCamaras(p, k){
+  CAMS[k] = Object.assign(CAMS[k] || {l: [], t: 0}, {cargando: true});
+  try {
+    const r = await fetch(`https://api.windy.com/webcams/api/v3/webcams?nearby=${p.lat.toFixed(4)},${p.lon.toFixed(4)},40&limit=50&lang=es&include=images,urls,location,categories`, {headers: {"x-windy-api-key": WINDY}});
+    if (!r.ok) throw r.status;
+    const j = await r.json();
+    const l = (j.webcams || []).filter(w => (!w.status || w.status === "active") && w.images && w.images.current && w.urls && w.location)
+      .map(w => { const cs = (w.categories || []).map(c => c.id); return {n: w.title || "Cámara", u: w.urls.detail || ("https://www.windy.com/webcams/" + w.webcamId), img: w.images.current.thumbnail || w.images.current.preview || w.images.current.icon, km: camDist(p, w.location.latitude, w.location.longitude), mar: cs.some(c => CAM_MAR.includes(c)), no: cs.some(c => CAM_NO.includes(c))}; })
+      .filter(w => /^https:\/\//.test(w.u) && /^https:\/\//.test(w.img || "") && (w.mar || !w.no))
+      .sort((a, b) => (b.mar - a.mar) || (a.km - b.km)).slice(0, 10);
+    CAMS[k] = {l, t: Date.now()};
+  } catch(e) { CAMS[k] = {l: [], t: Date.now()}; }
+  if (SPPT === p) tarjetaPunto();
 }
 function comoLlegar(){
   const p = SPPT; if (!p) return;
@@ -3770,6 +3953,7 @@ function pintarMapa(z){
     '<div id="spchips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>' +
     '<div id="sptime"></div>' +
     '<div id="spmap" style="height:min(60vh,500px);border-radius:12px;position:relative;z-index:0;isolation:isolate;background:#0a2a38"></div>' +
+    '<div id="spcams"></div>' +
     '<p class="mu" style="font-size:12px;margin:6px 0 0">Toca el mapa para elegir tu punto (muévelo con dos dedos) y arrastra la barra para cambiar la hora. Las rayitas se mueven hacia donde sopla el viento: pocas y cortas con poco aire, muchas y largas cuando sube. La flecha marca la dirección y el rótulo azul es la altura de las olas.</p>' +
     '<div id="sppanel" style="margin-top:10px"></div></div>' +
     '<div class="card pad" id="cmcard"><div class="mu">Contraste de modelos en el punto elegido · viento en nudos</div><div id="cmod" class="mu" style="margin-top:8px"><span class="boya"></span>Cargando…</div></div>');
@@ -3915,7 +4099,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-14-a";
+const BUILD = "2026-12-14-b";
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
 async function actualizarYa(){
