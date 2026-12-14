@@ -2141,7 +2141,7 @@ async function likeCom(pid, cid, b){
   const F = firebase.firestore.FieldValue;
   try { await db.collection("posts").doc(pid).collection("comments").doc(cid).update({lk: yo ? F.arrayRemove(uid()) : F.arrayUnion(uid())}); } catch(e){}
 }
-function fcom(c){ if (!c || !c.seconds) return "ahora"; const m = Math.floor((Date.now() / 1000 - c.seconds) / 60); if (m < 1) return "ahora"; if (m < 60) return m + " min"; if (m < 1440) return Math.floor(m / 60) + " h"; if (m < 43200) return Math.floor(m / 1440) + " d"; return new Date(c.seconds * 1000).toLocaleDateString("es-ES", {day:"2-digit", month:"2-digit"}); }
+function fcom(c){ if (!c || !c.seconds) return "ahora"; const m = Math.floor((Date.now() / 1000 - c.seconds) / 60); if (m < 1) return "ahora"; if (m < 60) return m + " min"; if (m < 1440) return Math.floor(m / 60) + " h"; if (m < 43200) return Math.floor(m / 1440) + " d"; return new Date(c.seconds * 1000).toLocaleDateString(LOC(), {day:"2-digit", month:"2-digit"}); }
 async function nombres(){
   const els = [...document.querySelectorAll(".nom")].filter(e => e.dataset.u);
   const ids = [...new Set(els.map(e => e.dataset.u))].filter(i => !(i in nomCache));
@@ -2345,7 +2345,15 @@ const TRAD = {};
 const IDIOMA_AUTO = false;
 const hayIdioma = c => IDIOMAS.some(x => x[0] === c);
 let LANG = hayIdioma(ls.get("if_lang", "")) ? ls.get("if_lang", "") : IDIOMA_AUTO && hayIdioma((navigator.language || "").slice(0, 2)) ? navigator.language.slice(0, 2) : "es";
-const tr = s => (TRAD[LANG] && TRAD[LANG][s]) || s;
+// Diccionario: texto exacto → traducción. Además "_re" (frases con números o nombres: [patrón, traducción con $1…])
+// y "_html" (párrafos con negritas o enlaces: HTML exacto → HTML traducido).
+let TRX = [], TRXH = [];
+const trRe = (L, k) => { for (const [r, b] of L) { const m = r.exec(k); if (m) return b.replace(/\$(t?)(\d)/g, (x, t, i) => t ? tr(m[i] || "") : (m[i] || "")); } return null; };
+const LOC = () => ({en: "en-GB", fr: "fr-FR", it: "it-IT"})[LANG] || "es-ES";
+const trT = k => { const D = TRAD[LANG]; if (!D || !k) return null; if (typeof D[k] === "string" && k[0] !== "_") return D[k]; const r = trRe(TRX, k); if (r != null) return r;
+  // trozos de frases que se montan con datos (nombres, números): se cambian dentro del texto
+  let v = k; for (const [a, b] of (D._sub || [])) if (v.includes(a)) v = v.split(a).join(b); return v !== k ? v : null; };
+const tr = s => trT(s) || s;
 function idioma(){
   hoja('<div class="hj-t">Idioma</div><div class="lst">' + IDIOMAS.map(([c, n, b]) => `<div class="row" onclick="ponIdioma('${c}')"><span class="ic" style="font-size:19px">${b}</span><span class="tx">${n}</span><span class="ch">${c === LANG ? LIN("check", 18) : ""}</span></div>`).join("") + '</div>' +
     (IDIOMAS.length < 2 ? '<p class="mu" style="font-size:13px;margin:10px 4px">Pronto habrá más idiomas.</p>' : ""));
@@ -2359,14 +2367,18 @@ async function aplicaIdioma(){
   if (LANG === "es") return;
   try { TRAD[LANG] = await (await fetch("i18n/" + LANG + ".json?v=" + BUILD)).json(); } catch(e){ return; }
   const D = TRAD[LANG];
+  TRX = (D._re || []).map(([a, b]) => [new RegExp("^" + a + "$"), b]);
+  TRXH = (D._reh || []).map(([a, b]) => [new RegExp("^" + a + "$"), b]);
+  const HT = D._html || {};
   // Especies: el nombre traducido se añade como otro nombre de la misma especie (los posts guardan también el nombre científico)
   for (const e of ESPECIES.slice()) { const t = D[e[0]]; if (t && !ESPECIES.some(x => x[0] === t)) { ESPECIES.push([t, e[1], 1]); if (RIO.has(sinAc(e[0]))) RIO.add(sinAc(t)); } }
   // Textos pintados en el juego (canvas)
   { const P = CanvasRenderingContext2D.prototype; for (const f of ["fillText", "strokeText", "measureText"]) { const o = P[f]; P[f] = function(t, ...r){ return o.call(this, typeof t === "string" ? tr(t) : t, ...r); }; } }
   for (const f of ["alert", "confirm", "prompt"]) { const o = window[f].bind(window); window[f] = (m, ...r) => o(typeof m === "string" ? tr(m) : m, ...r); }
-  const tx = n => { const t = n.nodeValue, k = t.trim(); if (k && D[k] && D[k] !== k) n.nodeValue = t.replace(k, D[k]); };
+  const tx = n => { const t = n.nodeValue, k = t.trim(); if (!k || k.length > 900) return; const v = trT(k); if (v && v !== k) n.nodeValue = t.replace(k, v); };
+  const ht = e => { if (!e.firstElementChild || e.childElementCount > 10 || !/^(P|LI|SPAN|SUMMARY|SMALL|LABEL|TD|H3|DIV|B)$/.test(e.tagName)) return false; for (const c of e.children) if (c.firstElementChild) return false; const h = e.innerHTML.trim(); if (h.length > 1500) return false; const v = HT[h] || trRe(TRXH, h); if (!v || v === h) return false; e.innerHTML = v; return true; };
   const at = e => { for (const a of ["placeholder", "title", "aria-label"]) { const v = e.getAttribute && e.getAttribute(a); if (v && D[v.trim()] && D[v.trim()] !== v.trim()) e.setAttribute(a, D[v.trim()]); } };
-  const rec = r => { if (r.nodeType === 3) return tx(r); if (r.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(r.tagName)) return; at(r); const w = document.createTreeWalker(r, 5); let n; while ((n = w.nextNode())) n.nodeType === 3 ? tx(n) : at(n); };
+  const rec = r => { if (r.nodeType === 3) return tx(r); if (r.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(r.tagName)) return; at(r); if (ht(r)) return; const w = document.createTreeWalker(r, 5); let n; while ((n = w.nextNode())) n.nodeType === 3 ? tx(n) : (at(n), ht(n)); };
   document.querySelectorAll('a[href="privacidad.html"]').forEach(a => a.href = privUrl());
   rec(document.body);
   new MutationObserver(L => L.forEach(m => m.type === "characterData" ? tx(m.target) : m.addedNodes.forEach(rec))).observe(document.body, {childList: true, subtree: true, characterData: true});
@@ -2421,7 +2433,7 @@ const TXT = {nuevo:"🎉 se ha registrado en El Picadón", slike:"🐟 ha picado
 function verNotifs(){
   const vis = +ls.get("if_visto", 0);
   ls.set("if_visto", Date.now()); badge(); pintarMsgs();
-  const hora = c => { if (!c) return ""; const d = new Date(c.seconds * 1000), h = new Date(), ay = new Date(h - 864e5); return d.toDateString() === h.toDateString() ? d.toLocaleTimeString("es-ES", {hour: "2-digit", minute: "2-digit"}) : d.toDateString() === ay.toDateString() ? "Ayer" : d.toLocaleDateString("es-ES", {day: "numeric", month: "short"}); };
+  const hora = c => { if (!c) return ""; const d = new Date(c.seconds * 1000), h = new Date(), ay = new Date(h - 864e5); return d.toDateString() === h.toDateString() ? d.toLocaleTimeString(LOC(), {hour: "2-digit", minute: "2-digit"}) : d.toDateString() === ay.toDateString() ? "Ayer" : d.toLocaleDateString(LOC(), {day: "numeric", month: "short"}); };
   const acc = x => x.t === "linv" ? "RT.lg='m';retos('l')" : x.t === "follow" || x.t === "slike" || x.t === "nuevo" ? `verPerfil('${escj(x.from)}')` : `abrirPost('${escj(x.pid)}')`;
   mostrar('<div class="nt"><h3>Notificaciones</h3><div class="nt-aj" onclick="ajustesNotif()"><span>⚙️</span> Ajustes de avisos</div>' + (notifs.length ? '<div class="nt-l">' + notifs.map(x => { const nu = x.c && x.c.seconds * 1000 > vis; return `<div class="nt-r${nu ? " nu" : ""}" onclick="cerrar();${acc(x)}"><div class="av" data-u="${esc(x.from || "")}">🎣</div><div class="nt-tx"><div><b>${esc(x.fn || "Alguien")}</b> ${TXT[x.t] || ""}</div><span>${hora(x.c)}</span></div>${nu ? '<i class="ms-dot"></i>' : ""}</div>`; }).join("") + '</div>' : '<p class="mu" style="padding:14px 2px">Aún no tienes notificaciones.</p>') + '</div>');
   nombres();
@@ -2514,7 +2526,7 @@ async function abrirMovimiento(){
   const k = NIV_LIMP.reduce((a, x, i) => n >= x[0] ? i : a, -1), sig = NIV_LIMP[k + 1];
   const reglas = [["🧵", "Recoge siempre el hilo", "Un sedal puede tardar hasta 600 años en degradarse y atrapa aves, tortugas y peces. Guarda los restos y llévatelos."], ["🪝", "Anzuelos y plomos, a la bolsa", "Cuenta lo que llevas al llegar y al irte. Un anzuelo perdido sigue pescando."], ["🛍️", "Llévate todo lo que traes", "Envases, cebos, colillas y bolsas. Y si ves basura de otros, recoge un poco: suma."], ["📏", "Respeta tallas y vedas", "Si es pequeño o protegido, devuélvelo con cuidado y con las manos mojadas."], ["🚯", "Sin cebos sobrantes", "Las gambas, sardinas o lombrices que sobran, a la basura, no al agua ni a la orilla."], ["📣", "Avisa de vertidos", "Si ves vertidos o basura grande, haz una foto y avisa al Seprona (062) o al 112."]];
   mostrar(top +
-    '<div class="card pad" style="text-align:center;border-color:#1f9d55"><div style="font-size:12px;opacity:.8;letter-spacing:.08em">LO QUE YA HEMOS RECOGIDO ENTRE TODOS</div><div style="font-size:44px;font-weight:800;color:#2fd37a;line-height:1.1;margin:4px 0">' + (ok ? kg.toLocaleString("es-ES") + ' kg' : '—') + '</div><div class="mu">' + (ok ? L.length + ' limpieza' + (L.length === 1 ? '' : 's') + ' · ' + gente + ' pescador' + (gente === 1 ? '' : 'es') : 'Entra con tu cuenta para ver el contador') + '</div></div>' +
+    '<div class="card pad" style="text-align:center;border-color:#1f9d55"><div style="font-size:12px;opacity:.8;letter-spacing:.08em">LO QUE YA HEMOS RECOGIDO ENTRE TODOS</div><div style="font-size:44px;font-weight:800;color:#2fd37a;line-height:1.1;margin:4px 0">' + (ok ? kg.toLocaleString(LOC()) + ' kg' : '—') + '</div><div class="mu">' + (ok ? L.length + ' limpieza' + (L.length === 1 ? '' : 's') + ' · ' + gente + ' pescador' + (gente === 1 ? '' : 'es') : 'Entra con tu cuenta para ver el contador') + '</div></div>' +
     '<div class="card pad"><div style="display:flex;justify-content:space-between;align-items:center"><b>' + (k >= 0 ? NIV_LIMP[k][1] + ' ' + NIV_LIMP[k][2] : 'Aún sin insignia') + '</b><span class="mu">' + n + ' limpieza' + (n === 1 ? '' : 's') + ' · ' + mkg + ' kg</span></div>' +
     (sig ? '<div style="height:10px;background:var(--bd);border-radius:8px;margin:10px 0 6px;overflow:hidden"><div style="height:100%;width:' + Math.round(100 * (n - (k >= 0 ? NIV_LIMP[k][0] : 0)) / (sig[0] - (k >= 0 ? NIV_LIMP[k][0] : 0))) + '%;background:linear-gradient(90deg,#2fd37a,#2bc0d0)"></div></div><div class="mu">Siguiente: ' + sig[1] + ' ' + sig[2] + ' (con ' + sig[0] + ' limpieza' + (sig[0] === 1 ? '' : 's') + ')</div>' : '<div class="mu" style="margin-top:6px">¡Has llegado a lo más alto! 🌊</div>') + '</div>' +
     '<div style="display:flex;gap:8px;margin:4px 0 14px"><button class="btn" style="flex:1" onclick="cerrar();nuevoPub(\'l\')">♻️ Subir una limpieza</button><button class="btn s" style="flex:1" onclick="verTag(\'pesquerolimpio\')">Ver #pesquerolimpio</button></div>' +
@@ -2574,7 +2586,7 @@ function pintarMsgs(){
   if (!$("chl")) return;
   const v = +ls.get("if_visto", 0), n = notifs.filter(x => x.c && x.c.seconds * 1000 > v).length;
   if ($("hbnb")) { $("hbnb").textContent = n; $("hbnb").classList.toggle("hidden", !n); }
-  const hora = c => { if (!c.lastAt) return ""; const d = new Date(c.lastAt.seconds * 1000), h = new Date(), ay = new Date(h - 864e5); return d.toDateString() === h.toDateString() ? d.toLocaleTimeString("es-ES", {hour: "2-digit", minute: "2-digit"}) : d.toDateString() === ay.toDateString() ? "Ayer" : d.toLocaleDateString("es-ES", {day: "numeric", month: "short"}); };
+  const hora = c => { if (!c.lastAt) return ""; const d = new Date(c.lastAt.seconds * 1000), h = new Date(), ay = new Date(h - 864e5); return d.toDateString() === h.toDateString() ? d.toLocaleTimeString(LOC(), {hour: "2-digit", minute: "2-digit"}) : d.toDateString() === ay.toDateString() ? "Ayer" : d.toLocaleDateString(LOC(), {day: "numeric", month: "short"}); };
   $("chl").innerHTML = chatsData.map(c => { const o = c.members.find(m => m !== uid()) || "", nl = sinLeer(c);
     return `<div class="ms-r${nl ? " nl" : ""}" onclick="abrirChat('${escj(o)}')"><div class="av" data-u="${esc(o)}">🎣</div><div class="ms-tx"><b class="nom" data-u="${esc(o)}">Pescador</b><div class="ms-pv">${c.ls === uid() ? "Tú: " : ""}${esc(c.last || "")}</div></div><div class="ms-rt"><span>${hora(c)}</span>${nl ? '<i class="ms-dot"></i>' : ""}</div></div>`; }).join("") ||
     '<p class="mu" style="padding:14px">Aún no tienes conversaciones. Busca a un pescador aquí arriba, o entra en su perfil y pulsa ✉ Mensaje.</p>';
@@ -2673,7 +2685,7 @@ async function diagPush(){
   h += fila(ok(ls.get("if_push", false)) + " Interruptor «Recibir avisos en este dispositivo»", ls.get("if_push", false) ? "Activado" : "Apagado: actívalo en ☰ → Avisos en el móvil.");
   h += fila(ok(ntk > 0) + " Dispositivos guardados en tu cuenta", String(ntk));
   h += fila(ok(/funcionando/.test(srv)) + " Servidor de avisos", esc(srv));
-  h += fila("Último aviso que ENVIASTE tú a otra persona", lp ? `${new Date(lp.c).toLocaleTimeString("es-ES")} · tipo ${esc(lp.t)} · respuesta ${lp.s}<br><span class="mu">${esc(lp.r)}</span><br><span class="mu">{"sent":1} = enviado · {"sent":0} = esa persona no tiene el móvil activado</span>` : "Todavía ninguno. Da un me gusta o sigue a alguien y vuelve aquí.");
+  h += fila("Último aviso que ENVIASTE tú a otra persona", lp ? `${new Date(lp.c).toLocaleTimeString(LOC())} · tipo ${esc(lp.t)} · respuesta ${lp.s}<br><span class="mu">${esc(lp.r)}</span><br><span class="mu">{"sent":1} = enviado · {"sent":0} = esa persona no tiene el móvil activado</span>` : "Todavía ninguno. Da un me gusta o sigue a alguien y vuelve aquí.");
   h += '<p class="mu">Si todo está en ✅ y no llega: cierra la app del todo, mira que el móvil no tenga ahorro de batería para el navegador y que las notificaciones del navegador estén permitidas en los ajustes del móvil.</p>';
   mostrar("<h3>🔧 Probar avisos</h3>" + h);
 }
@@ -2804,7 +2816,7 @@ async function cargarPro(){
       const f = new Date(H.time[i*24]), v = (CW ? av(CW.v, i) : null) || av(H.wind_speed_10m, i) || 0, rf = CW ? fiab(av(CW.sp, i)) : null, rf2 = rf == null ? null : (i >= 5 ? Math.min(rf, 1) : rf), gu = CW ? av(CW.g, i) : null, o = av(M.wave_height, i), r = av(H.precipitation_probability, i) || 0;
       const lu = edadLuna(new Date(f.getTime() + 12*36e5)), near = Math.min(lu % 14.765, 14.765 - lu % 14.765);
       const s = Math.max(0, Math.min(100, Math.round(100 - Math.max(0, (v - L[0]) * 3) - Math.max(0, ((o || 0) - L[1]) * 30) - r * .3 + (near < 2 ? 10 : 0))));
-      h += `<div class="d7"><span class="dd">${i === 0 ? "Hoy" : i === 1 ? "Mañana" : f.toLocaleDateString("es-ES",{weekday:"short",day:"numeric"})} ${faseLuna(lu).slice(0,2)}</span><div class="bar"><i style="width:${s}%"></i></div><span class="ix">${s}</span><p class="mu">${rf2 == null ? "" : `<span class="fb fb${rf2}">${rf2 === 2 ? "🎯 Fiable" : rf2 === 1 ? "🎯 Medio" : "⚠️ Dudoso"}</span> `}💨 ${Math.round(v)} km/h${gu ? " (rachas " + Math.round(gu) + ")" : ""} · 🌊 ${o == null ? "—" : o.toFixed(1) + " m"} · 🌧 ${Math.round(r)}%</p></div>`;
+      h += `<div class="d7"><span class="dd">${i === 0 ? "Hoy" : i === 1 ? "Mañana" : f.toLocaleDateString(LOC(),{weekday:"short",day:"numeric"})} ${faseLuna(lu).slice(0,2)}</span><div class="bar"><i style="width:${s}%"></i></div><span class="ix">${s}</span><p class="mu">${rf2 == null ? "" : `<span class="fb fb${rf2}">${rf2 === 2 ? "🎯 Fiable" : rf2 === 1 ? "🎯 Medio" : "⚠️ Dudoso"}</span> `}💨 ${Math.round(v)} km/h${gu ? " (rachas " + Math.round(gu) + ")" : ""} · 🌊 ${o == null ? "—" : o.toFixed(1) + " m"} · 🌧 ${Math.round(r)}%</p></div>`;
     }
     let md = ""; const S = (M.sea_level_height_msl || []).slice(0, 24);
     if (S.length && S[0] != null) { const lo = Math.min(...S), hi = Math.max(...S); const hn = new Date().getHours(); md = '<div class="mar">'; for (let k = 0; k < 24; k += 2) md += `<div class="${k === hn - hn % 2 ? "on" : ""}"><em>${S[k].toFixed(1).replace(".", ",")}</em><i style="height:${Math.max(6, (S[k]-lo)/(hi-lo||1)*100)}%"></i><span>${k}h</span></div>`; md += '</div>'; }
@@ -2911,7 +2923,7 @@ async function modLista(f, q){
     '<div class="adm-chips">' + Object.keys(FILT).map(k => `<button class="${k === MOD.f ? "on" : ""}" onclick="modLista('${k}')">${FILT[k][0]}</button>`).join("") + '</div>' +
     '<input class="adm-in" id="mlq" placeholder="🔍 Buscar por nombre, usuario o correo" value="' + esc(MOD.q) + '" oninput="MOD.q=this.value;clearTimeout(MOD.tm);MOD.tm=setTimeout(()=>{modLista(null,this.value);},350)">' +
     (L.length ? L.slice(0, 150).map(u => { const ban = MOD.bn.has(u.id), pro = MOD.pr.has(u.id), ap = u.ap && u.ap.play ? '<span class="adm-tag g">📱 App de Play</span>' : u.ap && u.ap.pwa ? '<span class="adm-tag">📲 Web instalada</span>' : u.ap ? '<span class="adm-tag">🌐 Web</span>' : "";
-      return `<div class="adm-c ${ban ? "ban" : ""}"><div class="adm-h"><div class="adm-av">${esc((u.n || "?").trim().charAt(0).toUpperCase() || "?")}</div><div style="flex:1;min-width:0"><b>${esc(u.n || "(sin nombre aún)")}</b>${ban ? '<span class="adm-tag r">⛔ Expulsado</span>' : ""}${pro ? '<span class="adm-tag y">⭐ Pro</span>' : ""}${ap}<div class="mu">${u.nh ? "@" + esc(u.nh) : ""}${u.nh && u.z ? " · " : ""}${u.z ? "📍 " + esc(u.z) : ""}</div></div></div><div class="adm-m">📧 ${MOD.em[u.id] ? "<b>" + esc(MOD.em[u.id]) + "</b>" : "sin correo guardado todavía"}</div><div class="adm-m">🗓 Registro: <b>${t(u.cr) ? new Date(t(u.cr)).toLocaleDateString("es-ES") : "?"}</b> · 🕒 Última vez: <b>${t(u.ul) ? "hace " + haceMs(t(u.ul)) : "—"}</b></div><div class="adm-a"><button class="adm-b" onclick="cerrar();verPerfil('${escj(u.id)}')">👤 Perfil</button><button class="adm-b" onclick="cerrar();abrirChat('${escj(u.id)}')">💬 Mensaje</button><button class="adm-b" onclick="modPro('${escj(u.id)}')">${pro ? "⭐ Quitar Pro" : "⭐ Dar Pro"}</button>${u.id === uid() ? "" : ban ? `<button class="adm-b g" onclick="modUnban('${escj(u.id)}')">✅ Readmitir</button>` : `<button class="adm-b r" onclick="modBan2('${escj(u.id)}')">⛔ Expulsar</button>`}</div></div>`; }).join("") : '<p class="mu" style="text-align:center;margin-top:20px">Nadie en esta lista todavía.</p>') +
+      return `<div class="adm-c ${ban ? "ban" : ""}"><div class="adm-h"><div class="adm-av">${esc((u.n || "?").trim().charAt(0).toUpperCase() || "?")}</div><div style="flex:1;min-width:0"><b>${esc(u.n || "(sin nombre aún)")}</b>${ban ? '<span class="adm-tag r">⛔ Expulsado</span>' : ""}${pro ? '<span class="adm-tag y">⭐ Pro</span>' : ""}${ap}<div class="mu">${u.nh ? "@" + esc(u.nh) : ""}${u.nh && u.z ? " · " : ""}${u.z ? "📍 " + esc(u.z) : ""}</div></div></div><div class="adm-m">📧 ${MOD.em[u.id] ? "<b>" + esc(MOD.em[u.id]) + "</b>" : "sin correo guardado todavía"}</div><div class="adm-m">🗓 Registro: <b>${t(u.cr) ? new Date(t(u.cr)).toLocaleDateString(LOC()) : "?"}</b> · 🕒 Última vez: <b>${t(u.ul) ? "hace " + haceMs(t(u.ul)) : "—"}</b></div><div class="adm-a"><button class="adm-b" onclick="cerrar();verPerfil('${escj(u.id)}')">👤 Perfil</button><button class="adm-b" onclick="cerrar();abrirChat('${escj(u.id)}')">💬 Mensaje</button><button class="adm-b" onclick="modPro('${escj(u.id)}')">${pro ? "⭐ Quitar Pro" : "⭐ Dar Pro"}</button>${u.id === uid() ? "" : ban ? `<button class="adm-b g" onclick="modUnban('${escj(u.id)}')">✅ Readmitir</button>` : `<button class="adm-b r" onclick="modBan2('${escj(u.id)}')">⛔ Expulsar</button>`}</div></div>`; }).join("") : '<p class="mu" style="text-align:center;margin-top:20px">Nadie en esta lista todavía.</p>') +
     (L.length > 150 ? '<p class="mu">Mostrando los 150 primeros. Usa el buscador.</p>' : ""));
   const i = $("mlq"); if (i && MOD.q) { i.focus(); i.setSelectionRange(MOD.q.length, MOD.q.length); }
 }
@@ -3361,7 +3373,7 @@ const MODS = [["cons", "Consenso ★"], ["ecmwf_ifs025", "ECMWF"], ["gfs_seamles
 const UD = {kn: ["nudos", v => Math.round(v)], ms: ["m/s", v => (v * 0.5144).toFixed(1).replace(".", ",")], kmh: ["km/h", v => Math.round(v * 1.852)]};
 const fv = v => v == null ? "—" : UD[SPUD][1](v);
 const num1 = v => v == null ? "—" : v.toFixed(1).replace(".", ",");
-const ndia = k => k === 0 ? "Hoy" : k === 1 ? "Mañana" : new Date(SPD.t[k * 24].slice(0, 10) + "T12:00").toLocaleDateString("es-ES", {weekday: "short", day: "numeric"});
+const ndia = k => k === 0 ? "Hoy" : k === 1 ? "Mañana" : new Date(SPD.t[k * 24].slice(0, 10) + "T12:00").toLocaleDateString(LOC(), {weekday: "short", day: "numeric"});
 const colViento = v => v <= 5 ? "#7fd6e6" : v <= 10 ? "#8be28a" : v <= 16 ? "#f5c542" : v <= 22 ? "#f08a24" : "#e5484d";
 const bs = 'style="padding:6px 10px;font-size:14px"';
 function cargaLeaflet(){
@@ -3943,7 +3955,7 @@ function pintaHora(){
   const D = SPD, i = SPH; if (!D || !$("sphora")) return;
   SPDIA = Math.floor(i / 24);
   const dt = new Date(D.t[i].slice(0, 10) + "T12:00");
-  if ($("sptl")) $("sptl").textContent = dt.toLocaleDateString("es-ES", {weekday: "short", day: "numeric"}) + " · " + D.t[i].slice(11, 16);
+  if ($("sptl")) $("sptl").textContent = dt.toLocaleDateString(LOC(), {weekday: "short", day: "numeric"}) + " · " + D.t[i].slice(11, 16);
   const vd = D.d[i] == null ? "" : "del " + rumbo(D.d[i]);
   $("sphora").innerHTML = '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">' +
     `<div>💨 Viento<div class="big">${fv(D.v[i])}</div><span class="mu" style="font-size:12px">${UD[SPUD][0]} ${vd}<br>rachas ${fv(D.g[i])}</span></div>` +
@@ -4057,12 +4069,12 @@ function dibCal(){
   const mes = caps.filter(x => (x.d || "").slice(0, 7) === pre), vis = CALSEL ? mes.filter(x => x.d === CALSEL) : mes;
   const kg = mes.reduce((a, x) => a + (+x.kg || 0), 0), esp = new Set(mes.map(x => (x.e || "").trim().toLowerCase()).filter(Boolean)).size, dias = new Set(mes.map(x => x.d)).size;
   const chip = (v, t) => `<div class="tl" style="padding:8px 6px;text-align:center"><b style="font-size:21px">${v}</b><span style="font-size:11.5px">${t}</span></div>`;
-  const fecha = x => new Date(x.d + "T12:00").toLocaleDateString("es-ES", {weekday: "short", day: "numeric", month: "short"});
+  const fecha = x => new Date(x.d + "T12:00").toLocaleDateString(LOC(), {weekday: "short", day: "numeric", month: "short"});
   const TD = talDia(caps);
-  $("cal").innerHTML = (TD.length ? `<div class="card pad" style="margin:0 0 10px;border-color:var(--ac)"><b>📅 Tal día como hoy</b>${TD.slice(0, 3).map(x => `<div style="margin-top:4px;cursor:pointer" onclick="cal=new Date('${escj(x.d)}T12:00');cal.setDate(1);CALSEL='${escj(x.d)}';dibCal()">${haceAnos(x.d)}: ${capTxt(x)} ›</div>`).join("")}</div>` : "") + `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><button class="btn s" onclick="cal.setMonth(cal.getMonth()-1);dibCal()" ${bs}>◀</button><b style="font-size:17px">${cal.toLocaleDateString("es-ES",{month:"long",year:"numeric"}).replace(/^./, c => c.toUpperCase())}</b><button class="btn s" onclick="cal.setMonth(cal.getMonth()+1);dibCal()" ${bs}>▶</button></div>` +
+  $("cal").innerHTML = (TD.length ? `<div class="card pad" style="margin:0 0 10px;border-color:var(--ac)"><b>📅 Tal día como hoy</b>${TD.slice(0, 3).map(x => `<div style="margin-top:4px;cursor:pointer" onclick="cal=new Date('${escj(x.d)}T12:00');cal.setDate(1);CALSEL='${escj(x.d)}';dibCal()">${haceAnos(x.d)}: ${capTxt(x)} ›</div>`).join("")}</div>` : "") + `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><button class="btn s" onclick="cal.setMonth(cal.getMonth()-1);dibCal()" ${bs}>◀</button><b style="font-size:17px">${cal.toLocaleDateString(LOC(),{month:"long",year:"numeric"}).replace(/^./, c => c.toUpperCase())}</b><button class="btn s" onclick="cal.setMonth(cal.getMonth()+1);dibCal()" ${bs}>▶</button></div>` +
     `<div style="text-align:center;margin:6px 0"><button class="btn s" onclick="cal=new Date();cal.setDate(1);CALSEL=null;dibCal()" ${bs}>Hoy</button></div><div class="cg">${g}</div>` +
     `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0">${chip(mes.length, "capturas")}${chip(dias, "días")}${chip(esp, "especies")}${chip(kg ? String(Math.round(kg * 10) / 10).replace(".", ",") : "—", "kg")}</div>` +
-    (CALSEL ? `<p class="mu" style="margin:4px 0">Mostrando ${new Date(CALSEL + "T12:00").toLocaleDateString("es-ES", {weekday: "long", day: "numeric", month: "long"})} · <a style="color:var(--pr);cursor:pointer" onclick="CALSEL=null;dibCal()">ver todo el mes</a></p>` : "") +
+    (CALSEL ? `<p class="mu" style="margin:4px 0">Mostrando ${new Date(CALSEL + "T12:00").toLocaleDateString(LOC(), {weekday: "long", day: "numeric", month: "long"})} · <a style="color:var(--pr);cursor:pointer" onclick="CALSEL=null;dibCal()">ver todo el mes</a></p>` : "") +
     (vis.map(x => `<div class="card cc">${x.f ? `<img src="${esc(x.f)}" loading="lazy" onclick="window.open(this.src)">` : '<div class="ph">🐟</div>'}<div style="min-width:0;flex:1"><div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(x.e || "Captura")}${x.rl ? " 💙" : ""}</b><span style="cursor:pointer" onclick="borrarCap('${escj(x.id)}')">🗑</span></div><div class="mu" style="font-size:13px">${fecha(x)}${x.h ? " · " + esc(x.h.slice(0, 5)) : ""}${x.kg ? " · " + String(x.kg).replace(".", ",") + " kg" : ""}${x.cm ? " · " + esc(x.cm) + " cm" : ""}</div><div class="mu" style="font-size:13px">📍 ${esc(x.l || "—")}${x.egi ? " · egi " + esc(x.egi) : ""}</div>${x.k ? `<div class="mu" style="font-size:12px;margin-top:2px">${esc(x.k)}</div>` : ""}${x.t ? `<div style="font-size:14px;margin-top:2px">${esc(x.t)}</div>` : ""}${x.n ? `<div class="mu" style="font-size:12px">🔒 ${esc(x.n)}</div>` : ""}</div></div>`).join("") || `<p class="mu">${CALSEL ? "Ese día no hay capturas." : "Sin capturas este mes."}</p>`);
 }
 function calDia(d){ CALSEL = CALSEL === d ? null : d; dibCal(); }
@@ -4138,7 +4150,7 @@ async function memoriaPesca(){
   if (R.length) { espera = 10000; toast(`📅 <b>Tal día como hoy</b>, ${haceAnos(R[0].d)}, pescaste ${capTxt(R[0])}${R.length > 1 ? " y " + (R.length - 1) + " más" : ""}.<br><span class="mu">Toca para verlo en tu calendario</span>`, () => irCalDia(R[0].d)); }
   if (!esPro()) return;
   try { const {D} = await diasParecidos(zonaMem(), C), b = D.filter(x => x.i <= 3 && x.nota >= 75).sort((a, c) => c.nota - a.nota)[0];
-    if (b) setTimeout(() => toast(`🎯 <b>${b.i === 0 ? "Hoy" : b.i === 1 ? "Mañana" : "El " + b.f.toLocaleDateString("es-ES", {weekday: "long"})} se parece a tus días de pesca</b> (${b.nota} %).<br><span class="mu">Toca para ver los 7 días</span>`, () => { ls.set("if_ptab", "t"); cerrar(); ir("premium"); }), espera); } catch(e){}
+    if (b) setTimeout(() => toast(`🎯 <b>${b.i === 0 ? "Hoy" : b.i === 1 ? "Mañana" : "El " + b.f.toLocaleDateString(LOC(), {weekday: "long"})} se parece a tus días de pesca</b> (${b.nota} %).<br><span class="mu">Toca para ver los 7 días</span>`, () => { ls.set("if_ptab", "t"); cerrar(); ir("premium"); }), espera); } catch(e){}
 }
 async function pintaParecidos(z){
   const E = $("pronos"); if (!E || !usaFB) return;
@@ -4147,7 +4159,7 @@ async function pintaParecidos(z){
   try { const {n, D} = await diasParecidos(z, await capsMias());
     if (n < 3) { box.innerHTML = `<b>🎯 Días como tus días de pesca</b><p class="mu" style="margin-top:4px">Cada captura que subes guarda el tiempo de ese día. Cuando tengas <b>3 capturas</b> con tiempo guardado (llevas ${n}), aquí te diré qué días de esta semana se parecen a los días en que pescaste.</p>`; return; }
     box.innerHTML = `<b>🎯 Días como tus días de pesca</b><p class="mu" style="margin:4px 0 8px">Comparo la temperatura, el viento, la presión y la lluvia de los próximos días en ${esc(z.n || "tu zona")} con las de tus ${n} capturas.</p>` +
-      D.map(x => `<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><span style="width:92px;flex:none">${x.f.toLocaleDateString("es-ES", {weekday: "short", day: "numeric"})}</span><div class="bar" style="flex:1;margin:0"><i style="width:${x.nota}%;${x.nota >= 75 ? "" : "opacity:.55"}"></i></div><b style="width:44px;text-align:right">${x.nota} %</b></div>${x.como ? `<div class="mu" style="font-size:12px;margin:-4px 0 4px 100px">Como ${x.como} de tus días de captura</div>` : ""}`).join("") +
+      D.map(x => `<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><span style="width:92px;flex:none">${x.f.toLocaleDateString(LOC(), {weekday: "short", day: "numeric"})}</span><div class="bar" style="flex:1;margin:0"><i style="width:${x.nota}%;${x.nota >= 75 ? "" : "opacity:.55"}"></i></div><b style="width:44px;text-align:right">${x.nota} %</b></div>${x.como ? `<div class="mu" style="font-size:12px;margin:-4px 0 4px 100px">Como ${x.como} de tus días de captura</div>` : ""}`).join("") +
       '<p class="mu" style="font-size:12px;margin-top:6px">Es una ayuda según tus propios datos: cuantas más capturas subas, más acierta.</p>';
   } catch(e){ box.innerHTML = '<b>🎯 Días como tus días de pesca</b><p class="mu">No se pudo comparar ahora. Prueba con conexión.</p>'; }
 }
@@ -4156,7 +4168,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-14-h";
+const BUILD = "2026-12-14-i";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
