@@ -840,5 +840,658 @@
 "Gira la rueda con el dedo (↻ en el sentido de las agujas del reloj) para recoger: cuanto más rápido giras, más tensión. Si el pez tira fuerte,": "Gira la ruota con il dito (↻ in senso orario) per recuperare: più giri veloce, più tensione. Se il pesce tira forte,",
 "; cuando se calme, vuelve a recoger. Si la tensión llega a rojo, se rompe el sedal; si el hilo va flojo mucho rato, se escapa. Los peces grandes sacan mucho hilo: ahí está la maña del pescador.": "; quando si calma, torna a recuperare. Se la tensione arriva al rosso, la lenza si rompe; se il filo resta lento a lungo, scappa. I pesci grandi prendono molto filo: lì si vede l'abilità del pescatore.",
 ". Cuando salga ⚡ JERK, da": ". Quando appare ⚡ JERK, dai",
-"un segundo: ahí es cuando ataca el calamar. Mientras, gira la rueda": "un secondo: è lì che attacca il calamaro. Intanto, gira la ruota"
+"un segundo: ahí es cuando ataca el calamar. Mientras, gira la rueda": "un secondo: è lì che attacca il calamaro. Intanto, gira la ruota",
+"Sin cobertura: verás lo último guardado y lo que hagas se enviará al volver la señal": "Senza copertura: vedrai gli ultimi dati salvati e ciò che fai verrà inviato quando torna il segnale",
+"Modo demo: las cuentas se guardan solo en este navegador.": "Modalità demo: gli account sono salvati solo in questo browser.",
+"Esta función solo está disponible con la cuenta real.": "Questa funzione è disponibile solo con un account reale.",
+"Listo. Si ese correo tiene cuenta, te hemos enviado un enlace para crear una contraseña nueva. Mira también en Spam.": "Fatto. Se quell'email ha un account, ti abbiamo inviato un link per creare una nuova password. Controlla anche nello Spam.",
+"Ese correo no parece válido.": "Quell'email non sembra valida.",
+"No se pudo enviar el correo. Inténtalo otra vez.": "Impossibile inviare l'email. Riprova.",
+"Escribe un correo y una contraseña de 6+ caracteres.": "Inserisci un'email e una password di almeno 6 caratteri.",
+"Correo o contraseña incorrectos": "Email o password errati",
+"Pulsa atrás otra vez para salir": "Premi di nuovo indietro per uscire",
+"No se pudo cargar el juego": "Impossibile caricare il gioco",
+"Aquí verás a tus amigos": "Qui vedrai i tuoi amici",
+"Aquí verás a quien sigues": "Qui vedrai chi segui",
+"Aquí no pica nada todavía… ¡Sube la primera captura!": "Qui non abbocca ancora niente… Carica la prima cattura!",
+"Bahía o cala": "Baia o cala",
+"Cálido": "Caldo",
+"¡PICADA!": "ABBOCCATA!",
+"RÉCORD 🏆": "RECORD 🏆",
+"PIEZA DEL DÍA": "PESCE DEL GIORNO",
+"¡A LA SARTÉN!": "IN PADELLA!",
+"🎸 Acústica": "🎸 Acustica",
+"🎧 Electrónica": "🎧 Elettronica",
+"Para subir historias entra con tu cuenta": "Accedi per caricare storie",
+"No pude abrir la cámara: usa la del móvil": "Non riesco ad aprire la fotocamera: usa quella del telefono",
+"Aquí no se puede grabar: toca para hacer foto": "Qui non si può registrare: tocca per scattare una foto",
+"Este móvil no graba aquí: toca para hacer foto": "Questo telefono non registra qui: tocca per scattare una foto",
+"Muy corto: mantén pulsado para grabar": "Troppo corto: tieni premuto per registrare",
+"Las historias en vídeo duran como máximo 30 segundos. Elige o graba uno más corto.": "Le storie video durano al massimo 30 secondi. Scegline o registrane uno più corto.",
+"Optimizando vídeo…": "Ottimizzo il video…",
+"El vídeo pesa demasiado. Prueba con uno más corto.": "Il video è troppo pesante. Prova con uno più corto.",
+"Subiendo vídeo…": "Caricamento video…",
+"¿Borrar esta publicación?\n\nSe borrarán también sus me gusta y comentarios, y la captura dejará de contar para tus puntos, logros, rango, retos y libro de especies.": "Eliminare questo post?\n\nVerranno eliminati anche i mi piace e i commenti, e la cattura non conterà più per punti, traguardi, grado, sfide e libro delle specie.",
+"Para restaurar la compra, abre El Picadón desde la app de Google Play.": "Per ripristinare l'acquisto, apri El Picadón dall'app Google Play.",
+"⭐ ¡Listo!": "⭐ Fatto!",
+"Hemos encontrado tu suscripción. Ya tienes Pesca Pro activado.": "Abbiamo trovato il tuo abbonamento. Pesca Pro è attivo.",
+"No encontramos ninguna suscripción": "Nessun abbonamento trovato",
+"No hay ninguna suscripción activa de Pesca Pro en la cuenta de Google de este móvil. Si crees que es un error, escríbenos desde Contacto.": "Non c'è nessun abbonamento Pesca Pro attivo sull'account Google di questo telefono. Se pensi sia un errore, scrivici da Contatti.",
+"Google no devolvió el comprobante. No se ha cobrado nada.": "Google non ha restituito la ricevuta. Non è stato addebitato nulla.",
+"No se pudo confirmar el pago": "Impossibile confermare il pagamento",
+"Inténtalo de nuevo en un rato.": "Riprova tra un po'.",
+"⭐ ¡Ya eres Pesca Pro!": "⭐ Ora sei Pesca Pro!",
+"Gracias por apoyar El Picadón. Ya tienes todo desbloqueado.": "Grazie per sostenere El Picadón. Ora hai tutto sbloccato.",
+"Inténtalo de nuevo.": "Riprova.",
+"No se pudo completar": "Impossibile completare",
+"Falta actualizar la app": "Devi aggiornare l'app",
+"Para pagar con Google Play necesitas la última versión de El Picadón. Abre Google Play, busca El Picadón y pulsa Actualizar. No se ha cobrado nada.": "Per pagare con Google Play ti serve l'ultima versione di El Picadón. Apri Google Play, cerca El Picadón e premi Aggiorna. Non è stato addebitato nulla.",
+"Grumete": "Mozzo",
+"Subes a bordo y aprendes lo básico.": "Sali a bordo e impari le basi.",
+"Ya sabes dónde y cuándo pica.": "Sai già dove e quando abboccano.",
+"Marinero": "Marinaio",
+"El oleaje ya no te asusta.": "Le onde non ti spaventano più.",
+"Timonel": "Timoniere",
+"Lees el mar y mantienes el rumbo.": "Leggi il mare e mantieni la rotta.",
+"Patrón": "Padrone",
+"Tú mandas en la barca.": "Comandi tu sulla barca.",
+"Capitán": "Capitano",
+"Los demás te piden consejo.": "Gli altri ti chiedono consiglio.",
+"Lobo de mar": "Lupo di mare",
+"Leyenda de la costa.": "Una leggenda della costa.",
+"🥇 Primera captura": "🥇 Prima cattura",
+"🔟 10 capturas": "🔟 10 catture",
+"🎯 25 capturas": "🎯 25 catture",
+"🥈 50 capturas": "🥈 50 catture",
+"💯 100 capturas": "💯 100 catture",
+"💙 Pescador responsable (3 sueltas)": "💙 Pescatore responsabile (3 rilasci)",
+"🌊 Guardián del mar (15 sueltas)": "🌊 Guardiano del mare (15 rilasci)",
+"🦑 Calamarero (3 cefalópodos)": "🦑 Calamaraio (3 cefalopodi)",
+"🐙 Maestro cefalópodo (10)": "🐙 Maestro dei cefalopodi (10)",
+"💙 Pescador responsable": "💙 Pescatore responsabile",
+"🌊 Guardián del mar": "🌊 Guardiano del mare",
+"🐙 Maestro cefalópodo": "🐙 Maestro dei cefalopodi",
+"¡Rango máximo!": "Grado massimo!",
+"Has llegado a lo más alto. 🌊": "Sei arrivato in cima. 🌊",
+"Especie de tu cuaderno": "Specie del tuo quaderno",
+"Esta especie no está en el álbum oficial, pero tus capturas sí cuentan.": "Questa specie non è nell'album ufficiale, ma le tue catture contano.",
+"Editar perfil": "Modifica profilo",
+"Todavía no tienes amigos. Los amigos son las personas que te siguen y a las que tú también sigues. Mira «Para ti» y empieza a seguir pescadores.": "Non hai ancora amici. Gli amici sono le persone che ti seguono e che segui anche tu. Guarda «Per te» e inizia a seguire pescatori.",
+"Aún no sigues a nadie. En «Para ti» pulsa el + junto a un pescador para seguirlo y verás aquí sus capturas.": "Non segui ancora nessuno. In «Per te» tocca il + accanto a un pescatore per seguirlo e qui vedrai le sue catture.",
+"No hay capturas nuevas de gente a la que no sigues. ¡Vuelve más tarde!": "Nessuna nuova cattura da persone che non segui. Torna più tardi!",
+"Empezar mis 7 días gratis": "Inizia i miei 7 giorni gratis",
+"Avisadme cuando esté": "Avvisatemi quando è pronto",
+"Avisadme cuando esté (7 días gratis)": "Avvisatemi quando è pronto (7 giorni gratis)",
+"Meteorología, mareas, ciclos lunares y los mejores días para pescar. Elige tu plan: 7 días gratis y cancelas cuando quieras.": "Meteo, maree, cicli lunari e i giorni migliori per pescare. Scegli il piano: 7 giorni gratis e annulli quando vuoi.",
+"Pesca Pro se abrirá pronto: tiempo, mareas, fases de luna y los mejores días para pescar. Ahora lo estamos probando con un grupo reducido de pescadores: pídenos acceso y te lo activamos.": "Pesca Pro apre a breve: meteo, maree, fasi lunari e i giorni migliori per pescare. Lo stiamo provando con un piccolo gruppo di pescatori: chiedici l'accesso e te lo attiviamo.",
+"7 días gratis": "7 giorni gratis",
+"7 días de previsión": "Previsioni a 7 giorni",
+"Suelta para actualizar": "Rilascia per aggiornare",
+"Tira para actualizar": "Trascina per aggiornare",
+"Enlace copiado. Cualquiera con el enlace puede ver esta captura.": "Link copiato. Chiunque abbia il link può vedere questa cattura.",
+"Enlace copiado. Tu perfil es privado: solo lo verán personas con cuenta en El Picadón.": "Link copiato. Il tuo profilo è privato: lo vedranno solo le persone con un account El Picadón.",
+"Captura": "Cattura",
+"¿Bloquear a este usuario?\n\nNo verás sus publicaciones, comentarios ni mensajes, y no saldrá en tus búsquedas. Puedes desbloquearlo desde tu perfil.": "Bloccare questo utente?\n\nNon vedrai i suoi post, commenti né messaggi, e non comparirà nelle tue ricerche. Puoi sbloccarlo dal tuo profilo.",
+"Spam o publicidad engañosa": "Spam o pubblicità ingannevole",
+"Pesca ilegal o maltrato animal": "Pesca illegale o maltrattamento animale",
+"🎉 se ha registrado en El Picadón": "🎉 si è iscritto a El Picadón",
+"🐟 ha picado tu historia": "🐟 ha abboccato alla tua storia",
+"🐟 ha picado tu captura": "🐟 ha abboccato alla tua cattura",
+"👤 empezó a seguirte": "👤 ha iniziato a seguirti",
+"💬 comentó tu captura": "💬 ha commentato la tua cattura",
+"🔗 compartió tu captura": "🔗 ha condiviso la tua cattura",
+"🏷️ te etiquetó": "🏷️ ti ha taggato",
+"↩️ respondió a tu comentario": "↩️ ha risposto al tuo commento",
+"🏆 te ha invitado a una liga": "🏆 ti ha invitato in una lega",
+"Esto no lo consigue cualquiera. ¡A presumir con los colegas!": "Non ci riesce chiunque. Vantati con gli amici!",
+"Insignia al bolsillo. Hasta el cebo te respeta.": "Badge in tasca. Anche l'esca ti rispetta.",
+"¡Otra más para la colección! Tu perfil acaba de brillar.": "Un'altra per la collezione! Il tuo profilo brilla.",
+"¡Reto superado! El mar te debe una. 🌊": "Sfida superata! Il mare te ne deve una. 🌊",
+"Cero excusas, todo anzuelo. ¡Reto hecho!": "Zero scuse, tutto amo. Sfida fatta!",
+"¡Eso es! Hoy te mereces un bocata de calamares.": "Ecco fatto! Oggi ti meriti un panino ai calamari.",
+"¡Gracias! Los peces te lo agradecen… y los pescadores también. 💚": "Grazie! I pesci te ne sono grati… e anche i pescatori. 💚",
+"La orilla está más limpia gracias a ti. ¡Eres un crack!": "La riva è più pulita grazie a te. Sei un grande!",
+"Un pescador que cuida su sitio: así se hace el movimiento. ♻️": "Un pescatore che cura il suo posto: così cresce il movimento. ♻️",
+"¡NUEVO RANGO!": "NUOVO GRADO!",
+"Entra con tu cuenta para ver los hashtags": "Accedi per vedere gli hashtag",
+"No: en iPhone hay que añadir la app a la pantalla de inicio.": "No: su iPhone bisogna aggiungere l'app alla schermata Home.",
+"Permiso del navegador": "Permesso del browser",
+"Dispositivos guardados en tu cuenta": "Dispositivi salvati nel tuo account",
+"Servidor de avisos": "Server delle notifiche",
+"Escribe un mensaje un poco más largo.": "Scrivi un messaggio un po' più lungo.",
+"Queja o reclamación": "Reclamo",
+"Problema técnico": "Problema tecnico",
+"Sugerencia": "Suggerimento",
+"Mis datos / privacidad": "I miei dati / privacy",
+"Otro": "Altro",
+"No hay conexión con el servicio del tiempo.": "Nessuna connessione al servizio meteo.",
+"Mañana": "Domani",
+"Viento u olas fuera de tu límite en las próximas 24 h.": "Vento o onde oltre il tuo limite nelle prossime 24 ore.",
+"🌙 Mejor luna": "🌙 Luna migliore",
+"⏰ Mejor momento": "⏰ Momento migliore",
+"📅 Mejor día": "📅 Giorno migliore",
+"🗓️ Mejor mes": "🗓️ Mese migliore",
+"📍 Mejor sitio": "📍 Posto migliore",
+"🌙 Por fase lunar": "🌙 Per fase lunare",
+"⏰ Por hora del día": "⏰ Per ora del giorno",
+"📅 Por día de la semana": "📅 Per giorno della settimana",
+"🗓️ Por mes": "🗓️ Per mese",
+"📍 Tus sitios": "📍 I tuoi posti",
+"🐟 Tus especies": "🐟 Le tue specie",
+"Mediterráneo": "Mediterraneo",
+"Atlántico": "Atlantico",
+"Atlántico y Mediterráneo": "Atlantico e Mediterraneo",
+"Mediterráneo y Atlántico": "Mediterraneo e Atlantico",
+"todas las zonas (o 30 kg)": "tutte le zone (o 30 kg)",
+"Publica 1 captura": "Pubblica 1 cattura",
+"Publica 2 capturas": "Pubblica 2 catture",
+"A casa, campeón": "A casa, campione",
+"Publica 1 captura con peso y medida": "Pubblica 1 cattura con peso e misura",
+"Captura 3 especies distintas": "Cattura 3 specie diverse",
+"Captura 1 depredador (lubina, lucio, black bass…)": "Cattura 1 predatore (spigola, luccio, persico trota…)",
+"Mar y río": "Mare e fiume",
+"Una captura de mar y otra de río": "Una cattura di mare e una di fiume",
+"Pesca en 2 zonas distintas": "Pesca in 2 zone diverse",
+"Tres capturas": "Tre catture",
+"Publica 3 capturas": "Pubblica 3 catture",
+"Cefalópodos": "Cefalopodi",
+"Captura un calamar, sepia o pulpo": "Cattura un calamaro, una seppia o un polpo",
+"Semana de campeón": "Settimana da campione",
+"Publica 5 capturas": "Pubblica 5 catture",
+"Pieza de peso": "Pesce di peso",
+"Una captura de 3 kg o más": "Una cattura da 3 kg o più",
+"Pescador responsable": "Pescatore responsabile",
+"Captura 4 especies distintas": "Cattura 4 specie diverse",
+"Captura 2 depredadores": "Cattura 2 predatori",
+"Especie de la semana": "Specie della settimana",
+"Maratón": "Maratona",
+"Publica 12 capturas este mes": "Pubblica 12 catture questo mese",
+"Captura 8 especies distintas este mes": "Cattura 8 specie diverse questo mese",
+"Suelta 6 piezas este mes": "Rilascia 6 pesci questo mese",
+"Publica una captura antes del domingo": "Pubblica una cattura prima di domenica",
+"¡Hecho!": "Fatto!",
+"Invitar a más gente": "Invita altre persone",
+"Máximo 12 participantes": "Massimo 12 partecipanti",
+"Pieza más grande": "Pesce più grande",
+"Más capturas": "Più catture",
+"Más especies distintas": "Più specie diverse",
+"Pescador responsable (más sueltas)": "Pescatore responsabile (più rilasci)",
+"Únete a El Picadón, la red social de los que pescan 🎣": "Unisciti a El Picadón, il social dei pescatori 🎣",
+"Escribe tu contraseña.": "Inserisci la password.",
+"Borrando… no cierres la app.": "Eliminazione… non chiudere l'app.",
+"La contraseña no es correcta.": "La password non è corretta.",
+"Se borraron tus datos, pero no la cuenta de acceso: escribe a Leno4795@gmail.com y la eliminamos.": "I tuoi dati sono stati eliminati, ma non l'accesso: scrivi a Leno4795@gmail.com e lo eliminiamo.",
+"Rayitas de viento:": "Trattini del vento:",
+"Flechas de toda la zona:": "Frecce di tutta la zona:",
+"🛰 Satélite": "🛰 Satellite",
+"Mi ubicación": "La mia posizione",
+"Quitar de mis puntos": "Togli dai miei posti",
+"a menos de 1 km": "a meno di 1 km",
+"Cámara": "Webcam",
+"Sin datos de marea": "Nessun dato di marea",
+"🟢 Buen momento para pescar": "🟢 Buon momento per pescare",
+"🟡 Se puede pescar, con precaución": "🟡 Si può pescare, con prudenza",
+"🔴 Mejor esperar": "🔴 Meglio aspettare",
+"Sin datos": "Nessun dato",
+"Sin datos de oleaje aquí": "Nessun dato sulle onde qui",
+"🕐 Todo el día está bien para este tipo de pesca": "🕐 Tutto il giorno va bene per questo tipo di pesca",
+"🕐 Este día no hay buenos ratos para este tipo de pesca": "🕐 Oggi non ci sono buoni momenti per questo tipo di pesca",
+"Usa dos dedos para mover el mapa": "Usa due dita per spostare la mappa",
+"Pronóstico fiable.": "Previsione affidabile.",
+"Fiabilidad media: revísalo antes de salir.": "Affidabilità media: ricontrolla prima di uscire.",
+"Los modelos discrepan: pronóstico dudoso.": "I modelli non concordano: previsione dubbia.",
+"No se pudo comparar los modelos. Revisa tu conexión.": "Impossibile confrontare i modelli. Controlla la connessione.",
+"Comparte un momento, un paisaje o una anécdota 🌅": "Condividi un momento, un paesaggio o un aneddoto 🌅",
+"Las fotos y vídeos que no son una captura se publican en el inicio, pero no cuentan para rangos, insignias, libro de especies ni retos.": "Le foto e i video che non sono catture vengono pubblicati nella home, ma non contano per gradi, badge, libro delle specie né sfide.",
+"Deja el sitio mejor de como lo encontraste ♻️": "Lascia il posto meglio di come l'hai trovato ♻️",
+"Sube una foto de lo que has recogido (mejor con el antes y el después), pon los kilos aproximados y la zona. Se publica con el sello verde #pesquerolimpio, cuenta para tu insignia y suma al contador de El Picadón. No cuenta como captura.": "Carica una foto di quello che hai raccolto (meglio con il prima e il dopo), indica i chili approssimativi e la zona. Si pubblica con il sigillo verde #pesquerolimpio, conta per il tuo badge e si somma al contatore di El Picadón. Non conta come cattura.",
+"Elige una localidad para ver tu pronóstico.": "Scegli una località per vedere le previsioni.",
+"Entra con tu cuenta para ver el contador": "Accedi per vedere il contatore",
+"Aún sin insignia": "Ancora nessun badge",
+"Recoge siempre el hilo": "Raccogli sempre il filo",
+"Un sedal puede tardar hasta 600 años en degradarse y atrapa aves, tortugas y peces. Guarda los restos y llévatelos.": "Una lenza può impiegare fino a 600 anni a degradarsi e intrappola uccelli, tartarughe e pesci. Conserva gli avanzi e portali via.",
+"Anzuelos y plomos, a la bolsa": "Ami e piombi, nella borsa",
+"Cuenta lo que llevas al llegar y al irte. Un anzuelo perdido sigue pescando.": "Conta quello che hai quando arrivi e quando te ne vai. Un amo perso continua a pescare.",
+"Llévate todo lo que traes": "Porta via tutto quello che porti",
+"Envases, cebos, colillas y bolsas. Y si ves basura de otros, recoge un poco: suma.": "Confezioni, esche, mozziconi e sacchetti. E se vedi rifiuti di altri, raccogline un po': conta.",
+"Si es pequeño o protegido, devuélvelo con cuidado y con las manos mojadas.": "Se è piccolo o protetto, rilascialo con cura e con le mani bagnate.",
+"Sin cebos sobrantes": "Niente esche avanzate",
+"Las gambas, sardinas o lombrices que sobran, a la basura, no al agua ni a la orilla.": "Gamberi, sardine o lombrichi avanzati vanno nella spazzatura, non in acqua né a riva.",
+"Avisa de vertidos": "Segnala gli sversamenti",
+"Si ves vertidos o basura grande, haz una foto y avisa al Seprona (062) o al 112.": "Se vedi sversamenti o grandi rifiuti, scatta una foto e chiama il 112.",
+"Aquí ves las capturas de la gente que sigues y de toda la comunidad. Toca el pez para dar «me gusta», la burbuja para comentar, el marcador para guardar y el avión para compartir. Para actualizar, tira de la pantalla hacia abajo estando arriba del todo.": "Qui vedi le catture delle persone che segui e di tutta la community. Tocca il pesce per mettere mi piace, la nuvoletta per commentare, il segnalibro per salvare e l'aereo per condividere. Per aggiornare, trascina lo schermo verso il basso stando in cima.",
+"Menú → Pesca Pro. Pon tu localidad y ves el tiempo, el viento, las olas y la marea de 7 días, con un índice de pesca. En el mapa tocas tu spot y lo guardas con ⭐. El botón naranja «¿Dónde pesco hoy?» ordena tus sitios del mejor al peor. También tienes tu calendario de capturas y tus estadísticas.": "Menu → Pesca Pro. Inserisci la tua località e vedi meteo, vento, onde e marea per 7 giorni, con un indice di pesca. Sulla mappa tocchi il tuo posto e lo salvi con ⭐. Il pulsante arancione «Dove pesco oggi?» ordina i tuoi posti dal migliore al peggiore. Hai anche il calendario delle catture e le statistiche.",
+"Menú → ¿Hoy pica?. Mira el viento y las olas de tus puntos guardados y te dice cuál es la mejor franja de las próximas 24 horas.": "Menu → Oggi abboccano?. Guarda vento e onde dei tuoi posti salvati e ti dice qual è la fascia migliore delle prossime 24 ore.",
+"Cada captura suma para tu rango (de Grumete a Lobo de mar), tus insignias, los retos de la semana y tu libro de especies. Menú → Retos de la semana.": "Ogni cattura conta per il tuo grado (da Mozzo a Lupo di mare), i badge, le sfide della settimana e il libro delle specie. Menu → Sfide della settimana.",
+"Menú → Juego de pesca. Lánzate al mar, pica peces y rellena tu libro de capturas con los cebos que usas para cada especie.": "Menu → Gioco di pesca. Prendi il mare, fai abboccare pesci e riempi il libro delle catture con le esche che usi per ogni specie.",
+"Menú → Avisos en el móvil. Ahí activas o desactivas las notificaciones de me gusta, comentarios y mensajes.": "Menu → Notifiche sul telefono. Lì attivi o disattivi le notifiche di mi piace, commenti e messaggi.",
+"Tu perfil puede ser privado. Tus notas y tu calendario son solo para ti. Puedes bloquear y denunciar a quien te moleste, y borrar tu cuenta desde el menú.": "Il tuo profilo può essere privato. Le tue note e il calendario sono solo per te. Puoi bloccare e segnalare chi ti dà fastidio, ed eliminare l'account dal menu.",
+"Menú → Contacto y sugerencias. Te leemos personalmente.": "Menu → Contatti e suggerimenti. Leggiamo tutto personalmente.",
+"Los 7 primeros días son gratis (solo en tu primera suscripción). Después se cobran": "I primi 7 giorni sono gratis (solo con il primo abbonamento). Dopo si pagano",
+"_html": {
+"Toca el botón + del centro. Elige <b>Subir captura</b> (foto o vídeo, especie, peso, medida y zona), <b>Subir publicación</b> o <b>Subir historia</b> (dura 24 horas). En «Solo para ti» pones el cebo y tus notas: nadie más las ve y se guardan en tu calendario con el tiempo y la luna de ese día.": "Tocca il pulsante + al centro. Scegli <b>Carica cattura</b> (foto o video, specie, peso, misura e zona), <b>Carica post</b> o <b>Carica storia</b> (dura 24 ore). In «Solo per te» metti l'esca e le tue note: nessun altro le vede e si salvano nel tuo calendario con il meteo e la luna di quel giorno.",
+"En <b>Amigos</b> buscas pescadores y los sigues. En <b>Mensajes</b> hablas en privado. Dentro de un chat puedes denunciar o bloquear a alguien.": "In <b>Amici</b> cerchi pescatori e li segui. In <b>Messaggi</b> parli in privato. Dentro una chat puoi segnalare o bloccare qualcuno.",
+"Si recoges basura del agua o la orilla, súbelo como <b>#pesquerolimpio</b> y se publica con el sello verde.": "Se raccogli rifiuti dall'acqua o dalla riva, caricali come <b>#pesquerolimpio</b> e verranno pubblicati con il sigillo verde."
+},
+"_re": [
+[
+"(\\d+) limpiezas? · ([\\d.,]+) kg",
+"$1 pulizia/e · $2 kg"
+],
+[
+"(Marea|Marea subiendo|Marea bajando) · (Pleamar|Bajamar) a las (\\d\\d:\\d\\d)",
+"$t1 · $t2 alle $3"
+],
+[
+"Marea subiendo",
+"Marea in crescita"
+],
+[
+"Marea bajando",
+"Marea in calo"
+],
+[
+"🔥 Racha de (\\d+) semanas",
+"🔥 Serie di $1 settimane"
+],
+[
+"(\\d+) capturas? · (\\d+) retos?",
+"$1 cattura/e · $2 sfida/e"
+],
+[
+"(\\d+) participantes?",
+"$1 partecipante/i"
+],
+[
+"Liga privada · (\\d+) participantes?",
+"Lega privata · $1 partecipante/i"
+],
+[
+"Liga privada · (\\d+) participantes? · (\\d+) invitaci(?:ón|ones)",
+"Lega privata · $1 partecipante/i · $2 invito/i"
+],
+[
+"(\\d+) limpiezas? · (\\d+) pescador(?:es)?",
+"$1 pulizia/e · $2 pescatore/i"
+],
+[
+"Comparo la temperatura, el viento, la presión y la lluvia de los próximos días en (.+) con las de tus (\\d+) capturas\\.",
+"Confronto temperatura, vento, pressione e pioggia dei prossimi giorni a $t1 con quelli delle tue $2 catture."
+],
+[
+"hace (\\d+) (min|h)",
+"$1 $2 fa"
+],
+[
+"(Hoy|Mañana) ([\\uD83C][\\uDF11-\\uDF18])",
+"$t1 $2"
+],
+[
+"ahora",
+"ora"
+],
+[
+"Ayer",
+"Ieri"
+],
+[
+"(\\d+) d",
+"$1 g"
+],
+[
+"Siguiente: (\\S+) (.+) \\(con (\\d+) limpiezas?\\)",
+"Prossimo: $1 $t2 (con $3 pulizia/e)"
+],
+[
+"📍 (.+) · 🎣 (.+)",
+"📍 $t1 · 🎣 $t2"
+],
+[
+"(\\d+) capturas",
+"$1 catture"
+],
+[
+"1 captura",
+"1 cattura"
+],
+[
+"Siguiente: (\\S+) (.+)",
+"Prossimo: $1 $t2"
+],
+[
+"· desde (\\d+) capturas",
+"· da $1 catture"
+],
+[
+"Página (\\d+) de (\\d+)",
+"Pagina $1 di $2"
+],
+[
+"hace (\\d+) años",
+"$1 anni fa"
+],
+[
+"hace 1 año",
+"1 anno fa"
+],
+[
+"(\\d+) días",
+"$1 giorni"
+],
+[
+"menos de 1 h",
+"meno di 1 ora"
+],
+[
+"📴 Sin conexión · datos guardados de hace (.+)",
+"📴 Offline · dati salvati $1 fa"
+],
+[
+"¡Apuntado a la liga de (.+)!",
+"Iscritto alla lega di $t1!"
+],
+[
+"¡No pierdas tu racha de (\\d+) semanas!",
+"Non perdere la tua serie di $1 settimane!"
+],
+[
+"(\\d) de 4 completados",
+"$1 di 4 completate"
+],
+[
+"· termina en (.+)",
+"· termina tra $1"
+],
+[
+"No encontré nada con «(.+)». Prueba con una especie \\(lubina\\), un lugar o el nombre de un pescador\\.",
+"Non ho trovato nulla per «$1». Prova con una specie (spigola), un luogo o il nome di un pescatore."
+],
+[
+"No se pudo subir la historia: (.*)",
+"Impossibile caricare la storia: $1"
+],
+[
+"No se pudo subir el archivo: (.*)",
+"Impossibile caricare il file: $1"
+],
+[
+"No se pudo enviar la denuncia: (.*)",
+"Impossibile inviare la segnalazione: $1"
+],
+[
+"No se pudo abrir el chat: (.*)",
+"Impossibile aprire la chat: $1"
+],
+[
+"Ahora en (.+)",
+"Ora a $1"
+],
+[
+"(.+) cada año",
+"$1 all'anno"
+],
+[
+"(.+) cada mes",
+"$1 al mese"
+],
+[
+"\\(IVA incluido\\) y se renueva sola hasta que la canceles\\. (.*)",
+"(IVA inclusa) e si rinnova da solo finché non lo annulli. Puoi annullare quando vuoi, anche durante la prova, in Google Play → Pagamenti e abbonamenti → Abbonamenti. Se annulli prima della fine dei 7 giorni, non paghi nulla."
+],
+[
+"Sale a",
+"Sono"
+],
+[
+"Mensual \\((.+)\\)",
+"Mensile ($1)"
+],
+[
+"Anual \\((.+)\\)",
+"Annuale ($1)"
+]
+],
+"_reh": [
+[
+"Te faltan <b>(\\d+) capturas</b> para ser (.+)\\.",
+"Ti mancano <b>$1 catture</b> per diventare $t2."
+],
+[
+"Te falta <b>1 captura</b> para ser (.+)\\.",
+"Ti manca <b>1 cattura</b> per diventare $t1."
+]
+],
+"domingo": "domenica",
+"lunes": "lunedì",
+"martes": "martedì",
+"miércoles": "mercoledì",
+"jueves": "giovedì",
+"viernes": "venerdì",
+"sábado": "sabato",
+"enero": "gennaio",
+"febrero": "febbraio",
+"abril": "aprile",
+"mayo": "maggio",
+"junio": "giugno",
+"julio": "luglio",
+"septiembre": "settembre",
+"octubre": "ottobre",
+"noviembre": "novembre",
+"diciembre": "dicembre",
+"Cuidador del entorno": "Custode dell'ambiente",
+"Guardián de la orilla": "Guardiano della riva",
+"Embajador de la pesca limpia": "Ambasciatore della pesca pulita",
+"Guardián del mar": "Guardiano del mare",
+"Hacer una compra de prueba (solo administrador)": "Fai un acquisto di prova (solo amministratore)",
+"_sub": [
+[
+"), aquí te diré qué días de esta semana se parecen a los días en que pescaste.",
+"), qui ti dirò quali giorni di questa settimana somigliano a quelli in cui hai pescato."
+],
+[
+"Orientativo. Consulta la normativa de tu comunidad autónoma o de la",
+"Orientativo. Consulta la normativa della tua regione o la"
+],
+[
+"Cada captura que subes guarda el tiempo de ese día. Cuando tengas",
+"Ogni cattura che carichi salva il meteo di quel giorno. Quando avrai"
+],
+[
+"Las próximas 24 h, los modelos coinciden (±6 nudos) en el",
+"Nelle prossime 24 ore i modelli concordano (±6 nodi) sul"
+],
+[
+". Si es la talla de tu zona, devuélvelo al agua 💙",
+". Se è la misura della tua zona, rilascialo 💙"
+],
+[
+"elige «Consenso» en ⚙ para comparar modelos",
+"scegli «Consenso» in ⚙ per confrontare i modelli"
+],
+[
+"Crea tu cuenta o entra para seguir a @",
+"Crea un account o accedi per seguire @"
+],
+[
+"/4 retos esta semana en El Picadón",
+"/4 sfide questa settimana su El Picadón"
+],
+[
+"Respondiste a la historia de ",
+"Hai risposto alla storia di "
+],
+[
+"⚠️ La presión cambia rápido (",
+"⚠️ La pressione cambia in fretta ("
+],
+[
+"Estás apuntado a la liga de ",
+"Sei iscritto alla lega di "
+],
+[
+"con tiempo guardado (llevas ",
+"con il meteo salvato (ne hai "
+],
+[
+"🕐 Mejor rato de este día: ",
+"🕐 Momento migliore del giorno: "
+],
+[
+". ¿Te atreves a superarme?",
+". Hai il coraggio di battermi?"
+],
+[
+"Todavía nadie ha usado #",
+"Nessuno ha ancora usato #"
+],
+[
+"🐋 Pieza enorme (+10 kg)",
+"🐋 Pesce enorme (+10 kg)"
+],
+[
+"Respondió a tu historia",
+"Ha risposto alla tua storia"
+],
+[
+"Apuntarme a la liga de ",
+"Iscrivimi alla lega di "
+],
+[
+"los 3 modelos difieren ",
+"i 3 modelli differiscono di "
+],
+[
+"🏆 Pieza grande (+5 kg)",
+"🏆 Pesce grande (+5 kg)"
+],
+[
+"viento medio al picar",
+"vento medio all'abboccata"
+],
+[
+" % de tus capturas)",
+" % delle tue catture)"
+],
+[
+" semanas de racha 🔥",
+" settimane di serie 🔥"
+],
+[
+"¿Borrar el punto «",
+"Eliminare il posto «"
+],
+[
+". ¡Sé el primero!",
+". Sii il primo!"
+],
+[
+" pts. Te faltan ",
+" punti. Ti mancano "
+],
+[
+"Liga pública de ",
+"Lega pubblica di "
+],
+[
+"¡RETO SUPERADO!",
+"SFIDA SUPERATA!"
+],
+[
+"Mejor ventana: ",
+"Fascia migliore: "
+],
+[
+"Liga privada · ",
+"Lega privata · "
+],
+[
+" para pasar a ",
+" per superare "
+],
+[
+"🗺️ Trotamares",
+"🗺️ Giramari"
+],
+[
+"de las horas.",
+"delle ore."
+],
+[
+"🦑 Calamarero",
+"🦑 Calamaraio"
+],
+[
+"🧭 Explorador",
+"🧭 Esploratore"
+],
+[
+"Mejor peso: ",
+"Peso migliore: "
+],
+[
+" hPa en 6 h)",
+" hPa in 6 ore)"
+],
+[
+"Captura una ",
+"Cattura un "
+],
+[
+"el siguiente",
+"il prossimo"
+],
+[
+"🌊 Mar y río",
+"🌊 Mare e fiume"
+],
+[
+"Más larga: ",
+"Più lunga: "
+],
+[
+"sin especie",
+"senza specie"
+],
+[
+" · viento ",
+" · vento "
+],
+[
+"🏆 Récord: ",
+"🏆 Record: "
+],
+[
+"🎯 Retador",
+"🎯 Sfidante"
+],
+[
+" · mejor ",
+" · migliore "
+],
+[
+" s · del ",
+" s · da "
+],
+[
+"Última: ",
+"Ultima: "
+],
+[
+" · olas ",
+" · onde "
+],
+[
+"🎯 Llevo ",
+"🎯 Ho fatto "
+],
+[
+"🏞️ Río ",
+"🏞️ Fiume "
+],
+[
+"🌊 Mar ",
+"🌊 Mare "
+]
+],
+"tu zona": "la tua zona"
 }
