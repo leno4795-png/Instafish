@@ -218,7 +218,7 @@ const DOC = "projects/" + PROJECT + "/databases/(default)/documents/";
 
 async function postsEntre(tk, a, b) {
   const out = []; let cur = null;
-  for (let pag = 0; pag < 60; pag++) {
+  for (let pag = 0; pag < 200; pag++) {
     const q = { from: [{ collectionId: "posts" }], where: { compositeFilter: { op: "AND", filters: [
       { fieldFilter: { field: { fieldPath: "c" }, op: "GREATER_THAN_OR_EQUAL", value: { timestampValue: new Date(a).toISOString() } } },
       { fieldFilter: { field: { fieldPath: "c" }, op: "LESS_THAN", value: { timestampValue: new Date(b).toISOString() } } }] } },
@@ -256,9 +256,10 @@ async function usuarios(tk, ids) {
   return U;
 }
 
+// mes = "AAAA-MM" (premios del mes) o "AAAA" (premios del año)
 async function calcularPremios(env, mes, hasta) {
-  const tk = await accessToken(env.SA), y = +mes.slice(0, 4), m = +mes.slice(5, 7);
-  const a = inicioMes(y, m), b = Math.min(inicioMes(y, m + 1), hasta || Infinity);
+  const anual = mes.length === 4, tk = await accessToken(env.SA), y = +mes.slice(0, 4), m = anual ? 1 : +mes.slice(5, 7);
+  const a = inicioMes(y, m), b = Math.min(anual ? inicioMes(y + 1, 1) : inicioMes(y, m + 1), hasta || Infinity);
   const P = await postsEntre(tk, a, b);
   const ban = new Set((await todos(tk, "bans", "c")).map(d => d.id));
   const ok = p => p.uid && p.uid !== BOT && !ban.has(p.uid) && typeof p.fd === "number" && p.c && p.fd >= p.c - 3 * DIA && p.fd <= p.c + DIA;
@@ -288,13 +289,14 @@ async function calcularPremios(env, mes, hasta) {
   const M4 = {};
   for (const p of Lm) { const g = M4[p.uid] = M4[p.uid] || { u: p.uid, v: 0, t: 0, pid: p.id, best: 0 }; const kg = Math.min(+p.kgl || 0, 100); g.v = Math.round((g.v + kg) * 10) / 10; if (kg > g.best) { g.best = kg; g.pid = p.id; } }
 
-  const cats = { cap: top(M1).filter(g => g.v >= 2), pie: top(M2), lik: top(M3).filter(g => g.v >= 2), lim: top(M4) };
+  // Del año se guardan 4 por categoría (podio de 3 + reserva por si el administrador quita a alguien)
+  const n = anual ? 4 : 3, cats = { cap: top(M1, n).filter(g => g.v >= 2), pie: top(M2, n), lik: top(M3, n).filter(g => g.v >= 2), lim: top(M4, n) };
   const ids = Object.values(cats).flat().map(g => g.u), N = await usuarios(tk, ids);
   for (const k of Object.keys(cats)) {
     cats[k] = cats[k].map(g => ({ u: g.u, n: String((N[g.u] && N[g.u].n) || "Pescador").slice(0, 30), v: g.v, pid: g.pid || "", ...(g.e ? { e: g.e } : {}) }));
     if (!cats[k].length) delete cats[k];
   }
-  const gan = [...new Set(Object.values(cats).map(L => L[0].u))];
+  const gan = [...new Set(Object.values(cats).flatMap(L => L.slice(0, anual ? 3 : 1).map(g => g.u)))];
   return { mes, cats, gan, n: P.length, validas: C.length };
 }
 
@@ -324,6 +326,44 @@ async function premiosSiToca(env) {
   return { guardado: mes, gan: R.gan.length };
 }
 
+// ===== Premios del año =====
+// El 1 de enero se calculan los del año anterior (premios/{AAAA}) con estado "revision" y se avisa al administrador.
+// A los 2 días, si el administrador no ha quitado a nadie por trampa, cada ganador recibe 1 año de Pesca Pro gratis.
+// Podio: 1º 1 año de Pro, 2º 6 meses, 3º 3 meses (si alguien sale en varios puestos, se queda con el mejor)
+const ADMIN = "G6o5FWpb1YXPEXLmpSMBH6u4e5i1", REVISION = 2 * DIA, PRO_PODIO = [365 * DIA, 182 * DIA, 91 * DIA], PRO_TXT = ["1 año", "6 meses", "3 meses"], MEDALLA = ["🥇", "🥈", "🥉"];
+const NOM_ANIO = { cap: "Pescador del año", pie: "Pieza del año", lik: "Captura más picada del año", lim: "Guardián del mar del año" };
+async function premiosAnioSiToca(env) {
+  const now = new Date(), p = madrid(now); if (p.day !== "01" || p.month !== "01") return { skip: "no es 1 de enero" };
+  const anio = String(+p.year - 1), tk = await accessToken(env.SA);
+  if ((await fsFetch("/premios/" + anio, tk)).ok) return { ya: true };
+  const R = await calcularPremios(env, anio);
+  const w = await fsFetch("/premios?documentId=" + anio, tk, { method: "POST", body: JSON.stringify({ fields: {
+    mes: enc(anio), anual: enc(true), cats: enc(R.cats), gan: enc(R.gan), estado: enc("revision"), pro: enc(new Date(Date.now() + REVISION)), c: enc(new Date()) } }) });
+  if (w.status === 409) return { ya: true };
+  if (!w.ok) throw new Error("no se pudieron guardar los premios del año: " + w.status);
+  await avisar(tk, ADMIN, "👑 Premios del año " + anio + " listos. Revísalos en la app: el Pro gratis se activa en 2 días.").catch(() => {});
+  return { guardado: anio, gan: R.gan.length };
+}
+async function activarProAnual(env) {
+  const tk = await accessToken(env.SA), anio = String(+madrid(new Date()).year - 1);
+  const r = await fsFetch("/premios/" + anio, tk); if (!r.ok) return { skip: "sin premios del año" };
+  const d = obj((await r.json()).fields);
+  if (d.estado !== "revision" || !d.pro || Date.now() < d.pro) return { skip: d.estado || "esperando" };
+  const marca = e => fsFetch("/premios/" + anio + "?updateMask.fieldPaths=estado", tk, { method: "PATCH", body: JSON.stringify({ fields: { estado: enc(e) } }) });
+  if (!(await marca("activando")).ok) throw new Error("no se pudo marcar el premio");
+  const mejor = {};
+  for (const [k, L] of Object.entries(d.cats || {})) (L || []).slice(0, 3).forEach((g, i) => { if (g && g.u && (!mejor[g.u] || i < mejor[g.u].i)) mejor[g.u] = { i, k }; });
+  for (const [u, m] of Object.entries(mejor)) {
+    const pr = await fsFetch("/pro/" + u, tk), ant = pr.ok ? obj((await pr.json()).fields) : {};
+    const base = Math.max(Date.now(), ant.hasta && ant.hasta > Date.now() ? ant.hasta : 0);
+    const wr = await fsFetch("/pro/" + u + "?updateMask.fieldPaths=hasta&updateMask.fieldPaths=premio", tk, { method: "PATCH", body: JSON.stringify({ fields: { hasta: enc(new Date(base + PRO_PODIO[m.i])), premio: enc(anio) } }) });
+    if (!wr.ok) throw new Error("no se pudo dar Pro a " + u + ": " + wr.status);
+  }
+  await marca("activado");
+  for (const [u, m] of Object.entries(mejor)) await avisar(tk, u, MEDALLA[m.i] + " ¡Enhorabuena! " + (m.i ? "Has quedado " + (m.i + 1) + "º en " : "Eres el ") + NOM_ANIO[m.k] + " " + anio + " en El Picadón. Tienes " + PRO_TXT[m.i] + " de Pesca Pro gratis.").catch(() => {});
+  return { activado: anio, ganadores: Object.keys(mejor).length };
+}
+
 export default {
   async fetch(req, env) {
     const og = req.headers.get("Origin"), cors = { "Access-Control-Allow-Origin": ORIGINS.includes(og) ? og : ORIGIN, "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
@@ -335,7 +375,7 @@ export default {
     // Vista previa de los premios de un mes (no guarda nada; la usa el admin desde la app)
     if (req.method === "GET" && new URL(req.url).pathname === "/premios") {
       const mes = new URL(req.url).searchParams.get("mes") || "";
-      if (!/^20\d\d-(0[1-9]|1[0-2])$/.test(mes)) return new Response(JSON.stringify({ error: "mes no válido" }), { status: 400, headers: { ...cors, "Content-Type": "application/json" } });
+      if (!/^20\d\d(-(0[1-9]|1[0-2]))?$/.test(mes)) return new Response(JSON.stringify({ error: "mes no válido" }), { status: 400, headers: { ...cors, "Content-Type": "application/json" } });
       try { return new Response(JSON.stringify(await calcularPremios(env, mes, Date.now())), { headers: { ...cors, "Content-Type": "application/json" } }); }
       catch (e) { return new Response(JSON.stringify({ error: String((e && e.message) || e) }), { status: 500, headers: { ...cors, "Content-Type": "application/json" } }); }
     }
@@ -349,7 +389,8 @@ export default {
   },
   async scheduled(event, env, ctx) {
     // 23:10 UTC = primeros minutos del día en Madrid: si es día 1, premios del mes. A las 07:00 se reintenta por si falló.
-    if (event.cron === "10 23 * * *") { ctx.waitUntil(premiosSiToca(env)); return; }
-    ctx.waitUntil(publicarConsejo(env)); ctx.waitUntil(premiosSiToca(env));
+    // El 1 de enero también se calculan los premios del año; el Pro de los ganadores se activa a las 07:00 tras 2 días de revisión.
+    if (event.cron === "10 23 * * *") { ctx.waitUntil(premiosSiToca(env).catch(() => {}).then(() => premiosAnioSiToca(env))); return; }
+    ctx.waitUntil(publicarConsejo(env)); ctx.waitUntil(premiosSiToca(env).catch(() => {}).then(() => premiosAnioSiToca(env)).catch(() => {}).then(() => activarProAnual(env)));
   }
 };
