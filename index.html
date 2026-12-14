@@ -2340,9 +2340,11 @@ function menuPerfil(id){
 // Lo que no esté traducido se queda en español.
 const IDIOMAS = [["es", "Español", "🇪🇸"], ["en", "English", "🇬🇧"], ["fr", "Français", "🇫🇷"], ["it", "Italiano", "🇮🇹"]];
 const TRAD = {};
-// Si nunca se ha elegido, se usa el idioma del móvil (si lo tenemos); si no, español.
+// Si nunca se ha elegido: con IDIOMA_AUTO se usa el idioma del móvil (si lo tenemos); si no, español.
+// IDIOMA_AUTO apagado hasta abrir Europa: en España todo sigue en español salvo que se elija otro idioma en Ajustes.
+const IDIOMA_AUTO = false;
 const hayIdioma = c => IDIOMAS.some(x => x[0] === c);
-let LANG = hayIdioma(ls.get("if_lang", "")) ? ls.get("if_lang", "") : hayIdioma((navigator.language || "").slice(0, 2)) ? navigator.language.slice(0, 2) : "es";
+let LANG = hayIdioma(ls.get("if_lang", "")) ? ls.get("if_lang", "") : IDIOMA_AUTO && hayIdioma((navigator.language || "").slice(0, 2)) ? navigator.language.slice(0, 2) : "es";
 const tr = s => (TRAD[LANG] && TRAD[LANG][s]) || s;
 function idioma(){
   hoja('<div class="hj-t">Idioma</div><div class="lst">' + IDIOMAS.map(([c, n, b]) => `<div class="row" onclick="ponIdioma('${c}')"><span class="ic" style="font-size:19px">${b}</span><span class="tx">${n}</span><span class="ch">${c === LANG ? LIN("check", 18) : ""}</span></div>`).join("") + '</div>' +
@@ -4154,7 +4156,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-14-g";
+const BUILD = "2026-12-14-h";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
