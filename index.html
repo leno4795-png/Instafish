@@ -880,6 +880,9 @@ async function auth(nuevo){
       const r = nuevo ? await firebase.auth().createUserWithEmailAndPassword(em, pw)
                       : await firebase.auth().signInWithEmailAndPassword(em, pw);
       user = r.user.email;
+      // Cuenta nueva: los avisos de primera vez se guardan en el móvil, así que se borran para que salgan otra vez
+      // (perfil → bienvenida → carteles de Pesca Pro), aunque en este móvil ya se hubieran visto con otra cuenta.
+      if (nuevo) ["if_pfi", "if_bien", "if_proin", "if_beta1"].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
       if (nuevo && ADMIN_UID) setTimeout(() => { try { notif(ADMIN_UID, "nuevo", ""); } catch(e){} }, 2500);
     } else {
       const us = ls.get("if_users", {});
@@ -1972,9 +1975,10 @@ let PF = null;
 // Solo administrador: enseña los pasos sin guardar nada (para verlos aunque ya tengas nombre)
 function perfilVer(){ PF = {p: 0, n: "", z: "", b: "", av: "", mod: [], pub: true, ver: true}; const e = $("pin"); e.dataset.m = "pf"; e.classList.remove("hidden"); capaAbre(); pintaPf(); }
 async function perfilInicio(){
+  if (PF) return; PF = {p: 0, cargando: true}; // al crear la cuenta entrar() se llama dos veces: que no se abra doble
   let d = {};
-  try { const u = await db.collection("users").doc(uid()).get(); d = u.exists ? u.data() : {}; } catch(e){ return; }
-  if (d.n) { ls.set("if_pfi", true); bienvenida(); return; }
+  try { const u = await db.collection("users").doc(uid()).get(); d = u.exists ? u.data() : {}; } catch(e){ PF = null; return; }
+  if (d.n) { PF = null; ls.set("if_pfi", true); bienvenida(); return; }
   PF = {p: 0, n: "", z: "", b: "", av: d.av || "", mod: [], pub: true};
   const e = $("pin"); e.dataset.m = "pf"; e.classList.remove("hidden"); capaAbre(); pintaPf();
 }
@@ -2035,7 +2039,7 @@ function avisoPruebas(){
 function ofrecerAvisos(intento){
   try {
     if (!usaFB || !VAPID || !PUSH_URL || !pushSoportado() || ls.get("if_push_ask2", false) || ls.get("if_push", false) || Notification.permission === "denied") return;
-    if (!$("ov").classList.contains("hidden")) { if ((intento || 0) < 20) setTimeout(() => ofrecerAvisos((intento || 0) + 1), 3000); return; }
+    if (!$("ov").classList.contains("hidden") || !$("pin").classList.contains("hidden")) { if ((intento || 0) < 20) setTimeout(() => ofrecerAvisos((intento || 0) + 1), 3000); return; }
     hoja('<div class="bn"><div class="em">🔔</div><h3>¿Quieres recibir avisos?</h3><p class="mu" style="line-height:1.5">Te avisamos cuando alguien te dé una picada, te comente, te siga o te etiquete. Puedes elegir cuáles quieres y apagarlos cuando quieras.</p></div><button class="btn" style="width:100%;margin-top:12px" onclick="activarAvisos()">Sí, activar avisos</button><button class="btn s" style="width:100%;margin-top:8px" onclick="ls.set(\'if_push_ask2\', true);cerrar()">Ahora no</button>');
   } catch(e){}
 }
@@ -4414,7 +4418,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-14-m";
+const BUILD = "2026-12-14-n";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
