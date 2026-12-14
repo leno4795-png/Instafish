@@ -736,8 +736,8 @@ body.vmsg #hbn{display:inline-flex!important;align-items:center}
       <p id="lkt">Meteorología, mareas, ciclos lunares y los mejores días para pescar.</p>
       <div style="text-align:left;margin:14px 0;font-size:15px;line-height:1.55;display:grid;gap:8px"><div>🎣 <b>¿Dónde pesco hoy?</b> Ranking de tus sitios con la mejor franja</div><div>🗺 <b>Mapa de viento y olas</b> hora a hora, con rayitas animadas</div><div>🎯 <b>Viento por consenso</b> de 3 modelos y aviso de fiabilidad</div><div>⭐ <b>Tus puntos de pesca</b> con notas privadas</div><div>📈 <b>Tus mejores condiciones</b> según tus propias capturas</div><div>📅 <b>Calendario y estadísticas</b> con luna, hora y sitio</div></div>
       <div id="planes" class="hidden" style="margin-top:14px;text-align:left">
-        <div id="pl-a" onclick="selPlan('anio')" style="cursor:pointer;border:2px solid var(--ac);border-radius:14px;padding:12px 14px;margin-bottom:8px"><b style="font-size:17px">15 € al año</b> <span class="tag">MEJOR PRECIO</span><div class="mu" style="font-size:13px">Solo 1,25 € al mes · <b>7 días gratis</b> para probar</div></div>
-        <div id="pl-m" onclick="selPlan('mes')" style="cursor:pointer;border:1px solid var(--bd);border-radius:14px;padding:12px 14px"><b style="font-size:17px">1,99 € al mes</b><div class="mu" style="font-size:13px">Sin compromiso · <b>7 días gratis</b> para probar</div></div>
+        <div id="pl-a" onclick="selPlan('anio')" style="cursor:pointer;border:2px solid var(--ac);border-radius:14px;padding:12px 14px;margin-bottom:8px"><b style="font-size:17px"><span class="pr-a">15 €</span> al año</b> <span class="tag">MEJOR PRECIO</span><div class="mu" style="font-size:13px">Solo <span class="pr-am">1,25 €</span> al mes · <b>7 días gratis</b> para probar</div></div>
+        <div id="pl-m" onclick="selPlan('mes')" style="cursor:pointer;border:1px solid var(--bd);border-radius:14px;padding:12px 14px"><b style="font-size:17px"><span class="pr-m">1,99 €</span> al mes</b><div class="mu" style="font-size:13px">Sin compromiso · <b>7 días gratis</b> para probar</div></div>
         <p class="mu" style="font-size:12px;margin-top:8px">Cancela cuando quieras. Se avisará antes de cobrar el primer pago.</p>
         <p id="plplay" class="hidden" style="font-size:13px;margin-top:6px;text-align:center"><a style="color:var(--pr);cursor:pointer" onclick="restaurarPro()">Ya pagué: restaurar mi compra</a> · <a style="color:var(--pr);cursor:pointer" onclick="gestionarSub()">Gestionar suscripción</a></p>
       </div>
@@ -1159,7 +1159,7 @@ function sugEsp(){
   const v = sinAc($("esp").value.trim()), B = $("sugs"), ex = ESPECIES.find(e => sinAc(e[0]) === v);
   $("sci").innerHTML = ex ? "🔬 <i>" + esc(ex[1]) + "</i>" : ""; if (ex) setAg(aguaDe(ex[0]));
   if (!v) { B.classList.add("hidden"); return; }
-  const L = ESPECIES.filter(e => sinAc(e[0]).includes(v) || sinAc(e[1]).includes(v)).slice(0, 6);
+  const L = ESPECIES.filter(e => (LANG === "es" || e[2] || !TRAD[LANG] || (TRAD[LANG][e[0]] || e[0]) === e[0]) && (sinAc(e[0]).includes(v) || sinAc(e[1]).includes(v))).slice(0, 6);
   if (!L.length || (L.length === 1 && sinAc(L[0][0]) === v)) { B.classList.add("hidden"); return; }
   B.innerHTML = L.map(e => `<div onclick="eligeEsp('${escj(e[0])}')"><b>${esc(e[0])}</b><i>${esc(e[1])}</i></div>`).join(""); B.classList.remove("hidden");
 }
@@ -1543,6 +1543,26 @@ const COBRO = false; // pasar a true cuando la compra de prueba salga bien (ento
 // Modo prueba: mientras COBRO = false, la compra con Google Play solo se le enseña a la cuenta de administrador (para la compra de prueba con licencia de prueba).
 const SKU_PRO = {anio: "pro_anual", mes: "pro_mensual"};
 let PLAN_SEL = "anio";
+// Precios: por defecto los de España; si Google Play da el precio del país del usuario (en su moneda), se usa ese.
+const PRECIO = {mes: "1,99 €", anio: "15 €", am: "1,25 €"};
+let PRECIO_OK = false;
+async function preciosPlay(){
+  if (PRECIO_OK || !hayPlay()) return; PRECIO_OK = true;
+  try {
+    const s = await window.getDigitalGoodsService("https://play.google.com/billing"); if (!s || !s.getDetails) return;
+    const L = await s.getDetails([SKU_PRO.mes, SKU_PRO.anio]);
+    const f = (v, c) => new Intl.NumberFormat(navigator.language || "es-ES", {style: "currency", currency: c}).format(v);
+    for (const d of L) { const pr = d.price; if (!pr || !pr.currency || isNaN(+pr.value)) continue;
+      if (d.itemId === SKU_PRO.mes) PRECIO.mes = f(+pr.value, pr.currency);
+      if (d.itemId === SKU_PRO.anio) { PRECIO.anio = f(+pr.value, pr.currency); PRECIO.am = f(Math.floor(pr.value / 12 * 100) / 100, pr.currency); } }
+    pintaPrecios(); if ($("pin") && $("pin").innerHTML) pintaPin();
+  } catch(e){ PRECIO_OK = false; }
+}
+function pintaPrecios(){
+  document.querySelectorAll(".pr-m").forEach(e => e.textContent = PRECIO.mes);
+  document.querySelectorAll(".pr-a").forEach(e => e.textContent = PRECIO.anio);
+  document.querySelectorAll(".pr-am").forEach(e => e.textContent = PRECIO.am);
+}
 const cobroPrueba = () => { try { return esAdmin(); } catch(e){ return false; } };
 const hayPlay = () => (COBRO || cobroPrueba()) && typeof window.getDigitalGoodsService === "function";
 function selPlan(p){
@@ -1571,8 +1591,8 @@ async function comprarPro(){
 // Solo para el administrador mientras COBRO = false: el admin siempre es Pro y no ve los planes, así que elige aquí el plan para la compra de prueba.
 function compraPrueba(){
   mostrar('<h3>🧪 Compra de prueba</h3><p>Con tu cuenta de prueba Google no cobra nada. Elige el plan:</p>' +
-    '<button class="btn" style="margin-top:10px" onclick="PLAN_SEL=\'mes\';cerrar();comprarPro()">Mensual (1,99 €)</button>' +
-    '<button class="btn" style="margin-top:10px" onclick="PLAN_SEL=\'anio\';cerrar();comprarPro()">Anual (15 €)</button>' +
+    '<button class="btn" style="margin-top:10px" onclick="PLAN_SEL=\'mes\';cerrar();comprarPro()">Mensual (' + PRECIO.mes + ')</button>' +
+    '<button class="btn" style="margin-top:10px" onclick="PLAN_SEL=\'anio\';cerrar();comprarPro()">Anual (' + PRECIO.anio + ')</button>' +
     '<button class="btn" style="margin-top:10px;background:transparent;color:var(--pr)" onclick="cerrar()">Cancelar</button>');
 }
 async function pedirPro(){
@@ -1839,7 +1859,7 @@ let PI = 0, PIX = null;
 const PIN_N = 4;
 function proIntro(i){
   PI = i || 0; ls.set("if_proin", true);
-  const e = $("pin"); e.classList.remove("hidden"); pintaPin(); capaAbre();
+  const e = $("pin"); e.classList.remove("hidden"); pintaPin(); capaAbre(); preciosPlay();
   if (!e.dataset.sw) { e.dataset.sw = 1;
     e.addEventListener("touchstart", ev => { PIX = ev.touches[0].clientX; }, {passive: true});
     e.addEventListener("touchend", ev => { if (PIX == null) return; const dx = ev.changedTouches[0].clientX - PIX; PIX = null; if (Math.abs(dx) > 60) pinIr(PI + (dx < 0 ? 1 : -1)); }, {passive: true}); }
@@ -1870,10 +1890,10 @@ function pintaPin(){
      <li><i>🧠</i><span><b>Aprende de tus capturas</b> y te avisa de los días con un tiempo parecido a los días en que pescaste.</span></li>
      <li><i>📅</i><span><b>Tu calendario</b> guarda tus capturas y cada año te recuerda lo que pescaste ese mismo día.</span></li></ul>`,
     `<h2>Prueba Pesca Pro <em>7 días gratis</em></h2>
-     <div class="pl ${PLAN_SEL === "anio" ? "on" : ""}" onclick="pinPlan('anio')"><span class="rd"></span><div style="flex:1"><b>15 € al año</b> <span class="tag">MEJOR PRECIO</span><div class="mu" style="font-size:13.5px">Sale a 1,25 € al mes</div></div></div>
-     <div class="pl ${PLAN_SEL === "mes" ? "on" : ""}" onclick="pinPlan('mes')"><span class="rd"></span><div style="flex:1"><b>1,99 € al mes</b><div class="mu" style="font-size:13.5px">Sin permanencia</div></div></div>
+     <div class="pl ${PLAN_SEL === "anio" ? "on" : ""}" onclick="pinPlan('anio')"><span class="rd"></span><div style="flex:1"><b>${PRECIO.anio} al año</b> <span class="tag">MEJOR PRECIO</span><div class="mu" style="font-size:13.5px">Sale a ${PRECIO.am} al mes</div></div></div>
+     <div class="pl ${PLAN_SEL === "mes" ? "on" : ""}" onclick="pinPlan('mes')"><span class="rd"></span><div style="flex:1"><b>${PRECIO.mes} al mes</b><div class="mu" style="font-size:13.5px">Sin permanencia</div></div></div>
      ${hayPlay()
-       ? `<p class="leg">Los 7 primeros días son gratis (solo en tu primera suscripción). Después se cobran ${PLAN_SEL === "anio" ? "15 € cada año" : "1,99 € cada mes"} (IVA incluido) y se renueva sola hasta que la canceles. Puedes cancelar cuando quieras, también durante la prueba, en Google Play → Pagos y suscripciones → Suscripciones. Si cancelas antes de que acaben los 7 días, no se cobra nada.</p>`
+       ? `<p class="leg">Los 7 primeros días son gratis (solo en tu primera suscripción). Después se cobran ${PLAN_SEL === "anio" ? PRECIO.anio + " cada año" : PRECIO.mes + " cada mes"} (IVA incluido) y se renueva sola hasta que la canceles. Puedes cancelar cuando quieras, también durante la prueba, en Google Play → Pagos y suscripciones → Suscripciones. Si cancelas antes de que acaben los 7 días, no se cobra nada.</p>`
        : `<p class="leg">Pesca Pro se abre muy pronto. Ahora lo estamos probando con un grupo pequeño de pescadores: pulsa el botón y te avisamos (y te podemos activar la prueba). No se cobra nada.</p>`}`
   ];
   const ult = PI === PIN_N - 1;
@@ -2315,6 +2335,42 @@ function menuPerfil(id){
   hoja(`<div class="hj-t">Opciones</div><div class="lst">${FILA("flag", "Denunciar perfil", `denunciar('user','${esc(id)}','${esc(id)}')`)}` +
     (bloqMio.has(id) ? FILA("check", "Desbloquear", `desbloquear('${esc(id)}','p')`) : FILA("ban", "Bloquear a este usuario", `bloquear('${esc(id)}')`, {neg: 1})) + '</div>');
 }
+// ===== Idiomas =====
+// Para añadir un idioma: una línea en IDIOMAS y su diccionario en TRAD (texto en español → traducción).
+// Lo que no esté traducido se queda en español.
+const IDIOMAS = [["es", "Español", "🇪🇸"], ["en", "English", "🇬🇧"], ["fr", "Français", "🇫🇷"], ["it", "Italiano", "🇮🇹"]];
+const TRAD = {};
+// Si nunca se ha elegido: con IDIOMA_AUTO se usa el idioma del móvil (si lo tenemos); si no, español.
+// IDIOMA_AUTO apagado hasta abrir Europa: en España todo sigue en español salvo que se elija otro idioma en Ajustes.
+const IDIOMA_AUTO = false;
+const hayIdioma = c => IDIOMAS.some(x => x[0] === c);
+let LANG = hayIdioma(ls.get("if_lang", "")) ? ls.get("if_lang", "") : IDIOMA_AUTO && hayIdioma((navigator.language || "").slice(0, 2)) ? navigator.language.slice(0, 2) : "es";
+const tr = s => (TRAD[LANG] && TRAD[LANG][s]) || s;
+function idioma(){
+  hoja('<div class="hj-t">Idioma</div><div class="lst">' + IDIOMAS.map(([c, n, b]) => `<div class="row" onclick="ponIdioma('${c}')"><span class="ic" style="font-size:19px">${b}</span><span class="tx">${n}</span><span class="ch">${c === LANG ? LIN("check", 18) : ""}</span></div>`).join("") + '</div>' +
+    (IDIOMAS.length < 2 ? '<p class="mu" style="font-size:13px;margin:10px 4px">Pronto habrá más idiomas.</p>' : ""));
+}
+const privUrl = () => "privacidad" + (LANG === "es" ? "" : "-" + LANG) + ".html";
+function ponIdioma(c){ if (c === LANG) { cerrar(); return; } ls.set("if_lang", c); location.reload(); }
+// Traduce los textos de la pantalla que estén en el diccionario (solo si no es español).
+// Los diccionarios están en i18n/<idioma>.json y solo se descargan si hacen falta.
+async function aplicaIdioma(){
+  document.documentElement.lang = LANG;
+  if (LANG === "es") return;
+  try { TRAD[LANG] = await (await fetch("i18n/" + LANG + ".json?v=" + BUILD)).json(); } catch(e){ return; }
+  const D = TRAD[LANG];
+  // Especies: el nombre traducido se añade como otro nombre de la misma especie (los posts guardan también el nombre científico)
+  for (const e of ESPECIES.slice()) { const t = D[e[0]]; if (t && !ESPECIES.some(x => x[0] === t)) { ESPECIES.push([t, e[1], 1]); if (RIO.has(sinAc(e[0]))) RIO.add(sinAc(t)); } }
+  // Textos pintados en el juego (canvas)
+  { const P = CanvasRenderingContext2D.prototype; for (const f of ["fillText", "strokeText", "measureText"]) { const o = P[f]; P[f] = function(t, ...r){ return o.call(this, typeof t === "string" ? tr(t) : t, ...r); }; } }
+  for (const f of ["alert", "confirm", "prompt"]) { const o = window[f].bind(window); window[f] = (m, ...r) => o(typeof m === "string" ? tr(m) : m, ...r); }
+  const tx = n => { const t = n.nodeValue, k = t.trim(); if (k && D[k] && D[k] !== k) n.nodeValue = t.replace(k, D[k]); };
+  const at = e => { for (const a of ["placeholder", "title", "aria-label"]) { const v = e.getAttribute && e.getAttribute(a); if (v && D[v.trim()] && D[v.trim()] !== v.trim()) e.setAttribute(a, D[v.trim()]); } };
+  const rec = r => { if (r.nodeType === 3) return tx(r); if (r.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(r.tagName)) return; at(r); const w = document.createTreeWalker(r, 5); let n; while ((n = w.nextNode())) n.nodeType === 3 ? tx(n) : at(n); };
+  document.querySelectorAll('a[href="privacidad.html"]').forEach(a => a.href = privUrl());
+  rec(document.body);
+  new MutationObserver(L => L.forEach(m => m.type === "characterData" ? tx(m.target) : m.addedNodes.forEach(rec))).observe(document.body, {childList: true, subtree: true, characterData: true});
+}
 function aplicaRojo(){ $("rojo").style.display = "none"; }
 function alternaRojo(){ ls.set("if_rojo", ls.get("if_rojo", 0) ? 0 : 1); aplicaRojo(); menu(); }
 function alternaSnd(){ ls.set("if_snd", ls.get("if_snd", 1) === 0 ? 1 : 0); if (ls.get("if_snd", 1)) clic(); menu(); }
@@ -2325,9 +2381,9 @@ function menu(){
   hoja(cab +
     G("Pesca", F("moon", "Pesca Pro", "cerrar();ir('premium')") + (usaFB ? F("anchor", "¿Hoy pica?", "hoyPica()") + F("award", "Retos de la semana", "retos('m')") : "") + F("game", "Juego de pesca", "abrirJuego()")) +
     G("Ayuda", F("book", "Ayuda · cómo funciona la app", "ayuda()")) + G("Comunidad", F("leaf", "Pesca limpia · #pesquerolimpio", "abrirMovimiento()") + (usaFB ? F("users", "Invitar a un amigo", "invitar()") : "") + F("doc", "Normas de la comunidad", "normas()") + (usaFB ? F("mail", "Contacto y sugerencias", "contacto()") : "")) +
-    G("Ajustes", (usaFB ? F("bell", "Avisos en el móvil", "ajustesNotif()") : "") + F("vol", "Sonido de carrete", "alternaSnd()", {sw: snd}) + (usaFB ? F("ban", "Usuarios bloqueados", "listaBloq()") : "")) +
+    G("Ajustes", F("globe", tr("Idioma") + " · " + (IDIOMAS.find(x => x[0] === LANG) || IDIOMAS[0])[1], "idioma()") + (usaFB ? F("bell", "Avisos en el móvil", "ajustesNotif()") : "") + F("vol", "Sonido de carrete", "alternaSnd()", {sw: snd}) + (usaFB ? F("ban", "Usuarios bloqueados", "listaBloq()") : "")) +
     (esAdmin() ? G("Administración", F("shield", 'Panel de moderación <b id="mcnt"></b>', "modPanel('p')")) : "") +
-    G("Cuenta", F("lock", "Política de privacidad", "window.open('privacidad.html','_blank')") + (usaFB && !ADMIN_UID ? F("user", "Mi identificador (para el administrador)", "miId()") : "") + (usaFB ? F("trash", "Eliminar mi cuenta", "borrarCuenta()", {neg: 1}) : ""))); $("ov").classList.add("cajon"); modCuenta(); try { if (typeof avCache !== "undefined") { const a = avCache[uid()]; if (a) document.querySelector(".cj-av").innerHTML = '<img src="' + esc(a) + '" style="width:100%;height:100%;object-fit:cover">'; } } catch(e){}
+    G("Cuenta", F("lock", "Política de privacidad", "window.open(privUrl(),'_blank')") + (usaFB && !ADMIN_UID ? F("user", "Mi identificador (para el administrador)", "miId()") : "") + (usaFB ? F("trash", "Eliminar mi cuenta", "borrarCuenta()", {neg: 1}) : ""))); $("ov").classList.add("cajon"); modCuenta(); try { if (typeof avCache !== "undefined") { const a = avCache[uid()]; if (a) document.querySelector(".cj-av").innerHTML = '<img src="' + esc(a) + '" style="width:100%;height:100%;object-fit:cover">'; } } catch(e){}
 }
 function ayuda(){
   const A = (t, x) => `<details class="ay"><summary>${t}</summary><p>${x}</p></details>`;
@@ -2699,7 +2755,7 @@ const LIM = {spinning:[25,1.5], surfcasting:[30,2.5], eging:[20,1], bote:[20,1],
 let cal = new Date(), caps = [];
 function pintarPro(){
   const p = esPro();
-  if (usaFB && hayPlay()) { $("lkb").textContent = "Empezar mis 7 días gratis"; $("lkb").onclick = comprarPro; $("lkt").textContent = "Meteorología, mareas, ciclos lunares y los mejores días para pescar. Elige tu plan: 7 días gratis y cancelas cuando quieras."; $("planes").classList.remove("hidden"); selPlan(PLAN_SEL); }
+  if (usaFB && hayPlay()) { $("lkb").textContent = "Empezar mis 7 días gratis"; $("lkb").onclick = comprarPro; $("lkt").textContent = "Meteorología, mareas, ciclos lunares y los mejores días para pescar. Elige tu plan: 7 días gratis y cancelas cuando quieras."; $("planes").classList.remove("hidden"); selPlan(PLAN_SEL); preciosPlay(); }
   else if (usaFB) { $("lkb").onclick = comprarPro; $("lkb").textContent = "Avisadme cuando esté (7 días gratis)"; $("lkt").textContent = "Pesca Pro se abrirá pronto: tiempo, mareas, fases de luna y los mejores días para pescar. Ahora lo estamos probando con un grupo reducido de pescadores: pídenos acceso y te lo activamos."; $("planes").classList.remove("hidden"); }
   $("bloqueo").classList.toggle("hidden", p); $("pro").classList.toggle("hidden", !p);
   { const pl = $("plplay"), pg = $("prgest"), play = usaFB && hayPlay(); if (pl) pl.classList.toggle("hidden", !play); if (pg) pg.classList.toggle("hidden", !(play && PRO_PLAY)); const pp = $("prprueba"); if (pp) pp.classList.toggle("hidden", !(play && !COBRO && cobroPrueba())); }
@@ -2898,6 +2954,7 @@ const LP = {
   ban:'<circle cx="12" cy="12" r="9.5"/><line x1="5.3" y1="5.3" x2="18.7" y2="18.7"/>',
   tool:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
   eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+  globe:'<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.7 3.9 5.9 3.9 9.5s-1.3 6.8-3.9 9.5c-2.6-2.7-3.9-5.9-3.9-9.5s1.3-6.8 3.9-9.5z"/>',
   vol:'<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>',
   doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
   anchor:'<circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/>',
@@ -4099,7 +4156,8 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-14-b";
+const BUILD = "2026-12-14-h";
+aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
 async function actualizarYa(){
