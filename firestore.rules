@@ -25,8 +25,9 @@ service cloud.firestore {
     function soloYo(campo) {
       let antes = resource.data.get(campo, []).toSet();
       let despues = request.resource.data.get(campo, []).toSet();
+      // Se puede quitar también un «me gusta» antiguo guardado con tu correo
       return despues.difference(antes).hasOnly([request.auth.uid])
-          && antes.difference(despues).hasOnly([request.auth.uid]);
+          && antes.difference(despues).hasOnly([request.auth.uid, request.auth.token.get('email', request.auth.uid)]);
     }
 
     // Insignia PRO (campo 'pp' de la ficha): solo te la puedes poner si de verdad tienes Pesca Pro
