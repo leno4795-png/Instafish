@@ -713,6 +713,18 @@ body.vmsg #hbn{display:inline-flex!important;align-items:center}
   <p class="mu" style="text-align:center;margin-top:12px">Al crear tu cuenta aceptas la <a href="privacidad.html" target="_blank" style="color:var(--pr)">Política de privacidad</a> y las normas de la comunidad: nada de contenido ofensivo, violento o ilegal, respeta a los demás y no publiques fotos de otras personas sin permiso. Podemos retirar contenido y suspender cuentas que no las cumplan. Debes tener 14 años o más.</p>
 </section>
 
+<section id="verif" class="box hidden" style="text-align:center">
+  <div style="font-size:54px;margin-top:10px">📬</div>
+  <h2 style="font-size:28px;margin:6px 0 10px">Revisa tu correo</h2>
+  <p>Te hemos enviado un enlace a<br><b id="vf_em"></b></p>
+  <p class="mu" style="margin:12px 0 16px;line-height:1.5">Ábrelo y pulsa el enlace para confirmar que el correo es tuyo. Si no lo ves en unos minutos, mira en <b>Spam</b> o <b>Promociones</b>. Cuando lo hayas pulsado, vuelve aquí.</p>
+  <p id="vf_msg" class="mu" style="color:#d33;min-height:1.2em"></p>
+  <button class="btn" style="width:100%;margin-top:6px" onclick="yaVerif()">Ya lo he confirmado</button>
+  <button class="btn s" style="width:100%;margin-top:8px" onclick="reenviaVerif()">Reenviar el correo</button>
+  <p style="margin-top:16px"><a href="#" onclick="cambiaCorreoVerif();return false" style="color:var(--ac);font-weight:600">Me he equivocado de correo</a></p>
+  <p style="margin-top:8px"><a href="#" onclick="salir();return false" class="mu">Salir</a></p>
+</section>
+
 <!-- APP -->
 <div id="app" class="hidden">
   <header><h1 style="display:flex;align-items:center;gap:8px"><button class="btn s" id="hat" onclick="atrasVista()" aria-label="Atrás" style="display:none;font-size:22px;line-height:1;padding:4px 12px">‹</button><img src="logo.png" alt="" style="width:36px;height:36px;object-fit:contain"><span class="marca" style="font-size:26px">El Picadón</span></h1><div style="display:flex;gap:8px"><button class="btn s" onclick="lupa()" aria-label="Buscar" id="hb1"></button><button class="btn s" onclick="verNotifs()" aria-label="Notificaciones" id="hbn" style="display:none;position:relative"></button><button class="btn s" onclick="menu()" aria-label="Menú" id="hb2"></button><button class="btn s" onclick="salir()">Salir</button></div></header>
@@ -871,6 +883,60 @@ async function recuperar(){
   try { firebase.auth().languageCode = "es"; await firebase.auth().sendPasswordResetEmail(em); m.style.color = "#2bc0d0"; m.textContent = "Listo. Si ese correo tiene cuenta, te hemos enviado un enlace para crear una contraseña nueva. Mira también en Spam."; }
   catch(e){ m.textContent = e.code === "auth/invalid-email" ? "Ese correo no parece válido." : e.code === "auth/too-many-requests" ? "Demasiados intentos. Espera unos minutos." : "No se pudo enviar el correo. Inténtalo otra vez."; }
 }
+// ===== Confirmar el correo =====
+// Las cuentas de correo creadas a partir de CORTE_VERIF tienen que pulsar el enlace del correo antes de usar la app
+// (así no se pueden crear cuentas con correos inventados). Las de antes siguen entrando y solo ven un recordatorio.
+const CORTE_VERIF = Date.parse("2026-12-14T17:00:00Z");
+let VFT = 0, VFI = null;
+const conCorreo = u => !!(u && (u.providerData || []).some(p => p && p.providerId === "password"));
+const faltaVerif = u => usaFB && conCorreo(u) && !u.emailVerified && Date.parse((u.metadata || {}).creationTime) >= CORTE_VERIF;
+async function mandaVerif(u){
+  firebase.auth().languageCode = LANG || "es";
+  try { await u.sendEmailVerification({url: location.origin + "/"}); }
+  catch(e){ if (/continue-uri|unauthorized-domain/.test(e.code || "")) await u.sendEmailVerification(); else throw e; }
+}
+function pantallaVerif(u){
+  $("login").classList.add("hidden"); $("app").classList.add("hidden"); $("verif").classList.remove("hidden");
+  $("vf_em").textContent = u.email || ""; $("vf_msg").textContent = "";
+  clearInterval(VFI); VFI = setInterval(() => { if (!document.hidden) yaVerif(true); }, 6000);
+}
+function finVerif(){ clearInterval(VFI); VFI = null; $("verif").classList.add("hidden"); }
+async function yaVerif(callado){
+  const u = firebase.auth().currentUser, m = $("vf_msg"); if (!u) return; m.style.color = "#d33";
+  try { await u.reload(); } catch(e){ if (!callado) m.textContent = tr("No se pudo comprobar. Revisa la conexión e inténtalo otra vez."); return; }
+  const v = firebase.auth().currentUser;
+  if (v && v.emailVerified) { try { await v.getIdToken(true); } catch(e){} if ($("verif").classList.contains("hidden")) return; finVerif(); user = v.email; ls.set("if_user", user); entrar(); toast(tr("¡Correo confirmado! Bienvenido a El Picadón 🎣")); }
+  else if (!callado) m.textContent = tr("Todavía no nos consta. Pulsa el enlace del correo (mira también en Spam) y vuelve a tocar el botón.");
+}
+async function reenviaVerif(){
+  const u = firebase.auth().currentUser, m = $("vf_msg"); if (!u) return;
+  const w = Math.ceil((VFT + 60000 - Date.now()) / 1000);
+  if (w > 0) { m.style.color = "#d33"; m.textContent = tr("Espera") + " " + w + " s " + tr("para pedir otro correo."); return; }
+  try { await mandaVerif(u); VFT = Date.now(); m.style.color = "#2bc0d0"; m.textContent = tr("Te lo hemos vuelto a enviar. Mira también en Spam."); }
+  catch(e){ m.style.color = "#d33"; m.textContent = e.code === "auth/too-many-requests" ? tr("Demasiados intentos. Espera unos minutos.") : tr("No se pudo enviar el correo. Inténtalo otra vez."); }
+}
+// Correo mal escrito: se borra la cuenta recién creada (aún no tiene nada) y se vuelve al inicio para crearla bien.
+async function cambiaCorreoVerif(){
+  const u = firebase.auth().currentUser, em = u && u.email;
+  if (u && faltaVerif(u)) { try { await u.delete(); } catch(e){} }
+  finVerif(); try { await firebase.auth().signOut(); } catch(e){}
+  user = null; ls.set("if_user", null); $("app").classList.add("hidden"); $("login").classList.remove("hidden");
+  $("em").value = em || ""; $("pw").value = ""; $("msg").style.color = "#d33"; $("msg").textContent = tr("Corrige el correo y vuelve a pulsar «Crear cuenta»."); $("em").focus();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && usaFB && !$("verif").classList.contains("hidden")) yaVerif(true); });
+// Cuentas antiguas sin confirmar: un recordatorio suave como mucho cada 5 días (no se les cierra nada).
+function recuerdaVerif(){
+  const u = usaFB && firebase.auth().currentUser;
+  if (!u || u.emailVerified || !conCorreo(u) || ovAbierto() || Date.now() < ls.get("if_vfr", 0)) return;
+  ls.set("if_vfr", Date.now() + 5 * 864e5);
+  mostrar('<h3>📬 ' + tr("Confirma tu correo") + '</h3><p class="mu" style="line-height:1.5">' + tr("Así podremos ayudarte si olvidas la contraseña y sabremos que la cuenta es tuya. Te enviamos un enlace a") + ' <b>' + esc(u.email || "") + '</b>.</p>' +
+    '<button class="btn" style="width:100%;margin-top:10px" onclick="recVerifManda()">' + tr("Enviarme el enlace") + '</button><button class="btn s" style="width:100%;margin-top:8px" onclick="cerrar()">' + tr("Ahora no") + '</button>');
+}
+async function recVerifManda(){
+  const u = firebase.auth().currentUser; if (!u) return cerrar();
+  try { await mandaVerif(u); cerrar(); toast(tr("Enlace enviado. Mira tu correo (y Spam).")); }
+  catch(e){ cerrar(); toast(e.code === "auth/too-many-requests" ? tr("Demasiados intentos. Espera unos minutos.") : tr("No se pudo enviar el correo. Inténtalo otra vez.")); }
+}
 async function auth(nuevo){
   const em = $("em").value.trim(), pw = $("pw").value;
   $("msg").textContent = "";
@@ -884,6 +950,8 @@ async function auth(nuevo){
       // (perfil → bienvenida → carteles de Pesca Pro), aunque en este móvil ya se hubieran visto con otra cuenta.
       if (nuevo) ["if_pfi", "if_bien", "if_proin", "if_beta1"].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
       if (nuevo && ADMIN_UID) setTimeout(() => { try { notif(ADMIN_UID, "nuevo", ""); } catch(e){} }, 2500);
+      if (nuevo) { try { await mandaVerif(r.user); VFT = Date.now(); } catch(e){} }
+      if (faltaVerif(r.user)) { pantallaVerif(r.user); return; }
     } else {
       const us = ls.get("if_users", {});
       if (nuevo) { if (us[em]) throw new Error("Ese correo ya existe"); us[em] = pw; ls.set("if_users", us); }
@@ -891,10 +959,16 @@ async function auth(nuevo){
       user = em;
     }
     ls.set("if_user", user); entrar();
-  } catch(e){ $("msg").textContent = e.message; }
+  } catch(e){ const c = e.code || "";
+    $("msg").textContent = c === "auth/email-already-in-use" ? tr("Ese correo ya tiene cuenta. Pulsa «Entrar» (o «¿Olvidaste tu contraseña?»).")
+      : c === "auth/invalid-email" ? tr("Ese correo no parece válido.")
+      : c === "auth/weak-password" ? tr("La contraseña es muy débil: usa 6 caracteres o más.")
+      : /invalid-credential|wrong-password|user-not-found|invalid-login/.test(c) ? tr("Correo o contraseña incorrectos.")
+      : c === "auth/too-many-requests" ? tr("Demasiados intentos. Espera unos minutos.")
+      : c === "auth/network-request-failed" ? tr("Sin conexión. Inténtalo otra vez.") : e.message; }
 }
-async function salir(){ try { await quitarPush(); } catch(e){} if (unN) { unN(); unN = null; } if (unC) { unC(); unC = null; } if (unsub) { unsub(); unsub = null; } if (usaFB) firebase.auth().signOut(); ls.set("if_user", null); user = null; clearInterval(avTm); clearInterval(ulTm); bloq = new Set(); bloqMio = new Set(); BM = new Set(); STG = []; STMIAS = []; if ($("hbar")) $("hbar").innerHTML = ""; $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
-function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { setTimeout(hoyAuto, 5000); setTimeout(revisaLogros, 7000); setTimeout(memoriaPesca, 9000); comprobarBan(); cargaPro(); latido(); clearInterval(ulTm); ulTm = setInterval(latido, 300000); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else { ir("feed", true); modo("todas"); if (usaFB) { setTimeout(bienvenida, 1200); setTimeout(avisoIphone, 25000); setTimeout(ofrecerAvisos, 2500); } } }
+async function salir(){ try { await quitarPush(); } catch(e){} if (unN) { unN(); unN = null; } if (unC) { unC(); unC = null; } if (unsub) { unsub(); unsub = null; } if (usaFB) firebase.auth().signOut(); ls.set("if_user", null); user = null; clearInterval(avTm); clearInterval(ulTm); bloq = new Set(); bloqMio = new Set(); BM = new Set(); STG = []; STMIAS = []; if ($("hbar")) $("hbar").innerHTML = ""; finVerif(); $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
+function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { setTimeout(hoyAuto, 5000); setTimeout(revisaLogros, 7000); setTimeout(memoriaPesca, 9000); setTimeout(recuerdaVerif, 45000); comprobarBan(); cargaPro(); latido(); clearInterval(ulTm); ulTm = setInterval(latido, 300000); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else { ir("feed", true); modo("todas"); if (usaFB) { setTimeout(bienvenida, 1200); setTimeout(avisoIphone, 25000); setTimeout(ofrecerAvisos, 2500); } } }
 
 document.addEventListener("gesturestart", e => e.preventDefault(), {passive:false});
 document.addEventListener("gesturechange", e => e.preventDefault(), {passive:false});
@@ -4418,7 +4492,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-14-n";
+const BUILD = "2026-12-14-o";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
@@ -4437,8 +4511,9 @@ setTimeout(buscaVersion, 4000);
 // Recordar sesión
 if (usaFB) {
   firebase.auth().onAuthStateChanged(u => {
-    if (u) { user = u.email; entrar(); }
-    else { user = null; if (unsub) unsub(); $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
+    if (u && faltaVerif(u)) { user = null; pantallaVerif(u); }
+    else if (u) { user = u.email; finVerif(); entrar(); }
+    else { user = null; if (unsub) unsub(); finVerif(); $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
   });
 } else { user = ls.get("if_user", null); if (user) entrar(); }
 </script>
