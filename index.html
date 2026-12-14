@@ -1059,7 +1059,7 @@ function dibujar(todos, vacio){
     $("feed").innerHTML = '<p class="box mu" style="padding:120px 24px 0;text-align:center">' + (vacio || "Aquí no pica nada todavía… ¡Sube la primera captura!") + '</p>'; return;
   }
   $("feed").innerHTML = todos.map(p => {
-    const lk = p.likes ? p.likes.length : (p.m || 0), yo = usaFB && p.likes && p.likes.includes(user), id = esc(p.id || ""), u = esc(p.uid || ""), mio = usaFB && p.uid === uid();
+    const lk = p.likes ? p.likes.length : (p.m || 0), yo = usaFB && meGusta(p.likes), id = esc(p.id || ""), u = esc(p.uid || ""), mio = usaFB && p.uid === uid();
     const media = p.k === "tip" ? (p.f && urlOk(p.f) ? `<div class="tipc ft"><img src="${esc(p.f)}" alt="${esc(p.ti || "")}" onclick="ampliar(this.src)" onerror="this.remove()"><span class="cat">${esc(p.em || "🐟")} ${esc(p.cat || "Ficha del día")}</span><h2>${esc(p.ti || "")}</h2><p>${esc(p.tx || "")}</p><div class="fo">El Picadón · Fuente: ${p.src && urlOk(p.src) ? `<a href="${esc(p.src)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${esc(p.fu || "Wikipedia")}</a>` : esc(p.fu || "Wikipedia")}</div></div>` : `<div class="tipc"><span class="cat">${esc(p.cat || "Consejo del día")}</span><div class="em">${esc(p.em || "💡")}</div><h2>${esc(p.ti || "")}</h2><p>${esc(p.tx || "")}</p><div class="fo">💡 Consejo oficial de El Picadón</div></div>`) : p.v ? `<video src="${esc(p.v)}"${p.f ? ` poster="${esc(p.f)}"` : ""} data-vo="${esc(p.vo || "")}" onerror="vidErr(this)" controls playsinline loop muted preload="auto"></video>` : pFoto(p) ? `<img src="${esc(pFoto(p))}"${pFt(p)} alt="" onclick="ampliar(this.src)" style="cursor:zoom-in">` : `<div style="height:100%;display:grid;place-items:center;font-size:90px">🐟</div>`;
     return `<div class="vp" data-id="${id}" data-mio="${mio ? 1 : 0}">${media}<div class="rc">
       ${u ? `<div style="position:relative;margin-bottom:10px"><div class="av" data-u="${u}" onclick="verPerfil('${escj(u)}')" style="cursor:pointer">🎣</div>${mio || misSig.has(p.uid) ? "" : `<span class="mas" onclick="seguir('${escj(u)}',false,true);this.remove()">+</span>`}</div>` : ""}
@@ -1101,6 +1101,8 @@ function flotar(cont, n, x0, y0){
   }, i * 70);
 }
 function lluvia(b, n){ const vp = b.closest(".vp"); if (!vp) return; const r = b.getBoundingClientRect(), q = vp.getBoundingClientRect(); flotar(vp, n, r.left - q.left + r.width / 2, r.top - q.top); }
+// Los «me gusta» se guardan con el id de la cuenta (las reglas solo dejan poner el tuyo). Los antiguos llevaban el correo.
+const meGusta = L => !!L && (L.includes(uid()) || (!!user && L.includes(user)));
 function verLikes(id){ verCom(id, "l"); }
 function like(id, b){ BQP.t = 0;
   if (b.dataset.y !== "1") { clic(); b.classList.remove("pic"); void b.offsetWidth; b.classList.add("pic"); lluvia(b, 4 + (+b.dataset.n || 0) * 2); }
@@ -1108,7 +1110,7 @@ function like(id, b){ BQP.t = 0;
     const yo = b.dataset.y === "1", F = firebase.firestore.FieldValue, n0 = +b.dataset.n || 0, n1 = Math.max(0, n0 + (yo ? -1 : 1));
     const pinta = (y, n) => { b.dataset.y = y ? "1" : "0"; b.dataset.n = n; b.innerHTML = pez(y) + "<small" + (n ? ' class="lkn" onclick="event.stopPropagation();verLikes(\'' + escj(id) + '\')"' : "") + ">" + n + "</small>"; };
     pinta(!yo, n1);
-    db.collection("posts").doc(id).update({likes: yo ? F.arrayRemove(user) : F.arrayUnion(user)}).catch(() => pinta(yo, n0)); if (!yo) notif(b.dataset.o, "like", id);
+    db.collection("posts").doc(id).update({likes: yo ? F.arrayRemove(uid(), user) : F.arrayUnion(uid())}).catch(() => pinta(yo, n0)); if (!yo) notif(b.dataset.o, "like", id);
   } else { b.dataset.n = +b.dataset.n + 1; b.innerHTML = pez(true) + "<small>" + b.dataset.n + "</small>"; }
 }
 
@@ -1878,7 +1880,7 @@ async function verPerfil(id, tab){
   const hist = ss.docs.map(P).filter(x => x.c && Date.now() - x.c.seconds * 1000 < 864e5);
   let lista = pTab === "lim" ? posts.filter(p => p.k === "limp") : posts.filter(p => p.k !== "limp");
   if (me && pTab === "sav") lista = (await Promise.all([...misGuard].map(i => db.collection("posts").doc(i).get()))).filter(x => x.exists).map(P);
-  if (me && pTab === "lik") lista = (await db.collection("posts").where("likes","array-contains",user).limit(60).get()).docs.map(P);
+  if (me && pTab === "lik") lista = (await db.collection("posts").where("likes","array-contains-any",[uid(), user].filter(Boolean)).limit(60).get()).docs.map(P);
   PLST = lista;
   const av = `<div style="position:relative;flex:none"><div onclick="${hist.length ? `verHist('${escj(id)}')` : me ? "nuevaHist()" : ""}" style="width:96px;height:96px;border-radius:50%;overflow:hidden;border:3px solid ${hist.length ? "var(--ac)" : "var(--pr)"};background:var(--bd);display:grid;place-items:center;font-size:40px;cursor:pointer">${d.av ? `<img src="${esc(d.av)}" style="width:100%;height:100%;object-fit:cover">` : "🎣"}</div>${me ? `<div onclick="nuevaHist()" style="position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--pr);color:#fff;font-size:22px;display:grid;place-items:center;border:2px solid #0a2a38;cursor:pointer">+</div>` : ""}</div>`;
   const caps = posts.filter(esCap), rg = rangoDe(caps); RGP = caps;
@@ -2349,8 +2351,9 @@ function cmTab(id, t){
 }
 function pintaLikes(el, L){
   if (!L.length) { el.innerHTML = '<p class="mu" style="padding:18px 0">Todavía a nadie. ¡Pronto picará!</p>'; return; }
-  el.innerHTML = L.map(em => { const n = String(em).split("@")[0]; return `<div class="lkr" data-n="${esc(n)}"><div class="av" style="width:42px;height:42px">🎣</div><b style="flex:1">@${esc(n)}</b><span>❤️</span></div>`; }).join("");
-  el.querySelectorAll(".lkr").forEach(async r => { try { const q = await db.collection("users").where("n", "==", r.dataset.n).limit(1).get(); if (!q.empty) { const d = q.docs[0], a = d.data().av; if (a) r.querySelector(".av").innerHTML = '<img src="' + esc(a) + '" style="width:100%;height:100%;object-fit:cover">'; r.style.cursor = "pointer"; r.onclick = () => { cerrar(); verPerfil(d.id); }; } } catch(e){} });
+  el.innerHTML = L.map(em => { em = String(em); if (!em.includes("@")) return `<div class="lkr" style="cursor:pointer" onclick="cerrar();verPerfil('${escj(em)}')"><div class="av" data-u="${esc(em)}" style="width:42px;height:42px">🎣</div><b class="nom" data-u="${esc(em)}" style="flex:1">Pescador</b><span>❤️</span></div>`; const n = em.split("@")[0]; return `<div class="lkr" data-n="${esc(n)}"><div class="av" style="width:42px;height:42px">🎣</div><b style="flex:1">@${esc(n)}</b><span>❤️</span></div>`; }).join("");
+  nombres();
+  el.querySelectorAll(".lkr[data-n]").forEach(async r => { try { const q = await db.collection("users").where("n", "==", r.dataset.n).limit(1).get(); if (!q.empty) { const d = q.docs[0], a = d.data().av; if (a) r.querySelector(".av").innerHTML = '<img src="' + esc(a) + '" style="width:100%;height:100%;object-fit:cover">'; r.style.cursor = "pointer"; r.onclick = () => { cerrar(); verPerfil(d.id); }; } } catch(e){} });
 }
 function respCom(pid, par, u, ou){
   REP = {par, u, uid: ou}; const b = $("rpb"); if (!b) return;
@@ -3681,7 +3684,7 @@ async function borrarCuenta2(){
   try { await db.collection("ranking").doc(me).delete(); } catch(e){}
   // Restos en cosas de otros: mis comentarios, mis "me gusta", ligas y el correo guardado para el administrador
   await borra(db.collectionGroup("comments").where("uid", "==", me));
-  try { const F = firebase.firestore.FieldValue, ps = await db.collection("posts").where("likes", "array-contains", me).get(); for (const p of ps.docs) { try { await p.ref.update({likes: F.arrayRemove(me)}); } catch(e){} } } catch(e){}
+  try { const F = firebase.firestore.FieldValue, ps = await db.collection("posts").where("likes", "array-contains-any", [me, U.email].filter(Boolean)).get(); for (const p of ps.docs) { try { await p.ref.update({likes: F.arrayRemove(me, U.email || me)}); } catch(e){} } } catch(e){}
   try { const F = firebase.firestore.FieldValue, L = db.collection("ligas");
     for (const d of (await L.where("o", "==", me).get()).docs) { try { await d.ref.delete(); } catch(e){} }
     for (const d of (await L.where("m", "array-contains", me).get()).docs) { try { await d.ref.update({m: F.arrayRemove(me)}); } catch(e){} }
@@ -4516,7 +4519,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-14-p";
+const BUILD = "2026-12-14-q";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
