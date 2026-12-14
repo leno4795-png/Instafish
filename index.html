@@ -2338,9 +2338,11 @@ function menuPerfil(id){
 // ===== Idiomas =====
 // Para añadir un idioma: una línea en IDIOMAS y su diccionario en TRAD (texto en español → traducción).
 // Lo que no esté traducido se queda en español.
-const IDIOMAS = [["es", "Español", "🇪🇸"]];
+const IDIOMAS = [["es", "Español", "🇪🇸"], ["en", "English", "🇬🇧"], ["fr", "Français", "🇫🇷"], ["it", "Italiano", "🇮🇹"]];
 const TRAD = {};
-let LANG = IDIOMAS.some(x => x[0] === ls.get("if_lang", "")) ? ls.get("if_lang", "") : "es";
+// Si nunca se ha elegido, se usa el idioma del móvil (si lo tenemos); si no, español.
+const hayIdioma = c => IDIOMAS.some(x => x[0] === c);
+let LANG = hayIdioma(ls.get("if_lang", "")) ? ls.get("if_lang", "") : hayIdioma((navigator.language || "").slice(0, 2)) ? navigator.language.slice(0, 2) : "es";
 const tr = s => (TRAD[LANG] && TRAD[LANG][s]) || s;
 function idioma(){
   hoja('<div class="hj-t">Idioma</div><div class="lst">' + IDIOMAS.map(([c, n, b]) => `<div class="row" onclick="ponIdioma('${c}')"><span class="ic" style="font-size:19px">${b}</span><span class="tx">${n}</span><span class="ch">${c === LANG ? LIN("check", 18) : ""}</span></div>`).join("") + '</div>' +
@@ -2348,9 +2350,13 @@ function idioma(){
 }
 function ponIdioma(c){ if (c === LANG) { cerrar(); return; } ls.set("if_lang", c); location.reload(); }
 // Traduce los textos de la pantalla que estén en el diccionario (solo si no es español).
-function aplicaIdioma(){
+// Los diccionarios están en i18n/<idioma>.json y solo se descargan si hacen falta.
+async function aplicaIdioma(){
   document.documentElement.lang = LANG;
-  const D = TRAD[LANG]; if (!D) return;
+  if (LANG === "es") return;
+  try { TRAD[LANG] = await (await fetch("i18n/" + LANG + ".json?v=" + BUILD)).json(); } catch(e){ return; }
+  const D = TRAD[LANG];
+  for (const f of ["alert", "confirm", "prompt"]) { const o = window[f].bind(window); window[f] = (m, ...r) => o(typeof m === "string" ? tr(m) : m, ...r); }
   const tx = n => { const t = n.nodeValue, k = t.trim(); if (k && D[k]) n.nodeValue = t.replace(k, D[k]); };
   const at = e => { for (const a of ["placeholder", "title", "aria-label"]) { const v = e.getAttribute && e.getAttribute(a); if (v && D[v.trim()]) e.setAttribute(a, D[v.trim()]); } };
   const rec = r => { if (r.nodeType === 3) return tx(r); if (r.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(r.tagName)) return; at(r); const w = document.createTreeWalker(r, 5); let n; while ((n = w.nextNode())) n.nodeType === 3 ? tx(n) : at(n); };
@@ -2367,7 +2373,7 @@ function menu(){
   hoja(cab +
     G("Pesca", F("moon", "Pesca Pro", "cerrar();ir('premium')") + (usaFB ? F("anchor", "¿Hoy pica?", "hoyPica()") + F("award", "Retos de la semana", "retos('m')") : "") + F("game", "Juego de pesca", "abrirJuego()")) +
     G("Ayuda", F("book", "Ayuda · cómo funciona la app", "ayuda()")) + G("Comunidad", F("leaf", "Pesca limpia · #pesquerolimpio", "abrirMovimiento()") + (usaFB ? F("users", "Invitar a un amigo", "invitar()") : "") + F("doc", "Normas de la comunidad", "normas()") + (usaFB ? F("mail", "Contacto y sugerencias", "contacto()") : "")) +
-    G("Ajustes", F("globe", "Idioma · " + (IDIOMAS.find(x => x[0] === LANG) || IDIOMAS[0])[1], "idioma()") + (usaFB ? F("bell", "Avisos en el móvil", "ajustesNotif()") : "") + F("vol", "Sonido de carrete", "alternaSnd()", {sw: snd}) + (usaFB ? F("ban", "Usuarios bloqueados", "listaBloq()") : "")) +
+    G("Ajustes", F("globe", tr("Idioma") + " · " + (IDIOMAS.find(x => x[0] === LANG) || IDIOMAS[0])[1], "idioma()") + (usaFB ? F("bell", "Avisos en el móvil", "ajustesNotif()") : "") + F("vol", "Sonido de carrete", "alternaSnd()", {sw: snd}) + (usaFB ? F("ban", "Usuarios bloqueados", "listaBloq()") : "")) +
     (esAdmin() ? G("Administración", F("shield", 'Panel de moderación <b id="mcnt"></b>', "modPanel('p')")) : "") +
     G("Cuenta", F("lock", "Política de privacidad", "window.open('privacidad.html','_blank')") + (usaFB && !ADMIN_UID ? F("user", "Mi identificador (para el administrador)", "miId()") : "") + (usaFB ? F("trash", "Eliminar mi cuenta", "borrarCuenta()", {neg: 1}) : ""))); $("ov").classList.add("cajon"); modCuenta(); try { if (typeof avCache !== "undefined") { const a = avCache[uid()]; if (a) document.querySelector(".cj-av").innerHTML = '<img src="' + esc(a) + '" style="width:100%;height:100%;object-fit:cover">'; } } catch(e){}
 }
@@ -4139,10 +4145,11 @@ async function pintaParecidos(z){
 }
 
 $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '<b id="hbnb" class="hidden"></b>'; $("hb2").innerHTML = LIN("menu", 20); $("hb3").innerHTML = LIN("search", 24);
-aplicaRojo(); aplicaIdioma();
+aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-14-d";
+const BUILD = "2026-12-14-e";
+aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
 async function actualizarYa(){
