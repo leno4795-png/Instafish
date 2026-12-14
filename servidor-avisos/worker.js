@@ -181,6 +181,149 @@ async function publicarConsejo(env, forzado) {
   return { publicado: t.ti, foto: !!t.f };
 }
 
+// ===== Premios del mes =====
+// El día 1 (hora de Madrid) calcula los ganadores del mes anterior y los guarda en premios/{AAAA-MM}.
+// Solo cuentan las capturas con la foto hecha en los 3 días antes de subirla (campo fd, lo pone la app).
+const DIA = 864e5, TZ = "Europe/Madrid";
+const madrid = d => Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(d).map(p => [p.type, p.value]));
+const diaMadrid = ms => { const p = madrid(new Date(ms)); return p.year + p.month + p.day; };
+// Medianoche del día 1 del mes (y, m) en Madrid, en ms
+function inicioMes(y, m) {
+  if (m > 12) { y++; m = 1; }
+  const base = Date.UTC(y, m - 1, 1);
+  return base - (+madrid(new Date(base)).hour) * 3600e3;
+}
+function mesAnterior(now) {
+  const p = madrid(now), y = +p.year, m = +p.month;
+  return m === 1 ? (y - 1) + "-12" : y + "-" + String(m - 1).padStart(2, "0");
+}
+const val = v => {
+  if (!v) return undefined;
+  if ("integerValue" in v) return +v.integerValue;
+  if ("doubleValue" in v) return +v.doubleValue;
+  if ("stringValue" in v) return v.stringValue;
+  if ("booleanValue" in v) return v.booleanValue;
+  if ("timestampValue" in v) return Date.parse(v.timestampValue);
+  if ("arrayValue" in v) return (v.arrayValue.values || []).map(val);
+  if ("mapValue" in v) return obj(v.mapValue.fields || {});
+  return undefined;
+};
+const obj = f => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => [k, val(v)]));
+const enc = x => typeof x === "number" ? (Number.isInteger(x) ? { integerValue: String(x) } : { doubleValue: x })
+  : typeof x === "string" ? { stringValue: x } : typeof x === "boolean" ? { booleanValue: x }
+  : x instanceof Date ? { timestampValue: x.toISOString() }
+  : Array.isArray(x) ? { arrayValue: { values: x.map(enc) } }
+  : { mapValue: { fields: Object.fromEntries(Object.entries(x).map(([k, v]) => [k, enc(v)])) } };
+const DOC = "projects/" + PROJECT + "/databases/(default)/documents/";
+
+async function postsEntre(tk, a, b) {
+  const out = []; let cur = null;
+  for (let pag = 0; pag < 60; pag++) {
+    const q = { from: [{ collectionId: "posts" }], where: { compositeFilter: { op: "AND", filters: [
+      { fieldFilter: { field: { fieldPath: "c" }, op: "GREATER_THAN_OR_EQUAL", value: { timestampValue: new Date(a).toISOString() } } },
+      { fieldFilter: { field: { fieldPath: "c" }, op: "LESS_THAN", value: { timestampValue: new Date(b).toISOString() } } }] } },
+      orderBy: [{ field: { fieldPath: "c" }, direction: "ASCENDING" }, { field: { fieldPath: "__name__" }, direction: "ASCENDING" }], limit: 300,
+      select: { fields: ["uid", "c", "k", "kg", "kgl", "fd", "likes", "e"].map(fieldPath => ({ fieldPath })) } };
+    if (cur) q.startAt = { values: cur, before: false };
+    const r = await fsFetch(":runQuery", tk, { method: "POST", body: JSON.stringify({ structuredQuery: q }) });
+    if (!r.ok) throw new Error("no se pudieron leer las publicaciones: " + r.status + " " + (await r.text()).slice(0, 150));
+    const rows = (await r.json()).filter(x => x.document);
+    rows.forEach(x => out.push({ id: x.document.name.split("/").pop(), ...obj(x.document.fields) }));
+    if (rows.length < 300) break;
+    const last = rows[rows.length - 1].document;
+    cur = [last.fields.c, { referenceValue: last.name }];
+  }
+  return out;
+}
+async function todos(tk, col, mask) {
+  const out = []; let pt = "";
+  for (let i = 0; i < 50; i++) {
+    const r = await fsFetch("/" + col + "?pageSize=300" + (mask ? "&mask.fieldPaths=" + mask : "") + (pt ? "&pageToken=" + encodeURIComponent(pt) : ""), tk);
+    if (!r.ok) break;
+    const j = await r.json();
+    (j.documents || []).forEach(d => out.push({ id: d.name.split("/").pop(), ...obj(d.fields) }));
+    if (!j.nextPageToken) break; pt = j.nextPageToken;
+  }
+  return out;
+}
+async function usuarios(tk, ids) {
+  const U = {}; ids = [...new Set(ids)].filter(i => /^[A-Za-z0-9_-]{1,64}$/.test(i));
+  for (let i = 0; i < ids.length; i += 100) {
+    const r = await fsFetch(":batchGet", tk, { method: "POST", body: JSON.stringify({ documents: ids.slice(i, i + 100).map(x => DOC + "users/" + x), mask: { fieldPaths: ["n", "cr"] } }) });
+    if (!r.ok) continue;
+    for (const x of await r.json()) if (x.found) U[x.found.name.split("/").pop()] = obj(x.found.fields);
+  }
+  return U;
+}
+
+async function calcularPremios(env, mes, hasta) {
+  const tk = await accessToken(env.SA), y = +mes.slice(0, 4), m = +mes.slice(5, 7);
+  const a = inicioMes(y, m), b = Math.min(inicioMes(y, m + 1), hasta || Infinity);
+  const P = await postsEntre(tk, a, b);
+  const ban = new Set((await todos(tk, "bans", "c")).map(d => d.id));
+  const ok = p => p.uid && p.uid !== BOT && !ban.has(p.uid) && typeof p.fd === "number" && p.c && p.fd >= p.c - 3 * DIA && p.fd <= p.c + DIA;
+  const cap = p => ok(p) && !["f", "tip", "limp"].includes(p.k);
+  const C = P.filter(cap), Lm = P.filter(p => ok(p) && p.k === "limp" && p.kgl > 0);
+  const top = (M, n = 3) => Object.values(M).sort((x, z) => z.v - x.v || z.t - x.t).slice(0, n);
+
+  // 🎣 Pescador del mes: capturas (máx. 3 por día); a igualdad, más kilos
+  const dia = {}, M1 = {};
+  for (const p of C) {
+    const k = p.uid + diaMadrid(p.c); dia[k] = (dia[k] || 0) + 1; if (dia[k] > 3) continue;
+    const g = M1[p.uid] = M1[p.uid] || { u: p.uid, v: 0, t: 0, pid: "", best: -1 };
+    g.v++; g.t += Math.min(+p.kg || 0, 200); if ((+p.kg || 0) > g.best) { g.best = +p.kg || 0; g.pid = p.id; }
+  }
+  // 🐟 Pieza del mes: la captura con más kilos (máx. 200 kg, por si alguien escribe un disparate)
+  const M2 = {};
+  for (const p of C) { const kg = +p.kg || 0; if (kg <= 0 || kg > 200) continue; const g = M2[p.uid]; if (!g || kg > g.v) M2[p.uid] = { u: p.uid, v: kg, t: -p.c, pid: p.id, e: String(p.e || "").slice(0, 40) }; }
+  // ❤️ Captura más picada: me gusta de cuentas con más de 7 días, sin contarse a uno mismo
+  const lk = new Set(); C.forEach(p => (p.likes || []).forEach(x => lk.add(String(x))));
+  let mail = {}; if ([...lk].some(x => x.includes("@"))) (await todos(tk, "emails", "e")).forEach(d => { if (d.e) mail[String(d.e).toLowerCase()] = d.id; });
+  const quien = x => x.includes("@") ? mail[x.toLowerCase()] || "" : x;
+  const U = await usuarios(tk, [...lk].map(quien).filter(Boolean));
+  const vale = (u, autor) => u && u !== autor && !ban.has(u) && U[u] && (!U[u].cr || U[u].cr <= b - 7 * DIA);
+  const M3 = {};
+  for (const p of C) { const n = new Set((p.likes || []).map(x => quien(String(x))).filter(u => vale(u, p.uid))).size; if (!n) continue; const g = M3[p.uid]; if (!g || n > g.v) M3[p.uid] = { u: p.uid, v: n, t: -p.c, pid: p.id }; }
+  // 💚 Guardián del mar: kilos de basura (máx. 100 kg por limpieza)
+  const M4 = {};
+  for (const p of Lm) { const g = M4[p.uid] = M4[p.uid] || { u: p.uid, v: 0, t: 0, pid: p.id, best: 0 }; const kg = Math.min(+p.kgl || 0, 100); g.v = Math.round((g.v + kg) * 10) / 10; if (kg > g.best) { g.best = kg; g.pid = p.id; } }
+
+  const cats = { cap: top(M1).filter(g => g.v >= 2), pie: top(M2), lik: top(M3).filter(g => g.v >= 2), lim: top(M4) };
+  const ids = Object.values(cats).flat().map(g => g.u), N = await usuarios(tk, ids);
+  for (const k of Object.keys(cats)) {
+    cats[k] = cats[k].map(g => ({ u: g.u, n: String((N[g.u] && N[g.u].n) || "Pescador").slice(0, 30), v: g.v, pid: g.pid || "", ...(g.e ? { e: g.e } : {}) }));
+    if (!cats[k].length) delete cats[k];
+  }
+  const gan = [...new Set(Object.values(cats).map(L => L[0].u))];
+  return { mes, cats, gan, n: P.length, validas: C.length };
+}
+
+const NOM_PREM = { cap: "Pescador del mes", pie: "Pieza del mes", lik: "Captura más picada", lim: "Guardián del mar" };
+const MES_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+async function avisar(tk, to, body) {
+  const rt = await fsFetch("/users/" + to + "/tokens?pageSize=20", tk);
+  const docs = rt.ok ? ((await rt.json()).documents || []) : [];
+  for (const d of docs) {
+    const token = str((d.fields || {}).t); if (!token) continue;
+    await fetch("https://fcm.googleapis.com/v1/projects/" + PROJECT + "/messages:send", {
+      method: "POST", headers: { Authorization: "Bearer " + tk, "Content-Type": "application/json" },
+      body: JSON.stringify({ message: { token, notification: { title: "El Picadón", body }, webpush: { fcm_options: { link: SITE }, notification: { icon: SITE + "icon-192.png" } } } })
+    }).catch(() => {});
+  }
+}
+async function premiosSiToca(env) {
+  const now = new Date(); if (madrid(now).day !== "01") return { skip: "no es día 1" };
+  const mes = mesAnterior(now), tk = await accessToken(env.SA);
+  if ((await fsFetch("/premios/" + mes, tk)).ok) return { ya: true };
+  const R = await calcularPremios(env, mes);
+  const w = await fsFetch("/premios?documentId=" + mes, tk, { method: "POST", body: JSON.stringify({ fields: { mes: enc(mes), cats: enc(R.cats), gan: enc(R.gan), c: enc(new Date()) } }) });
+  if (w.status === 409) return { ya: true };
+  if (!w.ok) throw new Error("no se pudieron guardar los premios: " + w.status);
+  const mn = MES_ES[+mes.slice(5, 7) - 1];
+  for (const [k, L] of Object.entries(R.cats)) await avisar(tk, L[0].u, "🏆 ¡Enhorabuena! Eres el " + NOM_PREM[k] + " de " + mn + " en El Picadón").catch(() => {});
+  return { guardado: mes, gan: R.gan.length };
+}
+
 export default {
   async fetch(req, env) {
     const og = req.headers.get("Origin"), cors = { "Access-Control-Allow-Origin": ORIGINS.includes(og) ? og : ORIGIN, "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
@@ -188,6 +331,13 @@ export default {
     if (req.method === "GET" && new URL(req.url).pathname === "/publicar") {
       try { return new Response(JSON.stringify(await publicarConsejo(env, ["especie", "curiosidad", "tecnica"].includes(new URL(req.url).searchParams.get("tipo")) ? new URL(req.url).searchParams.get("tipo") : "")), { headers: { "Content-Type": "application/json" } }); }
       catch (e) { return new Response(JSON.stringify({ error: String((e && e.message) || e) }), { status: 500, headers: { "Content-Type": "application/json" } }); }
+    }
+    // Vista previa de los premios de un mes (no guarda nada; la usa el admin desde la app)
+    if (req.method === "GET" && new URL(req.url).pathname === "/premios") {
+      const mes = new URL(req.url).searchParams.get("mes") || "";
+      if (!/^20\d\d-(0[1-9]|1[0-2])$/.test(mes)) return new Response(JSON.stringify({ error: "mes no válido" }), { status: 400, headers: { ...cors, "Content-Type": "application/json" } });
+      try { return new Response(JSON.stringify(await calcularPremios(env, mes, Date.now())), { headers: { ...cors, "Content-Type": "application/json" } }); }
+      catch (e) { return new Response(JSON.stringify({ error: String((e && e.message) || e) }), { status: 500, headers: { ...cors, "Content-Type": "application/json" } }); }
     }
     if (req.method !== "POST") return new Response("El Picadón push: funcionando", { headers: cors });
     if (!ORIGINS.includes(og)) return new Response("origen no permitido", { status: 403, headers: cors });
@@ -197,5 +347,9 @@ export default {
       return new Response(JSON.stringify({ error: String((e && e.message) || e) }), { status: 400, headers: { ...cors, "Content-Type": "application/json" } });
     }
   },
-  async scheduled(event, env, ctx) { ctx.waitUntil(publicarConsejo(env)); }
+  async scheduled(event, env, ctx) {
+    // 23:10 UTC = primeros minutos del día en Madrid: si es día 1, premios del mes. A las 07:00 se reintenta por si falló.
+    if (event.cron === "10 23 * * *") { ctx.waitUntil(premiosSiToca(env)); return; }
+    ctx.waitUntil(publicarConsejo(env)); ctx.waitUntil(premiosSiToca(env));
+  }
 };

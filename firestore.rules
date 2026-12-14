@@ -7,7 +7,8 @@ service cloud.firestore {
     function banned() { return exists(/databases/$(database)/documents/bans/$(request.auth.uid)); }
     // Kilos y centímetros de una captura: si están, tienen que ser números (evita publicaciones trampa)
     function numOk(d) {
-      return (!('kg' in d) || d.kg is number) && (!('cm' in d) || d.cm is number) && (!('kgl' in d) || d.kgl is number);
+      return (!('kg' in d) || d.kg is number) && (!('cm' in d) || d.cm is number) && (!('kgl' in d) || d.kgl is number)
+        && (!('fd' in d) || d.fd is number);
     }
     // Clasificación del juego: valores con sentido (evita trampas groseras y textos raros)
     function rankOk(d) {
@@ -71,6 +72,12 @@ service cloud.firestore {
     // Para borrar mis comentarios en publicaciones de otros al eliminar la cuenta
     match /{path=**}/comments/{c} {
       allow read: if signed();
+    }
+
+    // Premios del mes: los calcula y guarda el servidor de avisos; el admin solo puede quitar un ganador tramposo
+    match /premios/{m} {
+      allow read: if signed();
+      allow update: if admin();
     }
 
     match /posts/{p} {
