@@ -2335,6 +2335,28 @@ function menuPerfil(id){
   hoja(`<div class="hj-t">Opciones</div><div class="lst">${FILA("flag", "Denunciar perfil", `denunciar('user','${esc(id)}','${esc(id)}')`)}` +
     (bloqMio.has(id) ? FILA("check", "Desbloquear", `desbloquear('${esc(id)}','p')`) : FILA("ban", "Bloquear a este usuario", `bloquear('${esc(id)}')`, {neg: 1})) + '</div>');
 }
+// ===== Idiomas =====
+// Para añadir un idioma: una línea en IDIOMAS y su diccionario en TRAD (texto en español → traducción).
+// Lo que no esté traducido se queda en español.
+const IDIOMAS = [["es", "Español", "🇪🇸"]];
+const TRAD = {};
+let LANG = IDIOMAS.some(x => x[0] === ls.get("if_lang", "")) ? ls.get("if_lang", "") : "es";
+const tr = s => (TRAD[LANG] && TRAD[LANG][s]) || s;
+function idioma(){
+  hoja('<div class="hj-t">Idioma</div><div class="lst">' + IDIOMAS.map(([c, n, b]) => `<div class="row" onclick="ponIdioma('${c}')"><span class="ic" style="font-size:19px">${b}</span><span class="tx">${n}</span><span class="ch">${c === LANG ? LIN("check", 18) : ""}</span></div>`).join("") + '</div>' +
+    (IDIOMAS.length < 2 ? '<p class="mu" style="font-size:13px;margin:10px 4px">Pronto habrá más idiomas.</p>' : ""));
+}
+function ponIdioma(c){ if (c === LANG) { cerrar(); return; } ls.set("if_lang", c); location.reload(); }
+// Traduce los textos de la pantalla que estén en el diccionario (solo si no es español).
+function aplicaIdioma(){
+  document.documentElement.lang = LANG;
+  const D = TRAD[LANG]; if (!D) return;
+  const tx = n => { const t = n.nodeValue, k = t.trim(); if (k && D[k]) n.nodeValue = t.replace(k, D[k]); };
+  const at = e => { for (const a of ["placeholder", "title", "aria-label"]) { const v = e.getAttribute && e.getAttribute(a); if (v && D[v.trim()]) e.setAttribute(a, D[v.trim()]); } };
+  const rec = r => { if (r.nodeType === 3) return tx(r); if (r.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(r.tagName)) return; at(r); const w = document.createTreeWalker(r, 5); let n; while ((n = w.nextNode())) n.nodeType === 3 ? tx(n) : at(n); };
+  rec(document.body);
+  new MutationObserver(L => L.forEach(m => m.type === "characterData" ? tx(m.target) : m.addedNodes.forEach(rec))).observe(document.body, {childList: true, subtree: true, characterData: true});
+}
 function aplicaRojo(){ $("rojo").style.display = "none"; }
 function alternaRojo(){ ls.set("if_rojo", ls.get("if_rojo", 0) ? 0 : 1); aplicaRojo(); menu(); }
 function alternaSnd(){ ls.set("if_snd", ls.get("if_snd", 1) === 0 ? 1 : 0); if (ls.get("if_snd", 1)) clic(); menu(); }
@@ -2345,7 +2367,7 @@ function menu(){
   hoja(cab +
     G("Pesca", F("moon", "Pesca Pro", "cerrar();ir('premium')") + (usaFB ? F("anchor", "¿Hoy pica?", "hoyPica()") + F("award", "Retos de la semana", "retos('m')") : "") + F("game", "Juego de pesca", "abrirJuego()")) +
     G("Ayuda", F("book", "Ayuda · cómo funciona la app", "ayuda()")) + G("Comunidad", F("leaf", "Pesca limpia · #pesquerolimpio", "abrirMovimiento()") + (usaFB ? F("users", "Invitar a un amigo", "invitar()") : "") + F("doc", "Normas de la comunidad", "normas()") + (usaFB ? F("mail", "Contacto y sugerencias", "contacto()") : "")) +
-    G("Ajustes", (usaFB ? F("bell", "Avisos en el móvil", "ajustesNotif()") : "") + F("vol", "Sonido de carrete", "alternaSnd()", {sw: snd}) + (usaFB ? F("ban", "Usuarios bloqueados", "listaBloq()") : "")) +
+    G("Ajustes", F("globe", "Idioma · " + (IDIOMAS.find(x => x[0] === LANG) || IDIOMAS[0])[1], "idioma()") + (usaFB ? F("bell", "Avisos en el móvil", "ajustesNotif()") : "") + F("vol", "Sonido de carrete", "alternaSnd()", {sw: snd}) + (usaFB ? F("ban", "Usuarios bloqueados", "listaBloq()") : "")) +
     (esAdmin() ? G("Administración", F("shield", 'Panel de moderación <b id="mcnt"></b>', "modPanel('p')")) : "") +
     G("Cuenta", F("lock", "Política de privacidad", "window.open('privacidad.html','_blank')") + (usaFB && !ADMIN_UID ? F("user", "Mi identificador (para el administrador)", "miId()") : "") + (usaFB ? F("trash", "Eliminar mi cuenta", "borrarCuenta()", {neg: 1}) : ""))); $("ov").classList.add("cajon"); modCuenta(); try { if (typeof avCache !== "undefined") { const a = avCache[uid()]; if (a) document.querySelector(".cj-av").innerHTML = '<img src="' + esc(a) + '" style="width:100%;height:100%;object-fit:cover">'; } } catch(e){}
 }
@@ -2918,6 +2940,7 @@ const LP = {
   ban:'<circle cx="12" cy="12" r="9.5"/><line x1="5.3" y1="5.3" x2="18.7" y2="18.7"/>',
   tool:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
   eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+  globe:'<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.7 3.9 5.9 3.9 9.5s-1.3 6.8-3.9 9.5c-2.6-2.7-3.9-5.9-3.9-9.5s1.3-6.8 3.9-9.5z"/>',
   vol:'<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>',
   doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
   anchor:'<circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/>',
@@ -4116,10 +4139,10 @@ async function pintaParecidos(z){
 }
 
 $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '<b id="hbnb" class="hidden"></b>'; $("hb2").innerHTML = LIN("menu", 20); $("hb3").innerHTML = LIN("search", 24);
-aplicaRojo();
+aplicaRojo(); aplicaIdioma();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-14-c";
+const BUILD = "2026-12-14-d";
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
 async function actualizarYa(){
