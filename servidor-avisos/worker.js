@@ -334,7 +334,8 @@ const ADMIN = "G6o5FWpb1YXPEXLmpSMBH6u4e5i1", REVISION = 2 * DIA, PRO_PODIO = [3
 const NOM_ANIO = { cap: "Pescador del año", pie: "Pieza del año", lik: "Captura más picada del año", lim: "Guardián del mar del año" };
 async function premiosAnioSiToca(env) {
   const now = new Date(), p = madrid(now); if (p.day !== "01" || p.month !== "01") return { skip: "no es 1 de enero" };
-  const anio = String(+p.year - 1), tk = await accessToken(env.SA);
+  const anio = String(+p.year - 1); if (+anio < 2027) return { skip: "el primer año con premios es 2027" };
+  const tk = await accessToken(env.SA);
   if ((await fsFetch("/premios/" + anio, tk)).ok) return { ya: true };
   const R = await calcularPremios(env, anio);
   const w = await fsFetch("/premios?documentId=" + anio, tk, { method: "POST", body: JSON.stringify({ fields: {
@@ -348,13 +349,16 @@ async function activarProAnual(env) {
   const tk = await accessToken(env.SA), anio = String(+madrid(new Date()).year - 1);
   const r = await fsFetch("/premios/" + anio, tk); if (!r.ok) return { skip: "sin premios del año" };
   const d = obj((await r.json()).fields);
-  if (d.estado !== "revision" || !d.pro || Date.now() < d.pro) return { skip: d.estado || "esperando" };
+  // "activando" = un intento anterior se cortó a medias: se reintenta cada día (los que ya tienen el premio se saltan)
+  if (!["revision", "activando"].includes(d.estado) || !d.pro || Date.now() < d.pro) return { skip: d.estado || "esperando" };
   const marca = e => fsFetch("/premios/" + anio + "?updateMask.fieldPaths=estado", tk, { method: "PATCH", body: JSON.stringify({ fields: { estado: enc(e) } }) });
-  if (!(await marca("activando")).ok) throw new Error("no se pudo marcar el premio");
+  if (d.estado === "revision" && !(await marca("activando")).ok) throw new Error("no se pudo marcar el premio");
   const mejor = {};
   for (const [k, L] of Object.entries(d.cats || {})) (L || []).slice(0, 3).forEach((g, i) => { if (g && g.u && (!mejor[g.u] || i < mejor[g.u].i)) mejor[g.u] = { i, k }; });
   for (const [u, m] of Object.entries(mejor)) {
     const pr = await fsFetch("/pro/" + u, tk), ant = pr.ok ? obj((await pr.json()).fields) : {};
+    if (!pr.ok && pr.status !== 404) throw new Error("no se pudo leer el Pro de " + u + ": " + pr.status);
+    if (ant.premio === anio) continue;
     const base = Math.max(Date.now(), ant.hasta && ant.hasta > Date.now() ? ant.hasta : 0);
     const wr = await fsFetch("/pro/" + u + "?updateMask.fieldPaths=hasta&updateMask.fieldPaths=premio", tk, { method: "PATCH", body: JSON.stringify({ fields: { hasta: enc(new Date(base + PRO_PODIO[m.i])), premio: enc(anio) } }) });
     if (!wr.ok) throw new Error("no se pudo dar Pro a " + u + ": " + wr.status);
