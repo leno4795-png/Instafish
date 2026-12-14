@@ -717,7 +717,7 @@ body.vmsg #hbn{display:inline-flex!important;align-items:center}
   <div style="font-size:54px;margin-top:10px">📬</div>
   <h2 style="font-size:28px;margin:6px 0 10px">Revisa tu correo</h2>
   <p>Te hemos enviado un enlace a<br><b id="vf_em"></b></p>
-  <p class="mu" style="margin:12px 0 16px;line-height:1.5">Ábrelo y pulsa el enlace para confirmar que el correo es tuyo. Si no lo ves en unos minutos, mira en <b>Spam</b> o <b>Promociones</b>. Cuando lo hayas pulsado, vuelve aquí.</p>
+  <p class="mu" style="margin:12px 0 16px;line-height:1.5">Ábrelo y pulsa el enlace para confirmar que el correo es tuyo. Puede tardar unos minutos. Si no lo ves, mira en <b>Spam</b>, <b>Correo no deseado</b> o <b>Promociones</b>. Cuando lo hayas pulsado, vuelve aquí.</p>
   <p id="vf_msg" class="mu" style="color:#d33;min-height:1.2em"></p>
   <button class="btn" style="width:100%;margin-top:6px" onclick="yaVerif()">Ya lo he confirmado</button>
   <button class="btn s" style="width:100%;margin-top:8px" onclick="reenviaVerif()">Reenviar el correo</button>
@@ -913,7 +913,7 @@ async function reenviaVerif(){
   const w = Math.ceil((VFT + 60000 - Date.now()) / 1000);
   if (w > 0) { m.style.color = "#d33"; m.textContent = tr("Espera") + " " + w + " s " + tr("para pedir otro correo."); return; }
   try { await mandaVerif(u); VFT = Date.now(); m.style.color = "#2bc0d0"; m.textContent = tr("Te lo hemos vuelto a enviar. Mira también en Spam."); }
-  catch(e){ m.style.color = "#d33"; m.textContent = e.code === "auth/too-many-requests" ? tr("Demasiados intentos. Espera unos minutos.") : tr("No se pudo enviar el correo. Inténtalo otra vez."); }
+  catch(e){ apuntaError("verif-correo: " + (e.code || e.message), ""); m.style.color = "#d33"; m.textContent = e.code === "auth/too-many-requests" ? tr("Demasiados intentos. Espera unos minutos.") : tr("No se pudo enviar el correo. Inténtalo otra vez."); }
 }
 // Correo mal escrito: se borra la cuenta recién creada (aún no tiene nada) y se vuelve al inicio para crearla bien.
 async function cambiaCorreoVerif(){
@@ -950,8 +950,9 @@ async function auth(nuevo){
       // (perfil → bienvenida → carteles de Pesca Pro), aunque en este móvil ya se hubieran visto con otra cuenta.
       if (nuevo) ["if_pfi", "if_bien", "if_proin", "if_beta1"].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
       if (nuevo && ADMIN_UID) setTimeout(() => { try { notif(ADMIN_UID, "nuevo", ""); } catch(e){} }, 2500);
-      if (nuevo) { try { await mandaVerif(r.user); VFT = Date.now(); } catch(e){} }
-      if (faltaVerif(r.user)) { pantallaVerif(r.user); return; }
+      let ve = "";
+      if (nuevo) { try { await mandaVerif(r.user); VFT = Date.now(); } catch(e){ ve = e.code || e.message || "?"; apuntaError("verif-correo: " + ve, ""); } }
+      if (faltaVerif(r.user)) { pantallaVerif(r.user); if (ve) { $("vf_msg").style.color = "#d33"; $("vf_msg").textContent = ve === "auth/too-many-requests" ? tr("Demasiados intentos. Espera unos minutos y pulsa «Reenviar el correo».") : tr("No pudimos enviar el correo. Pulsa «Reenviar el correo»."); } return; }
     } else {
       const us = ls.get("if_users", {});
       if (nuevo) { if (us[em]) throw new Error("Ese correo ya existe"); us[em] = pw; ls.set("if_users", us); }
@@ -4515,7 +4516,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-14-o";
+const BUILD = "2026-12-14-p";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
