@@ -1063,7 +1063,7 @@
  "Comparte un momento, un paisaje o una anécdota 🌅": "Partagez un moment, un paysage ou une anecdote 🌅",
  "Las fotos y vídeos que no son una captura se publican en el inicio, pero no cuentan para rangos, insignias, libro de especies ni retos.": "Les photos et vidéos qui ne sont pas des prises sont publiées sur l'accueil, mais ne comptent pas pour les rangs, badges, carnet d'espèces ni défis.",
  "Deja el sitio mejor de como lo encontraste ♻️": "Laissez l'endroit plus propre que vous ne l'avez trouvé ♻️",
- "Sube una foto de lo que has recogido (mejor con el antes y el después), pon los kilos aproximados y la zona. Se publica con el sello verde #pesquerolimpio, cuenta para tu insignia y suma al contador de El Picadón. No cuenta como captura.": "Publiez une photo de ce que vous avez ramassé (idéalement avant et après), indiquez les kilos approximatifs et la zone. C'est publié avec le sceau vert #pesquerolimpio, ça compte pour votre badge et s'ajoute au compteur d'El Picadón. Ça ne compte pas comme une prise.",
+ "Sube una foto de lo que has recogido (mejor con el antes y el después), pon los kilos aproximados y la zona. Se publica con el sello verde #pesquerolimpio, cuenta para tu insignia y suma al contador de El Picadón. No cuenta como captura. La foto se borra sola a las 24 horas; los kilos se quedan para siempre.": "Publiez une photo de ce que vous avez ramassé (idéalement avant et après), indiquez les kilos approximatifs et la zone. C'est publié avec le sceau vert #pesquerolimpio, ça compte pour votre badge et s'ajoute au compteur d'El Picadón. Ça ne compte pas comme une prise. La photo est supprimée automatiquement au bout de 24 heures ; les kilos restent pour toujours.",
  "Elige una localidad para ver tu pronóstico.": "Choisissez une ville pour voir vos prévisions.",
  "Entra con tu cuenta para ver el contador": "Connectez-vous pour voir le compteur",
  "Aún sin insignia": "Pas encore de badge",
@@ -1956,5 +1956,7 @@
  "👤 TU PERFIL": "👤 VOTRE PROFIL",
  "💾 Guardar y empezar": "💾 Enregistrer et commencer",
  "No se pudo guardar. Revisa la conexión e inténtalo otra vez.": "Impossible d'enregistrer. Vérifiez votre connexion et réessayez.",
- "🎣 Tipo de pesca": "🎣 Type de pêche"
+ "🎣 Tipo de pesca": "🎣 Type de pêche",
+ "Foto retirada a las 24 horas": "Photo retirée au bout de 24 heures",
+ "Para una limpieza sube una foto (no un vídeo). La foto se borra sola a las 24 horas; los kilos se quedan para siempre.": "Pour un nettoyage, publiez une photo (pas une vidéo). La photo est supprimée automatiquement au bout de 24 heures ; les kilos restent pour toujours."
 }

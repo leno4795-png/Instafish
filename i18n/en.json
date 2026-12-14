@@ -1061,7 +1061,7 @@
  "Comparte un momento, un paisaje o una anécdota 🌅": "Share a moment, a view or a story 🌅",
  "Las fotos y vídeos que no son una captura se publican en el inicio, pero no cuentan para rangos, insignias, libro de especies ni retos.": "Photos and videos that aren't a catch are posted to the home feed, but don't count towards ranks, badges, species book or challenges.",
  "Deja el sitio mejor de como lo encontraste ♻️": "Leave the place better than you found it ♻️",
- "Sube una foto de lo que has recogido (mejor con el antes y el después), pon los kilos aproximados y la zona. Se publica con el sello verde #pesquerolimpio, cuenta para tu insignia y suma al contador de El Picadón. No cuenta como captura.": "Upload a photo of what you collected (ideally before and after), add the approximate kilos and the area. It's posted with the green #pesquerolimpio seal, counts towards your badge and adds to the El Picadón counter. It doesn't count as a catch.",
+ "Sube una foto de lo que has recogido (mejor con el antes y el después), pon los kilos aproximados y la zona. Se publica con el sello verde #pesquerolimpio, cuenta para tu insignia y suma al contador de El Picadón. No cuenta como captura. La foto se borra sola a las 24 horas; los kilos se quedan para siempre.": "Upload a photo of what you collected (ideally before and after), add the approximate kilos and the area. It's posted with the green #pesquerolimpio seal, counts towards your badge and adds to the El Picadón counter. It doesn't count as a catch. The photo is deleted automatically after 24 hours; the kilos stay forever.",
  "Elige una localidad para ver tu pronóstico.": "Choose a town to see your forecast.",
  "Entra con tu cuenta para ver el contador": "Log in to see the counter",
  "Aún sin insignia": "No badge yet",
@@ -1962,5 +1962,7 @@
  "👤 TU PERFIL": "👤 YOUR PROFILE",
  "💾 Guardar y empezar": "💾 Save and start",
  "No se pudo guardar. Revisa la conexión e inténtalo otra vez.": "Couldn't save. Check your connection and try again.",
- "🎣 Tipo de pesca": "🎣 Fishing style"
+ "🎣 Tipo de pesca": "🎣 Fishing style",
+ "Foto retirada a las 24 horas": "Photo removed after 24 hours",
+ "Para una limpieza sube una foto (no un vídeo). La foto se borra sola a las 24 horas; los kilos se quedan para siempre.": "For a clean-up, upload a photo (not a video). The photo is deleted automatically after 24 hours; the kilos stay forever."
 }

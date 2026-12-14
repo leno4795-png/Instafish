@@ -90,6 +90,18 @@ service cloud.firestore {
       }
     }
 
+    // Fotos de las limpiezas: Firestore las borra solas a las 24 h (política TTL sobre el campo «fin»).
+    // La publicación (con los kilos) se queda; solo la foto desaparece.
+    match /fotosTemp/{p} {
+      allow get: if signed() || get(/databases/$(database)/documents/posts/$(p)).data.get('pub', false) == true;
+      allow create: if signed() && !banned() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'f', 'fin'])
+        && request.resource.data.f is string && request.resource.data.f.size() <= 900000
+        && request.resource.data.fin is timestamp
+        && request.resource.data.fin <= request.time + duration.value(25, 'h');
+      allow delete: if signed() && (resource.data.uid == request.auth.uid || admin());
+    }
+
     match /stories/{s} {
       allow read: if signed();
       allow create: if signed() && !banned() && request.resource.data.uid == request.auth.uid;
