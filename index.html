@@ -1028,6 +1028,19 @@ function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&l
 // para meter un dato dentro de una cadena JS de un atributo onclick="f('...')": todo lo que no sea letra/número/_/- va como \uXXXX
 function escj(s){ return esc(String(s == null ? "" : s).replace(/[^A-Za-z0-9_-]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"))); }
 const urlOk = u => /^https?:\/\//i.test(String(u || "")) ? String(u) : "";
+// Fotos de las limpiezas (#pesquerolimpio): no se guardan en la publicación sino en fotosTemp/{id}, que Firestore
+// borra sola a las 24 horas (política TTL sobre el campo «fin»). La publicación se queda con los kilos, el texto y
+// el sello verde, así que sigue contando para el contador, las insignias y los puntos. p.ft = fin de la foto (ms).
+const FT_MS = 24 * 3600e3, FTC = new Map();
+const ftViva = p => !!(p && p.ft && p.ft > Date.now());
+const limpSvg = () => "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#145c3c"/><stop offset="1" stop-color="#082230"/></linearGradient></defs><rect width="600" height="750" fill="url(#g)"/><text x="300" y="360" font-size="150" text-anchor="middle">♻️</text><text x="300" y="470" font-size="34" fill="#cfeee0" font-family="sans-serif" text-anchor="middle">' + String(tr("Foto retirada a las 24 horas")).replace(/[<>&]/g, "") + '</text></svg>');
+// Imagen que se pinta para una publicación (las limpiezas sin foto, o con la foto ya caducada, llevan el cartel verde)
+const pFoto = p => { if (!p) return ""; if (p.k !== "limp") return p.f || ""; if (ftViva(p)) return FTC.get(p.id) || limpSvg(); if (p.ft || !p.f || (p.c && p.c.toMillis && Date.now() - p.c.toMillis() > FT_MS)) return limpSvg(); return p.f; };
+const pFt = p => p && p.k === "limp" && ftViva(p) && !FTC.has(p.id) ? ` data-ft="${esc(p.id || "")}"` : "";
+const ftCarga = id => { if (!FTC.has(id + "?")) FTC.set(id + "?", db.collection("fotosTemp").doc(id).get().then(d => { const f = d.exists && d.data().f; if (f && /^data:image\/jpeg;base64,/.test(f)) FTC.set(id, f); return f || ""; }).catch(() => "")); return FTC.get(id + "?"); };
+const pFotoAsync = async p => { if (p && p.k === "limp" && ftViva(p) && usaFB && p.id) await ftCarga(p.id); return pFoto(p); };
+// Rellena las fotos de limpieza en cuanto aparecen en pantalla
+new MutationObserver(() => { if (!usaFB) return; document.querySelectorAll("img[data-ft]").forEach(im => { const id = im.dataset.ft; im.removeAttribute("data-ft"); ftCarga(id).then(f => { if (f && FTC.has(id)) im.src = FTC.get(id); }); }); }).observe(document.documentElement, {childList: true, subtree: true});
 // «Para ti»: que no domine una sola persona. Máximo 2 por autor al principio; el resto va detrás.
 function variado(ps){
   const n = {}, a = [], b = [];
@@ -1046,7 +1059,7 @@ function dibujar(todos, vacio){
   }
   $("feed").innerHTML = todos.map(p => {
     const lk = p.likes ? p.likes.length : (p.m || 0), yo = usaFB && p.likes && p.likes.includes(user), id = esc(p.id || ""), u = esc(p.uid || ""), mio = usaFB && p.uid === uid();
-    const media = p.k === "tip" ? (p.f && urlOk(p.f) ? `<div class="tipc ft"><img src="${esc(p.f)}" alt="${esc(p.ti || "")}" onclick="ampliar(this.src)" onerror="this.remove()"><span class="cat">${esc(p.em || "🐟")} ${esc(p.cat || "Ficha del día")}</span><h2>${esc(p.ti || "")}</h2><p>${esc(p.tx || "")}</p><div class="fo">El Picadón · Fuente: ${p.src && urlOk(p.src) ? `<a href="${esc(p.src)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${esc(p.fu || "Wikipedia")}</a>` : esc(p.fu || "Wikipedia")}</div></div>` : `<div class="tipc"><span class="cat">${esc(p.cat || "Consejo del día")}</span><div class="em">${esc(p.em || "💡")}</div><h2>${esc(p.ti || "")}</h2><p>${esc(p.tx || "")}</p><div class="fo">💡 Consejo oficial de El Picadón</div></div>`) : p.v ? `<video src="${esc(p.v)}"${p.f ? ` poster="${esc(p.f)}"` : ""} data-vo="${esc(p.vo || "")}" onerror="vidErr(this)" controls playsinline loop muted preload="auto"></video>` : p.f ? `<img src="${esc(p.f)}" alt="" onclick="ampliar(this.src)" style="cursor:zoom-in">` : `<div style="height:100%;display:grid;place-items:center;font-size:90px">🐟</div>`;
+    const media = p.k === "tip" ? (p.f && urlOk(p.f) ? `<div class="tipc ft"><img src="${esc(p.f)}" alt="${esc(p.ti || "")}" onclick="ampliar(this.src)" onerror="this.remove()"><span class="cat">${esc(p.em || "🐟")} ${esc(p.cat || "Ficha del día")}</span><h2>${esc(p.ti || "")}</h2><p>${esc(p.tx || "")}</p><div class="fo">El Picadón · Fuente: ${p.src && urlOk(p.src) ? `<a href="${esc(p.src)}" target="_blank" rel="noopener noreferrer" style="color:inherit">${esc(p.fu || "Wikipedia")}</a>` : esc(p.fu || "Wikipedia")}</div></div>` : `<div class="tipc"><span class="cat">${esc(p.cat || "Consejo del día")}</span><div class="em">${esc(p.em || "💡")}</div><h2>${esc(p.ti || "")}</h2><p>${esc(p.tx || "")}</p><div class="fo">💡 Consejo oficial de El Picadón</div></div>`) : p.v ? `<video src="${esc(p.v)}"${p.f ? ` poster="${esc(p.f)}"` : ""} data-vo="${esc(p.vo || "")}" onerror="vidErr(this)" controls playsinline loop muted preload="auto"></video>` : pFoto(p) ? `<img src="${esc(pFoto(p))}"${pFt(p)} alt="" onclick="ampliar(this.src)" style="cursor:zoom-in">` : `<div style="height:100%;display:grid;place-items:center;font-size:90px">🐟</div>`;
     return `<div class="vp" data-id="${id}" data-mio="${mio ? 1 : 0}">${media}<div class="rc">
       ${u ? `<div style="position:relative;margin-bottom:10px"><div class="av" data-u="${u}" onclick="verPerfil('${escj(u)}')" style="cursor:pointer">🎣</div>${mio || misSig.has(p.uid) ? "" : `<span class="mas" onclick="seguir('${escj(u)}',false,true);this.remove()">+</span>`}</div>` : ""}
       <button onclick="like('${escj(id)}',this)" data-n="${lk}" data-y="${yo ? 1 : 0}" data-o="${u}">${pez(yo)}<small${lk ? ` class="lkn" onclick="event.stopPropagation();verLikes('${escj(id)}')"` : ""}>${lk}</small></button>
@@ -1449,7 +1462,7 @@ function tipoPub(k){
   $("sg-c").classList.toggle("on", TK === "c"); $("sg-f").classList.toggle("on", TK === "f"); $("sg-l").classList.toggle("on", TK === "l"); $("sg-h").classList.toggle("on", TK === "h");
   $("nh2").textContent = TK === "l" ? "Nueva limpieza" : TK === "h" ? "Nueva historia" : TK === "f" ? "Nueva foto" : "Nueva captura";
   $("nsub").textContent = TK === "l" ? "Deja el sitio mejor de como lo encontraste ♻️" : TK === "h" ? "Se ve durante 24 horas ⏳" : TK === "f" ? "Comparte un momento, un paisaje o una anécdota 🌅" : "Cuéntanos qué ha picado 🎣";
-  $("nreg").textContent = TK === "l" ? "Sube una foto de lo que has recogido (mejor con el antes y el después), pon los kilos aproximados y la zona. Se publica con el sello verde #pesquerolimpio, cuenta para tu insignia y suma al contador de El Picadón. No cuenta como captura." : TK === "h" ? "Haz una foto o un vídeo (hasta 30 s), o elige uno de tu galería. Añade filtros, stickers y texto. Las historias desaparecen a las 24 horas." : TK === "f" ? "Las fotos y vídeos que no son una captura se publican en el inicio, pero no cuentan para rangos, insignias, libro de especies ni retos." : "Las capturas cuentan para tu rango, tus insignias, tu libro de especies y los retos. Necesitan foto o vídeo, especie y peso o medida.";
+  $("nreg").textContent = TK === "l" ? "Sube una foto de lo que has recogido (mejor con el antes y el después), pon los kilos aproximados y la zona. Se publica con el sello verde #pesquerolimpio, cuenta para tu insignia y suma al contador de El Picadón. No cuenta como captura. La foto se borra sola a las 24 horas; los kilos se quedan para siempre." : TK === "h" ? "Haz una foto o un vídeo (hasta 30 s), o elige uno de tu galería. Añade filtros, stickers y texto. Las historias desaparecen a las 24 horas." : TK === "f" ? "Las fotos y vídeos que no son una captura se publican en el inicio, pero no cuentan para rangos, insignias, libro de especies ni retos." : "Las capturas cuentan para tu rango, tus insignias, tu libro de especies y los retos. Necesitan foto o vídeo, especie y peso o medida.";
   $("gbtn").textContent = btnPub(); pintaTags(); cargaTend();
   if (ED.vid && !$("ed").classList.contains("hidden")) { edAplicaFiltro(); edTab(ED.tab || "f"); }
 }
@@ -1590,6 +1603,7 @@ async function publicar0(){ BQP.t = 0;
     if (!(parseFloat($("kg").value) > 0) && !(parseFloat($("cm").value) > 0)) { alert("Pon el peso o la medida de la pieza para que cuente como captura."); return; }
   }
   const esVid = !!f && f.type.startsWith("video/");
+  if (lim && esVid) { alert("Para una limpieza sube una foto (no un vídeo). La foto se borra sola a las 24 horas; los kilos se quedan para siempre."); return; }
   let fv = f;
   if (esVid) {
     if (f.size > 600e6) { alert("El vídeo pesa demasiado (más de 600 MB). Prueba con uno más corto."); return; }
@@ -1614,7 +1628,13 @@ async function publicar0(){ BQP.t = 0;
       if (pf.exists && pf.data().n) p.u = pf.data().n;
       p.pub = !!(pf.exists && pf.data().pub); p.likes = []; p.c = firebase.firestore.FieldValue.serverTimestamp();
       const lp = $("lp").value.trim(), k = await condiciones(d, lp);
-      const pid = pb ? (await db.collection("posts").add(p)).id : "";
+      let pid = "";
+      if (pb && lim && p.f) {
+        // La foto de la limpieza va aparte y Firestore la borra sola a las 24 horas (ver FT_MS)
+        const ref = db.collection("posts").doc(), fin = Date.now() + FT_MS, ft = p.f; p.f = ""; p.ft = fin; pid = ref.id;
+        const b = db.batch(); b.set(ref, p); b.set(db.collection("fotosTemp").doc(pid), {uid: p.uid, f: ft, fin: firebase.firestore.Timestamp.fromMillis(fin)}); await b.commit();
+        FTC.set(pid, ft);
+      } else if (pb) pid = (await db.collection("posts").add(p)).id;
       if (pid) menciones(p.t, pid);
       if (!foto) await db.collection("users").doc(p.uid).collection("catches").add({ag:AGN, d, h:$("hor").value || "", rl:p.rl || 0, e:esp, kg:p.kg || 0, cm:p.cm || 0, l:lp || p.l, egi:$("egi").value.trim(), t:p.t, n:$("npv").value.trim(), k, f: esVid ? img : (f ? (img3 || await reducir(f, 300)) : ""), pid});
     } else if (pb) { p.m = 0; const a = ls.get("if_posts", []); a.unshift(p); ls.set("if_posts", a.slice(0, 15)); }
@@ -1626,6 +1646,7 @@ async function publicar0(){ BQP.t = 0;
 async function borrarPost(id){ BQP.t = 0;
   if (!confirm("¿Borrar esta publicación?\n\nSe borrarán también sus me gusta y comentarios, y la captura dejará de contar para tus puntos, logros, rango, retos y libro de especies.")) return;
   try { await db.collection("posts").doc(id).delete(); } catch(e){ alert("No se pudo borrar: " + e.message); return; }
+  db.collection("fotosTemp").doc(id).delete().catch(() => {});
   try { const q = await db.collection("users").doc(uid()).collection("catches").where("pid", "==", id).get(); await Promise.all(q.docs.map(d => d.ref.delete())); } catch(e){}
   pintarFeed();
 }
@@ -1886,7 +1907,7 @@ async function verPerfil(id, tab){
     </div>`
       : `<button class="btn${sigo?" s":""}" onclick="seguir('${escj(id)}',${sigo})">${sigo?"Siguiendo ✓":"Seguir"}</button> <button class="btn s" onclick="abrirChat('${escj(id)}')">✉ Mensaje</button> <button class="btn s" onclick="menuPerfil('${escj(id)}')" aria-label="Más opciones">⋯</button>`) +
   `<div style="display:flex;justify-content:space-around;border-bottom:1px solid var(--bd);margin:14px -16px 0">${tb("grid", LIN("grid", 22))}${tb("cua", LIN("book", 22))}${posts.some(p => p.k === "limp") ? tb("lim", "♻️") : ""}${me ? tb("sav", LIN("bookmark", 22)) + tb("lik", pez(false).replace('width="26" height="24"', 'width="24" height="22"').replace(/#fff/g, "currentColor")) : ""}</div>
-  ${pTab === "cua" ? albumHtml(caps, me) : `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:0 -16px">${lista.map(p => `<div style="position:relative;aspect-ratio:3/4;background:var(--bd);cursor:pointer" onclick="abrirLista(${lista.indexOf(p)})">${p.f ? `<img src="${esc(p.f)}" style="width:100%;height:100%;object-fit:cover">` : `<div style="display:grid;place-items:center;height:100%;font-size:34px">🐟</div>`}${p.k === "tip" && !p.f ? `<div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:6px;text-align:center;background:linear-gradient(165deg,#0f3547,#082230);color:#fff"><span style="font-size:28px">${esc(p.em || "💡")}</span><span style="font-size:11px;line-height:1.2">${esc(p.ti || "")}</span></div>` : ""}${p.v ? '<span style="position:absolute;right:6px;top:4px;color:#fff;text-shadow:0 1px 3px #000">▶</span>' : ""}<span style="position:absolute;left:6px;bottom:4px;color:#fff;font-size:13px;text-shadow:0 1px 3px #000">${VISICO} ${vfmt(p.vw || 0)}</span></div>`).join("")}</div>`}` +
+  ${pTab === "cua" ? albumHtml(caps, me) : `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:0 -16px">${lista.map(p => `<div style="position:relative;aspect-ratio:3/4;background:var(--bd);cursor:pointer" onclick="abrirLista(${lista.indexOf(p)})">${pFoto(p) ? `<img src="${esc(pFoto(p))}"${pFt(p)} style="width:100%;height:100%;object-fit:cover">` : `<div style="display:grid;place-items:center;height:100%;font-size:34px">🐟</div>`}${p.k === "tip" && !p.f ? `<div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:6px;text-align:center;background:linear-gradient(165deg,#0f3547,#082230);color:#fff"><span style="font-size:28px">${esc(p.em || "💡")}</span><span style="font-size:11px;line-height:1.2">${esc(p.ti || "")}</span></div>` : ""}${p.v ? '<span style="position:absolute;right:6px;top:4px;color:#fff;text-shadow:0 1px 3px #000">▶</span>' : ""}<span style="position:absolute;left:6px;bottom:4px;color:#fff;font-size:13px;text-shadow:0 1px 3px #000">${VISICO} ${vfmt(p.vw || 0)}</span></div>`).join("")}</div>`}` +
   (lista.length || pTab === "cua" ? "" : '<p class="mu" style="margin-top:16px">' + (pTab === "lim" ? "Aquí irán tus limpiezas ♻️" : "Aquí no pica nada todavía… 🎣") + '</p>')
   if (pTab === "cua") pintaAlb(0);
 }
@@ -2228,7 +2249,7 @@ async function ficha(id){
   const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
   const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0b2b3c"); g.addColorStop(1, "#061a26"); x.fillStyle = g; x.fillRect(0, 0, W, H);
   const cargaImg = src => new Promise(ok => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
-  const im = p.f ? await cargaImg(p.f) : null;
+  p.id = id; const pf = await pFotoAsync(p), im = pf ? await cargaImg(pf) : null;
   if (im) { const k = Math.max(W / im.width, 900 / im.height), w = im.width * k, h = im.height * k; x.save(); x.beginPath(); x.rect(0, 0, W, 900); x.clip(); x.drawImage(im, (W - w) / 2, (900 - h) / 2, w, h); x.restore(); }
   else { x.fillStyle = "#0f3547"; x.fillRect(0, 0, W, 900); x.font = "300px serif"; x.textAlign = "center"; x.fillText("🐟", W / 2, 560); }
   const sh = x.createLinearGradient(0, 600, 0, 900); sh.addColorStop(0, "rgba(8,34,48,0)"); sh.addColorStop(1, "rgba(8,34,48,.95)"); x.fillStyle = sh; x.fillRect(0, 600, W, 300);
@@ -2261,7 +2282,7 @@ async function postsRecientes(ttl){
   BQP = {t: Date.now(), l: sn.docs.map(d => ({id: d.id, ...d.data()})).filter(p => !p.uid || !bloq.has(p.uid))};
   return BQP.l;
 }
-const dTile = p => { const n = p.likes ? p.likes.length : 0; return `<div class="t" onclick="verDesc('${escj(p.id)}')">${p.f ? `<img src="${esc(p.f)}" alt="" loading="lazy">` : (p.k === "tip" ? esc(p.em || "💡") : "🐟")}${n ? `<i>♥ ${n}</i>` : ""}<b>${esc(p.e || p.ti || p.ci || "")}</b></div>`; };
+const dTile = p => { const n = p.likes ? p.likes.length : 0; return `<div class="t" onclick="verDesc('${escj(p.id)}')">${pFoto(p) ? `<img src="${esc(pFoto(p))}"${pFt(p)} alt="" loading="lazy">` : (p.k === "tip" ? esc(p.em || "💡") : "🐟")}${n ? `<i>♥ ${n}</i>` : ""}<b>${esc(p.e || p.ti || p.ci || "")}</b></div>`; };
 function verDesc(id){ $("bbox").classList.add("hidden"); $("bq").value = ""; abrirPost(id); }
 function chipBus(t){ $("bq").value = t; buscar(); }
 async function buscar(){
@@ -2294,7 +2315,7 @@ async function buscar(){
 }
 let BTOK = 0;
 const pid = new URLSearchParams(location.search).get("post");
-if (usaFB && pid) db.collection("posts").doc(pid).get().then(d => { if (d.exists) { const p = d.data(); $("comp").innerHTML = `<div class="card">${p.f ? `<img src="${esc(p.f)}" alt="">` : ""}<div class="pad"><b>@${esc(p.u)}</b> ${p.e ? `<span class="tag">${esc(p.e)}</span>` : ""}<p>${esc(p.t||"")}</p><p class="mu">Crea tu cuenta o entra para seguir a @${esc(p.u)}.</p></div></div>`; } }).catch(() => {});
+if (usaFB && pid) db.collection("posts").doc(pid).get().then(d => { if (d.exists) { const p = {id: d.id, ...d.data()}; $("comp").innerHTML = `<div class="card">${pFoto(p) ? `<img src="${esc(pFoto(p))}"${pFt(p)} alt="">` : ""}<div class="pad"><b>@${esc(p.u)}</b> ${p.e ? `<span class="tag">${esc(p.e)}</span>` : ""}<p>${esc(p.t||"")}</p><p class="mu">Crea tu cuenta o entra para seguir a @${esc(p.u)}.</p></div></div>`; } }).catch(() => {});
 async function guardarPerfil(){
   const n = $("pn").value.trim(), pub = $("pp").checked; if (!n) { alert("Pon un nombre de usuario."); return; } delete nomCache[uid()];
   const h = hn(n);
@@ -2717,13 +2738,15 @@ async function verTag(tag){
   try { const R = await postsRecientes(), re = new RegExp("(^|[^\\p{L}\\p{N}_#])#" + tag + "(?![\\p{L}\\p{N}_])", "iu"); R.forEach(p => { if (!L.some(x => x.id === p.id) && re.test(sinAc(p.t || ""))) L.push(p); }); } catch(e){}
   L.sort((a, b) => ((b.c && b.c.seconds) || 0) - ((a.c && a.c.seconds) || 0));
   mostrar('<h3>#' + esc(tag) + '</h3>' + (mov ? '<div class="card pad" style="border-color:#1f9d55"><b>♻️ Pesca limpia</b><p class="mu" style="margin-top:4px">Un movimiento de pescadores que cuidan los sitios donde pescan.</p><div style="display:flex;gap:8px;margin-top:10px"><button class="btn s" style="flex:1" onclick="abrirMovimiento()">Ver el movimiento</button><button class="btn s" style="flex:1" onclick="cerrar();nuevoPub(\'l\')">♻️ Subir limpieza</button></div></div>' : '') +
-    (L.length ? '<p class="mu" style="margin:10px 2px">' + L.length + ' publicación' + (L.length === 1 ? '' : 'es') + '</p><div class="dg">' + L.map(p => `<div class="t" onclick="verDesc('${escj(p.id)}')">${p.f ? `<img src="${esc(p.f)}" alt="" loading="lazy">` : "🐟"}${p.k === "limp" ? '<i style="background:#1f9d55;left:6px;right:auto">♻️</i>' : ""}<b>${esc(p.e || (p.k === "limp" ? "Limpieza" : "") || p.ci || "")}</b></div>`).join("") + '</div>' : '<p class="mu box">Todavía nadie ha usado #' + esc(tag) + '. ¡Sé el primero!</p>'));
+    (L.length ? '<p class="mu" style="margin:10px 2px">' + L.length + ' publicación' + (L.length === 1 ? '' : 'es') + '</p><div class="dg">' + L.map(p => `<div class="t" onclick="verDesc('${escj(p.id)}')">${pFoto(p) ? `<img src="${esc(pFoto(p))}"${pFt(p)} alt="" loading="lazy">` : "🐟"}${p.k === "limp" ? '<i style="background:#1f9d55;left:6px;right:auto">♻️</i>' : ""}<b>${esc(p.e || (p.k === "limp" ? "Limpieza" : "") || p.ci || "")}</b></div>`).join("") + '</div>' : '<p class="mu box">Todavía nadie ha usado #' + esc(tag) + '. ¡Sé el primero!</p>'));
 }
 async function abrirMovimiento(){
   const top = '<h3>♻️ Pesca limpia</h3><p class="mu">#pesquerolimpio · #pescadoresponsable</p>';
   mostrar(top + '<p class="mu">Cargando…</p>');
   let L = [], ok = false;
   if (usaFB) { try { L = (await db.collection("posts").where("k", "==", "limp").limit(500).get()).docs.map(d => ({id: d.id, ...d.data()})); ok = true; } catch(e){} }
+  // Limpiezas de antes del cambio: la foto iba dentro de la publicación. Pasadas 24 h, su dueño (o el administrador) la quita.
+  if (ok) L.filter(p => p.f && !p.ft && (p.uid === uid() || esAdmin()) && p.c && p.c.toMillis && Date.now() - p.c.toMillis() > FT_MS).forEach(p => db.collection("posts").doc(p.id).update({f: "", ft: p.c.toMillis() + FT_MS}).catch(() => {}));
   const kg = Math.round(L.reduce((a, p) => a + Math.min(500, +p.kgl || 0), 0)), gente = new Set(L.map(p => p.uid).filter(Boolean)).size;
   const mias = usaFB ? L.filter(p => p.uid === uid()) : [], n = mias.length, mkg = Math.round(mias.reduce((a, p) => a + Math.min(500, +p.kgl || 0), 0) * 10) / 10;
   const k = NIV_LIMP.reduce((a, x, i) => n >= x[0] ? i : a, -1), sig = NIV_LIMP[k + 1];

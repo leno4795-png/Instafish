@@ -1044,7 +1044,7 @@
  "Comparte un momento, un paisaje o una anécdota 🌅": "Condividi un momento, un paesaggio o un aneddoto 🌅",
  "Las fotos y vídeos que no son una captura se publican en el inicio, pero no cuentan para rangos, insignias, libro de especies ni retos.": "Le foto e i video che non sono catture vengono pubblicati nella home, ma non contano per gradi, badge, libro delle specie né sfide.",
  "Deja el sitio mejor de como lo encontraste ♻️": "Lascia il posto meglio di come l'hai trovato ♻️",
- "Sube una foto de lo que has recogido (mejor con el antes y el después), pon los kilos aproximados y la zona. Se publica con el sello verde #pesquerolimpio, cuenta para tu insignia y suma al contador de El Picadón. No cuenta como captura.": "Carica una foto di quello che hai raccolto (meglio con il prima e il dopo), indica i chili approssimativi e la zona. Si pubblica con il sigillo verde #pesquerolimpio, conta per il tuo badge e si somma al contatore di El Picadón. Non conta come cattura.",
+ "Sube una foto de lo que has recogido (mejor con el antes y el después), pon los kilos aproximados y la zona. Se publica con el sello verde #pesquerolimpio, cuenta para tu insignia y suma al contador de El Picadón. No cuenta como captura. La foto se borra sola a las 24 horas; los kilos se quedan para siempre.": "Carica una foto di quello che hai raccolto (meglio con il prima e il dopo), indica i chili approssimativi e la zona. Si pubblica con il sigillo verde #pesquerolimpio, conta per il tuo badge e si somma al contatore di El Picadón. Non conta come cattura. La foto si cancella da sola dopo 24 ore; i chili restano per sempre.",
  "Elige una localidad para ver tu pronóstico.": "Scegli una località per vedere le previsioni.",
  "Entra con tu cuenta para ver el contador": "Accedi per vedere il contatore",
  "Aún sin insignia": "Ancora nessun badge",
@@ -1937,5 +1937,7 @@
  "👤 TU PERFIL": "👤 IL TUO PROFILO",
  "💾 Guardar y empezar": "💾 Salva e inizia",
  "No se pudo guardar. Revisa la conexión e inténtalo otra vez.": "Impossibile salvare. Controlla la connessione e riprova.",
- "🎣 Tipo de pesca": "🎣 Tipo di pesca"
+ "🎣 Tipo de pesca": "🎣 Tipo di pesca",
+ "Foto retirada a las 24 horas": "Foto rimossa dopo 24 ore",
+ "Para una limpieza sube una foto (no un vídeo). La foto se borra sola a las 24 horas; los kilos se quedan para siempre.": "Per una pulizia carica una foto (non un video). La foto si cancella da sola dopo 24 ore; i chili restano per sempre."
 }
