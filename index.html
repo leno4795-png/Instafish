@@ -4603,8 +4603,8 @@ function tarjetaPunto(){
   const ch = (ic, t) => `<span class="mp-ch">${ic} ${t}</span>`;
   let datos = '<span class="mu">Cargando el tiempo…</span>';
   if (D && D.v && D.v[i] != null) {
-    datos = ch("💨", fv(D.v[i]) + " " + UD[SPUD][0] + (D.d[i] != null ? " " + rumbo(D.d[i]) : "")) +
-      (D.wh[i] != null ? ch("🌊", num1(D.wh[i]) + " m") : "") + (D.st && D.st[i] != null ? ch("🌡", Math.round(D.st[i]) + "°") : "");
+    datos = ch("💨", `<b style="color:${colViento(D.v[i])}">${fv(D.v[i])}</b> ${UD[SPUD][0]}` + (D.d[i] != null ? " " + rumbo(D.d[i]) + " " + flechaDir(D.d[i], colViento(D.v[i]), 16) : "")) +
+      (D.wh[i] != null ? ch("🌊", `<b style="color:${colOla(D.wh[i])}">${num1(D.wh[i])}</b> m` + (D.wd[i] != null ? " " + flechaDir(D.wd[i], colOla(D.wh[i]), 14) : "")) : "") + (D.st && D.st[i] != null ? ch("🌡", Math.round(D.st[i]) + "°") : "");
   }
   const k = p.lat.toFixed(3) + "," + p.lon.toFixed(3), lug = SPNOMC[k], pf = SPPROF[k];
   if (typeof pf === "number" && pf < -0.5) datos += ch("⚓", (pf < -10 ? Math.round(-pf) : num1(-pf)) + " m de fondo");
@@ -4892,16 +4892,39 @@ function lineas(D, a, b, i){
     (td[i] != null ? `<line x1="${X(js).toFixed(1)}" y1="4" x2="${X(js).toFixed(1)}" y2="78" stroke="#f08a24" stroke-width="1.5"/><circle cx="${X(js).toFixed(1)}" cy="${Y(td[i]).toFixed(1)}" r="4.5" fill="#f08a24" stroke="#082230" stroke-width="2"/>` : "") +
     [0, 6, 12, 18].filter(h => h < c).map(h => `<text x="${X(h)}" y="88" fill="#94b3c0" font-size="10" text-anchor="${h ? "middle" : "start"}">${String(h).padStart(2, "0")}h</text>`).join("") + "</svg>";
 }
+// ===== Viento, olas y direcciones más visuales (brújula, flechas y colores tipo escala de viento)
+const colOla = m => m == null ? "#56707c" : m < .5 ? "#7fd6e6" : m < 1 ? "#8be28a" : m < 1.5 ? "#f5c542" : m < 2.5 ? "#f08a24" : "#e5484d";
+const txtViento = v => v == null ? "" : v < 4 ? "Calma" : v < 7 ? "Flojo" : v < 11 ? "Suave" : v < 17 ? "Moderado" : v < 22 ? "Fresco" : v < 28 ? "Fuerte" : "Muy fuerte";
+const txtOla = m => m == null ? "" : m < .3 ? "Mar plana" : m < .6 ? "Rizada" : m < 1.25 ? "Marejadilla" : m < 2.5 ? "Marejada" : "Fuerte marejada";
+// flecha que apunta HACIA DONDE va el viento o la ola (d = de dónde viene, en grados)
+function flechaDir(d, col, px){ if (d == null) return ""; px = px || 18;
+  return `<svg viewBox="0 0 24 24" width="${px}" height="${px}" style="transform:rotate(${Math.round(d + 180)}deg);flex:none;vertical-align:middle" aria-label="del ${rumbo(d)}"><path d="M12 2l6 15-6-3.5L6 17z" fill="${col}" stroke="rgba(0,0,0,.35)" stroke-width="1"/></svg>`; }
+// brújula con la dirección y el número en el centro
+function brujula(d, col, num, ud){
+  const t = [0, 90, 180, 270].map((a, k) => `<text x="${40 + 31 * Math.sin(a * Math.PI / 180)}" y="${43.5 - 31 * Math.cos(a * Math.PI / 180)}" fill="#94b3c0" font-size="9" font-weight="700" text-anchor="middle">${"NESO"[k]}</text>`).join("");
+  const ticks = Array.from({length: 16}, (_, k) => { const a = k * 22.5 * Math.PI / 180, r1 = k % 4 ? 36 : 35; return `<line x1="${40 + r1 * Math.sin(a)}" y1="${40 - r1 * Math.cos(a)}" x2="${40 + 38 * Math.sin(a)}" y2="${40 - 38 * Math.cos(a)}" stroke="#3d6476" stroke-width="1.2"/>`; }).join("");
+  const fl = d == null ? "" : `<g transform="rotate(${Math.round(d + 180)} 40 40)"><path d="M40 6 l7 15 h-4.5 v10 h-5 v-10 h-4.5z" fill="${col}" stroke="#082230" stroke-width="1"/><circle cx="40" cy="71" r="3.2" fill="${col}" opacity=".7"/></g>`;
+  return `<svg viewBox="0 0 80 80" width="84" height="84" style="flex:none"><circle cx="40" cy="40" r="38" fill="rgba(8,34,48,.75)" stroke="${col}" stroke-width="2.5"/>${ticks}${t}${fl}` +
+    `<text x="40" y="45" fill="#fff" font-size="20" font-weight="800" text-anchor="middle" font-family="Barlow Condensed,system-ui">${num}</text><text x="40" y="56" fill="#94b3c0" font-size="8" text-anchor="middle">${ud}</text></svg>`;
+}
+// barra de nivel (olas o marea)
+const barraNivel = (frac, col) => `<div style="height:8px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px"><div style="height:100%;width:${Math.max(4, Math.min(100, frac * 100))}%;background:${col};border-radius:6px"></div></div>`;
+const pastilla = (txt, col) => `<span style="display:inline-block;min-width:34px;text-align:center;padding:2px 6px;border-radius:8px;background:${col};color:#082230;font-weight:800">${txt}</span>`;
 function pintaHora(){
   const D = SPD, i = SPH; if (!D || !$("sphora")) return;
   SPDIA = Math.floor(i / 24);
   const dt = new Date(D.t[i].slice(0, 10) + "T12:00");
   if ($("sptl")) $("sptl").textContent = dt.toLocaleDateString(LOC(), {weekday: "short", day: "numeric"}) + " · " + D.t[i].slice(11, 16);
   const vd = D.d[i] == null ? "" : "del " + rumbo(D.d[i]);
-  $("sphora").innerHTML = '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">' +
-    `<div>💨 Viento<div class="big">${fv(D.v[i])}</div><span class="mu" style="font-size:12px">${UD[SPUD][0]} ${vd}<br>rachas ${fv(D.g[i])}</span></div>` +
-    `<div>🌊 Olas<div class="big">${D.wh[i] == null ? "—" : num1(D.wh[i]) + " m"}</div><span class="mu" style="font-size:12px">${D.wp[i] == null ? "sin datos" : Math.round(D.wp[i]) + " s · del " + rumbo(D.wd[i])}</span></div>` +
-    `<div>↕ Marea<div class="big">${D.td[i] == null ? "—" : num1(D.td[i]) + " m"}</div><span class="mu" style="font-size:12px">agua ${D.st[i] == null ? "—" : Math.round(D.st[i]) + " °C"}</span></div></div>`;
+  { const cv = colViento(D.v[i]), co = colOla(D.wh[i]), sube = D.td[i + 1] != null && D.td[i] != null ? D.td[i + 1] >= D.td[i] : null;
+    const tdx = D.td.slice(SPDIA * 24, SPDIA * 24 + 24).filter(x => x != null), tmin = Math.min(...tdx), tmax = Math.max(...tdx);
+    $("sphora").innerHTML = `<div style="display:flex;gap:12px;align-items:center">${brujula(D.d[i], cv, fv(D.v[i]), UD[SPUD][0])}` +
+      `<div style="min-width:0"><div style="font-size:18px;font-weight:800;color:${cv}">💨 ${txtViento(D.v[i])}</div><div>${D.d[i] == null ? "" : "Viene del <b>" + rumbo(D.d[i]) + "</b>"}</div><div class="mu" style="font-size:13px">Rachas de ${fv(D.g[i])} ${UD[SPUD][0]}</div></div></div>` +
+      `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">` +
+      `<div style="padding:10px;border-radius:12px;background:rgba(8,34,48,.6);border:1px solid var(--bd)"><div class="mu" style="font-size:13px">🌊 Olas</div><div style="display:flex;align-items:center;gap:6px"><span class="big" style="color:${co}">${D.wh[i] == null ? "—" : num1(D.wh[i]) + " m"}</span>${flechaDir(D.wd[i], co, 22)}</div>` +
+        `<div style="font-size:13px">${txtOla(D.wh[i])}</div><div class="mu" style="font-size:12px">${D.wp[i] == null ? "sin datos" : "cada " + Math.round(D.wp[i]) + " s · del " + rumbo(D.wd[i])}</div>${D.wh[i] == null ? "" : barraNivel(D.wh[i] / 3, co)}</div>` +
+      `<div style="padding:10px;border-radius:12px;background:rgba(8,34,48,.6);border:1px solid var(--bd)"><div class="mu" style="font-size:13px">↕ Marea</div><div style="display:flex;align-items:center;gap:6px"><span class="big">${D.td[i] == null ? "—" : num1(D.td[i]) + " m"}</span><span style="font-size:20px;color:${sube ? "#2bc0d0" : "#f08a24"}">${sube == null ? "" : sube ? "▲" : "▼"}</span></div>` +
+        `<div style="font-size:13px">${sube == null ? "" : sube ? "Subiendo" : "Bajando"}</div><div class="mu" style="font-size:12px">agua ${D.st[i] == null ? "—" : Math.round(D.st[i]) + " °C"}</div>${D.td[i] == null || !(tmax > tmin) ? "" : barraNivel((D.td[i] - tmin) / (tmax - tmin), "#2bc0d0")}</div></div>`; }
   document.querySelectorAll("#spcard [data-d]").forEach(b => { b.className = "btn" + (+b.dataset.d === SPDIA ? "" : " s"); });
   document.querySelectorAll("#spcard [data-u]").forEach(b => { b.className = "btn" + (b.dataset.u === SPUD ? "" : " s"); });
   if ($("sprg") && +$("sprg").value !== i) $("sprg").value = i;
@@ -4924,11 +4947,11 @@ function pintaHora(){
     [0, 6, 12, 18].filter(h => h < c).map(h => `<text x="${X(h)}" y="94" fill="#94b3c0" font-size="10" text-anchor="${h ? "middle" : "start"}">${String(h).padStart(2, "0")}h</text>`).join("") +
     `<text x="324" y="12" fill="#94b3c0" font-size="10" text-anchor="end">máx ${fv(mx)} ${UD[SPUD][0]}</text></svg><div class="mu" style="font-size:12px"><span style="color:#2bc0d0">━</span> viento · <span style="color:#f08a24">╍</span> rachas</div>`;
   const cols = "grid-template-columns:.9fr .5fr 1fr 1fr 1fr 1fr";
-  let h = `<div style="display:grid;${cols};gap:4px;font-size:12px;font-weight:700;color:var(--mu);padding:4px 6px;position:sticky;top:0;background:var(--card)"><span>Hora</span><span title="hacia dónde sopla"></span><span>Viento</span><span>Rachas</span><span>Olas</span><span>Marea m</span></div>`;
+  let h = `<div style="display:grid;${cols};gap:4px;font-size:12px;font-weight:700;color:var(--mu);padding:4px 6px;position:sticky;top:0;background:var(--card)"><span>Hora</span><span title="hacia dónde sopla"></span><span>Viento</span><span>Rachas</span><span>Olas m</span><span>Marea m</span></div>`;
   for (let k = a; k < b; k++) {
-    h += `<div id="spr${k}" onclick="setHora(${k})" style="display:grid;${cols};gap:4px;align-items:center;padding:6px;border-top:1px solid var(--bd);font-size:14px;cursor:pointer;background:${k === i ? "rgba(240,138,36,.22)" : colV(D.v[k])};${k === i ? "border-left:3px solid #f08a24;" : ""}">` +
-      `<span class="mu">${D.t[k].slice(11, 16)}</span><span style="display:inline-block;transform:rotate(${(D.d[k] || 0) + 180}deg);text-align:center">↑</span>` +
-      `<b>${fv(D.v[k])}</b><span>${fv(D.g[k])}</span><span>${D.wh[k] == null ? "—" : num1(D.wh[k]) + " m"}</span><span>${D.td[k] == null ? "—" : num1(D.td[k])}</span></div>`;
+    h += `<div id="spr${k}" onclick="setHora(${k})" style="display:grid;${cols};gap:4px;align-items:center;padding:6px;border-top:1px solid var(--bd);font-size:14px;cursor:pointer;background:${k === i ? "rgba(240,138,36,.22)" : k % 2 ? "rgba(255,255,255,.03)" : "transparent"};${k === i ? "border-left:3px solid #f08a24;" : ""}">` +
+      `<span class="mu">${D.t[k].slice(11, 16)}</span><span style="text-align:center">${flechaDir(D.d[k], colViento(D.v[k]), 20)}</span>` +
+      `<span>${pastilla(fv(D.v[k]), colViento(D.v[k]))}</span><span>${pastilla(fv(D.g[k]), colViento(D.g[k]))}</span><span style="display:flex;align-items:center;gap:2px">${D.wh[k] == null ? "—" : pastilla(num1(D.wh[k]), colOla(D.wh[k])) + flechaDir(D.wd[k], colOla(D.wh[k]), 14)}</span><span>${D.td[k] == null ? "—" : num1(D.td[k])}</span></div>`;
   }
   const T = $("sptab"); T.innerHTML = h;
   const r = $("spr" + i); if (r) T.scrollTop += r.getBoundingClientRect().top - T.getBoundingClientRect().top - 70;
@@ -5166,7 +5189,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-16-j";
+const BUILD = "2026-12-16-k";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
