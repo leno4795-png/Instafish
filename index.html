@@ -2078,6 +2078,15 @@ async function restaurarPro(){
 function gestionarSub(){ window.open("https://play.google.com/store/account/subscriptions?package=app.casther.picadon", "_blank"); }
 function activar(){ if (!usaFB) { ls.set("if_premium", true); pintarPro(); } else pedirPro(); }
 const COBRO = false; // pasar a true cuando la compra de prueba salga bien (entonces lo verá todo el mundo)
+// ===== Tiempo (Open-Meteo): interruptor del plan de pago
+// Vacía = plan gratis de Open-Meteo (como ahora). Al contratar su plan comercial (unos 29 $/mes), poner aquí la clave:
+// la app pasa sola a los servidores de pago (customer-…open-meteo.com) con &apikey=. No hay que tocar nada más.
+// Ojo: el histórico (archive-api, para el tiempo de capturas antiguas) no entra en el plan Standard; si falla, la captura se guarda sin tiempo.
+const OM_KEY = "";
+if (OM_KEY && window.fetch) { const f0 = window.fetch.bind(window);
+  window.fetch = (u, o) => { if (typeof u === "string" && /^https:\/\/([a-z-]+)\.open-meteo\.com\//.test(u) && !/^https:\/\/customer-/.test(u))
+    u = u.replace(/^https:\/\/([a-z-]+)\.open-meteo\.com\//, "https://customer-$1.open-meteo.com/") + (u.includes("?") ? "&" : "?") + "apikey=" + encodeURIComponent(OM_KEY);
+    return f0(u, o); }; }
 // Modo prueba: mientras COBRO = false, la compra con Google Play solo se le enseña a la cuenta de administrador (para la compra de prueba con licencia de prueba).
 const SKU_PRO = {anio: "pro_anual", mes: "pro_mensual"};
 let PLAN_SEL = "anio";
@@ -5134,7 +5143,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-16-h";
+const BUILD = "2026-12-16-j";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
