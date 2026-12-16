@@ -8,4 +8,4 @@ main = "worker.js"
 compatibility_date = "2026-11-27"
 
 [triggers]
-crons = ["0 7 * * *", "10 23 * * *"]  # consejo del día 07:00 UTC; premios del mes 23:10 UTC (día 1 en Madrid)
+crons = ["0 7 * * *", "10 23 * * *", "0 17 * * *"]  # consejo del día 07:00 UTC; premios del mes 23:10 UTC (día 1 en Madrid); «mañana pica» 17:00 UTC
