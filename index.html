@@ -670,6 +670,7 @@ body.ha .vp{height:calc(100vh - var(--nv) - 144px - var(--st));height:calc(100dv
 #spmap #mpres:empty{display:none}
 #spmap #mpres div{padding:10px 14px;border-bottom:1px solid #eef2f4;cursor:pointer;display:flex;flex-direction:column;font-size:15px}
 #spmap #mpres div span{font-size:12px;color:#6b7c86}
+#spmap .mp-sat.mp-prof{top:62px;font-size:20px}#spmap .mp-sat.mp-prof.on{background:var(--ac);color:#fff}
 #spmap .mp-sat{position:absolute;z-index:1000;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:2px solid var(--ac);background:rgba(5,22,32,.9);color:var(--ac);display:grid;place-items:center;cursor:pointer;box-shadow:0 0 12px rgba(240,138,36,.45)}
 #spmap .mp-card{position:absolute;z-index:1000;left:8px;right:8px;bottom:8px;background:#fff;color:#1d2b33;border-radius:18px;padding:12px 14px;box-shadow:0 6px 22px rgba(0,0,0,.5)}
 #spmap .mp-card:empty{display:none}
@@ -4376,6 +4377,25 @@ function pintaRejilla(){
   });
   SPLAY.addTo(SPMAP);
 }
+// ===== Profundidad del mar (EMODnet Bathymetry, Unión Europea, gratis): capa de colores + líneas de fondo y metros en la tarjeta
+let SPPROFON = ls.get("if_prof", false), SPPROFL = null;
+const SPPROF = {};
+function ponProf(on){
+  if (!SPMAP || !window.L) return;
+  if (SPPROFL) { SPMAP.removeLayer(SPPROFL); SPPROFL = null; }
+  if (on) { const o = {format: "image/png", transparent: true, version: "1.3.0", attribution: "Batimetría © EMODnet"};
+    SPPROFL = L.layerGroup([L.tileLayer.wms("https://ows.emodnet-bathymetry.eu/wms", {...o, layers: "emodnet:mean_multicolour", opacity: .55}),
+      L.tileLayer.wms("https://ows.emodnet-bathymetry.eu/wms", {...o, layers: "emodnet:contours", opacity: .8})]).addTo(SPMAP); }
+  const b = $("mpprof"); if (b) b.classList.toggle("on", !!on);
+}
+function cambiaProf(){ SPPROFON = !SPPROFON; ls.set("if_prof", SPPROFON); ponProf(SPPROFON);
+  toast(SPPROFON ? "⚓ <b>Profundidad del mar</b><br><span class=\"mu\">Azul más oscuro = más hondo · las líneas marcan el fondo · toca un punto para ver los metros</span>" : "Profundidad quitada"); }
+async function profundidad(p){
+  const k = p.lat.toFixed(3) + "," + p.lon.toFixed(3);
+  try { const r = await (await fetch(`https://rest.emodnet-bathymetry.eu/depth_sample?geom=POINT(${p.lon.toFixed(5)}%20${p.lat.toFixed(5)})`)).json();
+    const v = r && (r.smoothed != null ? r.smoothed : r.avg); SPPROF[k] = typeof v === "number" ? v : null; } catch(e){ SPPROF[k] = null; }
+  return SPPROF[k];
+}
 function cambiaSat(){
   if (!SPMAP) return;
   SPMAP.removeLayer(SPCAPAS[SPSAT ? "sat" : "mapa"]); SPSAT = !SPSAT; ls.set("if_sat", SPSAT);
@@ -4462,8 +4482,10 @@ function ponCapasMapa(){
   m.insertAdjacentHTML("beforeend",
     '<div class="mp-bus" id="mpbus"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mpq" type="search" placeholder="Buscar zona, playa o lugar…" autocomplete="off" enterkeyhint="search"><div id="mpres"></div></div>' +
     '<button class="mp-sat" id="mpsat" aria-label="Mapa o satélite" onclick="cambiaSat()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>' +
+    '<button class="mp-sat mp-prof' + (SPPROFON ? " on" : "") + '" id="mpprof" aria-label="Profundidad del mar" onclick="cambiaProf()">⚓</button>' +
     '<div class="mp-card" id="mpcard"></div>');
-  ["mpbus", "mpsat", "mpcard"].forEach(i => { L.DomEvent.disableClickPropagation($(i)); L.DomEvent.disableScrollPropagation($(i)); });
+  if (SPPROFON) ponProf(true);
+  ["mpbus", "mpsat", "mpprof", "mpcard"].forEach(i => { L.DomEvent.disableClickPropagation($(i)); L.DomEvent.disableScrollPropagation($(i)); });
   $("mpq").addEventListener("input", () => { clearTimeout(SPQT); SPQT = setTimeout(buscaLugarMapa, 500); });
   // Intro: busca lo escrito AHORA y va al primero (antes podía ir a un resultado de una búsqueda anterior a medio escribir)
   $("mpq").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); clearTimeout(SPQT); buscaLugarMapa().then(ok => { if (ok) eligeLugarMapa(0); }); } });
@@ -4552,13 +4574,15 @@ function tarjetaPunto(){
     datos = ch("💨", fv(D.v[i]) + " " + UD[SPUD][0] + (D.d[i] != null ? " " + rumbo(D.d[i]) : "")) +
       (D.wh[i] != null ? ch("🌊", num1(D.wh[i]) + " m") : "") + (D.st && D.st[i] != null ? ch("🌡", Math.round(D.st[i]) + "°") : "");
   }
-  const k = p.lat.toFixed(3) + "," + p.lon.toFixed(3), lug = SPNOMC[k];
+  const k = p.lat.toFixed(3) + "," + p.lon.toFixed(3), lug = SPNOMC[k], pf = SPPROF[k];
+  if (typeof pf === "number" && pf < -0.5) datos += ch("⚓", (pf < -10 ? Math.round(-pf) : num1(-pf)) + " m de fondo");
   el.innerHTML = `<div class="mp-top"><div class="mp-tx"><b>${esc(p.n)}</b><span>${esc(lug || (p.lat.toFixed(4) + ", " + p.lon.toFixed(4)))}</span>${nt ? `<em>📝 ${esc(nt)}</em>` : ""}</div>` +
     `<button class="mp-fav${guard ? " on" : ""}" aria-label="${guard ? "Quitar de mis puntos" : "Guardar punto"}" onclick="${guard ? "borrarPunto()" : "guardarPunto()"}"><svg viewBox="0 0 24 24" width="26" height="26" fill="${guard ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-8-5.4-8-11a4.500 4.500 0 018-2.800A4.500 4.500 0 0120 10c0 5.600-8 11-8 11z"/></svg></button></div>` +
     `<div class="mp-dt">${datos}</div>` +
     `<div class="mp-bt"><button class="mp-b1" onclick="comoLlegar()">📍 Cómo llegar</button><button class="mp-b2" onclick="verDetallesPunto()">Ver detalles</button></div>`;
   const cz = $("spcams"); if (cz) cz.innerHTML = camarasHTML(p);
   if (lug === undefined) nombreLugar(p).then(x => { if (x && SPPT === p) tarjetaPunto(); });
+  if (!(k in SPPROF)) { SPPROF[k] = undefined; profundidad(p).then(v => { if (typeof v === "number" && SPPT === p) tarjetaPunto(); }); }
 }
 // ===== Cámaras web cerca del punto (solo Pro: el mapa está dentro de Pesca Pro)
 // 1) Windy Webcams API, plan gratis: cada foto enlaza a su página en windy.com y se cita "Webcams provided by windy.com".
@@ -5110,7 +5134,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-16-g";
+const BUILD = "2026-12-16-h";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
