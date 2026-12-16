@@ -808,7 +808,7 @@ body.vmsg #hbn{display:inline-flex!important;align-items:center}
       <div style="position:relative" class="solo-c"><input id="esp" autocomplete="off" placeholder="Especie (ej. Lubina)" oninput="sugEsp();tallaChk()" onfocus="sugEsp()"><div id="sugs" class="hidden"></div></div>
       <div id="sci" class="mu solo-c"></div>
       <div class="seg solo-c" style="margin:6px 0 8px"><button class="on" id="ag-m" onclick="setAg(\'m\')">🌊 Mar</button><button id="ag-r" onclick="setAg(\'r\')">🏞️ Río o embalse</button></div>
-      <div id="precw" class="mu solo-c" style="font-size:12px;margin:-2px 2px 8px">📋 En el mar hay que declarar cada día en PescaREC. <a href="#" onclick="precVer();return false" style="color:var(--ac)">Te lo preparamos</a></div>
+      <div id="precw" class="mu solo-c" style="font-size:12px;margin:-2px 2px 8px">📋 ¿Declaras en PescaREC? <a href="#" onclick="precVer();return false" style="color:var(--ac)">Te preparamos el resumen</a></div>
       <div style="display:flex;gap:10px" class="solo-c"><div class="nm"><span>⚖️</span><input id="kg" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Peso kg"></div><div class="nm"><span>📏</span><input id="cm" type="number" step="1" min="0" inputmode="numeric" placeholder="Medida cm" oninput="tallaChk()"></div></div>
       <div id="tallaw" class="solo-c"></div>
       <label class="swr solo-c" style="margin-top:8px"><span><b>💙 La he soltado</b><br><span class="mu">Captura y suelta: suma para tu insignia de pescador responsable</span></span><input type="checkbox" id="rl" class="sw"></label>
@@ -3890,29 +3890,30 @@ async function precVer(d){
   const txt = C.length ? precTexto(C, d) : "", on = ls.get("if_prec", null) === 1, hecho = precHecho(d);
   window._precTxt = txt;
   hoja(`<h3>📋 Declarar en PescaREC</h3>
-  <p class="mu" style="margin:6px 0 10px">Desde 2026, quien pesca en el <b>mar</b> con licencia tiene que apuntar <b>cada día</b> en <b>PescaREC</b>, la app oficial del Ministerio, lo que ha pescado: lo que se queda <b>y lo que devuelve al agua</b>. También los días que sale y no saca nada. El Picadón no puede declararlo por ti, pero te lo deja preparado.</p>
+  <p class="mu" style="margin:6px 0 10px">Desde 2026, quien pesca en el <b>mar</b> con licencia tiene que apuntar <b>cada día</b> en <b>PescaREC</b>, la app oficial del Ministerio, lo que ha pescado: lo que se queda <b>y lo que devuelve al agua</b>. También los días que sale y no saca nada. El Picadón no puede declararlo por ti, pero te lo deja preparado. <b>El Picadón no envía nada a nadie</b>: el resumen solo está en tu móvil.</p>
+  <label class="swr" style="margin:0 0 10px"><span><b>🔔 Avisos de PescaREC</b><br><span class="mu">Si lo enciendes, te lo recordamos al guardar una captura de mar y al día siguiente. Vienen <b>apagados</b>: si no lo necesitas, no te saldrá nada.</span></span><input type="checkbox" class="sw" ${on ? "checked" : ""} onchange="precAvisos(this.checked)"></label>
   <div style="display:flex;gap:6px;margin-bottom:8px">${[0, 1].map(n => `<button class="btn ${precFecha(n) === d ? "" : "s"}" style="flex:1;padding:8px" onclick="precVer('${precFecha(n)}')">${n ? "Ayer" : "Hoy"}</button>`).join("")}</div>
   ${C.length ? `<div class="card pad" style="white-space:pre-wrap;font-size:14px;line-height:1.5;user-select:text">${esc(txt)}</div>
   <button class="btn" style="width:100%;margin-top:10px" onclick="navigator.clipboard.writeText(window._precTxt).then(() => toast('Resumen copiado'), () => toast('No se pudo copiar'))">📄 Copiar resumen</button>`
   : `<div class="card pad mu">No tienes capturas de mar guardadas ${d === precFecha(0) ? "hoy" : "ese día"}. Si saliste a pescar y no sacaste nada, en PescaREC también hay que declararlo.</div>`}
   <a class="btn" style="display:block;text-align:center;width:100%;margin-top:8px;box-sizing:border-box;text-decoration:none" href="${precUrl()}" target="_blank" rel="noopener">🐟 Abrir PescaREC</a>
   ${C.length ? `<button class="btn s" style="width:100%;margin-top:8px" onclick="precMarca('${d}')">${hecho ? "✅ Ya declarado (toca para desmarcar)" : "✅ Ya lo he declarado"}</button>` : ""}
-  <label class="swr"><span><b>🔔 Recordármelo</b><br><span class="mu">Al guardar una captura de mar y al día siguiente si no lo has marcado</span></span><input type="checkbox" class="sw" ${on ? "checked" : ""} onchange="ls.set('if_prec', this.checked ? 1 : 0)"></label>
   <p class="mu" style="font-size:12px;margin-top:10px">Orientativo: qué especies y aguas entran lo dice la normativa (Real Decreto 214/2026). Más información en la <a href="https://www.mapa.gob.es/es/pesca/temas/pesca-maritima-de-recreo/pesca-rec" target="_blank" rel="noopener" style="color:var(--ac)">web del Ministerio</a>.</p>`);
 }
+function precAvisos(v){ ls.set("if_prec", v ? 1 : 0); toast(v ? "🔔 Avisos de PescaREC <b>encendidos</b>" : "🔕 Avisos de PescaREC <b>apagados</b>. No te saldrán más."); }
 function precMarca(d){ const m = ls.get("if_precd", {}); if (m[d]) delete m[d]; else m[d] = 1;
   Object.keys(m).sort().slice(0, -60).forEach(k => delete m[k]); ls.set("if_precd", m); precVer(d); }
 // justo después de guardar una captura de mar
 function precTrasCaptura(d){
-  const p = ls.get("if_prec", null); if (p === 0) return;
-  toast(p === 1 ? `📋 <b>Recuerda declararla en PescaREC</b><br><span class="mu">Toca para ver el resumen del día</span>` : `📋 <b>¿Pescas en el mar?</b> Ahora hay que declarar cada día en PescaREC<br><span class="mu">Toca y te lo dejamos preparado</span>`, () => { if (p == null) ls.set("if_prec", 1); precVer(d); });
+  const p = ls.get("if_prec", null); if (p !== 1) return; // discreto: solo si el usuario los ha encendido
+  toast(p === 1 ? `📋 <b>Recuerda declararla en PescaREC</b><br><span class="mu">Toca para ver el resumen del día · ahí puedes apagar estos avisos</span>` : `📋 <b>¿Pescas en el mar?</b> Ahora hay que declarar cada día en PescaREC<br><span class="mu">Toca y te lo dejamos preparado · si no lo necesitas, dentro puedes apagar estos avisos</span>`, () => { if (p == null) ls.set("if_prec", 1); precVer(d); });
 }
 // al abrir la app: capturas de ayer u hoy sin marcar como declaradas
 async function precPendiente(){
   if (ls.get("if_prec", null) !== 1 || Date.now() - ls.get("if_prec_t", 0) < 8 * 36e5) return;
   for (const n of [1, 0]) { const d = precFecha(n); if (precHecho(d)) continue;
     let C = []; try { C = await precCaps(d); } catch(e){ return; }
-    if (C.length) { ls.set("if_prec_t", Date.now()); toast(`📋 <b>Tienes capturas de ${n ? "ayer" : "hoy"} sin declarar en PescaREC</b><br><span class="mu">Toca para ver el resumen</span>`, () => precVer(d)); return; } }
+    if (C.length) { ls.set("if_prec_t", Date.now()); toast(`📋 <b>Tienes capturas de ${n ? "ayer" : "hoy"} sin declarar en PescaREC</b><br><span class="mu">Toca para ver el resumen · ahí puedes apagar estos avisos</span>`, () => precVer(d)); return; } }
 }
 
 // ===== Estadísticas de pesca
@@ -5050,7 +5051,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-16-d";
+const BUILD = "2026-12-16-e";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
