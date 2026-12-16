@@ -808,6 +808,7 @@ body.vmsg #hbn{display:inline-flex!important;align-items:center}
       <div style="position:relative" class="solo-c"><input id="esp" autocomplete="off" placeholder="Especie (ej. Lubina)" oninput="sugEsp();tallaChk()" onfocus="sugEsp()"><div id="sugs" class="hidden"></div></div>
       <div id="sci" class="mu solo-c"></div>
       <div class="seg solo-c" style="margin:6px 0 8px"><button class="on" id="ag-m" onclick="setAg(\'m\')">🌊 Mar</button><button id="ag-r" onclick="setAg(\'r\')">🏞️ Río o embalse</button></div>
+      <div id="precw" class="mu solo-c" style="font-size:12px;margin:-2px 2px 8px">📋 En el mar hay que declarar cada día en PescaREC. <a href="#" onclick="precVer();return false" style="color:var(--ac)">Te lo preparamos</a></div>
       <div style="display:flex;gap:10px" class="solo-c"><div class="nm"><span>⚖️</span><input id="kg" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Peso kg"></div><div class="nm"><span>📏</span><input id="cm" type="number" step="1" min="0" inputmode="numeric" placeholder="Medida cm" oninput="tallaChk()"></div></div>
       <div id="tallaw" class="solo-c"></div>
       <label class="swr solo-c" style="margin-top:8px"><span><b>💙 La he soltado</b><br><span class="mu">Captura y suelta: suma para tu insignia de pescador responsable</span></span><input type="checkbox" id="rl" class="sw"></label>
@@ -1025,7 +1026,7 @@ async function auth(nuevo){
       : c === "auth/network-request-failed" ? tr("Sin conexión. Inténtalo otra vez.") : e.message; }
 }
 async function salir(){ try { await quitarPush(); } catch(e){} if (unN) { unN(); unN = null; } if (unC) { unC(); unC = null; } if (unsub) { unsub(); unsub = null; } if (usaFB) firebase.auth().signOut(); ls.set("if_user", null); user = null; clearInterval(avTm); clearInterval(ulTm); bloq = new Set(); bloqMio = new Set(); BM = new Set(); STG = []; STMIAS = []; if ($("hbar")) $("hbar").innerHTML = ""; finVerif(); $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
-function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { setTimeout(hoyAuto, 5000); setTimeout(revisaLogros, 7000); setTimeout(memoriaPesca, 9000); setTimeout(premiosAuto, 6000); setTimeout(recuerdaVerif, 45000); comprobarBan(); cargaPro(); latido(); clearInterval(ulTm); ulTm = setInterval(latido, 300000); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else { ir("feed", true); modo("todas"); if (usaFB) { setTimeout(bienvenida, 1200); setTimeout(avisoIphone, 25000); setTimeout(ofrecerAvisos, 2500); } } }
+function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { setTimeout(hoyAuto, 5000); setTimeout(revisaLogros, 7000); setTimeout(memoriaPesca, 9000); setTimeout(premiosAuto, 6000); setTimeout(recuerdaVerif, 45000); setTimeout(precPendiente, 15000); comprobarBan(); cargaPro(); latido(); clearInterval(ulTm); ulTm = setInterval(latido, 300000); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else { ir("feed", true); modo("todas"); if (usaFB) { setTimeout(bienvenida, 1200); setTimeout(avisoIphone, 25000); setTimeout(ofrecerAvisos, 2500); } } }
 
 document.addEventListener("gesturestart", e => e.preventDefault(), {passive:false});
 document.addEventListener("gesturechange", e => e.preventDefault(), {passive:false});
@@ -1823,7 +1824,7 @@ function musSeq(m, AC, D){ // toca una pista de MUSICA en el contexto y salida q
 }
 function mTog(id, el){ if (MP.id === id && MP.chip === el) { mStop(); return; } mPlay(id); MP.chip = el; mChips(); }
 let TK = "c", AGN = "m";
-function setAg(a){ AGN = a === "r" ? "r" : "m"; $("ag-m").classList.toggle("on", AGN === "m"); $("ag-r").classList.toggle("on", AGN === "r"); }
+function setAg(a){ AGN = a === "r" ? "r" : "m"; const w = $("precw"); if (w) w.style.display = AGN === "m" ? "" : "none"; $("ag-m").classList.toggle("on", AGN === "m"); $("ag-r").classList.toggle("on", AGN === "r"); }
 const BOT_UID = "lapicada";
 const esCap = p => p.k !== "f" && p.k !== "tip" && p.k !== "limp";
 function tipoPub(k){
@@ -2022,9 +2023,10 @@ async function publicar0(){ BQP.t = 0;
       if (!foto) await db.collection("users").doc(p.uid).collection("catches").add({ag:AGN, d, h:$("hor").value || "", rl:p.rl || 0, e:esp, kg:p.kg || 0, cm:p.cm || 0, l:lp || p.l, egi:$("egi").value.trim(), t:p.t, n:$("npv").value.trim(), k, f: esVid ? img : (f ? (img3 || await reducir(f, 300)) : ""), pid});
     } else if (pb) { p.m = 0; const a = ls.get("if_posts", []); a.unshift(p); ls.set("if_posts", a.slice(0, 15)); }
   } catch(e){ alert("No se pudo guardar: " + e.message); return; }
+  const agG = foto ? "" : AGN;
   ["foto","esp","kg","cm","kgl","lug","txt","fec","hor","egi","lp","npv"].forEach(i => $(i).value = ""); $("rl").checked = false; $("tallaw").innerHTML = ""; edReset(); FDF = null; FD = 0; fdNota(); $("fprev").classList.add("hidden"); $("fph").classList.remove("hidden"); $("fph").innerHTML = '<div style="font-size:44px">📷</div><b>Añade tu foto o vídeo</b><span class="mu">Toca aquí · se ajusta solo</span>'; $("sci").innerHTML = "";
   if (!pb) alert("Captura guardada en tu calendario privado."); tipoPub("c"); setAg("m"); RT.mine = null; ls.set("if_rb", {...ls.get("if_rb", {}), t:0});
-  ir("feed"); setTimeout(revisaLogros, 1200);
+  ir("feed"); setTimeout(revisaLogros, 1200); if (agG === "m" && usaFB) setTimeout(() => precTrasCaptura(d), 4000);
 }
 async function borrarPost(id){ BQP.t = 0;
   if (!confirm("¿Borrar esta publicación?\n\nSe borrarán también sus me gusta y comentarios, y la captura dejará de contar para tus puntos, logros, rango, retos y libro de especies.")) return;
@@ -3863,6 +3865,56 @@ async function hoyAuto(){
     if (R.length) toast(`🎣 <b>¡Hoy pica!</b> ${esc(R[0].n)} · ${String(R[0].ini).padStart(2, "0")}–${String(R[0].fin % 24).padStart(2, "0")} h${R.length > 1 ? " y " + (R.length - 1) + " punto" + (R.length > 2 ? "s" : "") + " más" : ""}<br><span class="mu">Toca para ver</span>`, hoyPica); } catch(e){}
 }
 
+// ===== PescaREC: ayuda para declarar las capturas del mar en la app oficial del Ministerio (obligatorio desde 2026)
+// No declaramos por nadie (no hay forma oficial): recordamos, preparamos el resumen del día y abrimos PescaREC.
+const PREC_AND = "https://play.google.com/store/apps/details?id=com.toools.pescarec", PREC_IOS = "https://apps.apple.com/es/app/pescarec/id6752486687";
+const precUrl = () => /iPhone|iPad|iPod/.test(navigator.userAgent) ? PREC_IOS : PREC_AND;
+const precFecha = n => { const d = new Date(); d.setDate(d.getDate() - (n || 0)); return d.toLocaleDateString("sv-SE"); };
+const precHecho = d => !!(ls.get("if_precd", {})[d]);
+async function precCaps(d){
+  if (!usaFB || !uid()) return [];
+  const q = await db.collection("users").doc(uid()).collection("catches").where("d", "==", d).get();
+  return q.docs.map(x => x.data()).filter(x => x.ag !== "r"); // solo mar (las de río o embalse no van a PescaREC)
+}
+function precTexto(C, d){
+  const G = {}; C.forEach(x => { const e = (x.e || "?").trim(), k = e.toLowerCase(), g = G[k] = G[k] || {e, ci: sciDe(e) || "", ret: 0, dev: 0, kg: 0, cms: []};
+    if (x.rl) g.dev++; else { g.ret++; if (x.kg > 0) g.kg += +x.kg; } if (x.cm > 0) g.cms.push(+x.cm); });
+  const zonas = [...new Set(C.map(x => (x.l || "").trim()).filter(Boolean))];
+  const f = new Date(d + "T12:00:00").toLocaleDateString("es-ES", {weekday: "long", day: "numeric", month: "long", year: "numeric"});
+  const L = Object.values(G).map(g => `• ${g.e}${g.ci ? " (" + g.ci + ")" : ""}: ${g.ret ? g.ret + " retenida" + (g.ret > 1 ? "s" : "") : ""}${g.ret && g.dev ? " y " : ""}${g.dev ? g.dev + " devuelta" + (g.dev > 1 ? "s" : "") + " al mar" : ""}${g.kg ? " · " + (Math.round(g.kg * 100) / 100).toLocaleString("es-ES") + " kg retenidos" : ""}${g.cms.length ? " · " + g.cms.join(", ") + " cm" : ""}`);
+  return `Pesca del ${f}${zonas.length ? "\nZona: " + zonas.join(", ") : ""}\n${L.join("\n")}`;
+}
+async function precVer(d){
+  d = d || precFecha(0);
+  let C = []; try { C = await precCaps(d); } catch(e){}
+  const txt = C.length ? precTexto(C, d) : "", on = ls.get("if_prec", null) === 1, hecho = precHecho(d);
+  window._precTxt = txt;
+  hoja(`<h3>📋 Declarar en PescaREC</h3>
+  <p class="mu" style="margin:6px 0 10px">Desde 2026, quien pesca en el <b>mar</b> con licencia tiene que apuntar <b>cada día</b> en <b>PescaREC</b>, la app oficial del Ministerio, lo que ha pescado: lo que se queda <b>y lo que devuelve al agua</b>. También los días que sale y no saca nada. El Picadón no puede declararlo por ti, pero te lo deja preparado.</p>
+  <div style="display:flex;gap:6px;margin-bottom:8px">${[0, 1].map(n => `<button class="btn ${precFecha(n) === d ? "" : "s"}" style="flex:1;padding:8px" onclick="precVer('${precFecha(n)}')">${n ? "Ayer" : "Hoy"}</button>`).join("")}</div>
+  ${C.length ? `<div class="card pad" style="white-space:pre-wrap;font-size:14px;line-height:1.5;user-select:text">${esc(txt)}</div>
+  <button class="btn" style="width:100%;margin-top:10px" onclick="navigator.clipboard.writeText(window._precTxt).then(() => toast('Resumen copiado'), () => toast('No se pudo copiar'))">📄 Copiar resumen</button>`
+  : `<div class="card pad mu">No tienes capturas de mar guardadas ${d === precFecha(0) ? "hoy" : "ese día"}. Si saliste a pescar y no sacaste nada, en PescaREC también hay que declararlo.</div>`}
+  <a class="btn" style="display:block;text-align:center;width:100%;margin-top:8px;box-sizing:border-box;text-decoration:none" href="${precUrl()}" target="_blank" rel="noopener">🐟 Abrir PescaREC</a>
+  ${C.length ? `<button class="btn s" style="width:100%;margin-top:8px" onclick="precMarca('${d}')">${hecho ? "✅ Ya declarado (toca para desmarcar)" : "✅ Ya lo he declarado"}</button>` : ""}
+  <label class="swr"><span><b>🔔 Recordármelo</b><br><span class="mu">Al guardar una captura de mar y al día siguiente si no lo has marcado</span></span><input type="checkbox" class="sw" ${on ? "checked" : ""} onchange="ls.set('if_prec', this.checked ? 1 : 0)"></label>
+  <p class="mu" style="font-size:12px;margin-top:10px">Orientativo: qué especies y aguas entran lo dice la normativa (Real Decreto 214/2026). Más información en la <a href="https://www.mapa.gob.es/es/pesca/temas/pesca-maritima-de-recreo/pesca-rec" target="_blank" rel="noopener" style="color:var(--ac)">web del Ministerio</a>.</p>`);
+}
+function precMarca(d){ const m = ls.get("if_precd", {}); if (m[d]) delete m[d]; else m[d] = 1;
+  Object.keys(m).sort().slice(0, -60).forEach(k => delete m[k]); ls.set("if_precd", m); precVer(d); }
+// justo después de guardar una captura de mar
+function precTrasCaptura(d){
+  const p = ls.get("if_prec", null); if (p === 0) return;
+  toast(p === 1 ? `📋 <b>Recuerda declararla en PescaREC</b><br><span class="mu">Toca para ver el resumen del día</span>` : `📋 <b>¿Pescas en el mar?</b> Ahora hay que declarar cada día en PescaREC<br><span class="mu">Toca y te lo dejamos preparado</span>`, () => { if (p == null) ls.set("if_prec", 1); precVer(d); });
+}
+// al abrir la app: capturas de ayer u hoy sin marcar como declaradas
+async function precPendiente(){
+  if (ls.get("if_prec", null) !== 1 || Date.now() - ls.get("if_prec_t", 0) < 8 * 36e5) return;
+  for (const n of [1, 0]) { const d = precFecha(n); if (precHecho(d)) continue;
+    let C = []; try { C = await precCaps(d); } catch(e){ return; }
+    if (C.length) { ls.set("if_prec_t", Date.now()); toast(`📋 <b>Tienes capturas de ${n ? "ayer" : "hoy"} sin declarar en PescaREC</b><br><span class="mu">Toca para ver el resumen</span>`, () => precVer(d)); return; } }
+}
+
 // ===== Estadísticas de pesca
 async function pintaStats(){
   const E = $("pro-s"); if (!usaFB) { E.innerHTML = '<p class="mu">Necesita Firebase conectado.</p>'; return; }
@@ -4998,7 +5050,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-16-c";
+const BUILD = "2026-12-16-d";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
