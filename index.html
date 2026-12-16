@@ -493,6 +493,7 @@ input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
 .dg .t i{position:absolute;top:4px;right:5px;font-style:normal;font-size:11px;background:#000a;color:#fff;border-radius:9px;padding:1px 6px}
 .chp{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .chp span{padding:5px 11px;border-radius:14px;border:1px solid var(--bd);font-size:13px;cursor:pointer;background:rgba(43,192,208,.08)}
+.chp span.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
 .sug{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid rgba(31,74,94,.7)}
 .sug .av{width:44px;height:44px;flex:none;cursor:pointer}
 .sug .nm{flex:1;min-width:0}
@@ -4392,7 +4393,7 @@ function elegirPunto(lat, lon, n, vuelo, i){
   SPPT = {lat, lon, n: n || "Punto elegido", i: i == null ? null : i};
   if (vuelo !== false) SPMAP.flyTo([lat, lon], Math.max(SPMAP.getZoom(), 12), {duration: .6});
   if (SPMK) { SPMAP.removeLayer(SPMK); SPMK = null; }
-  cargarPunto();
+  cargarPunto(); if (QP) qpPinta();
 }
 function cabeceraPunto(){
   tarjetaPunto();
@@ -4908,9 +4909,60 @@ function pintarMapa(z){
     '<div id="spcams"></div>' +
     '<p class="mu" style="font-size:12px;margin:6px 0 0">Toca el mapa para elegir tu punto (muévelo con dos dedos) y arrastra la barra para cambiar la hora. Las rayitas se mueven hacia donde sopla el viento: pocas y cortas con poco aire, muchas y largas cuando sube. La flecha marca la dirección y el rótulo azul es la altura de las olas.</p>' +
     '<div id="sppanel" style="margin-top:10px"></div></div>' +
+    '<div class="card pad" id="qpcard"></div>' +
     '<div class="card pad" id="cmcard"><div class="mu">Contraste de modelos en el punto elegido · viento en nudos</div><div id="cmod" class="mu" style="margin-top:8px"><span class="boya"></span>Cargando…</div></div>');
-  iniPuntos(z);
+  iniPuntos(z).then(quePica);
 }
+// ===== Qué pica cerca: capturas de la comunidad de los últimos 30 días agrupadas por zona (nunca el sitio exacto)
+let QP = null, QPL = null, QPESP = "";
+async function qpCoord(n){
+  const k = sinAc(n).replace(/\s+/g, " ").trim(), C = ls.get("if_qpz", {});
+  if (k in C) return C[k];
+  let v = 0;
+  try { const q = n.split(/[,(]/)[0].trim(); const r = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=es&countryCode=ES`)).json();
+    if (r.results && r.results[0]) v = [Math.round(r.results[0].latitude * 1000) / 1000, Math.round(r.results[0].longitude * 1000) / 1000]; } catch(e){ return 0; }
+  const C2 = ls.get("if_qpz", {}); C2[k] = v; const ks = Object.keys(C2); if (ks.length > 400) ks.slice(0, ks.length - 400).forEach(x => delete C2[x]); ls.set("if_qpz", C2);
+  return v;
+}
+async function quePica(){
+  const E = $("qpcard"); if (!E || !usaFB) return;
+  E.innerHTML = '<div class="mu">🎣 Qué pica cerca · últimos 30 días</div><p class="mu" style="margin-top:8px"><span class="boya"></span>Mirando lo que saca la comunidad…</p>';
+  let P = []; try { P = await postsRecientes(600000); } catch(e){ E.innerHTML = '<p class="mu">No se pudo cargar. Revisa tu conexión.</p>'; return; }
+  const lim = Date.now() - 30 * 864e5, G = {};
+  P.filter(p => esCap(p) && p.e && (p.l || "").trim() && tms(p) > lim).forEach(p => {
+    const k = sinAc(p.l.trim()).replace(/\s+/g, " "), g = G[k] = G[k] || {n: p.l.trim(), caps: []}; g.caps.push(p); });
+  const Z = Object.values(G).sort((a, b) => b.caps.length - a.caps.length).slice(0, 30);
+  const cs = await Promise.all(Z.map(z => qpCoord(z.n)));
+  QP = Z.map((z, i) => ({...z, c: cs[i]})).filter(z => z.c);
+  qpPinta();
+}
+function qpPinta(){
+  const E = $("qpcard"); if (!E || !QP) return;
+  const esp = {}; QP.forEach(z => z.caps.forEach(p => { const e = p.e.trim(), k = sinAc(e); esp[k] = esp[k] || [e, 0]; esp[k][1]++; }));
+  const top = Object.entries(esp).sort((a, b) => b[1][1] - a[1][1]).slice(0, 8);
+  const vale = p => !QPESP || sinAc(p.e.trim()) === QPESP;
+  const Zs = QP.map(z => ({...z, v: z.caps.filter(vale)})).filter(z => z.v.length);
+  // en el mapa: un círculo por zona, más grande cuantas más capturas
+  if (SPMAP && window.L) {
+    if (QPL) SPMAP.removeLayer(QPL); QPL = L.layerGroup();
+    Zs.forEach(z => L.circleMarker(z.c, {radius: Math.min(22, 8 + z.v.length * 2), color: "#f08a24", weight: 2, fillColor: "#f08a24", fillOpacity: .35})
+      .bindPopup(qpResumen(z)).addTo(QPL));
+    QPL.addTo(SPMAP);
+  }
+  const pt = SPPT || ls.get("if_zona", null);
+  const lista = Zs.map(z => ({...z, d: pt ? geoDist(pt.lat, pt.lon, z.c[0], z.c[1]) : 0})).sort((a, b) => a.d - b.d).slice(0, 6);
+  E.innerHTML = '<div class="mu">🎣 Qué pica cerca · últimos 30 días</div>' +
+    (top.length ? `<div class="chp" style="margin:8px 0"><span class="${QPESP ? "" : "on"}" onclick="QPESP='';qpPinta()">Todas</span>${top.map(([k, v]) => `<span class="${QPESP === k ? "on" : ""}" onclick="QPESP='${escj(k)}';qpPinta()">${esc(v[0])} · ${v[1]}</span>`).join("")}</div>` : "") +
+    (lista.length ? lista.map(z => `<div style="margin-top:6px;padding:10px 12px;border-radius:12px;background:rgba(8,34,48,.6);border:1px solid var(--bd);cursor:pointer" onclick="SPMAP&&SPMAP.flyTo([${z.c[0]},${z.c[1]}],11,{duration:.6})">${qpResumen(z)}${pt ? `<div class="mu" style="font-size:12px">a ${z.d < 1 ? "menos de 1" : Math.round(z.d)} km del punto elegido</div>` : ""}</div>`).join("")
+      : '<p class="mu" style="margin-top:8px">Todavía no hay capturas recientes de la comunidad con zona. ¡Sé el primero!</p>') +
+    '<p class="mu" style="font-size:12px;margin:8px 0 0">Solo se ve la zona que cada uno escribe al publicar, nunca su sitio exacto.</p>';
+}
+function qpResumen(z){
+  const e = {}; z.v.forEach(p => { const n = p.e.trim(); e[n] = (e[n] || 0) + 1; });
+  const big = z.v.reduce((m, p) => (p.kg || 0) > (m.kg || 0) ? p : m, {});
+  return `<b>📍 ${esc(z.n)}</b> · ${z.v.length} captura${z.v.length > 1 ? "s" : ""}<br><span class="mu">${Object.entries(e).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, c]) => esc(n) + (c > 1 ? " ×" + c : "")).join(", ")}${big.kg ? ` · la mayor: ${esc(big.e)} de ${num(big.kg).toLocaleString("es-ES")} kg` : ""}</span>`;
+}
+
 async function contrasteModelos(z){
   const M = [["ecmwf_ifs025", "ECMWF"], ["gfs_seamless", "GFS"], ["icon_seamless", "ICON"]];
   try {
@@ -5051,7 +5103,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-16-e";
+const BUILD = "2026-12-16-f";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
