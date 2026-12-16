@@ -270,7 +270,7 @@ html,body{overscroll-behavior-y:contain}
 .eit.on{outline:2px dashed #fff;outline-offset:4px}
 #edsel{display:flex;gap:6px;justify-content:center;margin:8px 0;flex-wrap:wrap}#edsel.hidden,#edpz.hidden{display:none}#edsel button{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:7px 12px;font-size:18px;color:var(--tx)}
 .edtabs{display:flex;gap:6px;margin:8px 0}.edtabs button,.edtabs label{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:12px;color:var(--tx);padding:7px 2px;font-size:20px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center}
-.edtabs small{font-size:11px;color:var(--mu)}.edtabs .on{border-color:var(--ac);background:#14465e}
+.edtabs .hidden{display:none!important}.edtabs small{font-size:11px;color:var(--mu)}.edtabs .on{border-color:var(--ac);background:#14465e}
 #edtool{background:rgba(15,53,71,.75);border:1px solid var(--bd);border-radius:14px;padding:10px;min-height:20px}
 #edtool:empty{display:none}
 .edg{display:flex;flex-wrap:wrap;gap:6px}.edg button{background:rgba(8,34,48,.8);border:1px solid var(--bd);border-radius:10px;color:var(--tx);font-size:26px;padding:4px 8px;cursor:pointer}
@@ -279,6 +279,11 @@ html,body{overscroll-behavior-y:contain}
 #edtn,#edvg{position:absolute;inset:0;pointer-events:none}#edtn{mix-blend-mode:soft-light;opacity:0}
 .edtabs{overflow-x:auto}.edtabs button,.edtabs label{min-width:52px}
 .edaj{display:grid;grid-template-columns:110px 1fr 34px;align-items:center;gap:8px;font-size:14px;margin-bottom:6px}.edaj input{width:100%;accent-color:var(--ac);padding:0;margin:0}.edaj b{text-align:right;font-size:12px;color:var(--mu)}
+.mtl{display:flex;align-items:center;gap:4px;overflow-x:auto;padding:2px 0 6px}.mtc{flex:none;position:relative;height:64px;border-radius:10px;border:2px solid transparent;background:#0a2a3a;padding:0;overflow:hidden;cursor:pointer;color:#fff}.mtc.on{border-color:var(--ac)}.mtc img{width:100%;height:100%;object-fit:cover;display:block}.mtc i{font-style:normal;font-size:22px;display:grid;place-items:center;height:100%}.mtc span{position:absolute;left:0;right:0;bottom:0;font-size:11px;background:#0009;text-align:center;line-height:1.5}.mta{width:56px;display:block;border:1px dashed var(--bd)}.mta i{height:44px}
+.mtt{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--bd);background:var(--card);font-size:13px;padding:0;cursor:pointer;color:#fff}.mtt.on{border-color:var(--ac);background:#14465e}
+.mtb{border-top:1px solid var(--bd);padding:8px 2px 4px;margin-top:4px}.mtbt{display:flex;gap:6px;margin:6px 0}.mtbt button{flex:1;background:rgba(8,34,48,.8);border:1px solid var(--bd);border-radius:10px;color:var(--tx);font-size:18px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;cursor:pointer}.mtbt button:disabled{opacity:.35}.mtbt small,.mttr small{font-size:11px;color:var(--mu)}
+.mttr{display:flex;flex-direction:column;align-items:center;min-width:62px;font-size:22px!important}.mttr.on,.mtch.on{border-color:var(--ac)!important;background:#14465e!important}.mtch{font-size:13px!important;padding:6px 10px!important}
+#edcv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #crop{position:fixed;inset:0;z-index:260;background:#000;display:flex;flex-direction:column;max-width:480px;margin:auto;padding:var(--st) 0 var(--sb);color:#fff}#crop.hidden{display:none}
 .crh{display:flex;align-items:center;justify-content:space-between;padding:10px 12px}.crh .x{background:none;border:0;color:#fff;font-size:24px;cursor:pointer}
 #crbox{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:14px}
@@ -790,11 +795,12 @@ body.vmsg #hbn{display:inline-flex!important;align-items:center}
     <p id="fdn" class="mu hidden" style="margin:6px 2px;font-size:13px"></p>
     <input id="foto" type="file" accept="image/*,video/*" class="hidden" onchange="prevFoto(this)"><input id="fcam" type="file" accept="image/*" capture="environment" class="hidden" onchange="usaArch(this.files[0]);this.value=''">
     <div id="ed" class="hidden">
-      <div id="edfr"><div id="edw"><img id="edimg" alt=""><video id="edvid" class="hidden" muted playsinline loop></video><div id="edtn"></div><div id="edvg"></div><div id="edov"></div></div></div>
+      <div id="edfr"><div id="edw"><img id="edimg" alt=""><video id="edvid" class="hidden" muted playsinline loop></video><canvas id="edcv" class="hidden"></canvas><div id="edtn"></div><div id="edvg"></div><div id="edov"></div></div></div>
       <div class="mu" style="text-align:center;margin:4px 0">Así se verá tu publicación · arrastra los adornos con el dedo</div>
       <div id="edsel" class="hidden"><button onclick="edTam(-.03)">➖</button><button onclick="edTam(.03)">➕</button><button onclick="edGira(-15)">↺</button><button onclick="edGira(15)">↻</button><button id="edst" onclick="edEstilo()">🅰</button><button onclick="edCol()">🎨</button><button onclick="edBorra()">🗑</button></div>
       <div class="mu" id="edpz" style="text-align:center;font-size:12px;margin:-2px 0 4px">Con dos dedos sobre un adorno lo agrandas y lo giras</div>
-      <div class="edtabs"><button id="et-c" onclick="edCropAbre()">✂️<small>Recortar</small></button><button id="et-f" onclick="edTab('f')">✨<small>Filtro</small></button><button id="et-a" onclick="edTab('a')">🎚️<small>Ajustes</small></button><button id="et-s" onclick="edTab('s')">😀<small>Stickers</small></button><button id="et-t" onclick="edTab('t')">🔤<small>Texto</small></button><label for="foto">🔄<small>Cambiar</small></label></div>
+      <input id="mtin" type="file" accept="video/*,image/*" multiple class="hidden" onchange="mtAddF(this)">
+      <div class="edtabs"><button id="et-v" onclick="edTab('v')">🎬<small>Montaje</small></button><button id="et-c" onclick="edCropAbre()">✂️<small>Recortar</small></button><button id="et-f" onclick="edTab('f')">✨<small>Filtro</small></button><button id="et-a" onclick="edTab('a')">🎚️<small>Ajustes</small></button><button id="et-s" onclick="edTab('s')">😀<small>Stickers</small></button><button id="et-t" onclick="edTab('t')">🔤<small>Texto</small></button><label for="foto">🔄<small>Cambiar</small></label></div>
       <div id="edtool"></div>
     </div>
     <div class="nc solo-p"><div class="nt solo-c">🐟 La pieza</div><div class="nt solo-f hidden">📷 Tu publicación</div><div class="nt solo-l hidden">♻️ Tu limpieza</div>
@@ -1418,7 +1424,7 @@ function edTinte(x, W, H){ // calidez y viñeta, igual que la vista previa
   if (a.v) { x.save(); x.translate(W / 2, H / 2); x.scale(1, H / W); const R = W / 2 * Math.SQRT2, g = x.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(.45, "rgba(0,0,0,0)"); g.addColorStop(1, `rgba(0,0,0,${a.v / 100 * .85})`); x.fillStyle = g; x.fillRect(-R, -R, R * 2, R * 2); x.restore(); }
 }
 async function prevFoto(inp){
-  const f = inp.files[0]; edStop(); FD = 0; FDF = f || null; fdNota(); if (f) fechaFoto(f).then(t => { if (FDF === f) { FD = t; fdNota(); } }); ED.items = []; ED.sel = -1; ED.filt = ""; ED.music = ""; ED.mj = null; ED.img = null; ED.src = null; ED.cr = null; ED.th = ""; ED.adj = AJ0();
+  const f = inp.files[0]; mtPara(); MT = null; edStop(); FD = 0; FDF = f || null; fdNota(); if (f) fechaFoto(f).then(t => { if (FDF === f) { FD = t; fdNota(); } }); ED.items = []; ED.sel = -1; ED.filt = ""; ED.music = ""; ED.mj = null; ED.img = null; ED.src = null; ED.cr = null; ED.th = ""; ED.adj = AJ0();
   if (!f) { $("ed").classList.add("hidden"); $("fdrop").classList.remove("hidden"); return; }
   $("fdrop").classList.add("hidden"); $("ed").classList.remove("hidden");
   ED.vid = f.type.startsWith("video/");
@@ -1431,7 +1437,7 @@ async function prevFoto(inp){
   ED.w = dim[0]; ED.h = dim[1]; ED.dur = ED.vid ? (isFinite(vd.duration) && vd.duration > 0 ? vd.duration : (f.name.indexOf("camvid") === 0 ? CAM.lastDur : 0)) : 0; ED.poster = "";
   im.classList.toggle("hidden", ED.vid); vd.classList.toggle("hidden", !ED.vid);
   if (!ED.vid) im.src = ED.url; else vd.play().catch(() => {});
-  edTam0(); edPinta(); edTab("f"); if (ED.vid) edPoster();
+  $("edimg").style.objectFit = ""; $("edvid").style.objectFit = ""; mtInicia(f); edTam0(); edPinta(); edTab(ED.vid ? "v" : "f"); if (ED.vid) edPoster();
 }
 function edTam0(){
   const vw = Math.min(innerWidth, 480), vh = innerHeight - 56, asp = vw / vh, fw0 = vw - 32;
@@ -1442,11 +1448,11 @@ function edTam0(){
   w.style.width = bw + "px"; w.style.height = bh + "px"; ED.bw = bw;
   edAplicaFiltro();
 }
-function edAplicaFiltro(){ $("edimg").style.filter = ED.vid ? "" : edFiltro(); $("edvid").style.filter = ED.vid && TK === "h" ? edFiltro() : "";
-  const a = ED.vid ? AJ0() : ED.adj, t = $("edtn"), g = $("edvg");
+function edAplicaFiltro(){ $("edimg").style.filter = edFiltro(); $("edvid").style.filter = edFiltro();
+  const a = ED.adj, t = $("edtn"), g = $("edvg");
   t.style.background = tinteCol(a.w); t.style.opacity = Math.abs(a.w) / 100 * .7;
   g.style.background = a.v ? `radial-gradient(ellipse farthest-corner at center, rgba(0,0,0,0) 45%, rgba(0,0,0,${a.v / 100 * .85}) 100%)` : "none";
-  $("et-c").classList.toggle("hidden", ED.vid); $("et-a").classList.toggle("hidden", ED.vid); }
+  $("et-c").classList.toggle("hidden", ED.vid); $("et-v").classList.toggle("hidden", TK === "l"); }
 function edPoster(){ const vd = $("edvid"); ED.poster = "";
   const dib = () => { try { const c = document.createElement("canvas"); c.width = 160; c.height = Math.round(160 * ED.h / ED.w); c.getContext("2d").drawImage(vd, 0, 0, c.width, c.height); ED.poster = c.toDataURL("image/jpeg", .6); if (ED.tab === "f") edTab("f"); } catch(e){} };
   if (vd.readyState >= 2) dib(); else vd.addEventListener("loadeddata", dib, {once: true}); }
@@ -1484,9 +1490,9 @@ function edTam(d){ const it = ED.items[ED.sel]; if (!it) return; it.s = Math.min
 function edCol(){ const it = ED.items[ED.sel]; if (!it || it.k === "emoji") return; const j = COLS.indexOf(it.c); it.c = COLS[(j + 1) % COLS.length]; edPinta(); }
 function edBorra(){ if (ED.sel < 0) return; ED.items.splice(ED.sel, 1); ED.sel = -1; edPinta(); }
 function edTab(k){
-  ED.tab = k; ["f","a","s","t"].forEach(x => $("et-" + x).classList.toggle("on", x === k));
+  if (k === "v" && (!MT || TK === "l")) k = "f"; ED.tab = k; ["v","f","a","s","t"].forEach(x => $("et-" + x).classList.toggle("on", x === k));
   const T = $("edtool");
-  if (ED.vid && TK !== "h") { T.innerHTML = '<p class="mu">Los filtros y adornos de momento son solo para fotos y para historias. Tu vídeo se publicará tal cual.</p>'; return; }
+  if (k === "v") { T.innerHTML = mtPanel(); return; }
   if (k === "f") T.innerHTML = '<div class="edf">' + FILTROS.map((f, i) => `<button class="${ED.filt === f[0] ? "on" : ""}" onclick="edFilt(${i})"><img src="${ED.vid ? (ED.poster || "") : (ED.th || ED.url)}" style="filter:${f[0] || "none"}"><div>${f[1]}</div></button>`).join("") + '</div>';
   else if (k === "a") T.innerHTML = AJS.map(a => `<label class="edaj"><span>${a[1]}</span><input type="range" min="${a[2]}" max="100" value="${ED.adj[a[0]]}" oninput="edAj('${a[0]}',this.value)"><b id="aj-${a[0]}">${ED.adj[a[0]]}</b></label>`).join("") + '<button class="btn s" style="width:100%;margin-top:4px" onclick="ED.adj=AJ0();edAplicaFiltro();edTab(\'a\')">Quitar ajustes</button>';
   else if (k === "s") T.innerHTML = '<div class="edg">' + EMOJIS.map(e => `<button onclick="edAdd('emoji','${escj(e)}')">${e}</button>`).join("") + '</div><div class="edg" style="margin-top:8px">' + TAGS.map((t, i) => `<button style="font-size:14px;font-weight:800;background:${t[1]}" onclick="edAdd('tag','${escj(t[0])}','${escj(t[1])}',.07)">${t[0]}</button>`).join("") + '</div>';
@@ -1496,6 +1502,199 @@ function edTab(k){
 function edFilt(i){ ED.filt = FILTROS[i][0]; edAplicaFiltro(); edTab("f"); }
 const AJS = [["b","☀️ Brillo",-100],["c","◐ Contraste",-100],["s","🎨 Saturación",-100],["w","🌡️ Calidez",-100],["v","⚫ Viñeta",0]];
 function edAj(k, v){ ED.adj[k] = +v; $("aj-" + k).textContent = v; edAplicaFiltro(); }
+// ===== Montaje de vídeo: varios clips, cortar, dividir, transiciones, velocidad, sonido, música, formato
+let MT = null;
+const TRS = [["", "✂️", "Corte"], ["fun", "🌫️", "Fundido"], ["neg", "⬛", "A negro"], ["izq", "⬅️", "Deslizar"], ["zoom", "🔍", "Zoom"], ["bar", "▮", "Barrido"]];
+const MTFMT = [[0, "Original"], [.5625, "9:16"], [.8, "4:5"], [1, "1:1"], [1.7778, "16:9"]];
+const MTVEL = [.5, 1, 1.5, 2];
+const TRT = .6;
+const mtMax = () => TK === "h" ? 30.5 : 180;
+const mmss = t => { t = Math.max(0, t); return Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0") + (t < 60 ? "," + Math.floor(t * 10 % 10) : ""); };
+const ajOn = () => { const a = ED.adj || {}; return !!(a.b || a.c || a.s || a.w || a.v); };
+function mtLen(c){ return (c.b - c.a) / c.vel; }
+function mtSegs(){ let t = 0; const n = MT.cl.length; return MT.cl.map((c, i) => { const len = mtLen(c), nx = MT.cl[i + 1], T = nx && MT.tr[i] ? Math.min(TRT, len / 2, mtLen(nx) / 2) : 0, sg = {c, i, s: t, len, T}; t += len - T; return sg; }); }
+function mtTotal(){ const g = mtSegs(), u = g[g.length - 1]; return u ? u.s + u.len : 0; }
+function mtHace(){ // ¿hay que montar el vídeo en el móvil antes de subirlo?
+  if (!MT || !MT.cl.length) return false; if (MT.cl.length > 1) return true; const c = MT.cl[0]; if (c.img) return c.url !== ED.url;
+  return c.a > .05 || c.b < c.dur - .05 || c.vel !== 1 || MT.mute || !!MT.mus || !!MT.fmt || ajOn() || (TK !== "h" && (!!ED.filt || ED.items.length > 0));
+}
+async function mtVidInfo(url){ // duración, tamaño y miniatura de un vídeo
+  const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+  await new Promise((ok, ko) => { v.onloadedmetadata = ok; v.onerror = () => ko(new Error("No puedo leer ese vídeo")); });
+  let d = v.duration;
+  if (!isFinite(d) || !d) { await new Promise(ok => { v.ondurationchange = () => { if (isFinite(v.duration)) ok(); }; v.currentTime = 1e7; setTimeout(ok, 3000); }); d = isFinite(v.duration) ? v.duration : 0; }
+  const w = v.videoWidth || 9, h = v.videoHeight || 16;
+  await new Promise(ok => { v.onseeked = ok; v.currentTime = Math.min(.2, d / 2 || 0); setTimeout(ok, 2500); });
+  let th = ""; try { const c = document.createElement("canvas"), k = 120 / Math.max(w, h); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); th = c.toDataURL("image/jpeg", .6); } catch(e){}
+  v.removeAttribute("src"); v.load(); return {d, w, h, th};
+}
+function mtImgClip(src, url, th, w, h){ return {img: true, src, url, th, w, h, dur: 3, a: 0, b: 3, vel: 1}; }
+async function mtInicia(f){ // se llama al elegir el archivo principal
+  MT = {cl: [], tr: [], sel: 0, trs: -1, mute: false, mus: "", fmt: 0, llenar: false, play: null};
+  if (ED.vid) { const d = ED.dur || 0; MT.cl.push({img: false, url: ED.url, th: "", w: ED.w, h: ED.h, dur: d, a: 0, b: d, vel: 1});
+    if (!d) mtVidInfo(ED.url).then(i => { const c = MT && MT.cl[0]; if (c && c.url === ED.url && i.d) { c.dur = c.b = ED.dur = i.d; if (ED.tab === "v") edTab("v"); } }).catch(() => {}); }
+  else MT.cl.push(mtImgClip(null, ED.url, "", ED.w, ED.h));
+}
+async function mtAddF(inp){
+  const fs = [...inp.files]; inp.value = ""; if (!fs.length || !MT) return;
+  if (MT.play) mtPara();
+  if (!ED.vid) { const c = MT.cl[0]; c.src = ED.img; c.th = ED.th || ED.url; c.w = ED.w; c.h = ED.h; }
+  toast("Añadiendo " + (fs.length > 1 ? fs.length + " clips…" : "clip…"));
+  for (const f of fs.slice(0, 12)) {
+    if (MT.cl.length >= 15) { toast("Como mucho 15 clips"); break; }
+    const url = URL.createObjectURL(f);
+    try {
+      if (f.type.startsWith("video/")) { const i = await mtVidInfo(url); if (!i.d) throw new Error("vídeo sin duración"); MT.cl.push({img: false, url, th: i.th, w: i.w, h: i.h, dur: i.d, a: 0, b: i.d, vel: 1}); }
+      else { const im = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error("No puedo leer esa foto")); i.src = url; });
+        const c = document.createElement("canvas"), k = 120 / Math.max(im.naturalWidth, im.naturalHeight); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        MT.cl.push(mtImgClip(im, url, c.toDataURL("image/jpeg", .6), im.naturalWidth, im.naturalHeight)); }
+      MT.tr.push("fun");
+    } catch(e){ toast(e.message || "No he podido añadir un archivo"); }
+  }
+  MT.sel = MT.cl.length - 1; MT.trs = -1; mtModo(); edTab("v");
+}
+function mtModo(){ // pasa el editor a modo vídeo cuando hay montaje
+  const esV = MT.cl.length > 1 || !MT.cl[0].img || MT.cl[0].url !== ED.url;
+  if (esV && !ED.vid) { ED.vid = true; ED.dur = mtTotal(); }
+  if (!esV && ED.vid && MT.cl[0].img) { ED.vid = false; }
+  const [W, H] = mtDims(); ED.w = W; ED.h = H; edTam0(); edPinta(); mtVer();
+}
+function mtDims(){ const c = MT.cl[0], r = MT.fmt || (c.w / c.h) || .5625; let W, H; if (r >= 1) { W = 1280; H = 1280 / r; } else { H = 1280; W = 1280 * r; } return [Math.round(W / 2) * 2, Math.round(H / 2) * 2]; }
+function mtVer(){ // vista previa del clip elegido
+  const c = MT && MT.cl[MT.sel], im = $("edimg"), vd = $("edvid"); if (!c) return;
+  if (!ED.vid) { im.classList.remove("hidden"); vd.classList.add("hidden"); vd.pause(); im.style.objectFit = ""; im.src = ED.img && ED.img !== ED.src && ED.img.toDataURL ? ED.img.toDataURL("image/jpeg", .9) : ED.url; edAplicaFiltro(); return; }
+  im.classList.toggle("hidden", !c.img); vd.classList.toggle("hidden", c.img);
+  const fit = MT.fmt && MT.llenar ? "cover" : "contain"; im.style.objectFit = ED.vid ? fit : ""; vd.style.objectFit = fit;
+  if (c.img) { if (ED.vid) im.src = c.src && c.src.toDataURL ? c.src.toDataURL("image/jpeg", .85) : c.url; vd.pause(); }
+  else { if (vd.dataset.u !== c.url) { vd.src = c.url; vd.dataset.u = c.url; } vd.playbackRate = c.vel; const go = () => { vd.currentTime = c.a; vd.play().catch(() => {}); }; if (vd.readyState >= 1) go(); else vd.addEventListener("loadedmetadata", go, {once: true}); }
+  edAplicaFiltro();
+}
+$("edvid").addEventListener("timeupdate", () => { const c = MT && MT.cl[MT.sel], vd = $("edvid"); if (!c || c.img || MT.play || MT.arr) return; if (vd.currentTime >= c.b - .03 || vd.currentTime < c.a - .3) vd.currentTime = c.a; });
+function mtSel(i){ if (MT.play) mtPara(); MT.sel = i; MT.trs = -1; mtVer(); edTab("v"); }
+function mtTrSel(i){ if (MT.play) mtPara(); MT.trs = i; edTab("v"); }
+function mtTr(k){ MT.tr[MT.trs] = TRS[k][0]; edTab("v"); }
+function mtCorta(lado, v){ const c = MT.cl[MT.sel]; v = +v; if (lado === "a") c.a = Math.max(0, Math.min(v, c.b - .3)); else c.b = Math.min(c.dur, Math.max(v, c.a + .3));
+  const vd = $("edvid"); MT.arr = 1; vd.pause(); vd.currentTime = lado === "a" ? c.a : c.b; $("mt-" + lado).textContent = mmss(lado === "a" ? c.a : c.b); $("mt-l").textContent = mmss(mtLen(c)); $("mt-tot").textContent = mmss(mtTotal()); }
+function mtSuelta(){ MT.arr = 0; mtVer(); edTab("v"); }
+function mtFotoDur(v){ const c = MT.cl[MT.sel]; c.dur = c.b = +v; $("mt-l").textContent = mmss(c.b); $("mt-tot").textContent = mmss(mtTotal()); }
+function mtDivide(){ const c = MT.cl[MT.sel], vd = $("edvid"); if (c.img) return; const t = vd.currentTime;
+  if (t - c.a < .3 || c.b - t < .3) { toast("Pon el vídeo en el punto donde quieres cortarlo (pausa y mueve la barra)"); return; }
+  const n = {...c, a: t}; c.b = t; MT.cl.splice(MT.sel + 1, 0, n); MT.tr.splice(MT.sel, 0, ""); toast("Clip dividido en dos ✂️"); edTab("v"); }
+function mtMueve(d){ const i = MT.sel, j = i + d; if (j < 0 || j >= MT.cl.length) return; [MT.cl[i], MT.cl[j]] = [MT.cl[j], MT.cl[i]]; MT.sel = j; mtModo(); edTab("v"); }
+function mtVel(){ const c = MT.cl[MT.sel]; c.vel = MTVEL[(MTVEL.indexOf(c.vel) + 1) % MTVEL.length]; $("edvid").playbackRate = c.vel; edTab("v"); }
+function mtQuita(){ if (MT.cl.length < 2) { toast("Para cambiar el único clip usa «Cambiar»"); return; } MT.cl.splice(MT.sel, 1); MT.tr.splice(Math.min(MT.sel, MT.tr.length - 1), 1); MT.sel = Math.min(MT.sel, MT.cl.length - 1); mtModo(); edTab("v"); }
+function mtFmt(i){ MT.fmt = MTFMT[i][0]; mtModo(); edTab("v"); }
+function mtMus(id){ MT.mus = MT.mus === id ? "" : id; mStop(); if (MT.mus) mPlay(MT.mus); edTab("v"); }
+function mtPanel(){
+  const tot = mtTotal(), segs = mtSegs(), px = Math.max(8, Math.min(40, 260 / Math.max(tot, 1)));
+  let h = '<div class="mtl">' + MT.cl.map((c, i) => `<button class="mtc${i === MT.sel && MT.trs < 0 ? " on" : ""}" style="width:${Math.max(52, Math.min(160, mtLen(c) * px))}px" onclick="mtSel(${i})">${c.th || (c.url === ED.url && ED.poster) ? `<img src="${c.th || ED.poster}" alt="">` : '<i>🎞️</i>'}<span>${mmss(mtLen(c))}${c.vel !== 1 ? " · " + c.vel + "x" : ""}</span></button>` + (i < MT.cl.length - 1 ? `<button class="mtt${MT.trs === i ? " on" : ""}" onclick="mtTrSel(${i})" title="Transición">${(TRS.find(t => t[0] === (MT.tr[i] || "")) || TRS[0])[1]}</button>` : "")).join("") +
+    '<label class="mtc mta" for="mtin"><i>➕</i><span>Añadir</span></label></div>';
+  h += `<div class="mu" style="font-size:12px;margin:4px 2px 8px">Duración total <b id="mt-tot">${mmss(tot)}</b> · máximo ${TK === "h" ? "30 s en historias" : "3 min"}${tot > mtMax() ? ' · <b style="color:#ff6b6b">demasiado largo, recorta algún clip</b>' : ""}</div>`;
+  if (MT.trs >= 0) h += `<div class="mtb"><b>Transición entre el clip ${MT.trs + 1} y el ${MT.trs + 2}</b><div class="edg" style="margin-top:8px">` + TRS.map((t, k) => `<button class="mttr${(MT.tr[MT.trs] || "") === t[0] ? " on" : ""}" onclick="mtTr(${k})">${t[1]}<small>${t[2]}</small></button>`).join("") + '</div></div>';
+  else { const c = MT.cl[MT.sel];
+    h += `<div class="mtb"><b>Clip ${MT.sel + 1} de ${MT.cl.length}</b> <span class="mu">· dura <span id="mt-l">${mmss(mtLen(c))}</span></span>`;
+    if (c.img) h += `<label class="edaj"><span>⏱️ Segundos</span><input type="range" min="1" max="10" step=".5" value="${c.b}" oninput="mtFotoDur(this.value)"><b></b></label>`;
+    else h += `<label class="edaj"><span>▶️ Empieza</span><input type="range" min="0" max="${c.dur}" step=".1" value="${c.a}" oninput="mtCorta('a',this.value)" onchange="mtSuelta()"><b id="mt-a">${mmss(c.a)}</b></label><label class="edaj"><span>⏹️ Acaba</span><input type="range" min="0" max="${c.dur}" step=".1" value="${c.b}" oninput="mtCorta('b',this.value)" onchange="mtSuelta()"><b id="mt-b">${mmss(c.b)}</b></label>`;
+    h += `<div class="mtbt">${c.img ? "" : '<button onclick="mtDivide()">✂️<small>Dividir</small></button>'}<button onclick="mtMueve(-1)"${MT.sel ? "" : " disabled"}>◀️<small>Antes</small></button><button onclick="mtMueve(1)"${MT.sel < MT.cl.length - 1 ? "" : " disabled"}>▶️<small>Después</small></button>${c.img ? "" : `<button onclick="mtVel()">⚡<small>${c.vel}x</small></button>`}<button onclick="mtQuita()">🗑<small>Quitar</small></button></div>${c.img ? "" : '<div class="mu" style="font-size:12px">Para dividir: pausa el vídeo de arriba donde quieras cortar y pulsa ✂️</div>'}</div>`; }
+  if (ED.vid) {
+    h += '<div class="mtb"><b>📐 Formato</b><div class="edg" style="margin-top:6px">' + MTFMT.map((f, i) => `<button class="mtch${MT.fmt === f[0] ? " on" : ""}" onclick="mtFmt(${i})">${f[1]}</button>`).join("") + '</div>' + (MT.fmt ? `<label class="swr" style="margin-top:8px"><span>Llenar el marco (recorta los bordes)</span><input type="checkbox" class="sw" ${MT.llenar ? "checked" : ""} onchange="MT.llenar=this.checked;mtVer()"></label>` : "") + '</div>';
+    h += `<div class="mtb"><label class="swr"><span><b>🔊 Sonido del vídeo</b></span><input type="checkbox" class="sw" ${MT.mute ? "" : "checked"} onchange="MT.mute=!this.checked"></label>`;
+    h += '<b style="display:block;margin-top:8px">🎵 Música de fondo</b><div class="edg" style="margin-top:6px">' + MUSICA.map(m => `<button class="mtch${MT.mus === m.id ? " on" : ""}" onclick="mtMus('${escj(m.id)}')">${m.e} ${esc(m.n)}</button>`).join("") + '</div></div>';
+    h += `<button class="btn" style="width:100%;margin-top:8px" onclick="${MT.play ? "mtPara()" : "mtVerTodo()"}">${MT.play ? "⏹ Parar" : "▶ Ver el montaje completo"}</button>`;
+  } else h += '<div class="mu" style="font-size:13px">Añade más fotos o vídeos para hacer un vídeo con transiciones.</div>';
+  return h;
+}
+function mtDibuja(x, sg, W, H, al, tf){ // pinta un clip encajado en el marco
+  const e = sg.el, sw = e.videoWidth || e.naturalWidth || e.width, sh = e.videoHeight || e.naturalHeight || e.height; if (!sw || !sh) return;
+  x.save(); x.globalAlpha = al; if (tf) tf(x);
+  const r = sw / sh, R = W / H, igual = Math.abs(r / R - 1) < .03, cub = igual || (MT.fmt && MT.llenar);
+  let kb = 1; if (sg.c.img) kb = 1 + .08 * Math.min(1, Math.max(0, (sg.t || 0) / sg.len));
+  const k = (cub ? Math.max(W / sw, H / sh) : Math.min(W / sw, H / sh)) * kb, dw = sw * k, dh = sh * k;
+  if (!cub) { const b = MTB.c, bx = MTB.x; bx.drawImage(e, 0, 0, b.width, b.height); const kk = Math.max(W / b.width, H / b.height) * 1.1; x.globalAlpha = al * .7; x.drawImage(b, (W - b.width * kk) / 2, (H - b.height * kk) / 2, b.width * kk, b.height * kk); x.globalAlpha = al; }
+  x.drawImage(e, (W - dw) / 2, (H - dh) / 2, dw, dh); x.restore();
+}
+const MTB = (() => { const c = document.createElement("canvas"); c.width = 24; c.height = 24; return {c, x: c.getContext("2d")}; })();
+function mtPara(){ if (MT && MT.play) MT.play.stop = true; }
+async function mtVerTodo(){ if (!MT || MT.play) return; mStop(); $("edvid").pause();
+  const cv = $("edcv"); cv.classList.remove("hidden"); cv.style.filter = edFiltro();
+  try { await mtRender({cv, prev: true}); } catch(e){ toast(e.message); }
+  cv.classList.add("hidden"); if (MT) { MT.play = null; mtVer(); if (ED.tab === "v") edTab("v"); } }
+async function mtRender(o){ // monta el vídeo en tiempo real; con grabar devuelve el archivo
+  const segs = mtSegs(), total = mtTotal(), [W, H] = o.prev ? [Math.round(mtDims()[0] / 2), Math.round(mtDims()[1] / 2)] : mtDims();
+  if (total > mtMax()) throw new Error(TK === "h" ? "Las historias duran como máximo 30 segundos. Recorta algún clip en «Montaje»." : "El vídeo dura más de 3 minutos. Recorta algún clip en «Montaje».");
+  const cv = o.cv || document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
+  const st = {stop: false}; MT.play = st; if (ED.tab === "v") edTab("v");
+  let ac = null, dest = null, salida = null, paraMus = null;
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") await ac.resume().catch(() => {}); dest = o.grabar ? ac.createMediaStreamDestination() : null; salida = dest || ac.destination; } catch(e){ ac = null; }
+  if (ac && MT.mus) { const m = MUSICA.find(z => z.id === MT.mus), g = ac.createGain(); g.gain.value = .9; g.connect(salida); if (m) paraMus = musSeq(m, ac, g); }
+  const prepara = async sg => { if (sg.el) return; const c = sg.c;
+    if (c.img) { sg.el = c.src || await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(i); i.src = c.url; }); sg.ok = true; return; }
+    const v = document.createElement("video"); v.playsInline = true; v.preload = "auto"; v.src = c.url; v.muted = MT.mute || !ac; sg.el = v;
+    await new Promise(ok => { v.onloadedmetadata = ok; v.onerror = ok; setTimeout(ok, 8000); });
+    await new Promise(ok => { v.onseeked = ok; v.currentTime = c.a; setTimeout(ok, 4000); });
+    v.playbackRate = c.vel;
+    if (ac && !MT.mute) try { sg.g = ac.createGain(); ac.createMediaElementSource(v).connect(sg.g); sg.g.connect(salida); } catch(e){ sg.g = null; }
+    sg.ok = true; };
+  const suelta = sg => { if (sg.el && sg.el.tagName === "VIDEO") { try { sg.el.pause(); sg.el.removeAttribute("src"); sg.el.load(); } catch(e){} } sg.fin = true; };
+  await prepara(segs[0]); if (segs[1]) prepara(segs[1]);
+  let rec = null, parts = [], fin = null, tipo = "";
+  if (o.grabar) {
+    if (!window.MediaRecorder || !cv.captureStream) throw new Error("Este móvil no puede montar vídeos. Publica los clips por separado.");
+    const s = cv.captureStream(30); if (dest) dest.stream.getAudioTracks().forEach(t => s.addTrack(t));
+    const mime = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4;codecs=avc1", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find(m => MediaRecorder.isTypeSupported(m)) || "";
+    rec = new MediaRecorder(s, mime ? {mimeType: mime, videoBitsPerSecond: 3500000, audioBitsPerSecond: 128000} : {videoBitsPerSecond: 3500000});
+    rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); }; fin = new Promise(ok => { rec.onstop = ok; }); tipo = mime;
+  }
+  const filtro = o.prev ? "none" : edFiltro();
+  let t = 0, last = performance.now(), espera = 0;
+  const frame = () => {
+    for (const sg of segs) { // arrancar, preparar y soltar clips según el tiempo
+      if (!sg.el && t > sg.s - 2.5) prepara(sg);
+      if (sg.el && !sg.fin && t >= sg.s && !sg.on && sg.ok) { sg.on = true; if (!sg.c.img) sg.el.play().catch(() => { sg.el.muted = true; sg.el.play().catch(() => {}); }); }
+      if (sg.on && !sg.fin && t >= sg.s + sg.len) suelta(sg);
+    }
+    x.globalAlpha = 1; x.fillStyle = "#000"; x.fillRect(0, 0, W, H); x.filter = filtro;
+    const act = segs.filter(sg => sg.on && !sg.fin); act.forEach(sg => { sg.t = t - sg.s; });
+    if (act.length >= 2) { const a = act[0], b = act[1], p = Math.min(1, Math.max(0, (t - b.s) / (a.T || TRT))), k = MT.tr[a.i] || "";
+      if (a.g) a.g.gain.value = 1 - p; if (b.g) b.g.gain.value = p;
+      if (k === "neg") { if (p < .5) mtDibuja(x, a, W, H, 1 - p * 2); else mtDibuja(x, b, W, H, p * 2 - 1); }
+      else if (k === "izq") { mtDibuja(x, a, W, H, 1, z => z.translate(-p * W, 0)); mtDibuja(x, b, W, H, 1, z => z.translate((1 - p) * W, 0)); }
+      else if (k === "zoom") { mtDibuja(x, a, W, H, 1 - p, z => { z.translate(W / 2, H / 2); z.scale(1 + p * .6, 1 + p * .6); z.translate(-W / 2, -H / 2); }); mtDibuja(x, b, W, H, p, z => { const s = 1.4 - .4 * p; z.translate(W / 2, H / 2); z.scale(s, s); z.translate(-W / 2, -H / 2); }); }
+      else if (k === "bar") { mtDibuja(x, a, W, H, 1); mtDibuja(x, b, W, H, 1, z => { z.beginPath(); z.rect(0, 0, W * p, H); z.clip(); }); }
+      else { mtDibuja(x, a, W, H, 1); mtDibuja(x, b, W, H, p); }
+    } else if (act[0]) { if (act[0].g) act[0].g.gain.value = 1; mtDibuja(x, act[0], W, H, 1); }
+    x.filter = "none"; if (!o.prev) { edTinte(x, W, H); pintaItems(x, W, H); }
+    if (o.prog) o.prog(Math.min(99, t / total * 100));
+  };
+  if (rec) rec.start(1000);
+  try {
+    await new Promise((ok, ko) => {
+      const tick = () => {
+        if (st.stop) return ok();
+        if (o.grabar && document.hidden) return ko(new Error("Has salido de la app mientras se montaba el vídeo. Vuelve a pulsar publicar y espera en esta pantalla."));
+        const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now;
+        const pend = segs.find(sg => !sg.ok && t + dt >= sg.s); // si el siguiente clip no está listo, esperamos sin avanzar
+        if (pend) { if (!pend.el) prepara(pend); espera += dt; if (espera > 15) return ko(new Error("Un clip tarda demasiado en cargar")); }
+        else { t += dt; espera = 0; }
+        if (t >= total) { frame(); return ok(); }
+        frame(); requestAnimationFrame(tick);
+      };
+      frame(); requestAnimationFrame(tick);
+    });
+  } finally {
+    segs.forEach(suelta); if (paraMus) paraMus();
+    if (rec && rec.state !== "inactive") { await new Promise(r => setTimeout(r, 150)); rec.stop(); }
+    if (fin) await fin;
+    if (ac) try { ac.close(); } catch(e){}
+    MT.play = null;
+  }
+  if (!o.grabar) return null;
+  if (st.stop) throw new Error("Montaje cancelado");
+  const ty = (rec.mimeType || tipo || "video/webm").split(";")[0], blob = new Blob(parts, {type: ty});
+  if (!blob.size) throw new Error("No se ha podido montar el vídeo");
+  ED.dur = total;
+  return new File([blob], "montaje." + (ty.includes("mp4") ? "mp4" : "webm"), {type: ty});
+}
 // ===== Recortar y girar (fotos)
 let CR = null;
 const CRAR = [[0, "Libre"], [-1, "Original"], [1, "1:1"], [.8, "4:5"], [.5625, "9:16"], [.75, "3:4"], [1.7778, "16:9"]];
@@ -1547,7 +1746,7 @@ function crListo(){
 addEventListener("resize", () => { if (CR) crPinta(); });
 function edMus(id){ ED.music = id; if (id) ED.mj = null; if (id) mPlay(id); else mStop(); edTab("m"); }
 function edStop(){ mStop(); }
-function edReset(){ ED.vid = false; ED.dur = 0; ED.items = []; ED.sel = -1; ED.filt = ""; ED.src = null; ED.cr = null; ED.th = ""; ED.adj = AJ0(); ED.music = ""; ED.mj = null; ED.img = null; mStop(); $("ed").classList.add("hidden"); $("fdrop").classList.remove("hidden"); $("edov").innerHTML = ""; }
+function edReset(){ mtPara(); MT = null; $("edcv").classList.add("hidden"); $("edimg").style.objectFit = ""; $("edvid").style.objectFit = ""; ED.vid = false; ED.dur = 0; ED.items = []; ED.sel = -1; ED.filt = ""; ED.src = null; ED.cr = null; ED.th = ""; ED.adj = AJ0(); ED.music = ""; ED.mj = null; ED.img = null; mStop(); $("ed").classList.add("hidden"); $("fdrop").classList.remove("hidden"); $("edov").innerHTML = ""; }
 function bake(W){
   const c = document.createElement("canvas"), r = ED.h / ED.w; c.width = W; c.height = Math.round(W * r); const x = c.getContext("2d");
   try { x.filter = edFiltro(); } catch(e){}
@@ -1606,18 +1805,21 @@ const MUSICA = [
   {id:"faro", e:"🌙", n:"Noche de faro", d:"Misteriosa, con campanitas", bpm:60, root:110, wave:"sine", pat:[12,null,null,15,null,null,19,null,null,15,null,null,17,null,null,null], pad:[[0,7],[-2,5],[0,7],[-4,3]], pe:16, bell:1},
 ];
 let MP = {id:"", t:0, chip:null, step:0};
-function mStop(){ if (JA) { try { JA.a.pause(); } catch(e){} JA = null; } if (MP.t) clearInterval(MP.t); MP.t = 0; MP.id = ""; document.querySelectorAll(".mchip").forEach(c => c.dataset.on = "0"), mChips(); }
+function mStop(){ if (JA) { try { JA.a.pause(); } catch(e){} JA = null; } if (MP.para) MP.para(); MP.para = null; MP.t = 0; MP.id = ""; document.querySelectorAll(".mchip").forEach(c => c.dataset.on = "0"), mChips(); }
 function mChips(){ document.querySelectorAll(".mchip[data-ji]").forEach(c => { c.textContent = "🎵 " + c.dataset.n + " — " + c.dataset.a + (MP.id === "j" + c.dataset.ji && MP.chip === c ? " ⏸" : " ▶"); }); document.querySelectorAll(".mchip[data-m]").forEach(c => { const m = MUSICA.find(x => x.id === c.dataset.m); if (m) c.textContent = "🎵 " + m.n + (MP.id === m.id && MP.chip === c ? " ⏸" : " ▶"); }); }
 function mPlay(id){
   mStop(); const m = MUSICA.find(x => x.id === id); if (!m) return;
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch(e){ return; }
-  MP.id = id; MP.step = 0; const ms = 60000 / m.bpm / 2, f = n => m.root * Math.pow(2, n / 12), V = m.vol || 1;
-  const nota = (fr, t, d, tp, g) => { const o = AC.createOscillator(), a = AC.createGain(); o.type = tp; o.frequency.value = fr; a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(g * V, t + .02); a.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(a); a.connect(AC.destination); o.start(t); o.stop(t + d + .05); };
-  const paso = () => { const t = AC.currentTime + .03, i = MP.step++, n = m.pat[i % m.pat.length], s = ms / 1000;
+  MP.id = id; const para = musSeq(m, AC, AC.destination); MP.t = 1; MP.para = para; mChips();
+}
+function musSeq(m, AC, D){ // toca una pista de MUSICA en el contexto y salida que se le den; devuelve la función para pararla
+  let st = 0; const ms = 60000 / m.bpm / 2, f = n => m.root * Math.pow(2, n / 12), V = m.vol || 1;
+  const nota = (fr, t, d, tp, g) => { const o = AC.createOscillator(), a = AC.createGain(); o.type = tp; o.frequency.value = fr; a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(g * V, t + .02); a.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(a); a.connect(D); o.start(t); o.stop(t + d + .05); };
+  const paso = () => { const t = AC.currentTime + .03, i = st++, n = m.pat[i % m.pat.length], s = ms / 1000;
     if (n != null) { if (m.bell) { nota(f(n), t, s * 4, "sine", .09); nota(f(n) * 2.01, t, s * 3, "sine", .03); } else nota(f(n), t, m.pluck ? s * 1.6 : s * 1.8, m.wave, m.pluck ? .12 : .07); }
     if (i % m.pe === 0) { const ch = m.pad[(i / m.pe) % m.pad.length | 0]; ch.forEach(c => nota(f(c - 12), t, s * m.pe * .95, "sine", .05)); }
-    if (m.kick && i % 4 === 0) { const o = AC.createOscillator(), a = AC.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + .12); a.gain.setValueAtTime(.25, t); a.gain.exponentialRampToValueAtTime(.001, t + .15); o.connect(a); a.connect(AC.destination); o.start(t); o.stop(t + .2); } };
-  paso(); MP.t = setInterval(paso, ms); mChips();
+    if (m.kick && i % 4 === 0) { const o = AC.createOscillator(), a = AC.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + .12); a.gain.setValueAtTime(.25, t); a.gain.exponentialRampToValueAtTime(.001, t + .15); o.connect(a); a.connect(D); o.start(t); o.stop(t + .2); } };
+  paso(); const iv = setInterval(paso, ms); return () => clearInterval(iv);
 }
 function mTog(id, el){ if (MP.id === id && MP.chip === el) { mStop(); return; } mPlay(id); MP.chip = el; mChips(); }
 let TK = "c", AGN = "m";
@@ -1635,7 +1837,7 @@ function tipoPub(k){
   $("nsub").textContent = TK === "l" ? "Deja el sitio mejor de como lo encontraste ♻️" : TK === "h" ? "Se ve durante 24 horas ⏳" : TK === "f" ? "Comparte un momento, un paisaje o una anécdota 🌅" : "Cuéntanos qué ha picado 🎣";
   fdNota(); $("nreg").textContent = TK === "l" ? "Sube una foto de lo que has recogido (mejor con el antes y el después), pon los kilos aproximados y la zona. Se publica con el sello verde #pesquerolimpio, cuenta para tu insignia y suma al contador de El Picadón. No cuenta como captura. La foto se borra sola a las 24 horas; los kilos se quedan para siempre." : TK === "h" ? "Haz una foto o un vídeo (hasta 30 s), o elige uno de tu galería. Añade filtros, stickers y texto. Las historias desaparecen a las 24 horas." : TK === "f" ? "Las fotos y vídeos que no son una captura se publican en el inicio, pero no cuentan para rangos, insignias, libro de especies ni retos." : "Las capturas cuentan para tu rango, tus insignias, tu libro de especies y los retos. Necesitan foto o vídeo, especie y peso o medida.";
   $("gbtn").textContent = btnPub(); pintaTags(); cargaTend();
-  if (ED.vid && !$("ed").classList.contains("hidden")) { edAplicaFiltro(); edTab(ED.tab || "f"); }
+  if (!$("ed").classList.contains("hidden")) { edAplicaFiltro(); edTab(ED.tab || "f"); }
 }
 const btnPub = () => TK === "l" ? "♻️ Publicar limpieza" : TK === "h" ? "✨ Subir historia" : TK === "f" ? "📷 Publicar" : "🎣 Guardar captura";
 // ===== Menú del "+" y entrada a las historias
@@ -1716,7 +1918,12 @@ async function publicarHist(){
   const b = $("gbtn"); b.disabled = true; b.textContent = "Subiendo…"; const F = firebase.firestore.FieldValue;
   try {
     let doc;
-    if (ED.vid) {
+    if (ED.vid && mtHace()) {
+      PB0 = 0; PB1 = 92; const fv = await mtRender({grabar: true, prog: n => pbar("Montando tu vídeo… no salgas de esta pantalla", n * .5)});
+      if (fv.size > 100e6) throw new Error("El vídeo pesa demasiado. Prueba con uno más corto.");
+      PB0 = 50; pbar("Subiendo vídeo…", 50); const r = await subirVid(fv); pbar("Guardando…", 95); const [W, H] = mtDims();
+      doc = {f: r.p, v: r.v, vd: Math.round(ED.dur) || 0, vw: W, vh: H, ff: "", it: []};
+    } else if (ED.vid) {
       const f = $("foto").files[0]; if (!f) throw new Error("no encuentro el vídeo");
       if (ED.dur > 31) throw new Error("Las historias en vídeo duran como máximo 30 segundos. Elige o graba uno más corto.");
       let fv = f;
@@ -1773,10 +1980,15 @@ async function publicar0(){ BQP.t = 0;
     if (!f) { alert("Una captura necesita foto o vídeo. Si quieres compartir otra cosa, usa «Foto o vídeo»."); return; }
     if (!(parseFloat($("kg").value) > 0) && !(parseFloat($("cm").value) > 0)) { alert("Pon el peso o la medida de la pieza para que cuente como captura."); return; }
   }
-  const esVid = !!f && f.type.startsWith("video/");
+  const mont = !lim && mtHace(), esVid = mont || (!!f && f.type.startsWith("video/"));
   if (lim && esVid) { alert("Para una limpieza sube una foto (no un vídeo). La foto se borra sola a las 24 horas; los kilos se quedan para siempre."); return; }
   let fv = f;
-  if (esVid) {
+  if (mont) {
+    try { fv = await mtRender({grabar: true, prog: n => pbar("Montando tu vídeo… no salgas de esta pantalla", n * .5)}); PB0 = 50; PB1 = 92; pbar("Subiendo vídeo…", 50); }
+    catch(e){ alert(e.message); return; }
+    if (fv.size > 100e6) { alert("El vídeo montado pesa más de 100 MB. Recorta algún clip."); return; }
+  }
+  else if (esVid) {
     if (f.size > 600e6) { alert("El vídeo pesa demasiado (más de 600 MB). Prueba con uno más corto."); return; }
     if (f.size > 95e6) {
       const b = $("gbtn");
@@ -4786,7 +4998,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-16-b";
+const BUILD = "2026-12-16-c";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
