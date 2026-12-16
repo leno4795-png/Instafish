@@ -812,6 +812,7 @@ body.vmsg #hbn{display:inline-flex!important;align-items:center}
       <div id="precw" class="mu solo-c" style="font-size:12px;margin:-2px 2px 8px">📋 ¿Declaras en PescaREC? <a href="#" onclick="precVer();return false" style="color:var(--ac)">Te preparamos el resumen</a></div>
       <div style="display:flex;gap:10px" class="solo-c"><div class="nm"><span>⚖️</span><input id="kg" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Peso kg"></div><div class="nm"><span>📏</span><input id="cm" type="number" step="1" min="0" inputmode="numeric" placeholder="Medida cm" oninput="tallaChk()"></div></div>
       <div id="tallaw" class="solo-c"></div>
+      <div class="nm solo-c" style="margin-top:8px"><span>🪱</span><input id="cb" list="cbl" maxlength="40" autocomplete="off" placeholder="Cebo o señuelo (ej. gusana, vinilo)"></div><datalist id="cbl"></datalist>
       <label class="swr solo-c" style="margin-top:8px"><span><b>💙 La he soltado</b><br><span class="mu">Captura y suelta: suma para tu insignia de pescador responsable</span></span><input type="checkbox" id="rl" class="sw"></label>
       <input id="lug" placeholder="📍 Zona (ej. Tarifa)">
       <textarea id="txt" data-mn oninput="pintaTags()" rows="3" placeholder="Cuenta cómo fue… (usa @nombre para etiquetar)"></textarea>
@@ -1129,7 +1130,7 @@ function dibujar(todos, vacio){
       <button onclick="compartir('${escj(id)}')"><svg viewBox="0 0 24 22"><path d="M23 9L14 1v5C6 7 2 12 1 21c3-4 7-6 13-6v5z" fill="#fff"/></svg></button>
       ${mio ? `<button onclick="borrarPost('${escj(id)}')" aria-label="Borrar">🗑</button>` : ""}
       ${!mio && usaFB && u && id ? `<button onclick="menuPost('${escj(id)}','${escj(u)}')" aria-label="Más opciones">⋯</button>` : ""}
-    </div><div class="inf">${p.k === "limp" ? `<span class="pill" style="background:#1f9d55">♻️ Limpieza${p.kgl ? " · " + num(p.kgl) + " kg recogidos" : ""}</span> ` : ""}${p.e ? `<span class="pill">${esc(p.e)}${p.kg ? " · " + num(p.kg) + " kg" : ""}${p.cm ? " · " + num(p.cm) + " cm" : ""}</span>${p.rl ? ' <span class="pill" style="background:#1d6fb8">💙 Lo suelto</span>' : ""}${p.ci ? `<i style="display:block;font-size:12px;opacity:.85">${esc(p.ci)}</i>` : ""}${p.mj && p.mj.i ? `<br><span class="mchip" data-ji="${esc(p.mj.i)}" data-n="${esc(p.mj.n)}" data-a="${esc(p.mj.a)}" onclick="jTog(this)">🎵 ${esc(p.mj.n)} — ${esc(p.mj.a)} ▶</span> <a href="${esc(urlOk(p.mj.s) || "https://www.jamendo.com")}" target="_blank" rel="noopener" style="color:#fff;font-size:11px;opacity:.8">Jamendo</a>` : ""}${p.mu && MUSICA.find(m => m.id === p.mu) ? `<br><span class="mchip" data-m="${esc(p.mu)}" onclick="mTog('${escj(p.mu)}',this)">🎵 ${MUSICA.find(m => m.id === p.mu).n} ▶</span>` : ""}` : ""}<b class="nom" data-u="${u}" ${u ? `style="cursor:pointer;font-size:22px" onclick="verPerfil('${escj(u)}')"` : 'style="font-size:22px"'}>@${esc(p.u)}</b><div class="cap">${fmt(p.t || "")}</div>${(p.t || "").length > 60 ? `<div class="mt" onclick="const c=this.previousElementSibling;c.classList.toggle('open');this.textContent=c.classList.contains('open')?'menos':'más'">más</div>` : ""}<div style="font-size:12px;opacity:.85;margin-top:2px">${p.l ? "📍 " + esc(p.l) : ""}</div></div></div>`;
+    </div><div class="inf">${p.k === "limp" ? `<span class="pill" style="background:#1f9d55">♻️ Limpieza${p.kgl ? " · " + num(p.kgl) + " kg recogidos" : ""}</span> ` : ""}${p.e ? `<span class="pill">${esc(p.e)}${p.kg ? " · " + num(p.kg) + " kg" : ""}${p.cm ? " · " + num(p.cm) + " cm" : ""}</span>${p.rl ? ' <span class="pill" style="background:#1d6fb8">💙 Lo suelto</span>' : ""}${p.cb ? ` <span class="pill" style="background:#7a4a12">🪱 ${esc(p.cb)}</span>` : ""}${p.ci ? `<i style="display:block;font-size:12px;opacity:.85">${esc(p.ci)}</i>` : ""}${p.mj && p.mj.i ? `<br><span class="mchip" data-ji="${esc(p.mj.i)}" data-n="${esc(p.mj.n)}" data-a="${esc(p.mj.a)}" onclick="jTog(this)">🎵 ${esc(p.mj.n)} — ${esc(p.mj.a)} ▶</span> <a href="${esc(urlOk(p.mj.s) || "https://www.jamendo.com")}" target="_blank" rel="noopener" style="color:#fff;font-size:11px;opacity:.8">Jamendo</a>` : ""}${p.mu && MUSICA.find(m => m.id === p.mu) ? `<br><span class="mchip" data-m="${esc(p.mu)}" onclick="mTog('${escj(p.mu)}',this)">🎵 ${MUSICA.find(m => m.id === p.mu).n} ▶</span>` : ""}` : ""}<b class="nom" data-u="${u}" ${u ? `style="cursor:pointer;font-size:22px" onclick="verPerfil('${escj(u)}')"` : 'style="font-size:22px"'}>@${esc(p.u)}</b><div class="cap">${fmt(p.t || "")}</div>${(p.t || "").length > 60 ? `<div class="mt" onclick="const c=this.previousElementSibling;c.classList.toggle('open');this.textContent=c.classList.contains('open')?'menos':'más'">más</div>` : ""}<div style="font-size:12px;opacity:.85;margin-top:2px">${p.l ? "📍 " + esc(p.l) : ""}</div></div></div>`;
   }).join("");
   $("feed").scrollTop = st;
   document.querySelectorAll(".vp").forEach(x => io.observe(x));
@@ -2006,7 +2007,7 @@ async function publicar0(){ BQP.t = 0;
   const p = {u:(user || "yo").split("@")[0], e:esp, l:$("lug").value.trim(), t:$("txt").value.trim(), f:img, v:vid, d}; if (vo) p.vo = vo; if (foto) p.k = lim ? "limp" : "f";
   if (lim) { p.kgl = Math.min(500, Math.round(parseFloat($("kgl").value) * 10) / 10); if (!/#pesquerolimpio/i.test(p.t)) p.t = (p.t ? p.t + "\n" : "") + "#pesquerolimpio #pescadoresponsable"; }
   { const tg = tagsDe(p.t); if (tg.length) p.tags = tg; }
-  const kg = parseFloat($("kg").value), cm = parseFloat($("cm").value); if (kg > 0) p.kg = kg; if (cm > 0) p.cm = cm; const ci = sciDe(esp); if (ci) p.ci = ci; if ($("rl").checked) p.rl = 1; if (!foto) p.ag = AGN; if (f) { const t = FDF === f ? FD : await fechaFoto(f); if (t > 0) p.fd = Math.round(t); } if (ED.music) p.mu = ED.music; if (ED.mj) p.mj = ED.mj;
+  const kg = parseFloat($("kg").value), cm = parseFloat($("cm").value); if (kg > 0) p.kg = kg; if (cm > 0) p.cm = cm; const ci = sciDe(esp); if (ci) p.ci = ci; if ($("rl").checked) p.rl = 1; if (!foto) p.ag = AGN; { const cb = cebo($("cb").value); if (cb && !foto) p.cb = cb; } if (f) { const t = FDF === f ? FD : await fechaFoto(f); if (t > 0) p.fd = Math.round(t); } if (ED.music) p.mu = ED.music; if (ED.mj) p.mj = ED.mj;
   try {
     if (usaFB) {
       p.uid = uid(); const pf = await db.collection("users").doc(p.uid).get();
@@ -2021,11 +2022,11 @@ async function publicar0(){ BQP.t = 0;
         FTC.set(pid, ft);
       } else if (pb) pid = (await db.collection("posts").add(p)).id;
       if (pid) menciones(p.t, pid);
-      if (!foto) await db.collection("users").doc(p.uid).collection("catches").add({ag:AGN, d, h:$("hor").value || "", rl:p.rl || 0, e:esp, kg:p.kg || 0, cm:p.cm || 0, l:lp || p.l, egi:$("egi").value.trim(), t:p.t, n:$("npv").value.trim(), k, f: esVid ? img : (f ? (img3 || await reducir(f, 300)) : ""), pid});
+      if (!foto) await db.collection("users").doc(p.uid).collection("catches").add({ag:AGN, d, h:$("hor").value || "", rl:p.rl || 0, e:esp, kg:p.kg || 0, cm:p.cm || 0, l:lp || p.l, egi:$("egi").value.trim(), cb:p.cb || "", t:p.t, n:$("npv").value.trim(), k, f: esVid ? img : (f ? (img3 || await reducir(f, 300)) : ""), pid});
     } else if (pb) { p.m = 0; const a = ls.get("if_posts", []); a.unshift(p); ls.set("if_posts", a.slice(0, 15)); }
   } catch(e){ alert("No se pudo guardar: " + e.message); return; }
   const agG = foto ? "" : AGN;
-  ["foto","esp","kg","cm","kgl","lug","txt","fec","hor","egi","lp","npv"].forEach(i => $(i).value = ""); $("rl").checked = false; $("tallaw").innerHTML = ""; edReset(); FDF = null; FD = 0; fdNota(); $("fprev").classList.add("hidden"); $("fph").classList.remove("hidden"); $("fph").innerHTML = '<div style="font-size:44px">📷</div><b>Añade tu foto o vídeo</b><span class="mu">Toca aquí · se ajusta solo</span>'; $("sci").innerHTML = "";
+  ["foto","esp","kg","cm","cb","kgl","lug","txt","fec","hor","egi","lp","npv"].forEach(i => $(i).value = ""); $("rl").checked = false; $("tallaw").innerHTML = ""; edReset(); FDF = null; FD = 0; fdNota(); $("fprev").classList.add("hidden"); $("fph").classList.remove("hidden"); $("fph").innerHTML = '<div style="font-size:44px">📷</div><b>Añade tu foto o vídeo</b><span class="mu">Toca aquí · se ajusta solo</span>'; $("sci").innerHTML = "";
   if (!pb) alert("Captura guardada en tu calendario privado."); tipoPub("c"); setAg("m"); RT.mine = null; ls.set("if_rb", {...ls.get("if_rb", {}), t:0});
   ir("feed"); setTimeout(revisaLogros, 1200); if (agG === "m" && usaFB) setTimeout(() => precTrasCaptura(d), 4000);
 }
@@ -4913,6 +4914,11 @@ function pintarMapa(z){
     '<div class="card pad" id="cmcard"><div class="mu">Contraste de modelos en el punto elegido · viento en nudos</div><div id="cmod" class="mu" style="margin-top:8px"><span class="boya"></span>Cargando…</div></div>');
   iniPuntos(z).then(quePica);
 }
+// ===== Cebo o señuelo de cada captura (público) y cebos que más funcionan
+const CEBOS = ["Gusana","Coreana","Americana","Tita","Gusana de sangre","Cangrejo","Gamba","Quisquilla","Navaja","Mejillón","Calamar","Sardina","Caballa","Masilla","Pan","Lombriz","Maíz","Vinilo","Minnow","Jig","Popper","Stickbait","Cucharilla","Egi","Pluma","Mosca seca","Ninfa","Streamer"];
+const cebo = t => String(t || "").replace(/\s+/g, " ").trim().slice(0, 40).replace(/^./, c => c.toUpperCase());
+(function(){ const D = document.getElementById("cbl"); if (D) D.innerHTML = CEBOS.map(c => `<option value="${c}">`).join(""); })();
+function cebosTop(L, n){ const m = {}; L.forEach(p => { if (!p.cb) return; const k = sinAc(p.cb), o = m[k] = m[k] || [p.cb, 0]; o[1]++; }); return Object.values(m).sort((a, b) => b[1] - a[1]).slice(0, n || 3); }
 // ===== Qué pica cerca: capturas de la comunidad de los últimos 30 días agrupadas por zona (nunca el sitio exacto)
 let QP = null, QPL = null, QPESP = "";
 async function qpCoord(n){
@@ -4955,12 +4961,13 @@ function qpPinta(){
     (top.length ? `<div class="chp" style="margin:8px 0"><span class="${QPESP ? "" : "on"}" onclick="QPESP='';qpPinta()">Todas</span>${top.map(([k, v]) => `<span class="${QPESP === k ? "on" : ""}" onclick="QPESP='${escj(k)}';qpPinta()">${esc(v[0])} · ${v[1]}</span>`).join("")}</div>` : "") +
     (lista.length ? lista.map(z => `<div style="margin-top:6px;padding:10px 12px;border-radius:12px;background:rgba(8,34,48,.6);border:1px solid var(--bd);cursor:pointer" onclick="SPMAP&&SPMAP.flyTo([${z.c[0]},${z.c[1]}],11,{duration:.6})">${qpResumen(z)}${pt ? `<div class="mu" style="font-size:12px">a ${z.d < 1 ? "menos de 1" : Math.round(z.d)} km del punto elegido</div>` : ""}</div>`).join("")
       : '<p class="mu" style="margin-top:8px">Todavía no hay capturas recientes de la comunidad con zona. ¡Sé el primero!</p>') +
+    (c => c.length ? `<div style="margin-top:10px"><b>🪱 Cebos que más funcionan${QPESP ? " para " + esc(top.find(t => t[0] === QPESP)?.[1][0] || "") : ""}</b><div class="mu" style="margin-top:4px">${c.map(([n, k]) => esc(n) + " · " + k + " captura" + (k > 1 ? "s" : "")).join("<br>")}</div></div>` : "")(cebosTop(Zs.flatMap(z => z.v), 5)) +
     '<p class="mu" style="font-size:12px;margin:8px 0 0">Solo se ve la zona que cada uno escribe al publicar, nunca su sitio exacto.</p>';
 }
 function qpResumen(z){
   const e = {}; z.v.forEach(p => { const n = p.e.trim(); e[n] = (e[n] || 0) + 1; });
   const big = z.v.reduce((m, p) => (p.kg || 0) > (m.kg || 0) ? p : m, {});
-  return `<b>📍 ${esc(z.n)}</b> · ${z.v.length} captura${z.v.length > 1 ? "s" : ""}<br><span class="mu">${Object.entries(e).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, c]) => esc(n) + (c > 1 ? " ×" + c : "")).join(", ")}${big.kg ? ` · la mayor: ${esc(big.e)} de ${num(big.kg).toLocaleString("es-ES")} kg` : ""}</span>`;
+  return `<b>📍 ${esc(z.n)}</b> · ${z.v.length} captura${z.v.length > 1 ? "s" : ""}<br><span class="mu">${Object.entries(e).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, c]) => esc(n) + (c > 1 ? " ×" + c : "")).join(", ")}${big.kg ? ` · la mayor: ${esc(big.e)} de ${num(big.kg).toLocaleString("es-ES")} kg` : ""}${(c => c.length ? `<br>🪱 ${c.map(([n, k]) => esc(n) + (k > 1 ? " ×" + k : "")).join(", ")}` : "")(cebosTop(z.v, 2))}</span>`;
 }
 
 async function contrasteModelos(z){
@@ -5103,7 +5110,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-16-f";
+const BUILD = "2026-12-16-g";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
