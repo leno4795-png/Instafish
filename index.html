@@ -670,17 +670,17 @@ body.ha .vp{height:calc(100vh - var(--nv) - 144px - var(--st));height:calc(100dv
 #spmap #mpres:empty{display:none}
 #spmap #mpres div{padding:10px 14px;border-bottom:1px solid #eef2f4;cursor:pointer;display:flex;flex-direction:column;font-size:15px}
 #spmap #mpres div span{font-size:12px;color:#6b7c86}
-#spmap .mp-sat.mp-prof{top:62px;font-size:20px}#spmap .mp-ley{position:absolute;z-index:1000;right:10px;top:116px;background:rgba(5,22,32,.88);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:5px 6px;font:600 11px Barlow,sans-serif;color:#cfe3ea;pointer-events:auto}#spmap .mp-ley-t{font-weight:800;color:#fff;margin-bottom:3px;text-align:center}#spmap .mp-ley-f{display:flex;align-items:center;gap:4px;line-height:15px}#spmap .mp-ley-f i{display:inline-block;width:10px;height:10px;border-radius:3px}#spmap .mp-sat.mp-prof.on{background:var(--ac);color:#fff}
+#spmap .mp-sat.mp-prof{top:62px;font-size:20px}#spmap .mp-leyp{position:absolute;z-index:1000;left:52px;top:62px;display:flex;align-items:center;gap:2px;background:rgba(5,22,32,.8);border-radius:8px;padding:3px 5px;font:700 9.5px Barlow,sans-serif;color:#cfe3ea}#spmap .mp-leyp-c{min-width:18px;text-align:center;border-radius:3px;padding:1px 2px}#spmap .mp-ley{position:absolute;z-index:1000;right:12px;top:114px;background:rgba(5,22,32,.8);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:3px 4px;font:600 9.5px Barlow,sans-serif;color:#cfe3ea;pointer-events:auto}#spmap .mp-ley-t{font-weight:800;color:#fff;margin-bottom:3px;text-align:center}#spmap .mp-ley-f{display:flex;align-items:center;gap:3px;line-height:12px}#spmap .mp-ley-f i{display:inline-block;width:8px;height:8px;border-radius:2px}#spmap .mp-sat.mp-prof.on{background:var(--ac);color:#fff}
 #spmap .mp-sat{position:absolute;z-index:1000;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:2px solid var(--ac);background:rgba(5,22,32,.9);color:var(--ac);display:grid;place-items:center;cursor:pointer;box-shadow:0 0 12px rgba(240,138,36,.45)}
-#spmap .mp-card{position:absolute;z-index:1000;left:8px;right:8px;bottom:8px;background:#fff;color:#1d2b33;border-radius:18px;padding:12px 14px;box-shadow:0 6px 22px rgba(0,0,0,.5)}
+#spmap .mp-card{position:absolute;z-index:1000;left:6px;right:6px;bottom:6px;background:#fff;color:#1d2b33;border-radius:16px;padding:8px 12px;box-shadow:0 6px 22px rgba(0,0,0,.5)}
 #spmap .mp-card:empty{display:none}
 .mp-top{display:flex;gap:10px;align-items:flex-start}.mp-tx{flex:1;min-width:0;display:flex;flex-direction:column}
-.mp-tx b{font:600 19px Fredoka,sans-serif;color:#10242e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp-tx b{font:600 17px Fredoka,sans-serif;color:#10242e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mp-tx span{font-size:13px;color:#5d7380}.mp-tx em{font-size:12.500px;color:#b8620f;font-style:normal;margin-top:2px}
 .mp-fav{background:none;border:0;color:#10242e;cursor:pointer;padding:2px}.mp-fav.on{color:#e5484d}
-.mp-dt{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px;font-size:13px}
-.mp-ch{background:#eaf3f7;color:#10242e;border-radius:20px;padding:4px 10px;font-weight:600}
-.mp-bt{display:flex;gap:10px}.mp-bt button{flex:1;height:44px;border-radius:12px;border:0;font:600 15px Barlow,sans-serif;cursor:pointer}
+.mp-dt{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:5px 0 7px;font-size:12.5px}.mp-dt::-webkit-scrollbar{display:none}
+.mp-ch{background:#eaf3f7;color:#10242e;border-radius:20px;padding:3px 8px;font-weight:600;white-space:nowrap;flex:none}
+.mp-bt{display:flex;gap:10px}.mp-bt button{flex:1;height:38px;border-radius:12px;border:0;font:600 15px Barlow,sans-serif;cursor:pointer}
 .mp-b1{background:#e6eaed;color:#10242e}.mp-b2{background:#f08a24;color:#fff}
 .mp-cam{margin-top:10px;font-size:13px;background:#fff;color:#1d2b33;border-radius:14px;padding:10px 12px}.mp-cam>b{display:block;margin-bottom:6px}.mp-cams{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
 .mp-cams a{flex:0 0 128px;width:128px;min-width:0;overflow:hidden;text-decoration:none;color:#10242e}.mp-cams img{width:128px;height:72px;object-fit:cover;border-radius:10px;background:#dfe7ec;display:block}.mp-cams span{display:block;font-size:12px;line-height:1.25;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -4412,13 +4412,26 @@ function pintaRejilla(){
 // ===== Profundidad del mar (EMODnet Bathymetry, Unión Europea, gratis): capa de colores + líneas de fondo y metros en la tarjeta
 let SPPROFON = ls.get("if_prof", false), SPPROFL = null;
 const SPPROF = {};
+// colores propios: azul clarito = poco fondo, azul marino = mucho fondo; la tierra queda transparente
+const PROFC = [[5, "#d8f6ff"], [10, "#a9def7"], [20, "#78c2ee"], [50, "#4a9fe0"], [100, "#2a7bcc"], [200, "#1559a8"], [1e6, "#0a3570"]];
+function profSld(){
+  const e = [`<ColorMapEntry color="#000000" quantity="-1000000" opacity="0"/>`].concat(PROFC.slice().reverse().map(([m, c], k, a) => `<ColorMapEntry color="${c}" quantity="${k + 1 < a.length ? -a[k + 1][0] : 0}"/>`), [`<ColorMapEntry color="#000000" quantity="100000" opacity="0"/>`]);
+  return `<?xml version="1.0"?><StyledLayerDescriptor version="1.0.0" xmlns="http://www.opengis.net/sld"><NamedLayer><Name>emodnet:mean</Name><UserStyle><FeatureTypeStyle><Rule><RasterSymbolizer><ColorMap type="intervals">${e.join("")}</ColorMap></RasterSymbolizer></Rule></FeatureTypeStyle></UserStyle></NamedLayer></StyledLayerDescriptor>`;
+}
+function leyendaProf(){
+  const m = $("spmap"); if (!m) return; let e = $("mpleyp");
+  if (!SPPROFON) { if (e) e.remove(); return; }
+  if (!e) { m.insertAdjacentHTML("beforeend", '<div class="mp-leyp" id="mpleyp"></div>'); e = $("mpleyp"); }
+  e.innerHTML = `<span>⚓ Fondo</span>` + PROFC.map(([mx, c], k) => `<span class="mp-leyp-c" style="background:${c};color:${k > 3 ? "#fff" : "#082230"}">${mx > 1e5 ? "+" + PROFC[k - 1][0] : mx}</span>`).join("") + "<span>m</span>";
+}
 function ponProf(on){
   if (!SPMAP || !window.L) return;
   if (SPPROFL) { SPMAP.removeLayer(SPPROFL); SPPROFL = null; }
   if (on) { const o = {format: "image/png", transparent: true, version: "1.3.0", attribution: "Batimetría © EMODnet"};
-    SPPROFL = L.layerGroup([L.tileLayer.wms("https://ows.emodnet-bathymetry.eu/wms", {...o, layers: "emodnet:mean_multicolour", opacity: .55}),
+    SPPROFL = L.layerGroup([L.tileLayer.wms("https://ows.emodnet-bathymetry.eu/wms", {...o, layers: "emodnet:mean", SLD_BODY: profSld(), opacity: .7}),
       L.tileLayer.wms("https://ows.emodnet-bathymetry.eu/wms", {...o, layers: "emodnet:contours", opacity: .8})]).addTo(SPMAP); }
   const b = $("mpprof"); if (b) b.classList.toggle("on", !!on);
+  leyendaProf();
 }
 function cambiaProf(){ SPPROFON = !SPPROFON; ls.set("if_prof", SPPROFON); ponProf(SPPROFON);
   toast(SPPROFON ? "⚓ <b>Profundidad del mar</b><br><span class=\"mu\">Azul más oscuro = más hondo · las líneas marcan el fondo · toca un punto para ver los metros</span>" : "Profundidad quitada"); }
@@ -4439,12 +4452,17 @@ function miUbicacion(){
 }
 function irPunto(i){
   const p = SPLIST[i]; if (!p || !SPMAP) return;
-  SPMAP.flyTo([p.lat, p.lon], 13, {duration: .6}); elegirPunto(p.lat, p.lon, p.n, false, i);
+  SPMAP.flyTo(centroLibre(p.lat, p.lon, 13), 13, {duration: .6}); elegirPunto(p.lat, p.lon, p.n, false, i);
+}
+// centro del mapa para que el punto quede en el hueco libre entre el buscador (arriba) y la tarjeta (abajo)
+function centroLibre(lat, lon, z){
+  const c = $("mpcard"), alto = c && c.offsetHeight ? c.offsetHeight + 6 : 170, dy = Math.max(0, (alto - 56) / 2);
+  return SPMAP.unproject(SPMAP.project([lat, lon], z).add([0, dy]), z);
 }
 function elegirPunto(lat, lon, n, vuelo, i){
   if (!SPMAP) return;
   SPPT = {lat, lon, n: n || "Punto elegido", i: i == null ? null : i};
-  if (vuelo !== false) SPMAP.flyTo([lat, lon], Math.max(SPMAP.getZoom(), 12), {duration: .6});
+  if (vuelo !== false) SPMAP.flyTo(centroLibre(lat, lon, Math.max(SPMAP.getZoom(), 12)), Math.max(SPMAP.getZoom(), 12), {duration: .6});
   if (SPMK) { SPMAP.removeLayer(SPMK); SPMK = null; }
   cargarPunto(); if (QP) qpPinta();
 }
@@ -4584,7 +4602,7 @@ async function eligeLugarMapa(i){
     if (yo !== MPSEQ) return;
   }
   const bb = z.bb && z.bb.length === 4 && z.bb[1] - z.bb[0] > 0.0005 ? z.bb : null;
-  if (bb) SPMAP.flyToBounds([[bb[0], bb[2]], [bb[1], bb[3]]], {maxZoom: 14, duration: .8, padding: [20, 20]}); else SPMAP.flyTo([z.lat, z.lon], 14, {duration: .8});
+  if (bb) SPMAP.flyToBounds([[bb[0], bb[2]], [bb[1], bb[3]]], {maxZoom: 14, duration: .8, paddingTopLeft: [20, 64], paddingBottomRight: [20, (($("mpcard") || {}).offsetHeight || 160) + 12]}); else SPMAP.flyTo(centroLibre(z.lat, z.lon, 14), 14, {duration: .8});
   elegirPunto(z.lat, z.lon, z.name, false);
 }
 async function nombreLugar(p){
@@ -4850,12 +4868,12 @@ function iconoPunto(i){
   const D = SPD, d = D.d[i] || 0, v = D.v[i], g = D.g ? D.g[i] : null, wh = D.wh[i], wd = D.wd ? D.wd[i] : null, c = colViento(v || 0), co = colOla(wh);
   const let4 = [0, 90, 180, 270].map((a, k) => `<text x="${50 + 41 * Math.sin(a * Math.PI / 180)}" y="${54 - 41 * Math.cos(a * Math.PI / 180)}" fill="${k ? "#cfe3ea" : "#f08a24"}" font-size="11" font-weight="800" text-anchor="middle" font-family="Barlow,sans-serif">${"NESO"[k]}</text>`).join("");
   const ticks = Array.from({length: 16}, (_, k) => { if (k % 4 === 0) return ""; const a = k * 22.5 * Math.PI / 180, r1 = k % 2 ? 44 : 41; return `<line x1="${50 + r1 * Math.sin(a)}" y1="${50 - r1 * Math.cos(a)}" x2="${50 + 47 * Math.sin(a)}" y2="${50 - 47 * Math.cos(a)}" stroke="rgba(255,255,255,.75)" stroke-width="1.6"/>`; }).join("");
-  const ring = `<svg width="100" height="100" viewBox="0 0 100 100" style="position:absolute;left:-50px;top:-50px;pointer-events:none;overflow:visible"><circle cx="50" cy="50" r="47" fill="rgba(8,34,48,.45)" stroke="${c}" stroke-width="3"/><circle cx="50" cy="50" r="47" fill="none" stroke="#082230" stroke-width="1" opacity=".6"/>${ticks}${let4}` +
+  const ring = `<svg width="76" height="76" viewBox="0 0 100 100" style="position:absolute;left:-38px;top:-38px;pointer-events:none;overflow:visible"><circle cx="50" cy="50" r="47" fill="rgba(8,34,48,.45)" stroke="${c}" stroke-width="3"/><circle cx="50" cy="50" r="47" fill="none" stroke="#082230" stroke-width="1" opacity=".6"/>${ticks}${let4}` +
     `<g transform="rotate(${Math.round(d + 180)} 50 50)"><path d="M50 8 L63 36 L54 32 L54 39 L46 39 L46 32 L37 36Z" fill="${c}" stroke="#082230" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="82" r="3.5" fill="${c}" opacity=".75"/></g><circle cx="50" cy="50" r="10" fill="#082230"/><circle cx="50" cy="50" r="8" fill="#fff"/><circle cx="50" cy="50" r="5.5" fill="#f08a24"/></svg>`;
-  const pill = (bg, html, css) => `<div style="position:absolute;${css};white-space:nowrap;display:flex;align-items:center;gap:5px;background:rgba(8,34,48,.92);color:#fff;border-radius:12px;padding:3px 9px 3px 4px;font:700 14px Barlow,sans-serif;border:2px solid ${bg};box-shadow:0 2px 8px rgba(0,0,0,.35)">${html}</div>`;
-  const num = (txt, bg) => `<span style="background:${bg};color:#082230;border-radius:9px;padding:1px 7px;font-weight:800;font-size:15px">${txt}</span>`;
-  const viento = v == null ? "" : pill(c, `${num(fv(v), c)}<span>${UD[SPUD][0]}</span><span style="color:${c}">${txtViento(v)}</span>` + (g != null && g > v + 3 ? `<span style="color:#cfe3ea;font-weight:600;font-size:12px">rachas ${fv(g)}</span>` : ""), "left:50%;top:56px;transform:translateX(-50%)");
-  const ola = wh == null ? "" : pill(co, `${num(num1(wh) + " m", co)}${wd == null ? "" : flechaDir(wd, co, 16)}<span style="color:${co}">${txtOla(wh)}</span>`, "left:50%;top:-88px;transform:translateX(-50%)");
+  const pill = (bg, html, css) => `<div style="position:absolute;${css};white-space:nowrap;display:flex;align-items:center;gap:5px;background:rgba(8,34,48,.92);color:#fff;border-radius:10px;padding:1px 7px 1px 3px;font:700 12px Barlow,sans-serif;border:2px solid ${bg};box-shadow:0 2px 8px rgba(0,0,0,.35)">${html}</div>`;
+  const num = (txt, bg) => `<span style="background:${bg};color:#082230;border-radius:8px;padding:0 5px;font-weight:800;font-size:13px">${txt}</span>`;
+  const viento = v == null ? "" : pill(c, `${num(fv(v), c)}<span>${UD[SPUD][0]}</span><span style="color:${c}">${txtViento(v)}</span>` + (g != null && g > v + 3 ? `<span style="color:#cfe3ea;font-weight:600;font-size:12px">rachas ${fv(g)}</span>` : ""), "left:50%;top:42px;transform:translateX(-50%)");
+  const ola = wh == null ? "" : pill(co, `${num(num1(wh) + " m", co)}${wd == null ? "" : flechaDir(wd, co, 13)}<span style="color:${co}">${txtOla(wh)}</span>`, "left:50%;top:-66px;transform:translateX(-50%)");
   return L.divIcon({className: "", iconSize: [0, 0], iconAnchor: [0, 0], html: `<div style="position:relative;width:0;height:0">${ring}` +
     viento + ola + "</div>"});
 }
@@ -5012,7 +5030,7 @@ function pintarMapa(z){
     '<details style="margin:8px 0"><summary class="mu" style="cursor:pointer">⚙ Más opciones (modelo, unidades, flechas de la zona)</summary><div id="spctl"></div></details>' +
     '<div id="spchips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>' +
     '<div id="sptime"></div>' +
-    '<div id="spmap" style="height:min(60vh,500px);border-radius:12px;position:relative;z-index:0;isolation:isolate;background:#0a2a38"></div>' +
+    '<div id="spmap" style="height:min(72vh,620px);border-radius:12px;position:relative;z-index:0;isolation:isolate;background:#0a2a38"></div>' +
     '<div id="spcams"></div>' +
     '<p class="mu" style="font-size:12px;margin:6px 0 0">Toca el mapa para elegir tu punto (muévelo con dos dedos) y arrastra la barra para cambiar la hora. Las rayitas se mueven hacia donde sopla el viento: pocas y cortas con poco aire, muchas y largas cuando sube. La flecha marca la dirección y el rótulo azul es la altura de las olas.</p>' +
     '<div id="sppanel" style="margin-top:10px"></div></div>' +
@@ -5216,7 +5234,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-16-l";
+const BUILD = "2026-12-16-m";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
