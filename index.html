@@ -1029,7 +1029,7 @@ async function auth(nuevo){
       : c === "auth/network-request-failed" ? tr("Sin conexión. Inténtalo otra vez.") : e.message; }
 }
 async function salir(){ try { await quitarPush(); } catch(e){} if (unN) { unN(); unN = null; } if (unC) { unC(); unC = null; } if (unsub) { unsub(); unsub = null; } if (usaFB) firebase.auth().signOut(); ls.set("if_user", null); user = null; clearInterval(avTm); clearInterval(ulTm); bloq = new Set(); bloqMio = new Set(); BM = new Set(); STG = []; STMIAS = []; if ($("hbar")) $("hbar").innerHTML = ""; finVerif(); $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
-function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { setTimeout(hoyAuto, 5000); setTimeout(revisaLogros, 7000); setTimeout(memoriaPesca, 9000); setTimeout(premiosAuto, 6000); setTimeout(recuerdaVerif, 45000); setTimeout(precPendiente, 15000); comprobarBan(); cargaPro(); latido(); clearInterval(ulTm); ulTm = setInterval(latido, 300000); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else { ir("feed", true); modo("todas"); if (usaFB) { setTimeout(bienvenida, 1200); setTimeout(avisoIphone, 25000); setTimeout(ofrecerAvisos, 2500); } } }
+function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { setTimeout(hoyAuto, 5000); setTimeout(revisaLogros, 7000); setTimeout(memoriaPesca, 9000); setTimeout(premiosAuto, 6000); setTimeout(recuerdaVerif, 45000); setTimeout(picaManana, 20000); setTimeout(precPendiente, 15000); comprobarBan(); cargaPro(); latido(); clearInterval(ulTm); ulTm = setInterval(latido, 300000); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else { ir("feed", true); modo("todas"); if (usaFB) { setTimeout(bienvenida, 1200); setTimeout(avisoIphone, 25000); setTimeout(ofrecerAvisos, 2500); } } }
 
 document.addEventListener("gesturestart", e => e.preventDefault(), {passive:false});
 document.addEventListener("gesturechange", e => e.preventDefault(), {passive:false});
@@ -3375,7 +3375,7 @@ document.addEventListener("input", e => {
   }, 150);
 });
 document.addEventListener("focusout", () => setTimeout(ocultaMn, 250));
-const TIPOS_NP = {like:"🐟 Picadas", follow:"👤 Seguidores nuevos", comment:"💬 Comentarios", mention:"🏷️ Etiquetas", share:"🔗 Compartidos", msg:"✉️ Mensajes privados"};
+const TIPOS_NP = {pica:"🎣 Mañana pica en tus sitios (Pesca Pro)", like:"🐟 Picadas", follow:"👤 Seguidores nuevos", comment:"💬 Comentarios", mention:"🏷️ Etiquetas", share:"🔗 Compartidos", msg:"✉️ Mensajes privados"};
 const swReg = () => navigator.serviceWorker.register("firebase-messaging-sw.js");
 const pushSoportado = () => "serviceWorker" in navigator && "Notification" in window && "PushManager" in window;
 async function pushTo(to, t, pid){
@@ -3861,6 +3861,29 @@ async function hoyPica(){
   mostrar('<h3>🎣 ¿Hoy pica?</h3><p class="mu">Para <b>' + esc(TIPOS[tp] || tp) + '</b> en las próximas 24 h. Cambia la modalidad en Pesca Pro.</p>' + (OFF.ts ? `<div class="tw">📴 Sin conexión: datos guardados de hace ${haceMs(OFF.ts)}.</div>` : "") +
     R.map((r, k) => `<div class="card pad"><div style="display:flex;justify-content:space-between;gap:8px"><b>${r.err || r.verdict === 0 ? "📍" : MED[k] || "📍"} ${esc(r.n)}</b>${r.err ? '<span class="mu">sin datos</span>' : `<span class="vd vd${r.verdict}">${V[r.verdict]}</span>`}</div>${r.err ? '<p class="mu">No se pudo consultar. Prueba con conexión.</p>' : `<p style="margin-top:6px;font-size:14.5px">${hoyTxt(r)}</p>`}</div>`).join("") +
     '<p class="mu" style="margin-top:8px">Es una guía basada en viento, olas y lluvia según tus límites. Mira siempre el parte oficial y usa el sentido común en el mar.</p>');
+}
+// ===== Aviso «Mañana pica en tu sitio» (Pesca Pro)
+// El móvil calcula la mejor franja de MAÑANA en tus puntos guardados (con los límites de tu modalidad) y la deja en tu perfil (users.pm).
+// El servidor de avisos manda la notificación a las 18:00 (Madrid) a quien tenga pm.d = mañana y no haya apagado «pica».
+async function picaManana(){
+  if (!usaFB || !PRO || !uid()) return;
+  const man = new Date(Date.now() + 864e5).toLocaleDateString("sv-SE");
+  if (ls.get("if_pm_d", "") === man) return;
+  const L = ls.get("if_sp", []); if (!L.length) return;
+  const lim = LIM[ls.get("if_tipo", "spinning")] || LIM.spinning; let best = null;
+  for (const pt of L.slice(0, 4)) { try {
+    const q = `latitude=${pt.lat}&longitude=${pt.lon}&timezone=auto&forecast_days=3`;
+    const [w, m] = await Promise.all([fj(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_speed_10m,wind_gusts_10m,precipitation&wind_speed_unit=kmh`), fj(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=wave_height`).catch(() => null)]);
+    const H = w.hourly, M = (m && m.hourly) || {}, mi = {}; (M.time || []).forEach((t, k) => mi[t] = k);
+    const hs = []; H.time.forEach((t, i) => { const hh = +t.slice(11, 13); if (t.slice(0, 10) !== man || hh < 5 || hh > 22) return;
+      const v = H.wind_speed_10m[i] || 0, g = H.wind_gusts_10m[i] || v, wv = (M.wave_height && mi[t] != null ? M.wave_height[mi[t]] : 0) || 0, pr = H.precipitation[i] || 0;
+      hs.push({h: hh, ok: v <= lim[0] && g <= lim[0] * 1.6 && wv <= lim[1] && pr < 1, dorada: (hh >= 5 && hh <= 10) || (hh >= 17 && hh <= 22)}); });
+    let i = 0; while (i < hs.length) { if (!hs[i].ok) { i++; continue; } let j = i; while (j + 1 < hs.length && hs[j + 1].ok) j++;
+      const run = hs.slice(i, j + 1), sc = run.length + 2 * run.filter(x => x.dorada).length;
+      if (run.length >= 3 && (!best || sc > best.sc)) best = {n: pt.n || "tu punto", ini: hs[i].h, fin: hs[j].h + 1, sc}; i = j + 1; }
+  } catch(e){} }
+  ls.set("if_pm_d", man);
+  try { await db.collection("users").doc(uid()).set({pm: best ? {d: man, n: String(best.n).slice(0, 40), ini: best.ini, fin: best.fin} : {d: ""}}, {merge: true}); } catch(e){}
 }
 async function hoyAuto(){
   const L = ls.get("if_sp", []); if (!L.length || Date.now() - ls.get("if_hp_t", 0) < 6 * 36e5) return; ls.set("if_hp_t", Date.now());
@@ -5134,7 +5157,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-16-h";
+const BUILD = "2026-12-16-i";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
