@@ -670,7 +670,7 @@ body.ha .vp{height:calc(100vh - var(--nv) - 144px - var(--st));height:calc(100dv
 #spmap #mpres:empty{display:none}
 #spmap #mpres div{padding:10px 14px;border-bottom:1px solid #eef2f4;cursor:pointer;display:flex;flex-direction:column;font-size:15px}
 #spmap #mpres div span{font-size:12px;color:#6b7c86}
-#spmap .mp-sat.mp-prof{top:62px;font-size:20px}#spmap .mp-sat.mp-prof.on{background:var(--ac);color:#fff}
+#spmap .mp-sat.mp-prof{top:62px;font-size:20px}#spmap .mp-ley{position:absolute;z-index:1000;right:10px;top:116px;background:rgba(5,22,32,.88);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:5px 6px;font:600 11px Barlow,sans-serif;color:#cfe3ea;pointer-events:auto}#spmap .mp-ley-t{font-weight:800;color:#fff;margin-bottom:3px;text-align:center}#spmap .mp-ley-f{display:flex;align-items:center;gap:4px;line-height:15px}#spmap .mp-ley-f i{display:inline-block;width:10px;height:10px;border-radius:3px}#spmap .mp-sat.mp-prof.on{background:var(--ac);color:#fff}
 #spmap .mp-sat{position:absolute;z-index:1000;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:2px solid var(--ac);background:rgba(5,22,32,.9);color:var(--ac);display:grid;place-items:center;cursor:pointer;box-shadow:0 0 12px rgba(240,138,36,.45)}
 #spmap .mp-card{position:absolute;z-index:1000;left:8px;right:8px;bottom:8px;background:#fff;color:#1d2b33;border-radius:18px;padding:12px 14px;box-shadow:0 6px 22px rgba(0,0,0,.5)}
 #spmap .mp-card:empty{display:none}
@@ -4310,7 +4310,7 @@ function ctlPuntos(){
     fila("Flechas de toda la zona:", `<button class="btn ${SPGRID ? "" : "s"}" onclick="setRej(true)" ${bs}>Sí</button><button class="btn ${SPGRID ? "s" : ""}" onclick="setRej(false)" ${bs}>No</button>`) +
     (SPGRID ? fila("Mostrar:", [["ambos", "Todo"], ["viento", "💨 Viento"], ["olas", "🌊 Olas"]].map(c => `<button class="btn ${SPCAP === c[0] ? "" : "s"}" onclick="setCap('${escj(c[0])}')" ${bs}>${c[1]}</button>`).join("")) : "");
 }
-function setRay(v){ SPRAY = v; ls.set("if_ray", v); ctlPuntos(); }
+function setRay(v){ SPRAY = v; ls.set("if_ray", v); ctlPuntos(); try { pintaLeyenda(); } catch(e){} }
 function setRej(v){ SPGRID = v; ls.set("if_rej", v); ctlPuntos(); rejilla(); }
 let SPSTAR = null;
 function estrellas(){
@@ -4803,8 +4803,9 @@ function verDetallesPunto(){
   e.scrollIntoView({behavior: "smooth", block: "start"});
   const d = document.querySelector("#sppanel details"); if (d) d.open = true;
 }
-(function(){ const o = pintaHora; pintaHora = function(){ const r = o.apply(this, arguments); try { tarjetaPunto(); } catch(e){} return r; }; })();
-// rayitas de viento animadas: pocas y cortas con poco aire, muchas y largas con mucho
+(function(){ const o = pintaHora; pintaHora = function(){ const r = o.apply(this, arguments); try { tarjetaPunto(); } catch(e){} try { pintaLeyenda(); } catch(e){} return r; }; })();
+// rayitas de viento animadas: pocas y cortas con poco aire, muchas y largas con mucho.
+// Cada rayita tiene cola que se difumina, nace y se apaga poco a poco, y las de racha van más rápidas, más gruesas y con el color de la racha.
 function animaViento(){
   cancelAnimationFrame(SPRAF);
   const c0 = $("spcanvas"); if (!c0 || !SPMAP) return;
@@ -4815,31 +4816,57 @@ function animaViento(){
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
     if (SPRAY && w && SPD) {
-      const v = SPW.v || 0, N = Math.min(130, Math.round(5 + v * 5)), L = Math.min(70, 8 + v * 2.4), sp = 0.4 + v * 0.2, a = ((SPW.d || 0) + 180) * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a), col = colViento(v), W = w + 2 * L, H = h + 2 * L;
-      while (SPP.length < N) SPP.push({x: Math.random() * w, y: Math.random() * h, k: Math.random() < .25 ? Math.min(2.2, Math.max(1, (SPW.g || v) / Math.max(v, 1))) : 1});
+      const v = SPW.v || 0, g = Math.max(SPW.g || v, v), N = Math.min(130, Math.round(5 + v * 5)), L = Math.min(70, 8 + v * 2.4), sp = 0.4 + v * 0.2, a = ((SPW.d || 0) + 180) * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a), W = w + 2 * L, H = h + 2 * L;
+      const col = colViento(v), colR = colViento(g), kR = Math.min(2.2, Math.max(1, g / Math.max(v, 1)));
+      const nueva = () => ({x: Math.random() * w, y: Math.random() * h, r: Math.random() < .25 && kR > 1.15, t: 0, vida: 90 + Math.random() * 160});
+      while (SPP.length < N) { const p = nueva(); p.t = Math.random() * p.vida; SPP.push(p); }
       SPP.length = Math.min(SPP.length, N);
       ctx.lineCap = "round";
-      for (const p of SPP) {
-        if (!quieto) { p.x += dx * sp * p.k; p.y += dy * sp * p.k; }
+      for (let n = 0; n < SPP.length; n++) {
+        let p = SPP[n];
+        if (p.vida == null) p = SPP[n] = nueva();
+        const k = p.r ? kR : 1;
+        if (!quieto) { p.x += dx * sp * k; p.y += dy * sp * k; p.t++; if (p.t > p.vida) { p = SPP[n] = nueva(); } }
         p.x = ((p.x + L) % W + W) % W - L; p.y = ((p.y + L) % H + H) % H - L;
-        const l = L * p.k, x0 = p.x - dx * l, y0 = p.y - dy * l;
+        // brillo: sube al nacer y baja al final de su vida
+        const al = quieto ? 1 : Math.max(0, Math.min(1, p.t / 25, (p.vida - p.t) / 25));
+        if (al <= 0) continue;
+        const l = L * k, x0 = p.x - dx * l, y0 = p.y - dy * l, c = p.r ? colR : col;
+        const gs = ctx.createLinearGradient(x0, y0, p.x, p.y); gs.addColorStop(0, "rgba(8,34,48,0)"); gs.addColorStop(1, "rgba(8,34,48," + (.6 * al) + ")");
         ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(p.x, p.y);
-        ctx.strokeStyle = "rgba(8,34,48,.55)"; ctx.lineWidth = 3.6; ctx.stroke();
-        ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.strokeStyle = gs; ctx.lineWidth = p.r ? 4.6 : 3.6; ctx.stroke();
+        const gc = ctx.createLinearGradient(x0, y0, p.x, p.y); gc.addColorStop(0, c + "00"); gc.addColorStop(.6, c + Math.round(150 * al).toString(16).padStart(2, "0")); gc.addColorStop(1, c + Math.round(255 * al).toString(16).padStart(2, "0"));
+        ctx.strokeStyle = gc; ctx.lineWidth = p.r ? 2.6 : 1.8; ctx.stroke();
+        // cabeza más clara para que se vea hacia dónde va
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r ? 1.9 : 1.4, 0, 7); ctx.fillStyle = "rgba(255,255,255," + (.85 * al) + ")"; ctx.fill();
       }
     }
     SPRAF = requestAnimationFrame(paso);
   };
   paso();
 }
+// marcador del punto: brújula con N/E/S/O, flecha del viento de su color, y etiquetas de viento y olas con palabra y flecha
 function iconoPunto(i){
-  const D = SPD, d = D.d[i] || 0, v = D.v[i], wh = D.wh[i], c = colViento(v || 0);
-  const ola = wh == null ? "" : `<div style="position:absolute;left:48px;top:-12px;white-space:nowrap;background:#1e86d6;color:#fff;border-radius:8px;padding:2px 8px;font:700 14px Barlow,sans-serif;border:1px solid #082230">🌊 ${num1(wh)} m</div>`;
-  return L.divIcon({className: "", iconSize: [0, 0], iconAnchor: [0, 0], html:
-    '<div style="position:absolute;left:-42px;top:-42px;width:84px;height:84px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(8,34,48,.3);box-sizing:border-box"></div>' +
-    `<svg width="64" height="64" viewBox="0 0 60 60" style="position:absolute;left:-32px;top:-32px;transform:rotate(${d + 180}deg);pointer-events:none"><path d="M30 2 L43 32 L30 26 L17 32Z" fill="${c}" stroke="#082230" stroke-width="2.5" stroke-linejoin="round"/></svg>` +
-    '<div style="position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;border:3px solid #fff;background:#f08a24;box-sizing:border-box"></div>' +
-    `<div style="position:absolute;left:-44px;top:46px;width:88px;text-align:center;background:${c};color:#082230;border-radius:8px;padding:2px 0;font:700 14px Barlow,sans-serif;border:1px solid #082230">💨 ${fv(v)} ${UD[SPUD][0]}</div>` + ola});
+  const D = SPD, d = D.d[i] || 0, v = D.v[i], g = D.g ? D.g[i] : null, wh = D.wh[i], wd = D.wd ? D.wd[i] : null, c = colViento(v || 0), co = colOla(wh);
+  const let4 = [0, 90, 180, 270].map((a, k) => `<text x="${50 + 41 * Math.sin(a * Math.PI / 180)}" y="${54 - 41 * Math.cos(a * Math.PI / 180)}" fill="${k ? "#cfe3ea" : "#f08a24"}" font-size="11" font-weight="800" text-anchor="middle" font-family="Barlow,sans-serif">${"NESO"[k]}</text>`).join("");
+  const ticks = Array.from({length: 16}, (_, k) => { if (k % 4 === 0) return ""; const a = k * 22.5 * Math.PI / 180, r1 = k % 2 ? 44 : 41; return `<line x1="${50 + r1 * Math.sin(a)}" y1="${50 - r1 * Math.cos(a)}" x2="${50 + 47 * Math.sin(a)}" y2="${50 - 47 * Math.cos(a)}" stroke="rgba(255,255,255,.75)" stroke-width="1.6"/>`; }).join("");
+  const ring = `<svg width="100" height="100" viewBox="0 0 100 100" style="position:absolute;left:-50px;top:-50px;pointer-events:none;overflow:visible"><circle cx="50" cy="50" r="47" fill="rgba(8,34,48,.45)" stroke="${c}" stroke-width="3"/><circle cx="50" cy="50" r="47" fill="none" stroke="#082230" stroke-width="1" opacity=".6"/>${ticks}${let4}` +
+    `<g transform="rotate(${Math.round(d + 180)} 50 50)"><path d="M50 8 L63 36 L54 32 L54 39 L46 39 L46 32 L37 36Z" fill="${c}" stroke="#082230" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="82" r="3.5" fill="${c}" opacity=".75"/></g><circle cx="50" cy="50" r="10" fill="#082230"/><circle cx="50" cy="50" r="8" fill="#fff"/><circle cx="50" cy="50" r="5.5" fill="#f08a24"/></svg>`;
+  const pill = (bg, html, css) => `<div style="position:absolute;${css};white-space:nowrap;display:flex;align-items:center;gap:5px;background:rgba(8,34,48,.92);color:#fff;border-radius:12px;padding:3px 9px 3px 4px;font:700 14px Barlow,sans-serif;border:2px solid ${bg};box-shadow:0 2px 8px rgba(0,0,0,.35)">${html}</div>`;
+  const num = (txt, bg) => `<span style="background:${bg};color:#082230;border-radius:9px;padding:1px 7px;font-weight:800;font-size:15px">${txt}</span>`;
+  const viento = v == null ? "" : pill(c, `${num(fv(v), c)}<span>${UD[SPUD][0]}</span><span style="color:${c}">${txtViento(v)}</span>` + (g != null && g > v + 3 ? `<span style="color:#cfe3ea;font-weight:600;font-size:12px">rachas ${fv(g)}</span>` : ""), "left:50%;top:56px;transform:translateX(-50%)");
+  const ola = wh == null ? "" : pill(co, `${num(num1(wh) + " m", co)}${wd == null ? "" : flechaDir(wd, co, 16)}<span style="color:${co}">${txtOla(wh)}</span>`, "left:50%;top:-88px;transform:translateX(-50%)");
+  return L.divIcon({className: "", iconSize: [0, 0], iconAnchor: [0, 0], html: `<div style="position:relative;width:0;height:0">${ring}` +
+    viento + ola + "</div>"});
+}
+// leyenda de colores del viento en el mapa (en la unidad elegida)
+function pintaLeyenda(){
+  const m = $("spmap"); if (!m) return;
+  let e = $("mpley");
+  if (!SPRAY || !SPD) { if (e) e.remove(); return; }
+  if (!e) { m.insertAdjacentHTML("beforeend", '<div class="mp-ley" id="mpley"></div>'); e = $("mpley"); if (window.L) { L.DomEvent.disableClickPropagation(e); } }
+  const tr = [[0, 5], [5, 10], [10, 16], [16, 22], [22, 30]];
+  e.innerHTML = `<div class="mp-ley-t">💨 ${UD[SPUD][0]}</div>` + tr.slice().reverse().map(([a, b], k) => `<div class="mp-ley-f"><i style="background:${colViento(a + .1)}"></i>${k ? fv(a) + "–" + fv(b) : fv(a) + "+"}</div>`).join("");
 }
 const TIPOS = {spinning: "spinning", surfcasting: "surfcasting", eging: "eging (calamar)", bote: "pesca en embarcación", rio: "río / agua dulce", mosca: "mosca"};
 function nivel(k){
@@ -5189,7 +5216,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-16-k";
+const BUILD = "2026-12-16-l";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
