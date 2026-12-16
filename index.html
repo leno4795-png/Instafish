@@ -268,7 +268,7 @@ html,body{overscroll-behavior-y:contain}
 #edov{position:absolute;inset:0;overflow:hidden}
 .eit{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;line-height:1.1}
 .eit.on{outline:2px dashed #fff;outline-offset:4px}
-#edsel{display:flex;gap:8px;justify-content:center;margin:8px 0}#edsel button{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 16px;font-size:18px;color:var(--tx)}
+#edsel{display:flex;gap:6px;justify-content:center;margin:8px 0;flex-wrap:wrap}#edsel.hidden,#edpz.hidden{display:none}#edsel button{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:7px 12px;font-size:18px;color:var(--tx)}
 .edtabs{display:flex;gap:6px;margin:8px 0}.edtabs button,.edtabs label{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:12px;color:var(--tx);padding:7px 2px;font-size:20px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center}
 .edtabs small{font-size:11px;color:var(--mu)}.edtabs .on{border-color:var(--ac);background:#14465e}
 #edtool{background:rgba(15,53,71,.75);border:1px solid var(--bd);border-radius:14px;padding:10px;min-height:20px}
@@ -276,6 +276,17 @@ html,body{overscroll-behavior-y:contain}
 .edg{display:flex;flex-wrap:wrap;gap:6px}.edg button{background:rgba(8,34,48,.8);border:1px solid var(--bd);border-radius:10px;color:var(--tx);font-size:26px;padding:4px 8px;cursor:pointer}
 .edf{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.edf button{flex:none;border:2px solid transparent;border-radius:10px;background:none;color:var(--tx);font-size:12px;cursor:pointer;padding:0}.edf button.on{border-color:var(--ac)}
 .edf canvas,.edf img{display:block;width:64px;height:64px;object-fit:cover;border-radius:8px}
+#edtn,#edvg{position:absolute;inset:0;pointer-events:none}#edtn{mix-blend-mode:soft-light;opacity:0}
+.edtabs{overflow-x:auto}.edtabs button,.edtabs label{min-width:52px}
+.edaj{display:grid;grid-template-columns:110px 1fr 34px;align-items:center;gap:8px;font-size:14px;margin-bottom:6px}.edaj input{width:100%;accent-color:var(--ac);padding:0;margin:0}.edaj b{text-align:right;font-size:12px;color:var(--mu)}
+#crop{position:fixed;inset:0;z-index:260;background:#000;display:flex;flex-direction:column;max-width:480px;margin:auto;padding:var(--st) 0 var(--sb);color:#fff}#crop.hidden{display:none}
+.crh{display:flex;align-items:center;justify-content:space-between;padding:10px 12px}.crh .x{background:none;border:0;color:#fff;font-size:24px;cursor:pointer}
+#crbox{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:14px}
+#crst{position:relative;line-height:0;touch-action:none;overflow:hidden}#crcv{display:block}
+#crr{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.6);touch-action:none;cursor:move;background:linear-gradient(#fff5,#fff5) 33.33% 0/1px 100% no-repeat,linear-gradient(#fff5,#fff5) 66.66% 0/1px 100% no-repeat,linear-gradient(#fff5,#fff5) 0 33.33%/100% 1px no-repeat,linear-gradient(#fff5,#fff5) 0 66.66%/100% 1px no-repeat}
+#crr i{position:absolute;width:28px;height:28px;border:4px solid var(--ac)}#crr i[data-h=nw]{left:-5px;top:-5px;border-right:0;border-bottom:0}#crr i[data-h=ne]{right:-5px;top:-5px;border-left:0;border-bottom:0}#crr i[data-h=sw]{left:-5px;bottom:-5px;border-right:0;border-top:0}#crr i[data-h=se]{right:-5px;bottom:-5px;border-left:0;border-top:0}
+.crar{display:flex;gap:6px;overflow-x:auto;padding:0 12px 8px}.crar button{flex:none;background:#1b2b33;border:1px solid #fff3;border-radius:16px;color:#fff;padding:6px 12px;font-size:14px;cursor:pointer}.crar button.on{border-color:var(--ac);color:var(--ac)}
+.crbt{display:flex;gap:6px;padding:0 12px 12px}.crbt button{flex:1;background:#1b2b33;border:1px solid #fff3;border-radius:12px;color:#fff;font-size:20px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;cursor:pointer}.crbt small{font-size:11px;color:#bbb}
 .mrow{display:flex;align-items:center;gap:10px;padding:9px;border-radius:10px;border:1px solid var(--bd);margin-bottom:6px;cursor:pointer;background:rgba(8,34,48,.8)}.mrow.on{border-color:var(--ac);background:#14465e}
 .mchip{display:inline-block;background:rgba(0,0,0,.55);border:1px solid #ffffff55;border-radius:20px;padding:3px 10px;font-size:13px;margin:4px 0;cursor:pointer}
 .epc{padding:18px;margin:14px 0 0;background:linear-gradient(160deg,#134056,#0c2c3c);border:1px solid var(--pr);box-shadow:0 10px 30px #0009}
@@ -779,10 +790,11 @@ body.vmsg #hbn{display:inline-flex!important;align-items:center}
     <p id="fdn" class="mu hidden" style="margin:6px 2px;font-size:13px"></p>
     <input id="foto" type="file" accept="image/*,video/*" class="hidden" onchange="prevFoto(this)"><input id="fcam" type="file" accept="image/*" capture="environment" class="hidden" onchange="usaArch(this.files[0]);this.value=''">
     <div id="ed" class="hidden">
-      <div id="edfr"><div id="edw"><img id="edimg" alt=""><video id="edvid" class="hidden" muted playsinline loop></video><div id="edov"></div></div></div>
+      <div id="edfr"><div id="edw"><img id="edimg" alt=""><video id="edvid" class="hidden" muted playsinline loop></video><div id="edtn"></div><div id="edvg"></div><div id="edov"></div></div></div>
       <div class="mu" style="text-align:center;margin:4px 0">Así se verá tu publicación · arrastra los adornos con el dedo</div>
-      <div id="edsel" class="hidden"><button onclick="edTam(-.03)">➖</button><button onclick="edTam(.03)">➕</button><button onclick="edCol()">🎨</button><button onclick="edBorra()">🗑</button></div>
-      <div class="edtabs"><button id="et-f" onclick="edTab('f')">✨<small>Filtro</small></button><button id="et-s" onclick="edTab('s')">😀<small>Stickers</small></button><button id="et-t" onclick="edTab('t')">🔤<small>Texto</small></button><label for="foto">🔄<small>Cambiar</small></label></div>
+      <div id="edsel" class="hidden"><button onclick="edTam(-.03)">➖</button><button onclick="edTam(.03)">➕</button><button onclick="edGira(-15)">↺</button><button onclick="edGira(15)">↻</button><button id="edst" onclick="edEstilo()">🅰</button><button onclick="edCol()">🎨</button><button onclick="edBorra()">🗑</button></div>
+      <div class="mu" id="edpz" style="text-align:center;font-size:12px;margin:-2px 0 4px">Con dos dedos sobre un adorno lo agrandas y lo giras</div>
+      <div class="edtabs"><button id="et-c" onclick="edCropAbre()">✂️<small>Recortar</small></button><button id="et-f" onclick="edTab('f')">✨<small>Filtro</small></button><button id="et-a" onclick="edTab('a')">🎚️<small>Ajustes</small></button><button id="et-s" onclick="edTab('s')">😀<small>Stickers</small></button><button id="et-t" onclick="edTab('t')">🔤<small>Texto</small></button><label for="foto">🔄<small>Cambiar</small></label></div>
       <div id="edtool"></div>
     </div>
     <div class="nc solo-p"><div class="nt solo-c">🐟 La pieza</div><div class="nt solo-f hidden">📷 Tu publicación</div><div class="nt solo-l hidden">♻️ Tu limpieza</div>
@@ -856,6 +868,7 @@ body.vmsg #hbn{display:inline-flex!important;align-items:center}
   </nav>
 </div>
 
+<div id="crop" class="hidden"><div class="crh"><button class="x" onclick="crCierra()" aria-label="Cancelar">✕</button><b>Recortar y girar</b><button class="btn" onclick="crListo()">Listo</button></div><div id="crbox"><div id="crst"><canvas id="crcv"></canvas><div id="crr"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div><div class="crar" id="crar"></div><div class="crbt"><button onclick="crRot(-1)">↺<small>Girar</small></button><button onclick="crRot(1)">↻<small>Girar</small></button><button onclick="crFlip()">⇋<small>Voltear</small></button><button onclick="crReset()">⟲<small>Deshacer</small></button></div></div>
 <div id="cam" class="hidden"><video id="camv" playsinline muted autoplay></video><button class="cx" onclick="cerrarCam()" aria-label="Cerrar">✕</button><div class="tm" id="camtm">● 0:00</div><div class="hint">Toca para foto · mantén pulsado para vídeo</div><div class="cb"><button onclick="camGaleria()" aria-label="Galería">🖼</button><button class="shut" onpointerdown="camDown(event)" onpointerup="camUp(event)" onpointercancel="camUp(event)" oncontextmenu="return false" aria-label="Hacer foto o grabar"></button><button onclick="camGirar()" aria-label="Girar cámara">🔄</button></div></div>
 <div id="sv" class="hidden"></div>
 <div id="ov" class="hidden" style="position:fixed;inset:0;background:rgba(3,15,20,.97);z-index:20;overflow:auto;max-width:480px;margin:auto;padding-top:var(--st);box-sizing:border-box"><button id="ovat" class="btn s" style="margin:12px 0 12px 12px;display:none" onclick="ovAtras()">‹ Atrás</button><button class="btn s" style="margin:12px" onclick="cerrar()">✕ Cerrar</button><div id="ovc" class="box"></div></div>
@@ -1391,14 +1404,21 @@ function fdNota(){
   e.innerHTML = fdVale(FD) ? "🏆 Foto reciente: esta publicación cuenta para los <b>Premios del mes</b>." : "📅 Esta foto es antigua o no tiene fecha: se publica igual, pero <b>no cuenta para los Premios del mes</b>.";
 }
 // ===== Editor de publicación
-let ED = {mj:null, img:null, w:0, h:0, items:[], sel:-1, filt:"", music:"", col:"#ffffff", vid:false, tab:"", url:""};
-const FILTROS = [["","Normal"],["saturate(1.5) contrast(1.1)","Vivo"],["grayscale(1)","B/N"],["sepia(.6) saturate(1.3)","Cálido"],["hue-rotate(-20deg) saturate(1.2) brightness(1.05)","Mar"],["brightness(.75) contrast(1.2) saturate(.8)","Noche"],["sepia(1) hue-rotate(-30deg) saturate(2)","Atardecer"]];
+const AJ0 = () => ({b:0, c:0, s:0, w:0, v:0});
+let ED = {mj:null, img:null, src:null, cr:null, th:"", adj:AJ0(), w:0, h:0, items:[], sel:-1, filt:"", music:"", col:"#ffffff", vid:false, tab:"", url:""};
+const FILTROS = [["","Normal"],["saturate(1.5) contrast(1.1)","Vivo"],["grayscale(1)","B/N"],["sepia(.6) saturate(1.3)","Cálido"],["hue-rotate(-20deg) saturate(1.2) brightness(1.05)","Mar"],["brightness(.75) contrast(1.2) saturate(.8)","Noche"],["sepia(1) hue-rotate(-30deg) saturate(2)","Atardecer"],["contrast(1.4) saturate(1.2) brightness(.92)","Dramático"],["sepia(.35) contrast(1.1) brightness(1.05) saturate(.8)","Vintage"],["contrast(.85) brightness(1.1) saturate(.8)","Mate"],["saturate(1.25) hue-rotate(8deg) brightness(1.06)","Fresco"],["grayscale(1) contrast(1.45) brightness(.95)","Noir"],["saturate(2) contrast(1.05)","Intenso"]];
 const EMOJIS = ["🐟","🎣","🦑","🐙","🦈","🐠","🐡","🦀","🦐","🌊","⚓","🔥","❤️","😮","😎","💪","🏆","🎉","📍","🌅","🌙","☀️","⭐","🍺","⚖️","📏","👑","🤩"];
 const TAGS = [["¡PICADA!","#f08a24"],["RÉCORD 🏆","#d4a017"],["PIEZA DEL DÍA","#2bc0d0"],["¡A LA SARTÉN!","#e0484f"],["LO SUELTO 💙","#2e9d4f"]];
 const COLS = ["#ffffff","#f08a24","#2bc0d0","#ffe066","#ff4d6d","#000000"];
-function edFiltro(){ return ED.filt ? ED.filt : "none"; }
+function edFiltro(){ const a = ED.adj || {}; let f = ED.filt || ""; if (a.b) f += ` brightness(${100 + a.b * .6}%)`; if (a.c) f += ` contrast(${100 + a.c * .6}%)`; if (a.s) f += ` saturate(${100 + a.s}%)`; return f.trim() || "none"; }
+const tinteCol = w => w > 0 ? "rgb(255,138,30)" : "rgb(30,110,255)";
+function edTinte(x, W, H){ // calidez y viñeta, igual que la vista previa
+  const a = ED.adj || {};
+  if (a.w) { x.save(); x.globalCompositeOperation = "soft-light"; x.globalAlpha = Math.abs(a.w) / 100 * .7; x.fillStyle = tinteCol(a.w); x.fillRect(0, 0, W, H); x.restore(); }
+  if (a.v) { x.save(); x.translate(W / 2, H / 2); x.scale(1, H / W); const R = W / 2 * Math.SQRT2, g = x.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(.45, "rgba(0,0,0,0)"); g.addColorStop(1, `rgba(0,0,0,${a.v / 100 * .85})`); x.fillStyle = g; x.fillRect(-R, -R, R * 2, R * 2); x.restore(); }
+}
 async function prevFoto(inp){
-  const f = inp.files[0]; edStop(); FD = 0; FDF = f || null; fdNota(); if (f) fechaFoto(f).then(t => { if (FDF === f) { FD = t; fdNota(); } }); ED.items = []; ED.sel = -1; ED.filt = ""; ED.music = ""; ED.mj = null; ED.img = null;
+  const f = inp.files[0]; edStop(); FD = 0; FDF = f || null; fdNota(); if (f) fechaFoto(f).then(t => { if (FDF === f) { FD = t; fdNota(); } }); ED.items = []; ED.sel = -1; ED.filt = ""; ED.music = ""; ED.mj = null; ED.img = null; ED.src = null; ED.cr = null; ED.th = ""; ED.adj = AJ0();
   if (!f) { $("ed").classList.add("hidden"); $("fdrop").classList.remove("hidden"); return; }
   $("fdrop").classList.add("hidden"); $("ed").classList.remove("hidden");
   ED.vid = f.type.startsWith("video/");
@@ -1406,7 +1426,7 @@ async function prevFoto(inp){
   const im = $("edimg"), vd = $("edvid");
   const dim = await new Promise(ok => {
     if (ED.vid) { vd.src = ED.url; vd.onloadedmetadata = () => ok([vd.videoWidth || 9, vd.videoHeight || 16]); vd.load(); }
-    else { const i = new Image(); i.onload = () => { ED.img = i; ok([i.naturalWidth, i.naturalHeight]); }; i.src = ED.url; }
+    else { const i = new Image(); i.onload = () => { ED.img = i; ED.src = i; ok([i.naturalWidth, i.naturalHeight]); }; i.src = ED.url; }
   });
   ED.w = dim[0]; ED.h = dim[1]; ED.dur = ED.vid ? (isFinite(vd.duration) && vd.duration > 0 ? vd.duration : (f.name.indexOf("camvid") === 0 ? CAM.lastDur : 0)) : 0; ED.poster = "";
   im.classList.toggle("hidden", ED.vid); vd.classList.toggle("hidden", !ED.vid);
@@ -1422,57 +1442,131 @@ function edTam0(){
   w.style.width = bw + "px"; w.style.height = bh + "px"; ED.bw = bw;
   edAplicaFiltro();
 }
-function edAplicaFiltro(){ $("edimg").style.filter = ED.vid ? "" : edFiltro(); $("edvid").style.filter = ED.vid && TK === "h" ? edFiltro() : ""; }
+function edAplicaFiltro(){ $("edimg").style.filter = ED.vid ? "" : edFiltro(); $("edvid").style.filter = ED.vid && TK === "h" ? edFiltro() : "";
+  const a = ED.vid ? AJ0() : ED.adj, t = $("edtn"), g = $("edvg");
+  t.style.background = tinteCol(a.w); t.style.opacity = Math.abs(a.w) / 100 * .7;
+  g.style.background = a.v ? `radial-gradient(ellipse farthest-corner at center, rgba(0,0,0,0) 45%, rgba(0,0,0,${a.v / 100 * .85}) 100%)` : "none";
+  $("et-c").classList.toggle("hidden", ED.vid); $("et-a").classList.toggle("hidden", ED.vid); }
 function edPoster(){ const vd = $("edvid"); ED.poster = "";
   const dib = () => { try { const c = document.createElement("canvas"); c.width = 160; c.height = Math.round(160 * ED.h / ED.w); c.getContext("2d").drawImage(vd, 0, 0, c.width, c.height); ED.poster = c.toDataURL("image/jpeg", .6); if (ED.tab === "f") edTab("f"); } catch(e){} };
   if (vd.readyState >= 2) dib(); else vd.addEventListener("loadeddata", dib, {once: true}); }
 function edPinta(){
-  const o = $("edov"); o.innerHTML = ED.items.map((it, i) => {
-    const px = it.s * ED.bw, st = `left:${it.x * 100}%;top:${it.y * 100}%;font-size:${px}px;`;
-    if (it.k === "tag") return `<div class="eit${i === ED.sel ? " on" : ""}" data-i="${i}" style="${st}background:${it.c};color:#fff;font-weight:800;padding:.18em .5em;border-radius:.3em;font-family:'Barlow Condensed',sans-serif;transform:translate(-50%,-50%) rotate(-4deg)">${esc(it.t)}</div>`;
-    if (it.k === "txt") return `<div class="eit${i === ED.sel ? " on" : ""}" data-i="${i}" style="${st}color:${it.c};font-weight:800;font-family:'Barlow Condensed',sans-serif;text-shadow:0 2px 6px #000a">${esc(it.t)}</div>`;
-    return `<div class="eit${i === ED.sel ? " on" : ""}" data-i="${i}" style="${st}">${it.t}</div>`;
-  }).join("");
-  $("edsel").classList.toggle("hidden", ED.sel < 0);
+  const o = $("edov"); o.innerHTML = ED.items.map((it, i) => `<div class="eit${i === ED.sel ? " on" : ""}" data-i="${i}" style="${itEstilo(it, it.s * ED.bw + "px")}">${esc(it.t)}</div>`).join("");
+  const it = ED.items[ED.sel]; $("edsel").classList.toggle("hidden", !it); $("edst").classList.toggle("hidden", !it || it.k !== "txt"); $("edpz").classList.toggle("hidden", !it);
+}
+const colOsc = c => { const h = String(c || "").replace("#", ""), n = h.length < 6 ? h.split("").map(x => x + x).join("") : h.slice(0, 6), v = parseInt(n, 16); return isNaN(v) ? false : ((v >> 16 & 255) * .299 + (v >> 8 & 255) * .587 + (v & 255) * .114) > 150; };
+function itEstilo(it, fs){ // estilo común del editor y de las historias
+  const r = (it.k === "tag" ? -4 : 0) + (+it.r || 0), st = `left:${it.x * 100}%;top:${it.y * 100}%;font-size:${fs};transform:translate(-50%,-50%) rotate(${r}deg);`, BC = "font-weight:800;font-family:'Barlow Condensed',sans-serif;";
+  if (it.k === "tag") return st + BC + `background:${it.c};color:#fff;padding:.18em .5em;border-radius:.3em`;
+  if (it.k === "txt") return st + BC + (it.b === 1 ? `background:${it.c};color:${colOsc(it.c) ? "#000" : "#fff"};padding:.12em .4em;border-radius:.25em` : it.b === 2 ? `color:${it.c};-webkit-text-stroke:.09em ${colOsc(it.c) ? "#000" : "#fff"};paint-order:stroke fill` : `color:${it.c};text-shadow:0 2px 6px #000a`);
+  return st;
 }
 (function(){
-  let dr = null;
-  document.addEventListener("pointerdown", e => { const t = e.target.closest && e.target.closest(".eit"); if (t && t.closest("#edov")) { ED.sel = +t.dataset.i; dr = {i:ED.sel}; edPinta(); e.preventDefault(); } else if (e.target.closest && e.target.closest("#edov")) { ED.sel = -1; edPinta(); } });
-  document.addEventListener("pointermove", e => { if (!dr) return; const r = $("edov").getBoundingClientRect(), it = ED.items[dr.i]; if (!it) return;
-    it.x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); it.y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+  let dr = null, pz = null; const P = new Map();
+  const dos = () => { const [a, b] = [...P.values()]; return {d: Math.hypot(b.x - a.x, b.y - a.y) || 1, a: Math.atan2(b.y - a.y, b.x - a.x)}; };
+  document.addEventListener("pointerdown", e => { if (!e.target.closest || !e.target.closest("#edov")) return;
+    P.set(e.pointerId, {x: e.clientX, y: e.clientY}); e.preventDefault();
+    if (P.size === 2 && ED.items[ED.sel]) { const it = ED.items[ED.sel], m = dos(); pz = {d: m.d, a: m.a, s: it.s, r: +it.r || 0}; dr = null; return; }
+    if (P.size > 1) return;
+    const t = e.target.closest(".eit"); if (t) { ED.sel = +t.dataset.i; const r = $("edov").getBoundingClientRect(), it = ED.items[ED.sel]; dr = {i: ED.sel, ox: it.x - (e.clientX - r.left) / r.width, oy: it.y - (e.clientY - r.top) / r.height}; } else ED.sel = -1; edPinta(); });
+  document.addEventListener("pointermove", e => { if (!P.has(e.pointerId)) return; P.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (pz && P.size >= 2) { const it = ED.items[ED.sel]; if (!it) return; const m = dos(); it.s = Math.min(.8, Math.max(.03, pz.s * m.d / pz.d)); it.r = Math.round((pz.r + (m.a - pz.a) * 180 / Math.PI) % 360); edPinta(); return; }
+    if (!dr) return; const r = $("edov").getBoundingClientRect(), it = ED.items[dr.i]; if (!it) return;
+    it.x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width + dr.ox)); it.y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height + dr.oy));
     const el = $("edov").children[dr.i]; if (el) { el.style.left = it.x * 100 + "%"; el.style.top = it.y * 100 + "%"; } });
-  document.addEventListener("pointerup", () => { dr = null; });
+  const fin = e => { P.delete(e.pointerId); if (P.size < 2) pz = null; if (!P.size) dr = null; };
+  document.addEventListener("pointerup", fin); document.addEventListener("pointercancel", fin);
 })();
-function edAdd(k, t, c, s){ ED.items.push({k, t, c:c || "#fff", s:s || .16, x:.5, y:.5}); ED.sel = ED.items.length - 1; edPinta(); }
+function edAdd(k, t, c, s){ if (ED.items.length >= 12) { toast("Como mucho 12 adornos"); return; } ED.items.push({k, t, c:c || "#fff", s:s || .16, x:.5, y:.5, r:0, b:0}); ED.sel = ED.items.length - 1; edPinta(); }
+function edGira(d){ const it = ED.items[ED.sel]; if (!it) return; it.r = ((+it.r || 0) + d) % 360; edPinta(); }
+function edEstilo(){ const it = ED.items[ED.sel]; if (!it || it.k !== "txt") return; it.b = ((+it.b || 0) + 1) % 3; edPinta(); }
 function edTam(d){ const it = ED.items[ED.sel]; if (!it) return; it.s = Math.min(.8, Math.max(.04, it.s + d)); edPinta(); }
 function edCol(){ const it = ED.items[ED.sel]; if (!it || it.k === "emoji") return; const j = COLS.indexOf(it.c); it.c = COLS[(j + 1) % COLS.length]; edPinta(); }
 function edBorra(){ if (ED.sel < 0) return; ED.items.splice(ED.sel, 1); ED.sel = -1; edPinta(); }
 function edTab(k){
-  ED.tab = k; ["f","s","t"].forEach(x => $("et-" + x).classList.toggle("on", x === k));
+  ED.tab = k; ["f","a","s","t"].forEach(x => $("et-" + x).classList.toggle("on", x === k));
   const T = $("edtool");
   if (ED.vid && TK !== "h") { T.innerHTML = '<p class="mu">Los filtros y adornos de momento son solo para fotos y para historias. Tu vídeo se publicará tal cual.</p>'; return; }
-  if (k === "f") T.innerHTML = '<div class="edf">' + FILTROS.map((f, i) => `<button class="${ED.filt === f[0] ? "on" : ""}" onclick="edFilt(${i})"><img src="${ED.vid ? (ED.poster || "") : ED.url}" style="filter:${f[0] || "none"}"><div>${f[1]}</div></button>`).join("") + '</div>';
+  if (k === "f") T.innerHTML = '<div class="edf">' + FILTROS.map((f, i) => `<button class="${ED.filt === f[0] ? "on" : ""}" onclick="edFilt(${i})"><img src="${ED.vid ? (ED.poster || "") : (ED.th || ED.url)}" style="filter:${f[0] || "none"}"><div>${f[1]}</div></button>`).join("") + '</div>';
+  else if (k === "a") T.innerHTML = AJS.map(a => `<label class="edaj"><span>${a[1]}</span><input type="range" min="${a[2]}" max="100" value="${ED.adj[a[0]]}" oninput="edAj('${a[0]}',this.value)"><b id="aj-${a[0]}">${ED.adj[a[0]]}</b></label>`).join("") + '<button class="btn s" style="width:100%;margin-top:4px" onclick="ED.adj=AJ0();edAplicaFiltro();edTab(\'a\')">Quitar ajustes</button>';
   else if (k === "s") T.innerHTML = '<div class="edg">' + EMOJIS.map(e => `<button onclick="edAdd('emoji','${escj(e)}')">${e}</button>`).join("") + '</div><div class="edg" style="margin-top:8px">' + TAGS.map((t, i) => `<button style="font-size:14px;font-weight:800;background:${t[1]}" onclick="edAdd('tag','${escj(t[0])}','${escj(t[1])}',.07)">${t[0]}</button>`).join("") + '</div>';
   else if (k === "t") T.innerHTML = '<input id="edtxt" placeholder="Escribe aquí (ej. Lubina de 3 kg)" maxlength="40"><div class="edg" id="edcl">' + COLS.map(c => `<button onclick="ED.col='${escj(c)}';edTab('t')" style="background:${c};width:34px;height:34px;padding:0;border:${ED.col === c ? "3px solid var(--ac)" : "1px solid #fff6"}"></button>`).join("") + '</div><button class="btn" style="margin-top:8px;width:100%" onclick="const v=$(\'edtxt\').value.trim();if(v){edAdd(\'txt\',v,ED.col,.09);$(\'edtxt\').value=\'\'}">Añadir texto</button>';
   else { T.innerHTML = (JAMENDO_ID ? '<div class="mu" style="margin-bottom:6px">🎧 Música de <b>Jamendo</b> (licencia Creative Commons)</div><div class="edg" style="margin-bottom:8px">' + JGEN.map(g => `<button style="font-size:13px;padding:6px 10px;${JQ.tag === g[0] && !JQ.q ? "border-color:var(--ac)" : ""}" onclick="jBus('${escj(g[0])}','')">${g[1]}</button>`).join("") + '</div><input id="jq" placeholder="🔍 Buscar canción o artista" onkeydown="if(event.key===\'Enter\')jBus(\'\',this.value)"><div id="jres"></div><div class="mu" style="margin:10px 0 6px">Pistas de El Picadón</div>' : '') + '<div class="mu" style="margin-bottom:8px">Toca para escuchar · vuelve a tocar para quitarla</div>' + `<div class="mrow ${ED.music || ED.mj ? "" : "on"}" onclick="edMus('')">🔇 Sin música</div>` + MUSICA.map(m => `<div class="mrow ${ED.music === m.id ? "on" : ""}" onclick="edMus('${escj(m.id)}')"><span style="font-size:24px">${m.e}</span><div><b>${m.n}</b><div class="mu">${m.d}</div></div></div>`).join(""); if (JAMENDO_ID) { if (JR.length) jPintaRes(); else jBus(JQ.tag, JQ.q); } }
 }
 function edFilt(i){ ED.filt = FILTROS[i][0]; edAplicaFiltro(); edTab("f"); }
+const AJS = [["b","☀️ Brillo",-100],["c","◐ Contraste",-100],["s","🎨 Saturación",-100],["w","🌡️ Calidez",-100],["v","⚫ Viñeta",0]];
+function edAj(k, v){ ED.adj[k] = +v; $("aj-" + k).textContent = v; edAplicaFiltro(); }
+// ===== Recortar y girar (fotos)
+let CR = null;
+const CRAR = [[0, "Libre"], [-1, "Original"], [1, "1:1"], [.8, "4:5"], [.5625, "9:16"], [.75, "3:4"], [1.7778, "16:9"]];
+function edCropAbre(){ if (!ED.src || ED.vid) return; const c = ED.cr || {rot: 0, fl: false, ar: 0, r: null}; CR = {rot: c.rot, fl: c.fl, ar: c.ar, r: c.r ? {...c.r} : null}; $("crop").classList.remove("hidden"); crPinta(); }
+function crCierra(){ CR = null; $("crop").classList.add("hidden"); }
+function crDims(){ const s = ED.src, w = s.naturalWidth || s.width, h = s.naturalHeight || s.height; return CR.rot % 2 ? [h, w] : [w, h]; }
+function crDibuja(cv, W, H){ // la foto girada y volteada, ocupando W×H
+  const x = cv.getContext("2d"); x.save(); x.translate(W / 2, H / 2); if (CR.fl) x.scale(-1, 1); x.rotate(CR.rot * Math.PI / 2);
+  const dw = CR.rot % 2 ? H : W, dh = CR.rot % 2 ? W : H; x.drawImage(ED.src, -dw / 2, -dh / 2, dw, dh); x.restore(); }
+function crEncaja(){ // el recorte más grande con la proporción elegida, centrado
+  const [W, H] = crDims(), a = CR.ar === -1 ? W / H : CR.ar; if (!a) { CR.r = {x: 0, y: 0, w: 1, h: 1}; return; }
+  let w = 1, h = W / (a * H); if (h > 1) { h = 1; w = a * H / W; } CR.r = {x: (1 - w) / 2, y: (1 - h) / 2, w, h}; }
+function crPinta(){
+  if (!CR) return; const [W, H] = crDims(), bx = $("crbox"), bw = Math.max(100, bx.clientWidth - 28), bh = Math.max(100, bx.clientHeight - 28), k = Math.min(bw / W, bh / H), dpr = Math.min(2, devicePixelRatio || 1);
+  const cv = $("crcv"); cv.width = Math.round(W * k * dpr); cv.height = Math.round(H * k * dpr); cv.style.width = Math.round(W * k) + "px"; cv.style.height = Math.round(H * k) + "px";
+  crDibuja(cv, cv.width, cv.height); if (!CR.r) crEncaja(); crCaja();
+  $("crar").innerHTML = CRAR.map((a, i) => `<button class="${CR.ar === a[0] ? "on" : ""}" onclick="crAr(${i})">${a[1]}</button>`).join("");
+}
+function crCaja(){ const r = CR.r, e = $("crr"); e.style.left = r.x * 100 + "%"; e.style.top = r.y * 100 + "%"; e.style.width = r.w * 100 + "%"; e.style.height = r.h * 100 + "%"; }
+function crAr(i){ CR.ar = CRAR[i][0]; crEncaja(); crPinta(); }
+function crRot(d){ CR.rot = (CR.rot + (CR.fl ? -d : d) + 4) % 4; CR.r = null; crPinta(); }
+function crFlip(){ CR.fl = !CR.fl; if (CR.r) CR.r.x = 1 - CR.r.x - CR.r.w; crPinta(); }
+function crReset(){ CR = {rot: 0, fl: false, ar: 0, r: null}; crPinta(); }
+(function(){
+  let m = null;
+  document.addEventListener("pointerdown", e => { if (!CR || !e.target.closest || !e.target.closest("#crr")) return; e.preventDefault();
+    const h = e.target.dataset && e.target.dataset.h, r = CR.r, st = $("crst").getBoundingClientRect();
+    m = {h, r0: {...r}, sx: e.clientX, sy: e.clientY, st, ax: h && h.includes("w") ? r.x + r.w : r.x, ay: h && h.includes("n") ? r.y + r.h : r.y}; });
+  document.addEventListener("pointermove", e => { if (!m || !CR) return; const st = m.st, r0 = m.r0;
+    if (!m.h) { const dx = (e.clientX - m.sx) / st.width, dy = (e.clientY - m.sy) / st.height; CR.r.x = Math.min(1 - r0.w, Math.max(0, r0.x + dx)); CR.r.y = Math.min(1 - r0.h, Math.max(0, r0.y + dy)); crCaja(); return; }
+    const [W, H] = crDims(), a = CR.ar === -1 ? W / H : CR.ar, sx = m.h.includes("e") ? 1 : -1, sy = m.h.includes("s") ? 1 : -1, MIN = .08;
+    const px = (e.clientX - st.left) / st.width, py = (e.clientY - st.top) / st.height, mw = sx > 0 ? 1 - m.ax : m.ax, mh = sy > 0 ? 1 - m.ay : m.ay;
+    let w = Math.min(mw, Math.max(MIN, sx * (px - m.ax))), h = Math.min(mh, Math.max(MIN, sy * (py - m.ay)));
+    if (a) { const k = W / (a * H); w = Math.max(w, h / k); h = w * k; if (w > mw) { w = mw; h = w * k; } if (h > mh) { h = mh; w = h / k; } }
+    CR.r = {x: sx > 0 ? m.ax : m.ax - w, y: sy > 0 ? m.ay : m.ay - h, w, h}; crCaja(); });
+  const fin = () => { m = null; }; document.addEventListener("pointerup", fin); document.addEventListener("pointercancel", fin);
+})();
+function crListo(){
+  if (!CR) return; const [W, H] = crDims(), r = CR.r, cw = r.w * W, ch = r.h * H, k = Math.min(1, 2400 / Math.max(cw, ch));
+  const full = document.createElement("canvas"); full.width = Math.round(W * k); full.height = Math.round(H * k); crDibuja(full, full.width, full.height);
+  const out = document.createElement("canvas"); out.width = Math.max(1, Math.round(cw * k)); out.height = Math.max(1, Math.round(ch * k));
+  out.getContext("2d").drawImage(full, r.x * full.width, r.y * full.height, out.width, out.height, 0, 0, out.width, out.height);
+  const sin = !CR.rot && !CR.fl && r.w > .999 && r.h > .999;
+  ED.cr = sin ? null : {rot: CR.rot, fl: CR.fl, ar: CR.ar, r: {...r}}; ED.img = sin ? ED.src : out; ED.w = out.width; ED.h = out.height;
+  if (sin) { ED.th = ""; $("edimg").src = ED.url; ED.w = ED.src.naturalWidth; ED.h = ED.src.naturalHeight; }
+  else { $("edimg").src = out.toDataURL("image/jpeg", .9); const t = document.createElement("canvas"), tk = 160 / Math.max(out.width, out.height); t.width = Math.round(out.width * tk); t.height = Math.round(out.height * tk); t.getContext("2d").drawImage(out, 0, 0, t.width, t.height); ED.th = t.toDataURL("image/jpeg", .7); }
+  crCierra(); edTam0(); edPinta(); if (ED.tab === "f") edTab("f");
+}
+addEventListener("resize", () => { if (CR) crPinta(); });
 function edMus(id){ ED.music = id; if (id) ED.mj = null; if (id) mPlay(id); else mStop(); edTab("m"); }
 function edStop(){ mStop(); }
-function edReset(){ ED.vid = false; ED.dur = 0; ED.items = []; ED.sel = -1; ED.filt = ""; ED.music = ""; ED.mj = null; ED.img = null; mStop(); $("ed").classList.add("hidden"); $("fdrop").classList.remove("hidden"); $("edov").innerHTML = ""; }
+function edReset(){ ED.vid = false; ED.dur = 0; ED.items = []; ED.sel = -1; ED.filt = ""; ED.src = null; ED.cr = null; ED.th = ""; ED.adj = AJ0(); ED.music = ""; ED.mj = null; ED.img = null; mStop(); $("ed").classList.add("hidden"); $("fdrop").classList.remove("hidden"); $("edov").innerHTML = ""; }
 function bake(W){
   const c = document.createElement("canvas"), r = ED.h / ED.w; c.width = W; c.height = Math.round(W * r); const x = c.getContext("2d");
   try { x.filter = edFiltro(); } catch(e){}
-  x.drawImage(ED.img, 0, 0, c.width, c.height); x.filter = "none"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.drawImage(ED.img, 0, 0, c.width, c.height); x.filter = "none"; edTinte(x, c.width, c.height); pintaItems(x, c.width, c.height);
+  return c.toDataURL("image/jpeg", .78);
+}
+function pintaItems(x, W, H){
+  x.textAlign = "center"; x.textBaseline = "middle";
   ED.items.forEach(it => {
-    const px = it.s * W, X = it.x * W, Y = it.y * c.height; x.save(); x.translate(X, Y);
+    const px = it.s * W, X = it.x * W, Y = it.y * H; x.save(); x.translate(X, Y); x.rotate((+it.r || 0) * Math.PI / 180);
     if (it.k === "tag") { x.rotate(-4 * Math.PI / 180); x.font = `800 ${px}px 'Barlow Condensed',sans-serif`; const tw = x.measureText(it.t).width, ph = px * .18, pw = px * .5, w = tw + pw * 2, h = px * 1.1 + ph * 2 - px * .1;
       x.fillStyle = it.c; x.beginPath(); if (x.roundRect) x.roundRect(-w / 2, -h / 2, w, h, px * .3); else x.rect(-w / 2, -h / 2, w, h); x.fill(); x.fillStyle = "#fff"; x.fillText(it.t, 0, px * .04); }
-    else if (it.k === "txt") { x.font = `800 ${px}px 'Barlow Condensed',sans-serif`; x.shadowColor = "rgba(0,0,0,.65)"; x.shadowBlur = px * .15; x.shadowOffsetY = px * .05; x.fillStyle = it.c; x.fillText(it.t, 0, 0); }
+    else if (it.k === "txt") { x.font = `800 ${px}px 'Barlow Condensed',sans-serif`; const os = colOsc(it.c);
+      if (it.b === 1) { const tw = x.measureText(it.t).width, w = tw + px * .8, h = px * 1.24; x.fillStyle = it.c; x.beginPath(); if (x.roundRect) x.roundRect(-w / 2, -h / 2, w, h, px * .25); else x.rect(-w / 2, -h / 2, w, h); x.fill(); x.fillStyle = os ? "#000" : "#fff"; x.fillText(it.t, 0, px * .04); }
+      else if (it.b === 2) { x.lineJoin = "round"; x.lineWidth = px * .18; x.strokeStyle = os ? "#000" : "#fff"; x.strokeText(it.t, 0, 0); x.fillStyle = it.c; x.fillText(it.t, 0, 0); }
+      else { x.shadowColor = "rgba(0,0,0,.65)"; x.shadowBlur = px * .15; x.shadowOffsetY = px * .05; x.fillStyle = it.c; x.fillText(it.t, 0, 0); } }
     else { x.font = `${px}px sans-serif`; x.fillText(it.t, 0, 0); }
     x.restore();
   });
-  return c.toDataURL("image/jpeg", .78);
 }
 
 // ===== Jamendo (música Creative Commons, uso no comercial)
@@ -1630,7 +1724,7 @@ async function publicarHist(){
       if (fv.size > 100e6) throw new Error("El vídeo pesa demasiado. Prueba con uno más corto.");
       PB0 = 0; PB1 = 92; pbar("Subiendo vídeo…", 3);
       const r = await subirVid(fv); pbar("Guardando…", 95);
-      doc = {f: r.p, v: r.v, vd: Math.round(ED.dur) || 0, vw: ED.w, vh: ED.h, ff: ED.filt || "", it: ED.items.slice(0, 12).map(i => ({k: i.k, t: String(i.t).slice(0, 40), c: i.c, s: +i.s.toFixed(3), x: +i.x.toFixed(3), y: +i.y.toFixed(3)}))};
+      doc = {f: r.p, v: r.v, vd: Math.round(ED.dur) || 0, vw: ED.w, vh: ED.h, ff: ED.filt || "", it: ED.items.slice(0, 12).map(i => ({k: i.k, t: String(i.t).slice(0, 40), c: i.c, s: +i.s.toFixed(3), x: +i.x.toFixed(3), y: +i.y.toFixed(3), r: Math.round(+i.r || 0), b: +i.b || 0}))};
     } else doc = {f: bake(900)};
     await db.collection("stories").add({uid: uid(), u: miNombre(), vistas: [], c: F.serverTimestamp(), ...doc});
   } catch(e){ pbar(null); alert("No se pudo subir la historia: " + e.message); b.disabled = false; b.textContent = btnPub(); return; }
@@ -2593,13 +2687,8 @@ function pintaSV(){
     (mio ? `<div class="bot"><div style="cursor:pointer;font-size:17px" onclick="verVistas()">👁 <b>${n}</b> ${n === 1 ? "visualización" : "visualizaciones"}${(x.likes || []).length ? " · ❤️ <b>" + x.likes.length + "</b>" : ""} ▸</div><span class="tm" style="font-size:12px">⏳ caduca en ${Math.max(0, Math.ceil(24 - (Date.now() / 1000 - x.c.seconds) / 3600))} h</span><span style="cursor:pointer;font-size:16px" onclick="borrarHist('${escj(x.id)}')">🗑 Borrar</span></div>` : "");
   nombres(); SV.trans = 0; SV.pausa = false; SV.dur = 5000; svVideo(x); bucleSV();
 }
-const itemsOk = a => (Array.isArray(a) ? a : []).slice(0, 12).map(i => ({k: ["tag", "txt", "emoji"].includes(i && i.k) ? i.k : "emoji", t: String((i && i.t) || "").slice(0, 40), c: /^#[0-9a-f]{3,8}$/i.test((i && i.c) || "") ? i.c : "#ffffff", s: Math.min(.8, Math.max(.04, +(i && i.s) || .16)), x: Math.min(1, Math.max(0, +(i && i.x) || .5)), y: Math.min(1, Math.max(0, +(i && i.y) || .5))}));
-function ovItem(i){
-  const st = `left:${i.x * 100}%;top:${i.y * 100}%;font-size:calc(var(--w,360px)*${i.s});`;
-  if (i.k === "tag") return `<div class="eit" style="${st}background:${i.c};color:#fff;font-weight:800;padding:.18em .5em;border-radius:.3em;font-family:'Barlow Condensed',sans-serif;transform:translate(-50%,-50%) rotate(-4deg)">${esc(i.t)}</div>`;
-  if (i.k === "txt") return `<div class="eit" style="${st}color:${i.c};font-weight:800;font-family:'Barlow Condensed',sans-serif;text-shadow:0 2px 6px #000a">${esc(i.t)}</div>`;
-  return `<div class="eit" style="${st}">${esc(i.t)}</div>`;
-}
+const itemsOk = a => (Array.isArray(a) ? a : []).slice(0, 12).map(i => ({k: ["tag", "txt", "emoji"].includes(i && i.k) ? i.k : "emoji", t: String((i && i.t) || "").slice(0, 40), c: /^#[0-9a-f]{3,8}$/i.test((i && i.c) || "") ? i.c : "#ffffff", s: Math.min(.8, Math.max(.04, +(i && i.s) || .16)), x: Math.min(1, Math.max(0, +(i && i.x) || .5)), y: Math.min(1, Math.max(0, +(i && i.y) || .5)), r: Math.max(-360, Math.min(360, Math.round(+(i && i.r) || 0))), b: [0, 1, 2].includes(i && i.b) ? i.b : 0}));
+function ovItem(i){ return `<div class="eit" style="${itEstilo(i, `calc(var(--w,360px)*${i.s})`)}">${esc(i.t)}</div>`; }
 function storyMedia(x){
   if (!(x.v && urlOk(x.v))) return `<img src="${esc(x.f)}" alt="">`;
   const ff = FILTROS.some(f => f[0] === x.ff) ? x.ff : "", ar = Math.min(2, Math.max(.4, (+x.vw || 9) / (+x.vh || 16)));
@@ -4697,7 +4786,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-16-a";
+const BUILD = "2026-12-16-b";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
