@@ -313,6 +313,22 @@ async function avisar(tk, to, body) {
     }).catch(() => {});
   }
 }
+// ===== «Mañana pica en tu sitio» (Pesca Pro): la app deja en users.pm la mejor franja de mañana; aquí solo se avisa.
+async function mananaPica(env) {
+  const tk = await accessToken(env.SA), man = new Date(Date.now() + 864e5).toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
+  const q = { from: [{ collectionId: "users" }], where: { fieldFilter: { field: { fieldPath: "pm.d" }, op: "EQUAL", value: { stringValue: man } } },
+    select: { fields: [{ fieldPath: "pm" }, { fieldPath: "np" }] }, limit: 400 };
+  const r = await fsFetch(":runQuery", tk, { method: "POST", body: JSON.stringify({ structuredQuery: q }) });
+  if (!r.ok) return { error: r.status };
+  const rows = (await r.json()).filter(x => x.document); let n = 0;
+  const hh = h => String(h % 24).padStart(2, "0");
+  for (const x of rows) {
+    const f = obj(x.document.fields), pm = f.pm || {};
+    if ((f.np && f.np.pica === false) || pm.ini == null) continue;
+    await avisar(tk, x.document.name.split("/").pop(), `🎣 Mañana pica en ${String(pm.n || "tu punto").slice(0, 40)}: lo mejor, de ${hh(pm.ini)} a ${hh(pm.fin)} h`); n++;
+  }
+  return { avisados: n };
+}
 async function premiosSiToca(env) {
   const now = new Date(); if (madrid(now).day !== "01") return { skip: "no es día 1" };
   const mes = mesAnterior(now), tk = await accessToken(env.SA);
@@ -394,6 +410,7 @@ export default {
   async scheduled(event, env, ctx) {
     // 23:10 UTC = primeros minutos del día en Madrid: si es día 1, premios del mes. A las 07:00 se reintenta por si falló.
     // El 1 de enero también se calculan los premios del año; el Pro de los ganadores se activa a las 07:00 tras 2 días de revisión.
+    if (event.cron === "0 17 * * *") { ctx.waitUntil(mananaPica(env).catch(() => {})); return; } // 18:00 en Madrid (19:00 en verano)
     if (event.cron === "10 23 * * *") { ctx.waitUntil(premiosSiToca(env).catch(() => {}).then(() => premiosAnioSiToca(env))); return; }
     ctx.waitUntil(publicarConsejo(env)); ctx.waitUntil(premiosSiToca(env).catch(() => {}).then(() => premiosAnioSiToca(env)).catch(() => {}).then(() => activarProAnual(env)));
   }
