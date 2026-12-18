@@ -1958,5 +1958,9 @@
  "No se pudo guardar. Revisa la conexión e inténtalo otra vez.": "Impossible d'enregistrer. Vérifiez votre connexion et réessayez.",
  "🎣 Tipo de pesca": "🎣 Type de pêche",
  "Foto retirada a las 24 horas": "Photo retirée au bout de 24 heures",
- "Para una limpieza sube una foto (no un vídeo). La foto se borra sola a las 24 horas; los kilos se quedan para siempre.": "Pour un nettoyage, publiez une photo (pas une vidéo). La photo est supprimée automatiquement au bout de 24 heures ; les kilos restent pour toujours."
+ "Para una limpieza sube una foto (no un vídeo). La foto se borra sola a las 24 horas; los kilos se quedan para siempre.": "Pour un nettoyage, publiez une photo (pas une vidéo). La photo est supprimée automatiquement au bout de 24 heures ; les kilos restent pour toujours.",
+ "Marea, olas y temperatura del agua": "Marée, vagues et température de l'eau",
+ "en tu punto": "à votre spot",
+ "hora a hora en tu punto.": "heure par heure à votre spot.",
+ "Datos: MET Norway (viento y lluvia) y E.U. Copernicus Marine Service (olas, marea y agua). Las rachas y la probabilidad de lluvia son estimadas. El índice es orientativo (viento, oleaje, lluvia y luna según tu tipo de pesca): ninguna fuente es 100% exacta.": "Données : MET Norway (vent et pluie) et E.U. Copernicus Marine Service (vagues, marée et eau). Les rafales et la probabilité de pluie sont estimées. L'indice est indicatif (vent, vagues, pluie et lune selon votre type de pêche) : aucune source n'est exacte à 100 %."
 }

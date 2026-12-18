@@ -745,6 +745,7 @@ body.vmsg #hbn{display:inline-flex!important;align-items:center}
 .asm-lk{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:700;font-size:15px;text-shadow:0 1px 4px #000}
 .asm-h{margin:8px 0 4px;font-size:15px}.asm-h i{font-style:normal;white-space:nowrap;filter:blur(4px);user-select:none}
 .mh-r{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mh-r span{background:rgba(240,138,36,.15);border:1px solid rgba(240,138,36,.5);border-radius:10px;padding:3px 9px;font-size:13px}
+html.tg .soloOM,html:not(.tg) .soloGratis{display:none!important}
 </style>
 </head>
 <body>
@@ -838,7 +839,7 @@ body.vmsg #hbn{display:inline-flex!important;align-items:center}
       <p style="font-size:40px">🔒</p>
       <p id="lkt">Meteorología, mareas, ciclos lunares y los mejores días para pescar.</p>
       <div id="asomo"></div>
-      <div style="text-align:left;margin:14px 0;font-size:15px;line-height:1.55;display:grid;gap:8px"><div>🎣 <b>¿Dónde pesco hoy?</b> Ranking de tus sitios con la mejor franja</div><div>🗺 <b>Mapa de viento y olas</b> hora a hora, con rayitas animadas</div><div>🎯 <b>Viento por consenso</b> de 3 modelos y aviso de fiabilidad</div><div>⭐ <b>Tus puntos de pesca</b> con notas privadas</div><div>📈 <b>Tus mejores condiciones</b> según tus propias capturas</div><div>📅 <b>Calendario y estadísticas</b> con luna, hora y sitio</div></div>
+      <div style="text-align:left;margin:14px 0;font-size:15px;line-height:1.55;display:grid;gap:8px"><div>🎣 <b>¿Dónde pesco hoy?</b> Ranking de tus sitios con la mejor franja</div><div>🗺 <b>Mapa de viento y olas</b> hora a hora, con rayitas animadas</div><div class="soloOM">🎯 <b>Viento por consenso</b> de 3 modelos y aviso de fiabilidad</div><div class="soloGratis">🌊 <b>Marea, olas y temperatura del agua</b> en tu punto</div><div>⭐ <b>Tus puntos de pesca</b> con notas privadas</div><div>📈 <b>Tus mejores condiciones</b> según tus propias capturas</div><div>📅 <b>Calendario y estadísticas</b> con luna, hora y sitio</div></div>
       <div id="planes" class="hidden" style="margin-top:14px;text-align:left">
         <div id="pl-a" onclick="selPlan('anio')" style="cursor:pointer;border:2px solid var(--ac);border-radius:14px;padding:12px 14px;margin-bottom:8px"><b style="font-size:17px"><span class="pr-a">15 €</span> al año</b> <span class="tag">MEJOR PRECIO</span><div class="mu" style="font-size:13px">Solo <span class="pr-am">1,25 €</span> al mes · <b>7 días gratis</b> para probar</div></div>
         <div id="pl-m" onclick="selPlan('mes')" style="cursor:pointer;border:1px solid var(--bd);border-radius:14px;padding:12px 14px"><b style="font-size:17px"><span class="pr-m">1,99 €</span> al mes</b><div class="mu" style="font-size:13px">Sin compromiso · <b>7 días gratis</b> para probar</div></div>
@@ -1286,7 +1287,7 @@ async function geoBuscar(q, n){
   const pedidos = [
     lst(geoFetch(NOM + "limit=15&q=" + encodeURIComponent(zona ? q + ", " + zona.z[0] : q), 6000), "n"),
     lst(geoPhoton(PHO + "limit=12&osm_tag=!highway&osm_tag=!building&osm_tag=!shop&osm_tag=!office&osm_tag=!railway&osm_tag=!amenity&q=" + encodeURIComponent(zona ? q + " " + zona.z[0] : q)), "p"),
-    lst(geoFetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language=es&name=" + encodeURIComponent(core), 3500), "o")];
+    TIEMPO_GRATIS ? Promise.resolve([]) : lst(geoFetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language=es&name=" + encodeURIComponent(core), 3500), "o")]; // Open-Meteo gratis no vale para uso comercial
   // con tipo («embalse de X»): busca también X solo entre los sitios de ese tipo
   if (tp) pedidos.push(lst(geoPhoton(PHO + "limit=8&" + tp.cats.map(c => "osm_tag=" + c.replace(/\/$/, "").replace("/", ":")).join("&") + "&q=" + encodeURIComponent(core)), "p", {nucleo: 1}));
   let cand = (await Promise.all(pedidos)).flat();
@@ -2081,15 +2082,40 @@ const PLAY_URL = "https://play.google.com/store/apps/details?id=app.casther.pica
 function abrePlay(){ mostrar('<h3>⭐ Pesca Pro</h3><p>' + tr("Pesca Pro se contrata desde la app de El Picadón para Android, en Google Play. Si ya la tienes, actualízala a la última versión y ábrela desde allí. En el iPhone y en el ordenador todavía no se puede contratar.") + '</p><button class="btn" style="margin-top:12px;width:100%" onclick="window.open(PLAY_URL,\'_blank\')">' + tr("Abrir en Google Play") + '</button><button class="btn s" style="margin-top:8px;width:100%" onclick="cerrar()">' + tr("Cerrar") + '</button>'); }
 function activar(){ if (!usaFB) { ls.set("if_premium", true); pintarPro(); } else pedirPro(); }
 const COBRO = false; // pasar a true cuando la compra de prueba salga bien (entonces lo verá todo el mundo)
-// ===== Tiempo (Open-Meteo): interruptor del plan de pago
-// Vacía = plan gratis de Open-Meteo (como ahora). Al contratar su plan comercial (unos 29 $/mes), poner aquí la clave:
-// la app pasa sola a los servidores de pago (customer-…open-meteo.com) con &apikey=. No hay que tocar nada más.
+// ===== Tiempo: interruptor entre fuentes gratis y Open-Meteo de pago
+// OM_KEY vacía (ahora) = fuentes GRATIS también para uso comercial: la app sigue pidiendo «a lo Open-Meteo», pero las peticiones
+//   van a nuestro worker (PUSH_URL/tiempo/…), que contesta en el mismo formato con MET Norway (viento, lluvia, temperatura),
+//   Copernicus Marine (olas, marea y agua), NOAA WaveWatch III (olas fuera de la zona IBI) y NASA POWER (días pasados).
+//   Sin «Contraste de modelos» ni elegir modelo; rachas y probabilidad de lluvia son estimadas.
+// Al contratar el plan comercial de Open-Meteo (unos 29 $/mes), poner aquí la clave: la app vuelve sola a Open-Meteo
+//   (customer-…open-meteo.com con &apikey=), con los 3 modelos y el contraste. No hay que tocar nada más.
 // Ojo: el histórico (archive-api, para el tiempo de capturas antiguas) no entra en el plan Standard; si falla, la captura se guarda sin tiempo.
 const OM_KEY = "";
-if (OM_KEY && window.fetch) { const f0 = window.fetch.bind(window);
-  window.fetch = (u, o) => { if (typeof u === "string" && /^https:\/\/([a-z-]+)\.open-meteo\.com\//.test(u) && !/^https:\/\/customer-/.test(u))
-    u = u.replace(/^https:\/\/([a-z-]+)\.open-meteo\.com\//, "https://customer-$1.open-meteo.com/") + (u.includes("?") ? "&" : "?") + "apikey=" + encodeURIComponent(OM_KEY);
-    return f0(u, o); }; }
+const TIEMPO_GRATIS = !OM_KEY;
+document.documentElement.classList.toggle("tg", TIEMPO_GRATIS); // .soloOM / .soloGratis: textos que dependen de la fuente del tiempo
+if (window.fetch) { const f0 = window.fetch.bind(window), OMRE = /^https:\/\/([a-z-]+)\.open-meteo\.com\//;
+  // marea y olas por separado: cada petición al worker tiene su propio cupo de consultas a Copernicus
+  const GRUPOS = [["wave_height"], ["wave_period", "wave_direction"], ["sea_level_height_msl", "sea_surface_temperature"]];
+  const pideW = (ruta, q, o) => f0(PUSH_URL + "/tiempo/" + ruta + "?" + q, o).then(r => r.ok ? r.json() : r.json().catch(() => ({})).then(j => { throw new Error(j.reason || "http " + r.status); }));
+  const unPunto = (ruta, q, o) => {
+    if (ruta !== "marine") return pideW(ruta, q, o);
+    const h = (q.get("hourly") || "").split(",").filter(Boolean), c = q.get("current"), P = [];
+    GRUPOS.forEach(g => { const hh = h.filter(k => g.includes(k)); if (!hh.length && !(c && g.includes(c))) return;
+      const q2 = new URLSearchParams(q); q2.set("hourly", hh.join(",")); if (!(c && g.includes(c))) q2.delete("current"); P.push(pideW(ruta, q2, o).catch(() => null)); });
+    return Promise.all(P).then(R => { R = R.filter(Boolean); if (!R.length) throw new Error("sin datos del mar");
+      const j = R[0]; R.slice(1).forEach(x => { Object.assign(j.hourly, x.hourly); if (x.current) j.current = Object.assign(j.current || {}, x.current); }); return j; });
+  };
+  window.fetch = (u, o) => {
+    if (typeof u !== "string" || !OMRE.test(u) || /^https:\/\/customer-/.test(u)) return f0(u, o);
+    if (OM_KEY) return f0(u.replace(OMRE, "https://customer-$1.open-meteo.com/") + (u.includes("?") ? "&" : "?") + "apikey=" + encodeURIComponent(OM_KEY), o);
+    const m = u.match(/^https:\/\/[a-z-]+\.open-meteo\.com\/v1\/(forecast|archive|marine)\?(.*)$/); if (!m) return f0(u, o);
+    const ruta = m[1] === "marine" ? "marine" : "forecast", q = new URLSearchParams(m[2]), la = (q.get("latitude") || "").split(","), lo = (q.get("longitude") || "").split(",");
+    if (la.length > 1 && ruta === "marine") q.set("fuente", "ww3"); // rejilla de toda la zona: olas de un solo vistazo (NOAA)
+    const uno = (a, b) => { const q2 = new URLSearchParams(q); q2.set("latitude", a); q2.set("longitude", b); return unPunto(ruta, q2, o); };
+    const resp = (j, st) => new Response(JSON.stringify(j), {status: st || 200, headers: {"Content-Type": "application/json"}});
+    if (la.length < 2) return uno(la[0], lo[0]).then(j => resp(j), e => resp({error: true, reason: String(e && e.message || e)}, 502));
+    return Promise.all(la.map((a, i) => uno(a, lo[i]).catch(() => ({})))).then(resp);
+  }; }
 // Modo prueba: mientras COBRO = false, la compra con Google Play solo se le enseña a la cuenta de administrador (para la compra de prueba con licencia de prueba).
 const SKU_PRO = {anio: "pro_anual", mes: "pro_mensual"};
 let PLAN_SEL = "anio";
@@ -2544,7 +2570,7 @@ function pintaPin(){
     `<h2>¿Dónde pesco <em>hoy</em>?</h2>
      <p class="sub">Mira tus sitios guardados, los ordena del mejor al peor y te dice la mejor franja de las próximas 24 horas.</p>
      <div class="vis rk"><div><span class="n">🥇</span><span>Mi playa<small>Mejor franja: 07–10 h</small></span><span class="s">✅ Buen día</span></div><div><span class="n">🥈</span><span>El espigón<small>Mejor franja: 19–21 h</small></span><span class="s">🟡 Regular</span></div><div><span class="n">📍</span><span>Las rocas<small>Demasiado viento</small></span><span class="s">🔴 Mejor no</span></div></div>
-     <ul><li><i>🎯</i><span><b>Viento por consenso</b> de 3 modelos y aviso cuando no se ponen de acuerdo.</span></li>
+     <ul><li class="soloOM"><i>🎯</i><span><b>Viento por consenso</b> de 3 modelos y aviso cuando no se ponen de acuerdo.</span></li><li class="soloGratis"><i>🌊</i><span><b>Marea, olas y temperatura del agua</b> hora a hora en tu punto.</span></li>
      <li><i>🧠</i><span><b>Aprende de tus capturas</b> y te avisa de los días con un tiempo parecido a los días en que pescaste.</span></li>
      <li><i>📅</i><span><b>Tu calendario</b> guarda tus capturas y cada año te recuerda lo que pescaste ese mismo día.</span></li></ul>`,
     `<h2>Mira el mar <em>antes de salir</em></h2>
@@ -3640,7 +3666,7 @@ async function cargarPro(){
     const [w, m, cw] = await Promise.all([
       fetch(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,pressure_msl,wind_speed_10m&hourly=wind_speed_10m,precipitation_probability&daily=sunrise,sunset`).then(r => r.json()),
       fetch(`https://marine-api.open-meteo.com/v1/marine?${q}&current=sea_surface_temperature&hourly=wave_height,sea_level_height_msl`).then(r => r.json()).catch(() => ({})),
-      fetch(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&models=${CM.join(",")}`).then(r => r.json()).catch(() => null)]);
+      TIEMPO_GRATIS ? null : fetch(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&models=${CM.join(",")}`).then(r => r.json()).catch(() => null)]);
     const H = w.hourly, M = m.hourly || {}, c = w.current || {}, mc = m.current || {};
     const CW = cw && cw.hourly ? leeW(cw.hourly, CM, 1.852) : null;
     const av = (a, i) => { if (!a) return null; const v = a.slice(i*24+6, i*24+21).filter(n => n != null); return v.length ? v.reduce((s, n) => s + n, 0) / v.length : null; };
@@ -3655,7 +3681,7 @@ async function cargarPro(){
     if (S.length && S[0] != null) { const lo = Math.min(...S), hi = Math.max(...S); const hn = new Date().getHours(); md = '<div class="mar">'; for (let k = 0; k < 24; k += 2) md += `<div class="${k === hn - hn % 2 ? "on" : ""}"><em>${S[k].toFixed(1).replace(".", ",")}</em><i style="height:${Math.max(6, (S[k]-lo)/(hi-lo||1)*100)}%"></i><span>${k}h</span></div>`; md += '</div>'; }
     else md = '<p class="mu">Sin datos de marea para esta zona.</p>';
     let mh = ""; try { mh = mejorHoraHtml(z, w, M, L); } catch(e){}
-    $("pronos").innerHTML = mh + `<div class="card pad"><div class="mu">Ahora en ${esc(z.n)}</div><div class="grid" style="margin-top:8px"><div>🌡️ Aire<div class="big">${Math.round(c.temperature_2m)}°C</div></div><div>🌊 Agua<div class="big">${mc.sea_surface_temperature == null ? "—" : Math.round(mc.sea_surface_temperature) + "°C"}</div></div><div>💨 Viento<div class="big">${Math.round(c.wind_speed_10m)} km/h</div></div><div>🧭 Presión<div class="big">${Math.round(c.pressure_msl)} hPa</div></div></div></div><div class="card pad"><b>📅 Próximos 7 días</b><p class="mu" style="font-size:12.5px;margin:2px 0 6px">Índice de pesca de 0 a 100 para tu modalidad</p>${h}</div><div class="card pad"><b>↕ Marea de hoy</b><p class="mu" style="font-size:12.5px;margin:2px 0 6px">Altura en metros cada 2 horas (modelo global, orientativo)</p>${md}</div>` + '<p class="mu box">Datos: Open-Meteo. El viento es la media de 3 modelos (ECMWF, GFS e ICON) y la etiqueta «Fiable/Medio/Dudoso» indica cuánto coinciden entre sí (los días lejanos nunca pasan de «Medio»). El índice es orientativo (viento, oleaje, lluvia y luna según tu tipo de pesca): ninguna fuente es 100% exacta.</p>';
+    $("pronos").innerHTML = mh + `<div class="card pad"><div class="mu">Ahora en ${esc(z.n)}</div><div class="grid" style="margin-top:8px"><div>🌡️ Aire<div class="big">${Math.round(c.temperature_2m)}°C</div></div><div>🌊 Agua<div class="big">${mc.sea_surface_temperature == null ? "—" : Math.round(mc.sea_surface_temperature) + "°C"}</div></div><div>💨 Viento<div class="big">${Math.round(c.wind_speed_10m)} km/h</div></div><div>🧭 Presión<div class="big">${Math.round(c.pressure_msl)} hPa</div></div></div></div><div class="card pad"><b>📅 Próximos 7 días</b><p class="mu" style="font-size:12.5px;margin:2px 0 6px">Índice de pesca de 0 a 100 para tu modalidad</p>${h}</div><div class="card pad"><b>↕ Marea de hoy</b><p class="mu" style="font-size:12.5px;margin:2px 0 6px">Altura en metros cada 2 horas (modelo global, orientativo)</p>${md}</div>` + (TIEMPO_GRATIS ? '<p class="mu box">Datos: MET Norway (viento y lluvia) y E.U. Copernicus Marine Service (olas, marea y agua). Las rachas y la probabilidad de lluvia son estimadas. El índice es orientativo (viento, oleaje, lluvia y luna según tu tipo de pesca): ninguna fuente es 100% exacta.</p>' : '<p class="mu box">Datos: Open-Meteo. El viento es la media de 3 modelos (ECMWF, GFS e ICON) y la etiqueta «Fiable/Medio/Dudoso» indica cuánto coinciden entre sí (los días lejanos nunca pasan de «Medio»). El índice es orientativo (viento, oleaje, lluvia y luna según tu tipo de pesca): ninguna fuente es 100% exacta.</p>');
     if ($("pro-mapa")) $("pro-mapa").innerHTML = ""; if (ls.get("if_ptab", "t") === "m") pintarMapa(z); pintaParecidos(z);
   } catch(e){ $("pronos").innerHTML = '<p class="mu box">No se pudo cargar el pronóstico. Revisa tu conexión.</p>'; }
 }
@@ -4312,7 +4338,7 @@ function cargaLeaflet(){
 function ctlPuntos(){
   const el = $("spctl"); if (!el) return;
   const fila = (t, h) => `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px"><span class="mu" style="min-width:74px">${t}</span>${h}</div>`;
-  el.innerHTML = fila("Modelo:", MODS.map(m => `<button class="btn ${SPMOD === m[0] ? "" : "s"}" onclick="setMod('${escj(m[0])}')" ${bs}>${m[1]}</button>`).join("")) +
+  el.innerHTML = (TIEMPO_GRATIS ? "" : fila("Modelo:", MODS.map(m => `<button class="btn ${SPMOD === m[0] ? "" : "s"}" onclick="setMod('${escj(m[0])}')" ${bs}>${m[1]}</button>`).join(""))) +
     fila("Unidad:", Object.keys(UD).map(u => `<button class="btn ${SPUD === u ? "" : "s"}" data-u="${u}" onclick="setUd('${escj(u)}')" ${bs}>${UD[u][0]}</button>`).join("")) +
     fila("Rayitas de viento:", `<button class="btn ${SPRAY ? "" : "s"}" onclick="setRay(true)" ${bs}>Sí</button><button class="btn ${SPRAY ? "s" : ""}" onclick="setRay(false)" ${bs}>No</button>`) +
     fila("Flechas de toda la zona:", `<button class="btn ${SPGRID ? "" : "s"}" onclick="setRej(true)" ${bs}>Sí</button><button class="btn ${SPGRID ? "s" : ""}" onclick="setRej(false)" ${bs}>No</button>`) +
@@ -4347,7 +4373,7 @@ function chipsPuntos(){
 function setMod(m){ SPMOD = m; ls.set("if_mod", m); ctlPuntos(); rejilla(); if (SPPT) cargarPunto(true); }
 function setCap(c){ SPCAP = c; ctlPuntos(); pintaRejilla(); }
 async function iniPuntos(z){
-  SPUD = ls.get("if_ud", "kn"); SPLIST = ls.get("if_sp", []); SPSAT = ls.get("if_sat", false); SPMOD = ls.get("if_mod", "cons"); SPGRID = ls.get("if_rej", false); SPRAY = ls.get("if_ray", true);
+  SPUD = ls.get("if_ud", "kn"); SPLIST = ls.get("if_sp", []); SPSAT = ls.get("if_sat", false); SPMOD = TIEMPO_GRATIS ? "best_match" : ls.get("if_mod", "cons"); SPGRID = ls.get("if_rej", false); SPRAY = ls.get("if_ray", true);
   ctlPuntos(); chipsPuntos();
   try { await cargaLeaflet(); } catch(e){ if ($("spmap")) $("spmap").innerHTML = '<p class="mu box">No se pudo cargar el mapa. Revisa tu conexión.</p>'; return; }
   if (!$("spmap")) return;
@@ -4539,7 +4565,7 @@ async function cargarPunto(conservar){
     P.innerHTML = '<div id="sphead" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"></div><div id="spres"></div>' +
       '<details style="margin-top:6px"><summary class="mu" style="cursor:pointer;font-size:15px;padding:6px 0">📊 Detalle para expertos: gráficas y hora a hora</summary>' +
       '<div id="sphora" class="card pad" style="margin:8px 0"></div><div class="mu" style="font-size:13px;margin-top:4px">Marea</div><div id="spmarea"></div><div class="mu" style="font-size:13px;margin-top:8px">Viento del día</div><div id="spgraf"></div><div class="mu" style="font-size:13px;margin-top:8px">Hora a hora</div><div id="sptab" style="max-height:340px;overflow:auto;margin-top:4px"></div></details>' +
-      '<p class="mu" style="font-size:12px;margin-top:8px">Datos: Open-Meteo. Son estimaciones de modelos: cerca de la costa el viento y el oleaje reales pueden variar. La marea es del modelo global (orientativa; en el Mediterráneo es pequeña).</p>';
+      '<p class="mu" style="font-size:12px;margin-top:8px">' + (TIEMPO_GRATIS ? 'Datos: MET Norway (viento; rachas estimadas), E.U. Copernicus Marine Service (olas, marea y agua) y NOAA. ' : 'Datos: Open-Meteo. ') + 'Son estimaciones de modelos: cerca de la costa el viento y el oleaje reales pueden variar. La marea es del modelo global (orientativa; en el Mediterráneo es pequeña).</p>';
     cabeceraPunto(); pintaHora(); contrasteModelos({lat: p.lat, lon: p.lon});
   } catch(e){ P.innerHTML = '<p class="mu box">No se pudo cargar ese punto. Revisa tu conexión.</p>'; }
 }
@@ -5054,7 +5080,7 @@ function pintarMapa(z){
     '<p class="mu" style="font-size:12px;margin:6px 0 0">Toca el mapa para elegir tu punto (muévelo con dos dedos) y arrastra la barra para cambiar la hora. Las rayitas se mueven hacia donde sopla el viento: pocas y cortas con poco aire, muchas y largas cuando sube. La flecha marca la dirección y el rótulo azul es la altura de las olas.</p>' +
     '<div id="sppanel" style="margin-top:10px"></div></div>' +
     '<div class="card pad" id="qpcard"></div>' +
-    '<div class="card pad" id="cmcard"><div class="mu">Contraste de modelos en el punto elegido · viento en nudos</div><div id="cmod" class="mu" style="margin-top:8px"><span class="boya"></span>Cargando…</div></div>');
+    (TIEMPO_GRATIS ? "" : '<div class="card pad" id="cmcard"><div class="mu">Contraste de modelos en el punto elegido · viento en nudos</div><div id="cmod" class="mu" style="margin-top:8px"><span class="boya"></span>Cargando…</div></div>'));
   iniPuntos(z).then(quePica);
 }
 // ===== Cebo o señuelo de cada captura (público) y cebos que más funcionan
@@ -5068,8 +5094,12 @@ async function qpCoord(n){
   const k = sinAc(n).replace(/\s+/g, " ").trim(), C = ls.get("if_qpz", {});
   if (k in C) return C[k];
   let v = 0;
-  try { const q = n.split(/[,(]/)[0].trim(); const r = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=es&countryCode=ES`)).json();
-    if (r.results && r.results[0]) v = [Math.round(r.results[0].latitude * 1000) / 1000, Math.round(r.results[0].longitude * 1000) / 1000]; } catch(e){ return 0; }
+  try { const q = n.split(/[,(]/)[0].trim();
+    if (TIEMPO_GRATIS) { // Photon (OpenStreetMap), solo España
+      const r = await (await fetch(`https://photon.komoot.io/api/?limit=1&lang=default&bbox=-18.5,27.4,4.6,44.2&osm_tag=place&q=${encodeURIComponent(q)}`)).json(), f = r.features && r.features[0];
+      if (f && f.properties && f.properties.countrycode === "ES") v = [Math.round(f.geometry.coordinates[1] * 1000) / 1000, Math.round(f.geometry.coordinates[0] * 1000) / 1000];
+    } else { const r = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=es&countryCode=ES`)).json();
+    if (r.results && r.results[0]) v = [Math.round(r.results[0].latitude * 1000) / 1000, Math.round(r.results[0].longitude * 1000) / 1000]; } } catch(e){ return 0; }
   const C2 = ls.get("if_qpz", {}); C2[k] = v; const ks = Object.keys(C2); if (ks.length > 400) ks.slice(0, ks.length - 400).forEach(x => delete C2[x]); ls.set("if_qpz", C2);
   return v;
 }
@@ -5114,6 +5144,7 @@ function qpResumen(z){
 }
 
 async function contrasteModelos(z){
+  if (TIEMPO_GRATIS || !$("cmod")) return; // con las fuentes gratis solo hay un modelo
   const M = [["ecmwf_ifs025", "ECMWF"], ["gfs_seamless", "GFS"], ["icon_seamless", "ICON"]];
   try {
     const r = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${z.lat}&longitude=${z.lon}&hourly=wind_speed_10m,wind_direction_10m&models=${M.map(m => m[0]).join(",")}&wind_speed_unit=kn&timezone=auto&forecast_hours=36`).then(r => r.json()));
@@ -5253,7 +5284,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-18-b";
+const BUILD = "2026-12-18-c";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
