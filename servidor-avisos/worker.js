@@ -266,10 +266,19 @@ async function usuarios(tk, ids) {
 
 // mes = "AAAA-MM" (premios del mes) o "AAAA" (premios del año)
 const FD_ANTES = [Date.UTC(2026, 10, 30, 23), Date.UTC(2026, 11, 15)]; // 1-dic-2026 00:00 Madrid → 15-dic-2026
+// Me gusta «fijos»: cada mañana se apunta qué me gusta tiene cada captura del mes (premios/0likes: m[pid][quien] = [primera vez, última vez]).
+// Uno que se ha visto puesto 24 h o más sigue contando para «Captura más picada» aunque luego lo quiten (así nadie gana quitando me gustas a última hora).
+async function leerLikes(tk, mes) {
+  const r = await fsFetch("/premios/0likes", tk); if (!r.ok) return {};
+  const d = obj((await r.json()).fields); return d.mes === mes && d.m ? d.m : {};
+}
+const likesFijos = m => Object.fromEntries(Object.entries(m || {}).map(([pid, L]) => [pid, Object.entries(L || {}).filter(([, t]) => Array.isArray(t) && t[1] - t[0] >= 23 * 3600e3).map(([x]) => x)]));
 async function calcularPremios(env, mes, hasta, conYo) {
   const anual = mes.length === 4, tk = await accessToken(env.SA), y = +mes.slice(0, 4), m = anual ? 1 : +mes.slice(5, 7);
   const a = inicioMes(y, m), b = Math.min(anual ? inicioMes(y + 1, 1) : inicioMes(y, m + 1), hasta || Infinity);
   const P = await postsEntre(tk, a, b);
+  const fijos = anual ? {} : likesFijos(await leerLikes(tk, mes).catch(() => ({})));
+  for (const p of P) { const F = fijos[p.id]; if (F && F.length) p.likes = [...new Set([...(p.likes || []).map(String), ...F])]; }
   const ban = new Set((await todos(tk, "bans", "c")).map(d => d.id));
   // Las capturas de diciembre de 2026 subidas antes de que la app guardara la fecha de la foto (15-dic) cuentan igual (lo pidió Oscar para probar)
   const antesFd = p => typeof p.fd !== "number" && p.c >= FD_ANTES[0] && p.c < FD_ANTES[1];
@@ -311,7 +320,7 @@ async function calcularPremios(env, mes, hasta, conYo) {
   // Para «Cómo va el mes»: puesto y valor de cada pescador en cada premio (yo[uid][cat] = [puesto, valor])
   let yo;
   if (conYo) { yo = {}; for (const [k, M] of Object.entries({ cap: M1, pie: M2, lik: M3, lim: M4 })) top(M, 1500).forEach((g, i) => { (yo[g.u] = yo[g.u] || {})[k] = [i + 1, g.v]; }); }
-  return { mes, cats, gan, n: P.length, validas: C.length, ...(yo ? { yo } : {}) };
+  return { mes, cats, gan, n: P.length, validas: C.length, ...(yo ? { yo } : {}), ...(conYo ? { likesAhora: Object.fromEntries(C.map(p => [p.id, (p.likes || []).map(String)])) } : {}) };
 }
 
 const NOM_PREM = { cap: "Pescador del mes", pie: "Pieza del mes", lik: "Captura más picada", lim: "Guardián del mar" };
@@ -360,6 +369,11 @@ async function premiosSiToca(env) {
 async function rankingVivo(env) {
   const p = madrid(new Date()), mes = p.year + "-" + p.month, tk = await accessToken(env.SA);
   const R = await calcularPremios(env, mes, Date.now(), true);
+  // Apuntar los me gusta de hoy (para los «fijos» de 24 h)
+  const m = await leerLikes(tk, mes).catch(() => ({})), ahora = Date.now();
+  for (const [pid, L] of Object.entries(R.likesAhora || {})) for (const x of L) { const k = (m[pid] = m[pid] || {}); k[x] = [Array.isArray(k[x]) ? k[x][0] : ahora, ahora]; }
+  const wl = await fsFetch("/premios/0likes", tk, { method: "PATCH", body: JSON.stringify({ fields: { mes: enc(mes), m: enc(m), c: enc(new Date()) } }) });
+  if (!wl.ok) throw new Error("no se pudieron apuntar los me gusta: " + wl.status);
   const w = await fsFetch("/premios/0vivo", tk, { method: "PATCH", body: JSON.stringify({ fields: { mes: enc(mes), cats: enc(R.cats), yo: enc(R.yo), vivo: enc(true), c: enc(new Date()) } }) });
   if (!w.ok) throw new Error("no se pudo guardar el ranking del mes: " + w.status);
   return { vivo: mes, validas: R.validas };
