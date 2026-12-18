@@ -781,7 +781,7 @@ body.vmsg #hbn{display:inline-flex!important;align-items:center}
 
 <!-- APP -->
 <div id="app" class="hidden">
-  <header><h1 style="display:flex;align-items:center;gap:8px"><button class="btn s" id="hat" onclick="atrasVista()" aria-label="Atrás" style="display:none;font-size:22px;line-height:1;padding:4px 12px">‹</button><img src="logo.png" alt="" style="width:36px;height:36px;object-fit:contain"><span class="marca" style="font-size:26px">El Picadón</span></h1><div style="display:flex;gap:8px"><button class="btn s" onclick="lupa()" aria-label="Buscar" id="hb1"></button><button class="btn s" onclick="verNotifs()" aria-label="Notificaciones" id="hbn" style="display:none;position:relative"></button><button class="btn s" onclick="menu()" aria-label="Menú" id="hb2"></button><button class="btn s" onclick="salir()">Salir</button></div></header>
+  <header><h1 style="display:flex;align-items:center;gap:8px"><button class="btn s" id="hat" onclick="atrasVista()" aria-label="Atrás" style="display:none;font-size:22px;line-height:1;padding:4px 12px">‹</button><img src="logo.png" alt="" style="width:36px;height:36px;object-fit:contain"><span class="marca" style="font-size:26px">El Picadón</span></h1><div style="display:flex;gap:8px"><button class="btn s" onclick="lupa()" aria-label="Buscar" id="hb1"></button><button class="btn s" onclick="verNotifs()" aria-label="Notificaciones" id="hbn" style="display:none;position:relative"></button><button class="btn s" onclick="menu()" aria-label="Menú" id="hb2"></button><button class="btn s" onclick="if (confirm(tr('¿Quieres cerrar la sesión?'))) salir()">Salir</button></div></header>
   <div id="ftop"><span class="lf" onclick="verPerfil()" aria-label="Perfil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Perfil</span><span id="t-amigos" onclick="modo('amigos')">Amigos</span><span id="t-sig" onclick="modo('sig')">Siguiendo<i class="dot hidden" id="dot-sig"></i></span><span id="t-todas" class="on" onclick="modo('todas')">Para ti</span><span class="lp" onclick="lupa()" id="hb3"></span></div>
   <div id="bbox" class="hidden pad"><input id="bq" placeholder="Buscar pescadores, especies o lugares" oninput="buscar()"><div id="busq"></div></div>
 
@@ -1028,8 +1028,8 @@ async function auth(nuevo){
       : c === "auth/too-many-requests" ? tr("Demasiados intentos. Espera unos minutos.")
       : c === "auth/network-request-failed" ? tr("Sin conexión. Inténtalo otra vez.") : e.message; }
 }
-async function salir(){ try { await quitarPush(); } catch(e){} if (unN) { unN(); unN = null; } if (unC) { unC(); unC = null; } if (unsub) { unsub(); unsub = null; } if (usaFB) firebase.auth().signOut(); ls.set("if_user", null); user = null; clearInterval(avTm); clearInterval(ulTm); bloq = new Set(); bloqMio = new Set(); BM = new Set(); STG = []; STMIAS = []; if ($("hbar")) $("hbar").innerHTML = ""; finVerif(); $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
-function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { setTimeout(hoyAuto, 5000); setTimeout(revisaLogros, 7000); setTimeout(memoriaPesca, 9000); setTimeout(premiosAuto, 6000); setTimeout(recuerdaVerif, 45000); setTimeout(picaManana, 20000); setTimeout(precPendiente, 15000); comprobarBan(); cargaPro(); latido(); clearInterval(ulTm); ulTm = setInterval(latido, 300000); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else { ir("feed", true); modo("todas"); if (usaFB) { setTimeout(bienvenida, 1200); setTimeout(avisoIphone, 25000); setTimeout(ofrecerAvisos, 2500); } } }
+async function salir(){ try { await quitarPush(); } catch(e){} if (unN) { unN(); unN = null; } if (unC) { unC(); unC = null; } if (unsub) { unsub(); unsub = null; } if (usaFB) firebase.auth().signOut(); ls.set("if_user", null); user = null; MINOM = ""; clearInterval(avTm); clearInterval(ulTm); bloq = new Set(); bloqMio = new Set(); BM = new Set(); STG = []; STMIAS = []; if ($("hbar")) $("hbar").innerHTML = ""; finVerif(); $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
+function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { cargaMiNombre(); setTimeout(hoyAuto, 5000); setTimeout(revisaLogros, 7000); setTimeout(memoriaPesca, 9000); setTimeout(premiosAuto, 6000); setTimeout(recuerdaVerif, 45000); setTimeout(picaManana, 20000); setTimeout(precPendiente, 15000); comprobarBan(); cargaPro(); latido(); clearInterval(ulTm); ulTm = setInterval(latido, 300000); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else { ir("feed", true); modo("todas"); if (usaFB) { setTimeout(bienvenida, 1200); setTimeout(avisoIphone, 25000); setTimeout(ofrecerAvisos, 2500); } } }
 
 document.addEventListener("gesturestart", e => e.preventDefault(), {passive:false});
 document.addEventListener("gesturechange", e => e.preventDefault(), {passive:false});
@@ -2005,7 +2005,7 @@ async function publicar0(){ BQP.t = 0;
   let img3 = ""; try { if (esVid) { const r = await subirVid(fv); pbar("Guardando…", 95); vid = r.v; vo = r.vo; img = r.p; } else if (f) { if (ED.img) { img = bake(900); img3 = bake(300); } else img = await reducir(f); } }
   catch(e){ alert("No se pudo subir el archivo: " + e.message); return; }
   pbar("Guardando…", 95);
-  const p = {u:(user || "yo").split("@")[0], e:esp, l:$("lug").value.trim(), t:$("txt").value.trim(), f:img, v:vid, d}; if (vo) p.vo = vo; if (foto) p.k = lim ? "limp" : "f";
+  const p = {u:"Pescador", e:esp, l:$("lug").value.trim(), t:$("txt").value.trim(), f:img, v:vid, d}; if (vo) p.vo = vo; if (foto) p.k = lim ? "limp" : "f";
   if (lim) { p.kgl = Math.min(500, Math.round(parseFloat($("kgl").value) * 10) / 10); if (!/#pesquerolimpio/i.test(p.t)) p.t = (p.t ? p.t + "\n" : "") + "#pesquerolimpio #pescadoresponsable"; }
   { const tg = tagsDe(p.t); if (tg.length) p.tags = tg; }
   const kg = parseFloat($("kg").value), cm = parseFloat($("cm").value); if (kg > 0) p.kg = kg; if (cm > 0) p.cm = cm; const ci = sciDe(esp); if (ci) p.ci = ci; if ($("rl").checked) p.rl = 1; if (!foto) p.ag = AGN; { const cb = cebo($("cb").value); if (cb && !foto) p.cb = cb; } if (f) { const t = FDF === f ? FD : await fechaFoto(f); if (t > 0) p.fd = Math.round(t); } if (ED.music) p.mu = ED.music; if (ED.mj) p.mj = ED.mj;
@@ -2029,7 +2029,7 @@ async function publicar0(){ BQP.t = 0;
   const agG = foto ? "" : AGN;
   ["foto","esp","kg","cm","cb","kgl","lug","txt","fec","hor","egi","lp","npv"].forEach(i => $(i).value = ""); $("rl").checked = false; $("tallaw").innerHTML = ""; edReset(); FDF = null; FD = 0; fdNota(); $("fprev").classList.add("hidden"); $("fph").classList.remove("hidden"); $("fph").innerHTML = '<div style="font-size:44px">📷</div><b>Añade tu foto o vídeo</b><span class="mu">Toca aquí · se ajusta solo</span>'; $("sci").innerHTML = "";
   if (!pb) alert("Captura guardada en tu calendario privado."); tipoPub("c"); setAg("m"); RT.mine = null; ls.set("if_rb", {...ls.get("if_rb", {}), t:0});
-  ir("feed"); setTimeout(revisaLogros, 1200); if (agG === "m" && usaFB) setTimeout(() => precTrasCaptura(d), 4000);
+  ir("feed"); if (pb && usaFB) toast(tr("✅ ¡Publicado! Lo tienes en tu perfil (toca para verlo)"), () => verPerfil()); setTimeout(revisaLogros, 1200); if (agG === "m" && usaFB) setTimeout(() => precTrasCaptura(d), 4000);
 }
 async function borrarPost(id){ BQP.t = 0;
   if (!confirm("¿Borrar esta publicación?\n\nSe borrarán también sus me gusta y comentarios, y la captura dejará de contar para tus puntos, logros, rango, retos y libro de especies.")) return;
@@ -2076,6 +2076,9 @@ async function restaurarPro(){
   else msg("No encontramos ninguna suscripción", "No hay ninguna suscripción activa de Pesca Pro en la cuenta de Google de este móvil. Si crees que es un error, escríbenos desde Contacto.");
 }
 function gestionarSub(){ window.open("https://play.google.com/store/account/subscriptions?package=app.casther.picadon", "_blank"); }
+// Con COBRO encendido, quien no abre la app de Google Play (iPhone, ordenador, app antigua sin pagos) no puede pagar: se le manda a Google Play en vez de «pedir acceso».
+const PLAY_URL = "https://play.google.com/store/apps/details?id=app.casther.picadon";
+function abrePlay(){ mostrar('<h3>⭐ Pesca Pro</h3><p>' + tr("Pesca Pro se contrata desde la app de El Picadón para Android, en Google Play. Si ya la tienes, actualízala a la última versión y ábrela desde allí. En el iPhone y en el ordenador todavía no se puede contratar.") + '</p><button class="btn" style="margin-top:12px;width:100%" onclick="window.open(PLAY_URL,\'_blank\')">' + tr("Abrir en Google Play") + '</button><button class="btn s" style="margin-top:8px;width:100%" onclick="cerrar()">' + tr("Cerrar") + '</button>'); }
 function activar(){ if (!usaFB) { ls.set("if_premium", true); pintarPro(); } else pedirPro(); }
 const COBRO = false; // pasar a true cuando la compra de prueba salga bien (entonces lo verá todo el mundo)
 // ===== Tiempo (Open-Meteo): interruptor del plan de pago
@@ -2117,7 +2120,7 @@ function selPlan(p){
   [["pl-a","anio"],["pl-m","mes"]].forEach(([id,k]) => { const e = $(id); if (e) { e.style.borderWidth = k === p ? "2px" : "1px"; e.style.borderColor = k === p ? "var(--ac)" : "var(--bd)"; } });
 }
 async function comprarPro(){
-  if (!hayPlay()) return pedirPro();
+  if (!hayPlay()) return COBRO ? abrePlay() : pedirPro();
   const msg = (t, m) => mostrar('<h3>' + t + '</h3><p>' + m + '</p><button class="btn" style="margin-top:12px" onclick="cerrar()">Cerrar</button>');
   try {
     await window.getDigitalGoodsService("https://play.google.com/billing");
@@ -2522,7 +2525,7 @@ async function premiosPerfil(id){
 function pinIr(i){ if (i < 0 || i >= PIN_N) return; PI = i; pintaPin(); }
 function pinFin(){ $("pin").classList.add("hidden"); $("pin").innerHTML = ""; setTimeout(avisoPruebas, 500); }
 function pinPlan(p){ PLAN_SEL = p; pintaPin(); }
-function pinEmpezar(){ $("pin").classList.add("hidden"); $("pin").innerHTML = ""; if (!usaFB) { ir("premium"); return; } if (hayPlay()) { ir("premium"); comprarPro(); } else pedirPro(); }
+function pinEmpezar(){ $("pin").classList.add("hidden"); $("pin").innerHTML = ""; if (!usaFB) { ir("premium"); return; } if (hayPlay()) { ir("premium"); comprarPro(); } else if (COBRO) abrePlay(); else pedirPro(); }
 function pintaPin(){
   const ry = Array.from({length: 9}, (x, i) => `<span class="ry" style="left:${(i * 37) % 80 + 4}%;top:${(i * 23) % 70 + 18}%;animation-delay:${(i * .27).toFixed(2)}s;transform:rotate(-12deg)"></span>`).join("");
   const S = [
@@ -2555,13 +2558,14 @@ function pintaPin(){
      <div class="pl ${PLAN_SEL === "mes" ? "on" : ""}" onclick="pinPlan('mes')"><span class="rd"></span><div style="flex:1"><b>${PRECIO.mes} al mes</b><div class="mu" style="font-size:13.5px">Sin permanencia</div></div></div>
      ${hayPlay()
        ? `<p class="leg">Los 7 primeros días son gratis (solo en tu primera suscripción). Después se cobran ${PLAN_SEL === "anio" ? PRECIO.anio + " cada año" : PRECIO.mes + " cada mes"} (IVA incluido) y se renueva sola hasta que la canceles. Puedes cancelar cuando quieras, también durante la prueba, en Google Play → Pagos y suscripciones → Suscripciones. Si cancelas antes de que acaben los 7 días, no se cobra nada.</p>`
+       : COBRO ? `<p class="leg">Pesca Pro se contrata desde la app de El Picadón para Android, en Google Play: 7 días gratis y cancelas cuando quieras.</p>`
        : `<p class="leg">Pesca Pro se abre muy pronto. Ahora lo estamos probando con un grupo pequeño de pescadores: pulsa el botón y te avisamos (y te podemos activar la prueba). No se cobra nada.</p>`}`
   ];
   const ult = PI === PIN_N - 1;
   $("pin").innerHTML = `<div class="top"><span class="pb">⭐ PESCA PRO</span><button class="x" onclick="pinFin()">${ult ? "✕ Ahora no" : "Saltar"}</button></div>
     <div class="sl">${S[PI]}</div>
     <div class="pie"><div class="pt">${S.map((x, i) => `<i class="${i === PI ? "on" : ""}" onclick="pinIr(${i})"></i>`).join("")}</div>
-    ${ult ? `<button class="btn" onclick="pinEmpezar()">${hayPlay() ? "Empezar mis 7 días gratis" : "Avisadme cuando esté"}</button><button class="btn s" onclick="pinFin()">Ahora no, seguir gratis</button>`
+    ${ult ? `<button class="btn" onclick="pinEmpezar()">${hayPlay() ? "Empezar mis 7 días gratis" : COBRO ? "Ver en Google Play" : "Avisadme cuando esté"}</button><button class="btn s" onclick="pinFin()">Ahora no, seguir gratis</button>`
           : `<button class="btn" onclick="pinIr(${PI + 1})">Siguiente</button>`}</div>`;
 }
 // ===== Completa tu perfil: sale una vez al entrar si aún no tienes nombre de usuario (nombre, foto, zona, modalidades, descripción) =====
@@ -2597,7 +2601,7 @@ async function pfGuardar(){
   if (PF.avN) o.av = PF.av;
   try { await db.collection("users").doc(uid()).set(o, {merge: true}); }
   catch(e){ if (b) b.disabled = false; $("pf_er").textContent = tr("No se pudo guardar. Revisa la conexión e inténtalo otra vez."); return; }
-  delete nomCache[uid()]; delete avCache[uid()];
+  delete nomCache[uid()]; delete avCache[uid()]; if (n) MINOM = n;
   const t = PF.mod.find(k => TIPOS[k]); if (t) ls.set("if_tipo", t);
   pfFin();
 }
@@ -2690,7 +2694,7 @@ async function pintarFeed(){
     misSeg = new Set((await me.collection("followers").get()).docs.map(d => d.id));
     await cargarBloqueos(); if (modoFeed === "amigos") cargarHistorias(); avisos();
     if (modoFeed === "todas") {
-      unsub = db.collection("posts").orderBy("c", "desc").limit(100).onSnapshot(sn => dibujar(variado(sn.docs.map(d => ({id: d.id, ...d.data()})).filter(p => !p.uid || (p.uid !== uid() && !misSig.has(p.uid)))), VACIO.todas), fallo);
+      unsub = db.collection("posts").orderBy("c", "desc").limit(60).onSnapshot(sn => dibujar(variado(sn.docs.map(d => ({id: d.id, ...d.data()})).filter(p => !p.uid || (p.uid !== uid() && !misSig.has(p.uid)))), VACIO.todas), fallo);
     } else if (modoFeed === "guard") {
       const ps = await Promise.all([...misGuard].map(id => db.collection("posts").doc(id).get()));
       dibujar(ps.filter(d => d.exists).map(d => ({id: d.id, ...d.data()})));
@@ -2818,7 +2822,7 @@ let BTOK = 0;
 const pid = new URLSearchParams(location.search).get("post");
 if (usaFB && pid) db.collection("posts").doc(pid).get().then(d => { if (d.exists) { const p = {id: d.id, ...d.data()}; $("comp").innerHTML = `<div class="card">${pFoto(p) ? `<img src="${esc(pFoto(p))}"${pFt(p)} alt="">` : ""}<div class="pad"><b>@${esc(p.u)}</b> ${p.e ? `<span class="tag">${esc(p.e)}</span>` : ""}<p>${esc(p.t||"")}</p><p class="mu">Crea tu cuenta o entra para seguir a @${esc(p.u)}.</p></div></div>`; } }).catch(() => {});
 async function guardarPerfil(){
-  const n = $("pn").value.trim(), pub = $("pp").checked; if (!n) { alert("Pon un nombre de usuario."); return; } delete nomCache[uid()];
+  const n = $("pn").value.trim(), pub = $("pp").checked; if (!n) { alert("Pon un nombre de usuario."); return; } delete nomCache[uid()]; MINOM = n;
   const h = hn(n);
   if (h) { const q = await db.collection("users").where("nh","==",h).limit(2).get(); if (q.docs.some(x => x.id !== uid())) { alert("Ese nombre ya lo usa otra persona. Prueba con otro."); return; } }
   await db.collection("users").doc(uid()).set({n, nl:n.toLowerCase(), nh:h, z:$("pz").value.trim(), b:$("pb").value.trim(), pub, mod:[...document.querySelectorAll("#pmd button.on")].map(x => x.dataset.k)}, {merge:true});
@@ -2849,7 +2853,7 @@ function cmTab(id, t){
 }
 function pintaLikes(el, L){
   if (!L.length) { el.innerHTML = '<p class="mu" style="padding:18px 0">Todavía a nadie. ¡Pronto picará!</p>'; return; }
-  el.innerHTML = L.map(em => { em = String(em); if (!em.includes("@")) return `<div class="lkr" style="cursor:pointer" onclick="cerrar();verPerfil('${escj(em)}')"><div class="av" data-u="${esc(em)}" style="width:42px;height:42px">🎣</div><b class="nom" data-u="${esc(em)}" style="flex:1">Pescador</b><span>❤️</span></div>`; const n = em.split("@")[0]; return `<div class="lkr" data-n="${esc(n)}"><div class="av" style="width:42px;height:42px">🎣</div><b style="flex:1">@${esc(n)}</b><span>❤️</span></div>`; }).join("");
+  el.innerHTML = L.map(em => { em = String(em); if (!em.includes("@")) return `<div class="lkr" style="cursor:pointer" onclick="cerrar();verPerfil('${escj(em)}')"><div class="av" data-u="${esc(em)}" style="width:42px;height:42px">🎣</div><b class="nom" data-u="${esc(em)}" style="flex:1">Pescador</b><span>❤️</span></div>`; return `<div class="lkr"><div class="av" style="width:42px;height:42px">🎣</div><b style="flex:1">Pescador</b><span>❤️</span></div>`; }).join("");
   nombres();
   el.querySelectorAll(".lkr[data-n]").forEach(async r => { try { const q = await db.collection("users").where("n", "==", r.dataset.n).limit(1).get(); if (!q.empty) { const d = q.docs[0], a = d.data().av; if (a) r.querySelector(".av").innerHTML = '<img src="' + esc(a) + '" style="width:100%;height:100%;object-fit:cover">'; r.style.cursor = "pointer"; r.onclick = () => { cerrar(); verPerfil(d.id); }; } } catch(e){} });
 }
@@ -2884,7 +2888,10 @@ const hoja = h => { h = '<div class="hd"></div>' + h; ovPon(h); $("ovc").innerHT
 const cerrar = () => { if (unChat) { unChat(); unChat = null; } $("ov").classList.add("hidden"); $("ov").classList.remove("hoja", "chatmode", "cajon"); OVS = []; OVK = ""; ovBtn(); };
 function ovAtras(){ const x = OVS.pop(); if (!x) { cerrar(); return; } $("ovc").innerHTML = x.h; $("ov").classList.remove("chatmode", "cajon"); $("ov").classList.toggle("hoja", x.hoja); OVK = x.k; ovBtn(); }
 $("ov").addEventListener("click", e => { if (e.target === $("ov") && $("ov").classList.contains("hoja")) ovAtras(); });
-const miNombre = () => nomCache[uid()] || user.split("@")[0];
+// Tu nombre para avisos, ligas y el menú. Nunca la parte del correo (antes salía «juan.perez» en los avisos si aún no se había cargado tu ficha).
+let MINOM = "";
+const miNombre = () => nomCache[uid()] || MINOM || "Pescador";
+function cargaMiNombre(){ if (!usaFB) return; db.collection("users").doc(uid()).get().then(d => { MINOM = (d.exists && d.data().n) || ""; }).catch(() => {}); }
 async function listaGente(id, tipo){
   if (!tipo) return;
   const s = await db.collection("users").doc(id).collection(tipo).limit(50).get();
@@ -3491,6 +3498,7 @@ let cal = new Date(), caps = [];
 function pintarPro(){
   const p = esPro();
   if (usaFB && hayPlay()) { $("lkb").textContent = "Empezar mis 7 días gratis"; $("lkb").onclick = comprarPro; $("lkt").textContent = "Meteorología, mareas, ciclos lunares y los mejores días para pescar. Elige tu plan: 7 días gratis y cancelas cuando quieras."; $("planes").classList.remove("hidden"); selPlan(PLAN_SEL); preciosPlay(); }
+  else if (usaFB && COBRO) { $("lkb").onclick = abrePlay; $("lkb").textContent = "Hazte Pro en Google Play"; $("lkt").textContent = "Meteorología, mareas, ciclos lunares y los mejores días para pescar. Se contrata desde la app de El Picadón para Android (Google Play): 7 días gratis y cancelas cuando quieras."; $("planes").classList.remove("hidden"); }
   else if (usaFB) { $("lkb").onclick = comprarPro; $("lkb").textContent = "Avisadme cuando esté (7 días gratis)"; $("lkt").textContent = "Pesca Pro se abrirá pronto: tiempo, mareas, fases de luna y los mejores días para pescar. Ahora lo estamos probando con un grupo reducido de pescadores: pídenos acceso y te lo activamos."; $("planes").classList.remove("hidden"); }
   $("bloqueo").classList.toggle("hidden", p); $("pro").classList.toggle("hidden", !p);
   if (!p) asomoPro();
@@ -3980,7 +3988,7 @@ async function pintaStats(){
   const MN = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"], hoy = new Date(), m12 = [];
   for (let i = 11; i >= 0; i--) { const d = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1), kk = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); m12.push([MN[d.getMonth()], C.filter(x => (x.d || "").slice(0, 7) === kk).length]); }
   const mx = Math.max(1, ...m12.map(x => x[1])), zon = sitiosAgrupados(C), dsC = new Set(C.map(x => x.d).filter(Boolean)).size;
-  E.innerHTML = '<div class="stg">' + tile(C.length, "capturas") + tile(esp.length, "especies") + tile(dsC, "días de pesca") + tile(sue ? sue + " 💙" : "0", "piezas sueltas") +
+  E.innerHTML = '<div class="stg">' + tile(C.length, C.length === 1 ? "captura" : "capturas") + tile(esp.length, esp.length === 1 ? "especie" : "especies") + tile(dsC, dsC === 1 ? "día de pesca" : "días de pesca") + tile(sue ? sue + " 💙" : "0", sue === 1 ? "pieza suelta" : "piezas sueltas") +
     (rec ? tile(String(rec).replace(".", ",") + " kg", "🏆 Récord: " + esc(recC.e || "sin especie")) : "") + (vm != null ? tile(vm + " km/h", "viento medio al picar") : "") + '</div>' +
     '<div class="card pad"><b>🔮 Tus patrones</b>' + (C.length >= 5 ? '<p style="line-height:1.8;margin-top:6px">' + [frase(luna, "🌙 Mejor luna"), frase(hora, "⏰ Mejor momento"), frase(dia, "📅 Mejor día"), frase(mes, "🗓️ Mejor mes"), frase(zon, "📍 Mejor sitio")].filter(Boolean).join("<br>") + '</p>' : '<p class="mu">Con 5 o más capturas empiezan a verse tus patrones.</p>') + '</div>' +
     (cond.length ? '<div class="card pad"><b>🎯 Tus mejores condiciones</b><p class="mu" style="margin-top:4px">Con qué tiempo te pican más las capturas, según lo que ya has subido.</p><p style="line-height:1.8;margin-top:6px">' + cond.join("<br>") + '</p></div>' : "") +
@@ -5245,7 +5253,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-18-a";
+const BUILD = "2026-12-18-b";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
