@@ -2484,6 +2484,7 @@ async function premiosMenu(){
     <div class="card pad" style="margin-top:10px">${PREM_CAT.map(c => `<p style="margin:6px 0">${c[1]} <b>${c[2]}</b><br><span class="mu">${c[3]}</span></p>`).join("")}</div>
     <p class="mu" style="margin:10px 4px;font-size:13px;line-height:1.5">${PREM_REG}</p>
     <button class="btn" style="width:100%;margin-top:8px" onclick="cerrar();premiosVivo()">📊 Cómo va este mes</button>
+    ${esAdmin() ? `<button class="btn s" style="width:100%;margin-top:8px" onclick="cerrar();premiosVivoYa()">🔄 Actualizar «Cómo va el mes» ahora para todos (solo admin)</button>` : ""}
     ${esAdmin() ? `<button class="btn s" style="width:100%;margin-top:8px" onclick="cerrar();premiosPrueba(1)">👑 Vista previa (solo admin): cómo va el año</button>` : ""}
     ${esAdmin() ? `<button class="btn s" style="width:100%;margin-top:8px" onclick="cerrar();premiosPrueba()">👀 Vista previa (solo admin): cómo va este mes</button>` : ""}`);
 }
@@ -2497,6 +2498,13 @@ async function premiosVivo(){
     if (!x.exists || x.data().mes !== id) { toast("Aún no hay capturas que cuenten este mes. ¡Sube la tuya!"); return; }
     premiosVer({...x.data(), id, vivo: true}); }
   catch(e){ toast("No se pudo cargar: " + e.message); }
+}
+// Solo admin: el servidor recalcula ya «Cómo va el mes» (normalmente lo hace cada mañana a las 8)
+async function premiosVivoYa(){
+  if (!usaFB || !esAdmin()) return; toast("Calculando…");
+  try { const tok = await firebase.auth().currentUser.getIdToken(), r = await fetch(PUSH_URL, {method: "POST", headers: {"Content-Type": "application/json", "Authorization": "Bearer " + tok}, body: JSON.stringify({accion: "rankingVivo"})}), j = await r.json();
+    if (!r.ok || j.error) throw new Error(j.error || r.status); toast("✅ Actualizado para todos"); premiosVivo(); }
+  catch(e){ toast("No se pudo: " + e.message); }
 }
 async function premiosPrueba(anual){
   toast("Calculando…");
@@ -2522,6 +2530,7 @@ function pintaPrem(){
     ${an && d.estado === "revision" && esAdmin() ? `<p class="leg" style="color:var(--ac);text-align:center">🔍 Solo lo ves tú. El Pro gratis se activa solo el ${esc(fPro)} a las 8:00. Si ves trampa, quita al ganador antes.</p>` : ""}
     <div class="rk">${G.map((c, k) => { const g = cats[c[0]][0]; return `<div onclick="premIr(${k + 1})" style="cursor:pointer"><span style="font-size:22px">${c[1]}</span>${av(g.u, 38)}<span style="flex:1;min-width:0"><small>${esc(premNom(c, an))}</small><b class="nom" data-u="${esc(g.u)}">${esc(g.n || "Pescador")}</b></span><span class="s">›</span></div>`; }).join("")}</div>
     ${!vivo && !d.prueba && !an ? `<button class="x" style="margin-top:12px;width:100%" onclick="premFin();premiosVivo()">📊 Cómo va este mes</button>` : ""}
+    ${vivo && esAdmin() ? `<button class="x" style="margin-top:12px;width:100%" onclick="premFin();premiosVivoYa()">🔄 Actualizar ahora para todos (admin)</button>` : ""}
     ${d.anualVer ? `<button class="x" style="margin-top:12px;width:100%" onclick="premiosVer(PRM.d.anualVer)">👑 Ver los premios del año ${esc(d.anualVer.id)}</button>` : ""}</div>`;
   else {
     const c = G[i - 1], L = cats[c[0]], g = L[0], f = g.pid && PRM.fotos[g.pid];
@@ -5302,7 +5311,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-18-e";
+const BUILD = "2026-12-18-f";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
