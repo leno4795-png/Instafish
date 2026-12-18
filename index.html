@@ -812,7 +812,7 @@ html.tg .soloOM,html:not(.tg) .soloGratis{display:none!important}
       <div id="sci" class="mu solo-c"></div>
       <div class="seg solo-c" style="margin:6px 0 8px"><button class="on" id="ag-m" onclick="setAg(\'m\')">🌊 Mar</button><button id="ag-r" onclick="setAg(\'r\')">🏞️ Río o embalse</button></div>
       <div id="precw" class="mu solo-c" style="font-size:12px;margin:-2px 2px 8px">📋 ¿Declaras en PescaREC? <a href="#" onclick="precVer();return false" style="color:var(--ac)">Te preparamos el resumen</a></div>
-      <div style="display:flex;gap:10px" class="solo-c"><div class="nm"><span>⚖️</span><input id="kg" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Peso kg"></div><div class="nm"><span>📏</span><input id="cm" type="number" step="1" min="0" inputmode="numeric" placeholder="Medida cm" oninput="tallaChk()"></div></div>
+      <div style="display:flex;gap:10px" class="solo-c"><div class="nm"><span>⚖️</span><input id="kg" type="number" step="1" min="0" inputmode="numeric" placeholder="Peso en gramos"></div><div class="nm"><span>📏</span><input id="cm" type="number" step="1" min="0" inputmode="numeric" placeholder="Medida cm" oninput="tallaChk()"></div></div>
       <div id="tallaw" class="solo-c"></div>
       <div class="nm solo-c" style="margin-top:8px"><span>🪱</span><input id="cb" list="cbl" maxlength="40" autocomplete="off" placeholder="Cebo o señuelo (ej. gusana, vinilo)"></div><datalist id="cbl"></datalist>
       <label class="swr solo-c" style="margin-top:8px"><span><b>💙 La he soltado</b><br><span class="mu">Captura y suelta: suma para tu insignia de pescador responsable</span></span><input type="checkbox" id="rl" class="sw"></label>
@@ -2009,7 +2009,7 @@ async function publicar0(){ BQP.t = 0;
   const p = {u:"Pescador", e:esp, l:$("lug").value.trim(), t:$("txt").value.trim(), f:img, v:vid, d}; if (vo) p.vo = vo; if (foto) p.k = lim ? "limp" : "f";
   if (lim) { p.kgl = Math.min(500, Math.round(parseFloat($("kgl").value) * 10) / 10); if (!/#pesquerolimpio/i.test(p.t)) p.t = (p.t ? p.t + "\n" : "") + "#pesquerolimpio #pescadoresponsable"; }
   { const tg = tagsDe(p.t); if (tg.length) p.tags = tg; }
-  const kg = parseFloat($("kg").value), cm = parseFloat($("cm").value); if (kg > 0) p.kg = kg; if (cm > 0) p.cm = cm; const ci = sciDe(esp); if (ci) p.ci = ci; if ($("rl").checked) p.rl = 1; if (!foto) p.ag = AGN; { const cb = cebo($("cb").value); if (cb && !foto) p.cb = cb; } if (f) { const t = FDF === f ? FD : await fechaFoto(f); if (t > 0) p.fd = Math.round(t); } if (ED.music) p.mu = ED.music; if (ED.mj) p.mj = ED.mj;
+  const kg = Math.round(parseFloat($("kg").value)) / 1000, cm = parseFloat($("cm").value); if (kg > 0) p.kg = kg; // se escribe en gramos y se guarda en kg if (cm > 0) p.cm = cm; const ci = sciDe(esp); if (ci) p.ci = ci; if ($("rl").checked) p.rl = 1; if (!foto) p.ag = AGN; { const cb = cebo($("cb").value); if (cb && !foto) p.cb = cb; } if (f) { const t = FDF === f ? FD : await fechaFoto(f); if (t > 0) p.fd = Math.round(t); } if (ED.music) p.mu = ED.music; if (ED.mj) p.mj = ED.mj;
   try {
     if (usaFB) {
       p.uid = uid(); const pf = await db.collection("users").doc(p.uid).get();
@@ -5302,7 +5302,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-18-d";
+const BUILD = "2026-12-18-e";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
