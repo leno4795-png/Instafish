@@ -257,7 +257,7 @@ async function usuarios(tk, ids) {
 }
 
 // mes = "AAAA-MM" (premios del mes) o "AAAA" (premios del año)
-async function calcularPremios(env, mes, hasta) {
+async function calcularPremios(env, mes, hasta, conYo) {
   const anual = mes.length === 4, tk = await accessToken(env.SA), y = +mes.slice(0, 4), m = anual ? 1 : +mes.slice(5, 7);
   const a = inicioMes(y, m), b = Math.min(anual ? inicioMes(y + 1, 1) : inicioMes(y, m + 1), hasta || Infinity);
   const P = await postsEntre(tk, a, b);
@@ -297,7 +297,10 @@ async function calcularPremios(env, mes, hasta) {
     if (!cats[k].length) delete cats[k];
   }
   const gan = [...new Set(Object.values(cats).flatMap(L => L.slice(0, anual ? 3 : 1).map(g => g.u)))];
-  return { mes, cats, gan, n: P.length, validas: C.length };
+  // Para «Cómo va el mes»: puesto y valor de cada pescador en cada premio (yo[uid][cat] = [puesto, valor])
+  let yo;
+  if (conYo) { yo = {}; for (const [k, M] of Object.entries({ cap: M1, pie: M2, lik: M3, lim: M4 })) top(M, 1500).forEach((g, i) => { (yo[g.u] = yo[g.u] || {})[k] = [i + 1, g.v]; }); }
+  return { mes, cats, gan, n: P.length, validas: C.length, ...(yo ? { yo } : {}) };
 }
 
 const NOM_PREM = { cap: "Pescador del mes", pie: "Pieza del mes", lik: "Captura más picada", lim: "Guardián del mar" };
@@ -340,6 +343,15 @@ async function premiosSiToca(env) {
   const mn = MES_ES[+mes.slice(5, 7) - 1];
   for (const [k, L] of Object.entries(R.cats)) await avisar(tk, L[0].u, "🏆 ¡Enhorabuena! Eres el " + NOM_PREM[k] + " de " + mn + " en El Picadón").catch(() => {});
   return { guardado: mes, gan: R.gan.length };
+}
+
+// Ranking «Cómo va el mes»: cada mañana se guarda en premios/0vivo (sin `gan`, así no da medallas ni cuenta como premio)
+async function rankingVivo(env) {
+  const p = madrid(new Date()), mes = p.year + "-" + p.month, tk = await accessToken(env.SA);
+  const R = await calcularPremios(env, mes, Date.now(), true);
+  const w = await fsFetch("/premios/0vivo", tk, { method: "PATCH", body: JSON.stringify({ fields: { mes: enc(mes), cats: enc(R.cats), yo: enc(R.yo), vivo: enc(true), c: enc(new Date()) } }) });
+  if (!w.ok) throw new Error("no se pudo guardar el ranking del mes: " + w.status);
+  return { vivo: mes, validas: R.validas };
 }
 
 // ===== Premios del año =====
@@ -650,6 +662,6 @@ export default {
     // El 1 de enero también se calculan los premios del año; el Pro de los ganadores se activa a las 07:00 tras 2 días de revisión.
     if (event.cron === "0 17 * * *") { ctx.waitUntil(mananaPica(env).catch(() => {})); return; } // 18:00 en Madrid (19:00 en verano)
     if (event.cron === "10 23 * * *") { ctx.waitUntil(premiosSiToca(env).catch(() => {}).then(() => premiosAnioSiToca(env))); return; }
-    ctx.waitUntil(publicarConsejo(env)); ctx.waitUntil(premiosSiToca(env).catch(() => {}).then(() => premiosAnioSiToca(env)).catch(() => {}).then(() => activarProAnual(env)));
+    ctx.waitUntil(publicarConsejo(env)); ctx.waitUntil(premiosSiToca(env).catch(() => {}).then(() => premiosAnioSiToca(env)).catch(() => {}).then(() => activarProAnual(env)).catch(() => {}).then(() => rankingVivo(env)));
   }
 };
