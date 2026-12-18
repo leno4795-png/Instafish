@@ -12,7 +12,7 @@
   if(!inst)return;
   var ap=function(){try{
     var v=(screen.height-innerHeight)<=8&&innerHeight>innerWidth;
-    document.documentElement.style.setProperty("--sbx",v?"38px":"0px");
+    document.documentElement.style.setProperty("--sbx",v?"48px":"0px");
   }catch(e){}};
   ap();addEventListener("resize",ap);addEventListener("orientationchange",ap);addEventListener("load",ap);
 }catch(e){}})();
@@ -5245,7 +5245,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-17-a";
+const BUILD = "2026-12-18-a";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
