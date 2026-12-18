@@ -257,12 +257,15 @@ async function usuarios(tk, ids) {
 }
 
 // mes = "AAAA-MM" (premios del mes) o "AAAA" (premios del año)
+const FD_ANTES = [Date.UTC(2026, 10, 30, 23), Date.UTC(2026, 11, 15)]; // 1-dic-2026 00:00 Madrid → 15-dic-2026
 async function calcularPremios(env, mes, hasta, conYo) {
   const anual = mes.length === 4, tk = await accessToken(env.SA), y = +mes.slice(0, 4), m = anual ? 1 : +mes.slice(5, 7);
   const a = inicioMes(y, m), b = Math.min(anual ? inicioMes(y + 1, 1) : inicioMes(y, m + 1), hasta || Infinity);
   const P = await postsEntre(tk, a, b);
   const ban = new Set((await todos(tk, "bans", "c")).map(d => d.id));
-  const ok = p => p.uid && p.uid !== BOT && !ban.has(p.uid) && typeof p.fd === "number" && p.c && p.fd >= p.c - 3 * DIA && p.fd <= p.c + DIA;
+  // Las capturas de diciembre de 2026 subidas antes de que la app guardara la fecha de la foto (15-dic) cuentan igual (lo pidió Oscar para probar)
+  const antesFd = p => typeof p.fd !== "number" && p.c >= FD_ANTES[0] && p.c < FD_ANTES[1];
+  const ok = p => p.uid && p.uid !== BOT && !ban.has(p.uid) && p.c && (antesFd(p) || (typeof p.fd === "number" && p.fd >= p.c - 3 * DIA && p.fd <= p.c + DIA));
   const cap = p => ok(p) && !["f", "tip", "limp"].includes(p.k);
   const C = P.filter(cap), Lm = P.filter(p => ok(p) && p.k === "limp" && p.kgl > 0);
   const top = (M, n = 3) => Object.values(M).sort((x, z) => z.v - x.v || z.t - x.t).slice(0, n);
