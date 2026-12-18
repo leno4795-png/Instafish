@@ -55,6 +55,14 @@ async function manejar(req, env) {
   const idt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   if (!idt) throw new Error("sin sesión");
   const b = await req.json().catch(() => ({}));
+  // Solo el administrador: recalcular ahora «Cómo va el mes» (sin esperar a las 8)
+  if (b.accion === "rankingVivo") {
+    const yo = await (await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + API_KEY, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: idt })
+    })).json();
+    if (!(yo.users && yo.users[0] && yo.users[0].localId === ADMIN)) throw new Error("solo el administrador");
+    return await rankingVivo(env);
+  }
   const to = String(b.to || ""), t = String(b.t || ""), pid = String(b.pid || "");
   if (!ACCION[t] || !/^[A-Za-z0-9]{20,40}$/.test(to) || !/^[A-Za-z0-9]{0,40}$/.test(pid)) throw new Error("datos no válidos");
 
