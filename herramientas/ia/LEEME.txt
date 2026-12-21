@@ -1,3 +1,8 @@
-# Cómo se preparó ia/peces-q8.onnx y ia/peces.json (21-dic-2026).
-# 1) Bajar https://storage.googleapis.com/fishial-ml-resources/classification_rectangle_v9-2.zip (Fishial.ai, MIT) y descomprimir en DIR
-# 2) pip install torch torchvision onnx onnxruntime  ·  python exportar.py DIR SALIDA ; python cuantizar.py SALIDA ; python datos.py DIR SALIDA
+Cómo se preparó el modelo de «¿Qué pez es?» (21-dic-2026)
+Modelo actual: ia/peces10-q8.onnx + ia/peces10.json (Fishial.ai v10.2, MIT, 866 especies).
+1) Bajar https://storage.googleapis.com/fishial-ml-resources/classification_model_v0.10.2.zip y descomprimir (model.pt).
+2) Hace falta torch 2.7 (las versiones nuevas ya no traen torch.jit.load): pip install torch==2.7.1 onnx onnxruntime
+3) python exportar10.py model.pt SALIDA/p10.onnx ; python cuantizar10.py SALIDA ; python datos10.py model.pt SALIDA
+4) A peces.json se le añaden a mano "es" (nombres en español de especies europeas que la app no tiene) y "alias"
+   (especies de la app que el modelo no trae → la más parecida que sí trae). Ver ia/peces10.json.
+Los scripts exportar.py/cuantizar.py/datos.py son de la primera versión (v9.2, 639 especies), ya no se usa.
