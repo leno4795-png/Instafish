@@ -1093,7 +1093,7 @@ async function iaAbre(){
   const src = ED.vid ? $("edvid") : ED.img;
   if (!src) { toast("Primero añade la foto del pez 📷"); return; }
   try {
-    if (!window.IA) { iaRes('<p class="mu" style="font-size:13px">Preparando…</p>'); await new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "ia.js?v=2"; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
+    if (!window.IA) { iaRes('<p class="mu" style="font-size:13px">Preparando…</p>'); await new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "ia.js?v=3"; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
     if (!(await IA.yaBajado()) && !confirm("Para reconocer el pez, El Picadón se descarga una sola vez su «cerebro» (35 MB) y lo guarda en tu móvil. Después funciona sin cobertura y gratis.\n\nMejor con wifi. ¿Lo descargo ahora?")) { iaRes(""); return; }
     iaRes('<p class="mu" style="font-size:13px">🤖 Preparando el reconocimiento… <b id="iapc"></b></p>');
     await IA.cargar(f => { const b = $("iapc"); if (b) b.textContent = Math.round(f * 100) + " %"; });
@@ -1102,7 +1102,7 @@ async function iaAbre(){
     const pc = p => p >= .995 ? "99 %" : Math.max(1, Math.round(p * 100)) + " %";
     iaRes('<div class="mu" style="font-size:13px;margin-top:6px">' + (r.top[0] && r.top[0].p >= .35 ? "Creo que es… toca la buena:" : "No lo tengo claro. ¿Es alguna de estas?") + '</div><div class="ia3">' +
       r.top.map(t => `<button type="button" onclick="iaElige('${escj(t.n)}')"><b>${esc(t.n)}</b><small>${pc(t.p)}</small></button>`).join("") +
-      '</div><div class="mu" style="font-size:11px">Si no es ninguna, escríbela arriba. Con lo que eliges, la app aprende en tu móvil.</div>');
+      '<button type="button" onclick="iaOtra()"><b>✏️ Otra</b><small>la escribo yo</small></button></div><div class="mu" style="font-size:11px">Con la especie que publicas, la IA aprende para la próxima.</div>');
   } catch(e){ console.warn("IA", e); iaRes('<p class="mu" style="font-size:13px">No he podido reconocerlo ahora. Escribe la especie arriba.</p>'); }
 }
 // Solo admin: enseñar a la IA las especies que no traía, con las fotos de capturas publicadas
@@ -1112,11 +1112,12 @@ async function iaEnsena(){
   mostrar('<h3>🤖 Enseñar a la IA</h3><div class="card pad"><p id="iaen">Preparando…</p></div>');
   const P = t => { const e = $("iaen"); if (e) e.textContent = t; };
   try {
-    if (!window.IA) await new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "ia.js?v=2"; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+    if (!window.IA) await new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "ia.js?v=3"; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
     const r = await IA.ensena(P);
     const e = $("iaen"); if (e) e.innerHTML = r.length ? "✅ Aprendidas: " + r.map(esc).join(", ") + ".<br><br>Ya las reconoce en todos los móviles." : "Aún no hay al menos 3 fotos publicadas de ninguna especie nueva. Vuelve a probar más adelante.";
   } catch(e){ console.warn("IA", e); P("No se pudo terminar: " + (e && e.message || e)); }
 }
+function iaOtra(){ const e = $("esp"); e.value = ""; $("sci").innerHTML = ""; iaRes('<p class="mu" style="font-size:13px">✏️ Escribe la especie arriba (ej. Sepia). Así la IA la aprende.</p>'); e.focus(); e.scrollIntoView({block: "center", behavior: "smooth"}); }
 function iaElige(n){ eligeEsp(n); tallaChk(); iaRes('<p class="mu" style="font-size:13px">✅ ' + esc(n) + '</p>'); }
 
 function abrirJuego(){ cerrar(); const go = () => { capaAbre(); LPG.open(); };
@@ -5349,7 +5350,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-21-b";
+const BUILD = "2026-12-21-c";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
