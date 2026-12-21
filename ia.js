@@ -98,9 +98,9 @@
     // Lo que tú ya confirmaste antes: si esta foto se parece mucho a una tuya, esa especie sube (también especies que el modelo no trae)
     for (const a of aprendido()) {
       let s = 0; for (let k = 0; k < emb.length; k++) s += emb[k] * (a.e[k] / 127);
-      if (s < .8) continue;
+      if (s < .7) continue;
       let r = res.find(x => sinA(x.n) === sinA(a.n)); if (!r) { r = {n: a.n, sci: a.sci || "", p: 0}; res.push(r); }
-      r.p += (s - .8) * 2;
+      r.p += (s - .7) * 3;
     }
     // Sin repartir de nuevo: el % es lo seguro que está el modelo entre TODAS sus especies (si duda, se nota)
     const z = Math.max(1, res.reduce((t, r) => t + r.p, 0));
