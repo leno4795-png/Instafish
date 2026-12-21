@@ -1093,7 +1093,7 @@ async function iaAbre(){
   const src = ED.vid ? $("edvid") : ED.img;
   if (!src) { toast("Primero añade la foto del pez 📷"); return; }
   try {
-    if (!window.IA) { iaRes('<p class="mu" style="font-size:13px">Preparando…</p>'); await new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "ia.js?v=1"; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
+    if (!window.IA) { iaRes('<p class="mu" style="font-size:13px">Preparando…</p>'); await new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "ia.js?v=2"; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
     if (!(await IA.yaBajado()) && !confirm("Para reconocer el pez, El Picadón se descarga una sola vez su «cerebro» (35 MB) y lo guarda en tu móvil. Después funciona sin cobertura y gratis.\n\nMejor con wifi. ¿Lo descargo ahora?")) { iaRes(""); return; }
     iaRes('<p class="mu" style="font-size:13px">🤖 Preparando el reconocimiento… <b id="iapc"></b></p>');
     await IA.cargar(f => { const b = $("iapc"); if (b) b.textContent = Math.round(f * 100) + " %"; });
@@ -1104,6 +1104,18 @@ async function iaAbre(){
       r.top.map(t => `<button type="button" onclick="iaElige('${escj(t.n)}')"><b>${esc(t.n)}</b><small>${pc(t.p)}</small></button>`).join("") +
       '</div><div class="mu" style="font-size:11px">Si no es ninguna, escríbela arriba. Con lo que eliges, la app aprende en tu móvil.</div>');
   } catch(e){ console.warn("IA", e); iaRes('<p class="mu" style="font-size:13px">No he podido reconocerlo ahora. Escribe la especie arriba.</p>'); }
+}
+// Solo admin: enseñar a la IA las especies que no traía, con las fotos de capturas publicadas
+async function iaEnsena(){
+  if (!esAdmin()) return;
+  if (!confirm("La IA va a mirar las fotos de capturas publicadas de las especies que no conoce (sepia, pulpo, breca…) y aprenderlas. Tarda unos minutos y baja bastantes datos: mejor con wifi y la pantalla encendida. ¿Empiezo?")) return;
+  mostrar('<h3>🤖 Enseñar a la IA</h3><div class="card pad"><p id="iaen">Preparando…</p></div>');
+  const P = t => { const e = $("iaen"); if (e) e.textContent = t; };
+  try {
+    if (!window.IA) await new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "ia.js?v=2"; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+    const r = await IA.ensena(P);
+    const e = $("iaen"); if (e) e.innerHTML = r.length ? "✅ Aprendidas: " + r.map(esc).join(", ") + ".<br><br>Ya las reconoce en todos los móviles." : "Aún no hay al menos 3 fotos publicadas de ninguna especie nueva. Vuelve a probar más adelante.";
+  } catch(e){ console.warn("IA", e); P("No se pudo terminar: " + (e && e.message || e)); }
 }
 function iaElige(n){ eligeEsp(n); tallaChk(); iaRes('<p class="mu" style="font-size:13px">✅ ' + esc(n) + '</p>'); }
 
@@ -3201,7 +3213,7 @@ function menu(){
     G("Pesca", F("moon", "Pesca Pro", "cerrar();ir('premium')") + (usaFB ? F("anchor", "¿Hoy pica?", "hoyPica()") + F("award", "Retos de la semana", "retos('m')") + F("trophy", "Premios del mes", "cerrar();premiosMenu()") : "") + F("game", "Juego de pesca", "abrirJuego()")) +
     G("Ayuda", F("book", "Ayuda · cómo funciona la app", "ayuda()")) + G("Comunidad", F("leaf", "Pesca limpia · #pesquerolimpio", "abrirMovimiento()") + (usaFB ? F("users", "Invitar a un amigo", "invitar()") : "") + F("doc", "Normas de la comunidad", "normas()") + (usaFB ? F("mail", "Contacto y sugerencias", "contacto()") : "")) +
     G("Ajustes", F("globe", tr("Idioma") + " · " + (IDIOMAS.find(x => x[0] === LANG) || IDIOMAS[0])[1], "idioma()") + (usaFB ? F("bell", "Avisos en el móvil", "ajustesNotif()") : "") + F("vol", "Sonido de carrete", "alternaSnd()", {sw: snd}) + (usaFB ? F("ban", "Usuarios bloqueados", "listaBloq()") : "")) +
-    (esAdmin() ? G("Administración", F("shield", 'Panel de moderación <b id="mcnt"></b>', "modPanel('p')")) : "") +
+    (esAdmin() ? G("Administración", F("shield", 'Panel de moderación <b id="mcnt"></b>', "modPanel('p')") + F("tool", "🤖 Enseñar especies nuevas a la IA", "iaEnsena()")) : "") +
     G("Cuenta", F("lock", "Política de privacidad", "window.open(privUrl(),'_blank')") + (usaFB && !ADMIN_UID ? F("user", "Mi identificador (para el administrador)", "miId()") : "") + (usaFB ? F("trash", "Eliminar mi cuenta", "borrarCuenta()", {neg: 1}) : ""))); $("ov").classList.add("cajon"); modCuenta(); try { if (typeof avCache !== "undefined") { const a = avCache[uid()]; if (a) document.querySelector(".cj-av").innerHTML = '<img src="' + esc(a) + '" style="width:100%;height:100%;object-fit:cover">'; } } catch(e){}
 }
 function ayuda(){
@@ -5337,7 +5349,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-21-a";
+const BUILD = "2026-12-21-b";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
