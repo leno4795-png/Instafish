@@ -80,6 +80,12 @@ service cloud.firestore {
       allow update: if admin();
     }
 
+    // Especies que la IA aprendió con fotos de capturas: las lee cualquiera, solo las escribe el admin
+    match /ia/{d} {
+      allow read: if true;
+      allow write: if admin();
+    }
+
     match /posts/{p} {
       // Una publicación de perfil público se puede abrir con su enlace aunque no tengas cuenta
       allow get: if signed() || resource.data.get('pub', false) == true;
