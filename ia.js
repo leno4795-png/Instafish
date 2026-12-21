@@ -116,12 +116,13 @@
     try { localStorage.setItem(APR, JSON.stringify(L)); } catch(e){}
   }
 
-  // «Enseñar a la IA» (solo admin): con las fotos de capturas publicadas de las especies que el modelo no conoce,
+  // «Enseñar a la IA» (solo admin): con las fotos de capturas publicadas de cada especie de la app (también las que el modelo ya conoce:
+  // así se acostumbra a cómo son las fotos de los pescadores, con el pez en la mano),
   // calcula el «centro» de cada una y lo guarda en Firestore ia/extra. Todos los móviles lo leen al reconocer.
   async function ensena(aviso){
     await cargar();
     const idx = new Set(D.sp.map(sinA)), vis = new Set(), faltan = [];
-    for (const e of (typeof ESPECIES !== "undefined" ? ESPECIES : [])) { const k = sinA(e[1]); if (!idx.has(k) && !vis.has(k)) { vis.add(k); faltan.push(e); } }
+    for (const e of (typeof ESPECIES !== "undefined" ? ESPECIES : [])) { const k = sinA(e[1]); if (!vis.has(k)) { vis.add(k); faltan.push(e); } }
     // Nombres en español de cada especie que falta (Choco y Sepia son la misma)
     const nombres = k => (typeof ESPECIES !== "undefined" ? ESPECIES : []).filter(e => sinA(e[1]) === k).map(e => e[0]);
     const out = [], MAXF = 40;
