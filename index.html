@@ -493,6 +493,7 @@ input,select,textarea{max-width:100%;box-sizing:border-box;min-width:0}
 .dg .t i{position:absolute;top:4px;right:5px;font-style:normal;font-size:11px;background:#000a;color:#fff;border-radius:9px;padding:1px 6px}
 .chp{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .chp span{padding:5px 11px;border-radius:14px;border:1px solid var(--bd);font-size:13px;cursor:pointer;background:rgba(43,192,208,.08)}
+#iares .ia3{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}#iares .ia3 button{flex:1 1 30%;min-width:96px;padding:8px 6px;border-radius:12px;border:1px solid var(--bd);background:rgba(240,138,36,.1);color:inherit;font-size:14px;cursor:pointer}#iares .ia3 button b{display:block}#iares .ia3 button small{opacity:.75}
 .chp span.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
 .sug{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid rgba(31,74,94,.7)}
 .sug .av{width:44px;height:44px;flex:none;cursor:pointer}
@@ -810,6 +811,7 @@ html.tg .soloOM,html:not(.tg) .soloGratis{display:none!important}
       <div class="nm solo-l hidden" style="margin-bottom:8px"><span>🗑️</span><input id="kgl" type="number" step="0.1" min="0" inputmode="decimal" placeholder="Kilos de basura recogida (aprox.)"></div>
       <div style="position:relative" class="solo-c"><input id="esp" autocomplete="off" placeholder="Especie (ej. Lubina)" oninput="sugEsp();tallaChk()" onfocus="sugEsp()"><div id="sugs" class="hidden"></div></div>
       <div id="sci" class="mu solo-c"></div>
+      <div class="solo-c hidden" id="iaw"><button type="button" class="btn s" onclick="iaAbre()" style="width:100%;margin:6px 0 2px;padding:10px;font-size:15px">🤖 ¿Qué pez es? Reconócelo por la foto</button><div id="iares"></div></div>
       <div class="seg solo-c" style="margin:6px 0 8px"><button class="on" id="ag-m" onclick="setAg(\'m\')">🌊 Mar</button><button id="ag-r" onclick="setAg(\'r\')">🏞️ Río o embalse</button></div>
       <div id="precw" class="mu solo-c" style="font-size:12px;margin:-2px 2px 8px">📋 ¿Declaras en PescaREC? <a href="#" onclick="precVer();return false" style="color:var(--ac)">Te preparamos el resumen</a></div>
       <div style="display:flex;gap:10px" class="solo-c"><div class="nm"><span>⚖️</span><input id="kg" type="number" step="1" min="0" inputmode="numeric" placeholder="Peso en gramos"></div><div class="nm"><span>📏</span><input id="cm" type="number" step="1" min="0" inputmode="numeric" placeholder="Medida cm" oninput="tallaChk()"></div></div>
@@ -1082,6 +1084,29 @@ window.addEventListener("popstate", () => {
   if (!$("pin").classList.contains("hidden") || (window.LPG && LPG.isOpen()) || camAbierta() || $("zm") || !$("sv").classList.contains("hidden") || ovAbierto() || vistaAct() !== "feed") capaAbre();
 });
 window.__jgBack = () => { if (GUARD) history.back(); else LPG.back(); };
+// ¿Qué pez es? El reconocimiento vive en ia.js (se carga solo al pulsar el botón) y funciona dentro del móvil
+// Mientras Oscar lo prueba, el botón solo lo ve la cuenta de administrador. Para todos: IA_TODOS = true
+const IA_TODOS = false;
+let IA_E = null;
+function iaRes(h){ const r = $("iares"); if (r) r.innerHTML = h; }
+async function iaAbre(){
+  const src = ED.vid ? $("edvid") : ED.img;
+  if (!src) { toast("Primero añade la foto del pez 📷"); return; }
+  try {
+    if (!window.IA) { iaRes('<p class="mu" style="font-size:13px">Preparando…</p>'); await new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "ia.js?v=1"; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
+    if (!(await IA.yaBajado()) && !confirm("Para reconocer el pez, El Picadón se descarga una sola vez su «cerebro» (35 MB) y lo guarda en tu móvil. Después funciona sin cobertura y gratis.\n\nMejor con wifi. ¿Lo descargo ahora?")) { iaRes(""); return; }
+    iaRes('<p class="mu" style="font-size:13px">🤖 Preparando el reconocimiento… <b id="iapc"></b></p>');
+    await IA.cargar(f => { const b = $("iapc"); if (b) b.textContent = Math.round(f * 100) + " %"; });
+    iaRes('<p class="mu" style="font-size:13px">🤖 Mirando tu foto…</p>');
+    const r = await IA.reconoce(src); IA_E = r.emb;
+    const pc = p => p >= .995 ? "99 %" : Math.max(1, Math.round(p * 100)) + " %";
+    iaRes('<div class="mu" style="font-size:13px;margin-top:6px">' + (r.top[0] && r.top[0].p >= .35 ? "Creo que es… toca la buena:" : "No lo tengo claro. ¿Es alguna de estas?") + '</div><div class="ia3">' +
+      r.top.map(t => `<button type="button" onclick="iaElige('${escj(t.n)}')"><b>${esc(t.n)}</b><small>${pc(t.p)}</small></button>`).join("") +
+      '</div><div class="mu" style="font-size:11px">Si no es ninguna, escríbela arriba. Con lo que eliges, la app aprende en tu móvil.</div>');
+  } catch(e){ console.warn("IA", e); iaRes('<p class="mu" style="font-size:13px">No he podido reconocerlo ahora. Escribe la especie arriba.</p>'); }
+}
+function iaElige(n){ eligeEsp(n); tallaChk(); iaRes('<p class="mu" style="font-size:13px">✅ ' + esc(n) + '</p>'); }
+
 function abrirJuego(){ cerrar(); const go = () => { capaAbre(); LPG.open(); };
   if (window.LPG) return go();
   toast("Cargando juego…"); const sc = document.createElement("script"); sc.src = "juego.js?v=16"; sc.onload = go; sc.onerror = () => toast("No se pudo cargar el juego"); document.head.appendChild(sc); }
@@ -1429,7 +1454,7 @@ function edTinte(x, W, H){ // calidez y viñeta, igual que la vista previa
   if (a.v) { x.save(); x.translate(W / 2, H / 2); x.scale(1, H / W); const R = W / 2 * Math.SQRT2, g = x.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(.45, "rgba(0,0,0,0)"); g.addColorStop(1, `rgba(0,0,0,${a.v / 100 * .85})`); x.fillStyle = g; x.fillRect(-R, -R, R * 2, R * 2); x.restore(); }
 }
 async function prevFoto(inp){
-  const f = inp.files[0]; mtPara(); MT = null; edStop(); FD = 0; FDF = f || null; fdNota(); if (f) fechaFoto(f).then(t => { if (FDF === f) { FD = t; fdNota(); } }); ED.items = []; ED.sel = -1; ED.filt = ""; ED.music = ""; ED.mj = null; ED.img = null; ED.src = null; ED.cr = null; ED.th = ""; ED.adj = AJ0();
+  const f = inp.files[0]; mtPara(); MT = null; edStop(); IA_E = null; iaRes(""); FD = 0; FDF = f || null; fdNota(); if (f) fechaFoto(f).then(t => { if (FDF === f) { FD = t; fdNota(); } }); ED.items = []; ED.sel = -1; ED.filt = ""; ED.music = ""; ED.mj = null; ED.img = null; ED.src = null; ED.cr = null; ED.th = ""; ED.adj = AJ0();
   if (!f) { $("ed").classList.add("hidden"); $("fdrop").classList.remove("hidden"); return; }
   $("fdrop").classList.add("hidden"); $("ed").classList.remove("hidden");
   ED.vid = f.type.startsWith("video/");
@@ -1840,7 +1865,7 @@ function tipoPub(k){
   $("sg-c").classList.toggle("on", TK === "c"); $("sg-f").classList.toggle("on", TK === "f"); $("sg-l").classList.toggle("on", TK === "l"); $("sg-h").classList.toggle("on", TK === "h");
   $("nh2").textContent = TK === "l" ? "Nueva limpieza" : TK === "h" ? "Nueva historia" : TK === "f" ? "Nueva foto" : "Nueva captura";
   $("nsub").textContent = TK === "l" ? "Deja el sitio mejor de como lo encontraste ♻️" : TK === "h" ? "Se ve durante 24 horas ⏳" : TK === "f" ? "Comparte un momento, un paisaje o una anécdota 🌅" : "Cuéntanos qué ha picado 🎣";
-  fdNota(); $("nreg").textContent = TK === "l" ? "Sube una foto de lo que has recogido (mejor con el antes y el después), pon los kilos aproximados y la zona. Se publica con el sello verde #pesquerolimpio, cuenta para tu insignia y suma al contador de El Picadón. No cuenta como captura. La foto se borra sola a las 24 horas; los kilos se quedan para siempre." : TK === "h" ? "Haz una foto o un vídeo (hasta 30 s), o elige uno de tu galería. Añade filtros, stickers y texto. Las historias desaparecen a las 24 horas." : TK === "f" ? "Las fotos y vídeos que no son una captura se publican en el inicio, pero no cuentan para rangos, insignias, libro de especies ni retos." : "Las capturas cuentan para tu rango, tus insignias, tu libro de especies y los retos. Necesitan foto o vídeo, especie y peso o medida.";
+  fdNota(); { const w = $("iaw"); if (w) w.classList.toggle("hidden", !(TK === "c" && (IA_TODOS || esAdmin()))); } $("nreg").textContent = TK === "l" ? "Sube una foto de lo que has recogido (mejor con el antes y el después), pon los kilos aproximados y la zona. Se publica con el sello verde #pesquerolimpio, cuenta para tu insignia y suma al contador de El Picadón. No cuenta como captura. La foto se borra sola a las 24 horas; los kilos se quedan para siempre." : TK === "h" ? "Haz una foto o un vídeo (hasta 30 s), o elige uno de tu galería. Añade filtros, stickers y texto. Las historias desaparecen a las 24 horas." : TK === "f" ? "Las fotos y vídeos que no son una captura se publican en el inicio, pero no cuentan para rangos, insignias, libro de especies ni retos." : "Las capturas cuentan para tu rango, tus insignias, tu libro de especies y los retos. Necesitan foto o vídeo, especie y peso o medida.";
   $("gbtn").textContent = btnPub(); pintaTags(); cargaTend();
   if (!$("ed").classList.contains("hidden")) { edAplicaFiltro(); edTab(ED.tab || "f"); }
 }
@@ -2028,6 +2053,7 @@ async function publicar0(){ BQP.t = 0;
     } else if (pb) { p.m = 0; const a = ls.get("if_posts", []); a.unshift(p); ls.set("if_posts", a.slice(0, 15)); }
   } catch(e){ alert("No se pudo guardar: " + e.message); return; }
   const agG = foto ? "" : AGN;
+  if (!foto && IA_E && window.IA) IA.aprende(IA_E, esp); IA_E = null; iaRes("");
   ["foto","esp","kg","cm","cb","kgl","lug","txt","fec","hor","egi","lp","npv"].forEach(i => $(i).value = ""); $("rl").checked = false; $("tallaw").innerHTML = ""; edReset(); FDF = null; FD = 0; fdNota(); $("fprev").classList.add("hidden"); $("fph").classList.remove("hidden"); $("fph").innerHTML = '<div style="font-size:44px">📷</div><b>Añade tu foto o vídeo</b><span class="mu">Toca aquí · se ajusta solo</span>'; $("sci").innerHTML = "";
   if (!pb) alert("Captura guardada en tu calendario privado."); tipoPub("c"); setAg("m"); RT.mine = null; ls.set("if_rb", {...ls.get("if_rb", {}), t:0});
   ir("feed"); if (pb && usaFB) toast(tr("✅ ¡Publicado! Lo tienes en tu perfil (toca para verlo)"), () => verPerfil()); setTimeout(revisaLogros, 1200); if (agG === "m" && usaFB) setTimeout(() => precTrasCaptura(d), 4000);
@@ -5311,7 +5337,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-18-f";
+const BUILD = "2026-12-21-a";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)

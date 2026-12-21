@@ -53,3 +53,10 @@ users, reports (tipo post/user/contacto/pro), pro (id = uid, `hasta` opcional), 
 
 ## Cobros: estado 13-dic-2026
 - `verificarCompra` desplegada en europe-west1 (Node 20 estaba retirado → Node 22 en `servidor/package.json` y `firebase.json`). Cuenta de servicio de la función: `970821898333-compute@developer.gserviceaccount.com`, ya invitada en Play Console con permisos financieros y de pedidos/suscripciones solo para El Picadón. Falta: crear suscripciones (cuando Google apruebe la versión 3), probar con licencia de prueba, `COBRO=true`. Reglas Firestore: HECHO 13-dic.
+
+## ¿Qué pez es? (reconocer especie por foto) — 21-dic-2026
+- `ia.js` (carga perezosa) + `ia/peces-q8.onnx` (35 MB) + `ia/peces.json`. Modelo abierto de Fishial.ai (MIT, ConvNeXt Tiny, 639 especies), pasado a ONNX y cuantizado; corre en el móvil con onnxruntime-web (jsdelivr, 1.31.1). Se baja una vez (Cache API `picadon-ia-1`), luego sin cobertura. Cómo se hizo: `herramientas/ia/`.
+- Botón en Subir captura, bajo la especie. `IA_TODOS = false`: de momento solo lo ve el admin. Muestra 3 especies de la lista de la app con su %.
+- Lo que el usuario publica tras usarlo se guarda solo en su móvil (localStorage `picadon-ia-aprende`) y sube esa especie en fotos parecidas.
+- El modelo NO trae sepia, pulpo, breca, salmonete, black bass, corvina, barbos… (68 de las 114 especies de la app). Afinar: sacar centros nuevos con fotos de capturas de la app (falta el sí de Oscar por usar fotos de usuarios).
+- Prueba con fotos de Oscar: calamar 81 % y 69 % (bien); pulpo "no lo tengo claro" (bien); sepia → calamar 48 % (no la conoce).

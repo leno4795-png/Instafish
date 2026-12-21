@@ -1,0 +1,3 @@
+# Cómo se preparó ia/peces-q8.onnx y ia/peces.json (21-dic-2026).
+# 1) Bajar https://storage.googleapis.com/fishial-ml-resources/classification_rectangle_v9-2.zip (Fishial.ai, MIT) y descomprimir en DIR
+# 2) pip install torch torchvision onnx onnxruntime  ·  python exportar.py DIR SALIDA ; python cuantizar.py SALIDA ; python datos.py DIR SALIDA
