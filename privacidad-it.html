@@ -27,7 +27,7 @@ th{background:var(--card)}
 <main>
 <p><a href="./">← Torna a El Picadón</a></p>
 <h1>Informativa sulla privacy</h1>
-<p class="mu">El Picadón · Ultimo aggiornamento: 14 dicembre 2026 · <a href="privacidad.html">Español</a> · <a href="privacidad-en.html">English</a> · <a href="privacidad-fr.html">Français</a></p>
+<p class="mu">El Picadón · Ultimo aggiornamento: 23 dicembre 2026 · <a href="privacidad.html">Español</a> · <a href="privacidad-en.html">English</a> · <a href="privacidad-fr.html">Français</a></p>
 
 <h2>1. Titolare del trattamento</h2>
 <div class="card">
@@ -50,6 +50,7 @@ th{background:var(--card)}
 <tr><td>Abbonamento Pesca Pro: piano scelto, data fino a cui è pagato e ricevuta d'acquisto fornita da Google Play. <b>Non vediamo né conserviamo la tua carta o i tuoi dati di pagamento</b>: il pagamento è effettuato e gestito da Google Play.</td><td>Se ti abboni a Pesca Pro</td></tr>
 <tr><td>Identificativo delle notifiche (token) e tipo di dispositivo</td><td>Se attivi le notifiche sul telefono</td></tr>
 <tr><td>Posizione approssimativa (coordinate del posto di pesca che scegli o della tua posizione se tocchi «la mia posizione»)</td><td>Solo quando usi la mappa meteo. I posti di pesca che salvi (con le tue note) sono conservati nel tuo account e li vedi solo tu.</td></tr>
+<tr><td>Se qualcosa non funziona nell'app: il messaggio di errore, la schermata, la versione dell'app, il modello o browser del dispositivo e l'identificativo del tuo account</td><td>Quando si verifica un errore con l'accesso effettuato. Lo vede solo l'amministratore, per risolverlo.</td></tr>
 </table>
 <p class="mu">Non usiamo pubblicità, non vendiamo i tuoi dati e non ti tracciamo con cookie di terze parti. L'app salva sul tuo dispositivo impostazioni come la modalità notte, le unità o la lingua.</p>
 
@@ -60,6 +61,8 @@ th{background:var(--card)}
 <li><b>Mostrarti meteo e maree</b> dei posti che scegli: esecuzione del servizio e tuo consenso quando usi «la mia posizione».</li>
 <li><b>Inviarti notifiche sul telefono</b>: tuo consenso, che puoi revocare in qualsiasi momento dal menu ☰ → Notifiche.</li>
 <li><b>Sicurezza e moderazione</b> (segnalazioni, blocchi, prevenzione degli abusi): legittimo interesse a mantenere sicura la community.</li>
+<li><b>Migliorare il riconoscimento delle specie</b>: l'amministratore può usare le foto delle catture pubblicate per insegnare all'app a distinguere i pesci. Vengono analizzate sul suo dispositivo, non sono inviate ad altre aziende e si conservano solo valori numerici per ogni specie. Interesse legittimo a migliorare l'app; puoi opporti scrivendoci.</li>
+<li><b>Risolvere gli errori</b>: interesse legittimo al buon funzionamento dell'app.</li>
 </ul>
 
 <h2>4. Con chi condividiamo i tuoi dati</h2>
@@ -68,11 +71,15 @@ th{background:var(--card)}
 <tr><th>Fornitore</th><th>Finalità</th></tr>
 <tr><td>Google (Firebase: Authentication, Firestore e Cloud Messaging)</td><td>Account, database e notifiche</td></tr>
 <tr><td>Google Play (pagamenti) e Google Cloud (Cloud Functions)</td><td>Addebitare l'abbonamento Pesca Pro e verificare che il pagamento sia valido</td></tr>
-<tr><td>Cloudinary</td><td>Conservare e distribuire foto e video</td></tr>
+<tr><td>Cloudinary</td><td>Conservare e distribuire i video</td></tr>
 <tr><td>Cloudflare</td><td>Inviare le notifiche</td></tr>
 <tr><td>MET Norway, Copernicus Marine Service, NOAA e NASA POWER (tramite il nostro server su Cloudflare); Open-Meteo se si attiva il suo piano a pagamento</td><td>Dati meteo e marini (ricevono le coordinate del posto consultato, non chi sei)</td></tr>
 <tr><td>Google Fonts (caratteri) e Windy (mappa di vento e onde, se la apri)</td><td>Caricare i caratteri e mostrare la mappa (ricevono il tuo indirizzo IP al caricamento)</td></tr>
 <tr><td>OpenStreetMap, Esri e Wikipedia</td><td>Mappe e schede delle specie (ricevono il tuo indirizzo IP al caricamento)</td></tr>
+<tr><td>Google Places, Nominatim (OpenStreetMap) e Photon (Komoot)</td><td>Cercare luoghi sulla mappa (ricevono il testo cercato, la zona della mappa e il tuo indirizzo IP)</td></tr>
+<tr><td>EMODnet e Windy Webcams</td><td>Profondità del mare e webcam della costa (ricevono il punto o la zona consultata e il tuo indirizzo IP)</td></tr>
+<tr><td>Jamendo</td><td>Musica per video e post, se la usi (riceve la tua ricerca e il tuo indirizzo IP)</td></tr>
+<tr><td>cdnjs e jsDelivr</td><td>Caricare componenti tecnici dell'app (ricevono il tuo indirizzo IP al caricamento)</td></tr>
 <tr><td>GitHub Pages</td><td>Ospitare il sito dell'app</td></tr>
 </table>
 <p class="mu">Alcuni di questi fornitori si trovano fuori dall'UE (ad esempio negli Stati Uniti) e si basano sulle garanzie previste dal GDPR, come le clausole contrattuali tipo o il quadro UE-USA per la protezione dei dati.</p>
@@ -90,7 +97,7 @@ th{background:var(--card)}
 <p><b>Dall'app:</b> menu ☰ → Account → «Elimina il mio account». Vengono cancellati il profilo, i post, le storie, il calendario, i follower, i salvati, le notifiche, i progressi del gioco, la posizione in classifica e i messaggi inviati.</p>
 <p><b>Via email:</b> scrivi a <a href="mailto:Leno4795@gmail.com">Leno4795@gmail.com</a> dall'indirizzo del tuo account e lo elimineremo per te.</p>
 </div>
-<p class="mu">Le copie di sicurezza dei fornitori possono richiedere del tempo per sparire del tutto. Se vuoi che vengano rimossi anche foto e video dall'archivio immagini, indicalo nell'email. I commenti lasciati nei post di altre persone possono restare finché non ne chiedi la rimozione.</p>
+<p class="mu">Le copie di sicurezza dei fornitori possono richiedere del tempo per sparire del tutto. Se vuoi che vengano rimossi anche foto e video dall'archivio immagini, indicalo nell'email. Vengono cancellati anche i commenti lasciati nei post di altre persone.</p>
 
 <h2>8. Minori</h2>
 <p>El Picadón è rivolta a persone dai <b>14 anni in su</b>, o dall'età fissata dalla legge del tuo paese se è più alta: <b>15 anni</b> in Francia, Cechia, Grecia e Slovenia, e <b>16 anni</b> in Germania, Paesi Bassi, Irlanda, Polonia, Croazia, Ungheria, Lussemburgo, Romania, Slovacchia, Liechtenstein e Svizzera. Se hai meno di questa età, non puoi creare un account. Se scopriamo che un account appartiene a una persona sotto questa età, lo elimineremo.</p>

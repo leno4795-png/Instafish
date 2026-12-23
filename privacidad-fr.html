@@ -27,7 +27,7 @@ th{background:var(--card)}
 <main>
 <p><a href="./">← Retour à El Picadón</a></p>
 <h1>Politique de confidentialité</h1>
-<p class="mu">El Picadón · Dernière mise à jour : 14 décembre 2026 · <a href="privacidad.html">Español</a> · <a href="privacidad-en.html">English</a> · <a href="privacidad-it.html">Italiano</a></p>
+<p class="mu">El Picadón · Dernière mise à jour : 23 décembre 2026 · <a href="privacidad.html">Español</a> · <a href="privacidad-en.html">English</a> · <a href="privacidad-it.html">Italiano</a></p>
 
 <h2>1. Responsable du traitement</h2>
 <div class="card">
@@ -50,6 +50,7 @@ th{background:var(--card)}
 <tr><td>Abonnement Pesca Pro : formule choisie, date de fin de la période payée et justificatif d'achat fourni par Google Play. <b>Nous ne voyons ni ne conservons votre carte ou vos données de paiement</b> : le paiement est effectué et géré par Google Play.</td><td>Si vous vous abonnez à Pesca Pro</td></tr>
 <tr><td>Identifiant de notifications (jeton) et type d'appareil</td><td>Si vous activez les notifications sur le mobile</td></tr>
 <tr><td>Position approximative (coordonnées du spot choisi ou de votre position si vous touchez « ma position »)</td><td>Seulement quand vous utilisez la carte météo. Les spots enregistrés (avec vos notes) sont stockés dans votre compte et vous seul les voyez.</td></tr>
+<tr><td>En cas d'erreur dans l'app : le message d'erreur, l'écran, la version de l'app, le modèle ou le navigateur de l'appareil et l'identifiant de votre compte</td><td>Quand une erreur se produit alors que vous êtes connecté. Seul l'administrateur la voit, pour la corriger.</td></tr>
 </table>
 <p class="mu">Nous n'utilisons pas de publicité, nous ne vendons pas vos données et nous ne vous suivons pas avec des cookies tiers. L'app enregistre sur votre appareil des réglages comme le mode nuit, les unités ou la langue.</p>
 
@@ -60,6 +61,8 @@ th{background:var(--card)}
 <li><b>Vous montrer la météo et les marées</b> des spots choisis : exécution du service et votre consentement lorsque vous utilisez « ma position ».</li>
 <li><b>Vous envoyer des notifications</b> : votre consentement, que vous pouvez retirer à tout moment depuis le menu ☰ → Notifications.</li>
 <li><b>Sécurité et modération</b> (signalements, blocages, prévention des abus) : intérêt légitime à maintenir une communauté sûre.</li>
+<li><b>Améliorer la reconnaissance des espèces</b> : l'administrateur peut utiliser les photos de prises publiées pour apprendre à l'app à distinguer les poissons. Elles sont analysées sur son propre appareil, ne sont pas envoyées à d'autres entreprises et seules des valeurs numériques par espèce sont conservées. Intérêt légitime à améliorer l'app ; vous pouvez vous y opposer en nous écrivant.</li>
+<li><b>Corriger les erreurs</b> : intérêt légitime au bon fonctionnement de l'app.</li>
 </ul>
 
 <h2>4. Avec qui nous partageons vos données</h2>
@@ -68,11 +71,15 @@ th{background:var(--card)}
 <tr><th>Prestataire</th><th>Finalité</th></tr>
 <tr><td>Google (Firebase : Authentication, Firestore et Cloud Messaging)</td><td>Comptes, base de données et notifications</td></tr>
 <tr><td>Google Play (paiements) et Google Cloud (Cloud Functions)</td><td>Facturer l'abonnement Pesca Pro et vérifier la validité du paiement</td></tr>
-<tr><td>Cloudinary</td><td>Stocker et diffuser les photos et vidéos</td></tr>
+<tr><td>Cloudinary</td><td>Stocker et diffuser les vidéos</td></tr>
 <tr><td>Cloudflare</td><td>Envoyer les notifications</td></tr>
 <tr><td>MET Norway, Copernicus Marine Service, NOAA et NASA POWER (via notre serveur sur Cloudflare) ; Open-Meteo si son offre payante est activée</td><td>Données météo et marines (reçoivent les coordonnées du spot consulté, pas votre identité)</td></tr>
 <tr><td>Google Fonts (polices) et Windy (carte du vent et des vagues, si vous l'ouvrez)</td><td>Charger les polices et afficher la carte (reçoivent votre adresse IP au chargement)</td></tr>
 <tr><td>OpenStreetMap, Esri et Wikipédia</td><td>Cartes et fiches d'espèces (reçoivent votre adresse IP au chargement)</td></tr>
+<tr><td>Google Places, Nominatim (OpenStreetMap) et Photon (Komoot)</td><td>Rechercher des lieux sur la carte (reçoivent le texte recherché, la zone de la carte et votre adresse IP)</td></tr>
+<tr><td>EMODnet et Windy Webcams</td><td>Profondeur de la mer et caméras de la côte (reçoivent le point ou la zone consultés et votre adresse IP)</td></tr>
+<tr><td>Jamendo</td><td>Musique pour les vidéos et publications, si vous l'utilisez (reçoit votre recherche et votre adresse IP)</td></tr>
+<tr><td>cdnjs et jsDelivr</td><td>Charger des composants techniques de l'app (reçoivent votre adresse IP au chargement)</td></tr>
 <tr><td>GitHub Pages</td><td>Hébergement du site de l'app</td></tr>
 </table>
 <p class="mu">Certains de ces prestataires se trouvent hors de l'UE (par exemple aux États-Unis) et s'appuient sur les garanties prévues par le RGPD, comme les clauses contractuelles types ou le cadre de protection des données UE-États-Unis.</p>
@@ -90,7 +97,7 @@ th{background:var(--card)}
 <p><b>Depuis l'app :</b> menu ☰ → Compte → « Supprimer mon compte ». Sont supprimés votre profil, vos publications, stories, calendrier, abonnés, favoris, notifications, votre progression dans le jeu, votre place au classement et les messages envoyés.</p>
 <p><b>Par e-mail :</b> écrivez à <a href="mailto:Leno4795@gmail.com">Leno4795@gmail.com</a> depuis l'adresse de votre compte et nous le supprimerons pour vous.</p>
 </div>
-<p class="mu">Les sauvegardes des prestataires peuvent mettre un certain temps à disparaître complètement. Si vous souhaitez aussi que les photos et vidéos soient retirées du stockage d'images, indiquez-le dans votre e-mail. Les commentaires laissés sur les publications d'autres personnes peuvent rester jusqu'à ce que vous en demandiez la suppression.</p>
+<p class="mu">Les sauvegardes des prestataires peuvent mettre un certain temps à disparaître complètement. Si vous souhaitez aussi que les photos et vidéos soient retirées du stockage d'images, indiquez-le dans votre e-mail. Les commentaires laissés sur les publications d'autres personnes sont également supprimés.</p>
 
 <h2>8. Mineurs</h2>
 <p>El Picadón s'adresse aux personnes de <b>14 ans et plus</b>, ou de l'âge fixé par la loi de votre pays s'il est plus élevé : <b>15 ans</b> en France, en Tchéquie, en Grèce et en Slovénie, et <b>16 ans</b> en Allemagne, aux Pays-Bas, en Irlande, en Pologne, en Croatie, en Hongrie, au Luxembourg, en Roumanie, en Slovaquie, au Liechtenstein et en Suisse. Si vous avez moins de cet âge, vous ne pouvez pas créer de compte. Si nous découvrons qu'un compte appartient à une personne n'ayant pas cet âge, nous le supprimerons.</p>

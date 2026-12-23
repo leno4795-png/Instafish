@@ -1,4 +1,8 @@
 {
+ "Pesca Pro se contrata desde la app de El Picadón para Android, en Google Play. Si ya la tienes, actualízala a la última versión y ábrela desde allí. En el iPhone y en el ordenador todavía no se puede contratar.": "Pesca Pro si attiva dall'app El Picadón per Android, su Google Play. Se ce l'hai già, aggiornala all'ultima versione e aprila da lì. Su iPhone e computer non è ancora possibile attivarlo.",
+ "Ver en Google Play": "Vedi su Google Play",
+ "¡Listo!": "Fatto!",
+ "✕ Ahora no": "✕ Non ora",
  "El Picadón · La red de los que pescan": "El Picadón · La rete dei pescatori",
  "La red de los que pescan": "La rete dei pescatori",
  "Entrar": "Accedi",
@@ -1073,6 +1077,9 @@
   "Si recoges basura del agua o la orilla, súbelo como <b>#pesquerolimpio</b> y se publica con el sello verde.": "Se raccogli rifiuti dall'acqua o dalla riva, caricali come <b>#pesquerolimpio</b> e verranno pubblicati con il sigillo verde."
  },
  "_re": [
+  ["Los 7 primeros días son gratis \\(solo en tu primera suscripción\\)\\. Después se cobran (.+) cada año \\(IVA incluido\\) y se renueva sola hasta que la canceles\\. Puedes cancelar cuando quieras, también durante la prueba, en Google Play → Pagos y suscripciones → Suscripciones\\. Si cancelas antes de que acaben los 7 días, no se cobra nada\\.", "I primi 7 giorni sono gratis (solo per il tuo primo abbonamento). Poi vengono addebitati $1 ogni anno (IVA inclusa) e l'abbonamento si rinnova da solo finché non lo disdici. Puoi disdire quando vuoi, anche durante la prova, in Google Play → Pagamenti e abbonamenti → Abbonamenti. Se disdici prima della fine dei 7 giorni, non viene addebitato nulla."],
+  ["Los 7 primeros días son gratis \\(solo en tu primera suscripción\\)\\. Después se cobran (.+) cada mes \\(IVA incluido\\) y se renueva sola hasta que la canceles\\. Puedes cancelar cuando quieras, también durante la prueba, en Google Play → Pagos y suscripciones → Suscripciones\\. Si cancelas antes de que acaben los 7 días, no se cobra nada\\.", "I primi 7 giorni sono gratis (solo per il tuo primo abbonamento). Poi vengono addebitati $1 ogni mese (IVA inclusa) e l'abbonamento si rinnova da solo finché non lo disdici. Puoi disdire quando vuoi, anche durante la prova, in Google Play → Pagamenti e abbonamenti → Abbonamenti. Se disdici prima della fine dei 7 giorni, non viene addebitato nulla."],
+  ["(\\S*\\d\\S*(?: \\S+)?) al mes", "$1 al mese"],
   [
    "Añadiendo (\\d+) clips…",
    "Aggiungo $1 clip…"
