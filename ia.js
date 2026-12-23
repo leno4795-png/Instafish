@@ -140,16 +140,23 @@
     const vis = new Set(), esp = [];
     for (const e of (typeof ESPECIES !== "undefined" ? ESPECIES : [])) { const k = sinA(e[1]); if (!vis.has(k)) { vis.add(k); esp.push(e); } }
     const nombres = k => (typeof ESPECIES !== "undefined" ? ESPECIES : []).filter(e => sinA(e[1]) === k).map(e => e[0]);   // Choco y Sepia son la misma
-    const out = [], MAXF = 40;
+    const out = [], MAXF = 20, pausa = () => new Promise(r => setTimeout(r, 30));
+    // Que el móvil no apague la pantalla a medias (si lo hace, el navegador congela la página)
+    let lock = null; try { lock = await navigator.wakeLock.request("screen"); } catch(e){}
+    const guarda = () => db.collection("ia").doc("extra").set({v: VER, sp: out, t: Date.now()});
+    try {
     for (let q = 0; q < esp.length; q++) {
       const [n, sci] = esp[q], embs = []; let fotos = 0;
       for (const nm of nombres(sinA(sci))) {
         if (fotos >= MAXF) break;
-        aviso(`${q + 1}/${esp.length} · ${n}…`);
-        let snap; try { snap = await db.collection("posts").where("e", "==", nm).limit(MAXF).get(); } catch(e){ continue; }
+        aviso(`${q + 1}/${esp.length} · ${n}: buscando fotos…`); await pausa();
+        let snap; try { snap = await db.collection("posts").where("e", "==", nm).limit(MAXF + 10).get(); } catch(e){ continue; }
         for (const d of snap.docs) {
+          if (fotos >= MAXF) break;
           const p = d.data(); if (p.k || !p.f || p.v) continue;
-          try { const im = new Image(); im.crossOrigin = "anonymous"; im.src = p.f; await im.decode(); const r = await puntua(im, true); embs.push(...r.todos); fotos++; } catch(e){}
+          aviso(`${q + 1}/${esp.length} · ${n}: foto ${fotos + 1}…`); await pausa();
+          // Para aprender basta una pasada por foto (la foto entera): así va el doble de rápido en el móvil
+          try { const im = new Image(); im.crossOrigin = "anonymous"; im.src = p.f; await im.decode(); const [w, h] = dims(im); const x = await pasada(im, [0, 0, w, h], false); embs.push(x.e); fotos++; } catch(e){}
         }
       }
       if (fotos < 3) continue;                      // con menos de 3 fotos no se fía
@@ -157,8 +164,10 @@
       let nr = 0; for (let k = 0; k < D.dim; k++) nr += c[k] * c[k]; nr = Math.sqrt(nr) || 1;
       let bin = ""; for (let k = 0; k < D.dim; k++) { const v = Math.max(-127, Math.min(127, Math.round(c[k] / nr * 127))); bin += String.fromCharCode(v < 0 ? v + 256 : v); }
       out.push({n, sci, c: btoa(bin), f: fotos});
+      try { await guarda(); } catch(e){}           // se guarda tras cada especie: si se corta, lo aprendido no se pierde
     }
-    await db.collection("ia").doc("extra").set({v: VER, sp: out, t: Date.now()});
+    await guarda();
+    } finally { try { if (lock) lock.release(); } catch(e){} }
     D.ex = await extras(true);
     return out.map(x => x.n + " (" + x.f + " fotos)");
   }

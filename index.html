@@ -1093,7 +1093,7 @@ async function iaAbre(){
   const src = ED.vid ? $("edvid") : ED.img;
   if (!src) { toast("Primero añade la foto del pez 📷"); return; }
   try {
-    if (!window.IA) { iaRes('<p class="mu" style="font-size:13px">Preparando…</p>'); await new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "ia.js?v=5"; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
+    if (!window.IA) { iaRes('<p class="mu" style="font-size:13px">Preparando…</p>'); await new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "ia.js?v=6"; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
     if (!(await IA.yaBajado()) && !confirm("Para reconocer el pez, El Picadón se descarga una sola vez su «cerebro» (93 MB) y lo guarda en tu móvil. Después funciona sin cobertura y gratis.\n\nMejor con wifi. ¿Lo descargo ahora?")) { iaRes(""); return; }
     iaRes('<p class="mu" style="font-size:13px">🤖 Preparando el reconocimiento… <b id="iapc"></b></p>');
     await IA.cargar(f => { const b = $("iapc"); if (b) b.textContent = Math.round(f * 100) + " %"; });
@@ -1108,11 +1108,11 @@ async function iaAbre(){
 // Solo admin: enseñar a la IA las especies que no traía, con las fotos de capturas publicadas
 async function iaEnsena(){
   if (!esAdmin()) return;
-  if (!confirm("La IA va a mirar las fotos de capturas publicadas de cada especie (también sepia, pulpo, breca…) y aprenderlas. Tarda unos minutos y baja bastantes datos: mejor con wifi y la pantalla encendida. ¿Empiezo?")) return;
+  if (!confirm("La IA va a mirar las fotos de capturas publicadas de cada especie (también sepia, pulpo, breca…) y aprenderlas. Tarda unos minutos y baja bastantes datos: mejor con wifi, el móvil enchufado y sin salir de la app hasta que acabe. ¿Empiezo?")) return;
   mostrar('<h3>🤖 Enseñar a la IA</h3><div class="card pad"><p id="iaen">Preparando…</p></div>');
   const P = t => { const e = $("iaen"); if (e) e.textContent = t; };
   try {
-    if (!window.IA) await new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "ia.js?v=5"; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+    if (!window.IA) await new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "ia.js?v=6"; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
     const r = await IA.ensena(P);
     const e = $("iaen"); if (e) e.innerHTML = r.length ? "✅ Aprendidas: " + r.map(esc).join(", ") + ".<br><br>Ya las reconoce en todos los móviles." : "Aún no hay al menos 3 fotos publicadas de ninguna especie nueva. Vuelve a probar más adelante.";
   } catch(e){ console.warn("IA", e); P("No se pudo terminar: " + (e && e.message || e)); }
@@ -5350,7 +5350,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-21-e";
+const BUILD = "2026-12-23-a";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
