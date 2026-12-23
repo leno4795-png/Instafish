@@ -104,6 +104,16 @@ service cloud.firestore {
       }
     }
 
+    // Foto grande de cada publicación (la publicación solo lleva la miniatura): mismo id y mismo dueño que la publicación
+    match /fotos/{p} {
+      allow get: if signed() || get(/databases/$(database)/documents/posts/$(p)).data.get('pub', false) == true;
+      allow create: if signed() && !banned() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'f'])
+        && request.resource.data.f is string && request.resource.data.f.size() <= 900000
+        && getAfter(/databases/$(database)/documents/posts/$(p)).data.uid == request.auth.uid;
+      allow delete: if signed() && (resource.data.uid == request.auth.uid || admin());
+    }
+
     // Fotos de las limpiezas: Firestore las borra solas a las 24 h (política TTL sobre el campo «fin»).
     // La publicación (con los kilos) se queda; solo la foto desaparece.
     match /fotosTemp/{p} {
