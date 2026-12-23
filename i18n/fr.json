@@ -7,7 +7,6 @@
  "El Picadón es la red social para pescadores: comparte tus capturas reales, consulta mareas, tiempo y fases lunares, y compite en retos semanales con otros pescadores.": "El Picadón est le réseau social des pêcheurs : partagez vos vraies prises, consultez les marées, la météo et les phases de la lune, et participez à des défis hebdomadaires avec d'autres pêcheurs.",
  "Al crear tu cuenta aceptas la": "En créant votre compte, vous acceptez la",
  "Política de privacidad": "Politique de confidentialité",
- "y las normas de la comunidad: nada de contenido ofensivo, violento o ilegal, respeta a los demás y no publiques fotos de otras personas sin permiso. Podemos retirar contenido y suspender cuentas que no las cumplan. Debes tener 14 años o más.": "et les règles de la communauté : pas de contenu offensant, violent ou illégal, respectez les autres et ne publiez pas de photos d'autres personnes sans leur accord. Nous pouvons retirer du contenu et suspendre les comptes qui ne les respectent pas. Vous devez avoir 14 ans ou plus.",
  "Salir": "Se déconnecter",
  "Perfil": "Profil",
  "Amigos": "Amis",
@@ -1094,6 +1093,150 @@
  },
  "_re": [
   [
+   "Añadiendo (\\d+) clips…",
+   "Ajout de $1 clips…"
+  ],
+  [
+   "Añadiendo clip…",
+   "Ajout du clip…"
+  ],
+  [
+   "· máximo 30 s en historias",
+   "· max 30 s dans les stories"
+  ],
+  [
+   "· máximo 3 min",
+   "· max 3 min"
+  ],
+  [
+   "· demasiado largo, recorta algún clip",
+   "· trop long, raccourcissez un clip"
+  ],
+  [
+   "demasiado largo, recorta algún clip",
+   "trop long, raccourcissez un clip"
+  ],
+  [
+   "Transición entre el clip (\\d+) y el (\\d+)",
+   "Transition entre le clip $1 et le $2"
+  ],
+  [
+   "Clip (\\d+) de (\\d+)",
+   "Clip $1 sur $2"
+  ],
+  [
+   "🔍 Solo lo ves tú\\. El Pro gratis se activa solo el (.+) a las 8:00\\. Si ves trampa, quita al ganador antes\\.",
+   "🔍 Vous seul le voyez. Le Pro gratuit s'active tout seul le $1 à 8:00. Si vous voyez une triche, retirez le gagnant avant."
+  ],
+  [
+   "👑 Ver los premios del año (\\d+)",
+   "👑 Voir les prix de $1"
+  ],
+  [
+   "⭐ (.+) de Pro",
+   "⭐ $t1 de Pro"
+  ],
+  [
+   "Mirando el mar en (.+)…",
+   "On regarde la mer à $t1…"
+  ],
+  [
+   "Hoy en 📍 (.+) · (.+)",
+   "Aujourd'hui à 📍 $t1 · $t2"
+  ],
+  [
+   "⏰ Tu mejor hora de hoy:",
+   "⏰ Votre meilleure heure aujourd'hui :"
+  ],
+  [
+   "⏰ Tu mejor hora (hoy|mañana)",
+   "⏰ Votre meilleure heure $t1"
+  ],
+  [
+   "El viento o la ola pasan de lo recomendado para (.+) el resto del día\\.",
+   "Le vent ou les vagues dépassent la limite conseillée pour $t1 le reste de la journée."
+  ],
+  [
+   "Horas fuertes de la luna (hoy|mañana): (.+)",
+   "Heures fortes de la lune $t1 : $t2"
+  ],
+  [
+   "🌕 Luna en lo alto (\\d\\d:\\d\\d)",
+   "🌕 Lune au plus haut $1"
+  ],
+  [
+   "🌑 Luna por debajo (\\d\\d:\\d\\d)",
+   "🌑 Lune au plus bas $1"
+  ],
+  [
+   "🌙 Luna en lo alto (\\d\\d:\\d\\d)",
+   "🌙 Lune au plus haut $1"
+  ],
+  [
+   "🌙 Luna por debajo (\\d\\d:\\d\\d)",
+   "🌙 Lune au plus bas $1"
+  ],
+  [
+   "🌙 Sale la luna (\\d\\d:\\d\\d)",
+   "🌙 Lever de lune $1"
+  ],
+  [
+   "🌙 Se pone la luna (\\d\\d:\\d\\d)",
+   "🌙 Coucher de lune $1"
+  ],
+  [
+   "🌅 Amanecer (\\d\\d:\\d\\d)",
+   "🌅 Lever du soleil $1"
+  ],
+  [
+   "🌇 Atardecer (\\d\\d:\\d\\d)",
+   "🌇 Coucher du soleil $1"
+  ],
+  [
+   "Tienes capturas de (ayer|hoy) sin declarar en PescaREC",
+   "Vous avez des prises d'$t1 non déclarées dans PescaREC"
+  ],
+  [
+   "Rachas de (.+) (nudos|km/h|m/s)",
+   "Rafales de $1 $t2"
+  ],
+  [
+   "a menos de 1 km del punto elegido",
+   "à moins d'1 km du point choisi"
+  ],
+  [
+   "a (\\d+) km del punto elegido",
+   "à $1 km du point choisi"
+  ],
+  [
+   "🪱 Cebos que más funcionan para (.+)",
+   "🪱 Appâts les plus efficaces pour $t1"
+  ],
+  [
+   "🪱 Cebos que más funcionan",
+   "🪱 Appâts les plus efficaces"
+  ],
+  [
+   "(.+) · (\\d+) capturas",
+   "$t1 · $2 prises"
+  ],
+  [
+   "(.+) · 1 captura",
+   "$t1 · 1 prise"
+  ],
+  [
+   "No se pudo: (.*)",
+   "Impossible : $t1"
+  ],
+  [
+   "No se pudo calcular: (.*)",
+   "Calcul impossible : $t1"
+  ],
+  [
+   "Debes tener (\\d+) años o más\\.",
+   "Vous devez avoir $1 ans ou plus."
+  ],
+  [
    "(\\d) de 4 completados · termina en (.+)",
    "$1 sur 4 terminés · se termine dans $2"
   ],
@@ -1568,6 +1711,10 @@
   [
    "Anual \\((.+)\\)",
    "Annuel ($1)"
+  ],
+  [
+   "(.+) · (.+)",
+   "$t1 · $t2"
   ]
  ],
  "_reh": [
@@ -1578,6 +1725,14 @@
   [
    "Te falta <b>1 captura</b> para ser (.+)\\.",
    "Il vous manque <b>1 prise</b> pour devenir $t1."
+  ],
+  [
+   "🏆 Foto reciente: esta publicación cuenta para los <b>Premios del mes</b>\\.",
+   "🏆 Photo récente : cette publication compte pour les <b>Prix du mois</b>."
+  ],
+  [
+   "📅 Esta foto es antigua o no tiene fecha: se publica igual, pero <b>no cuenta para los Premios del mes</b>\\.",
+   "📅 Cette photo est ancienne ou sans date : elle est publiée quand même, mais <b>ne compte pas pour les Prix du mois</b>."
   ]
  ],
  "domingo": "dimanche",
@@ -1962,5 +2117,164 @@
  "Marea, olas y temperatura del agua": "Marée, vagues et température de l'eau",
  "en tu punto": "à votre spot",
  "hora a hora en tu punto.": "heure par heure à votre spot.",
- "Datos: MET Norway (viento y lluvia) y E.U. Copernicus Marine Service (olas, marea y agua). Las rachas y la probabilidad de lluvia son estimadas. El índice es orientativo (viento, oleaje, lluvia y luna según tu tipo de pesca): ninguna fuente es 100% exacta.": "Données : MET Norway (vent et pluie) et E.U. Copernicus Marine Service (vagues, marée et eau). Les rafales et la probabilité de pluie sont estimées. L'indice est indicatif (vent, vagues, pluie et lune selon votre type de pêche) : aucune source n'est exacte à 100 %."
+ "Datos: MET Norway (viento y lluvia) y E.U. Copernicus Marine Service (olas, marea y agua). Las rachas y la probabilidad de lluvia son estimadas. El índice es orientativo (viento, oleaje, lluvia y luna según tu tipo de pesca): ninguna fuente es 100% exacta.": "Données : MET Norway (vent et pluie) et E.U. Copernicus Marine Service (vagues, marée et eau). Les rafales et la probabilité de pluie sont estimées. L'indice est indicatif (vent, vagues, pluie et lune selon votre type de pêche) : aucune source n'est exacte à 100 %.",
+ "y las normas de la comunidad: nada de contenido ofensivo, violento o ilegal, respeta a los demás y no publiques fotos de otras personas sin permiso. Podemos retirar contenido y suspender cuentas que no las cumplan.": "et les règles de la communauté : pas de contenu offensant, violent ou illégal, respectez les autres et ne publiez pas de photos d'autres personnes sans leur accord. Nous pouvons retirer du contenu et suspendre les comptes qui ne les respectent pas.",
+ "Revisa tu correo": "Vérifiez votre e-mail",
+ "Te hemos enviado un enlace a": "Nous avons envoyé un lien à",
+ "Ábrelo y pulsa el enlace para confirmar que el correo es tuyo. Puede tardar unos minutos. Si no lo ves, mira en": "Ouvrez-le et touchez le lien pour confirmer que l'e-mail est le vôtre. Cela peut prendre quelques minutes. Si vous ne le voyez pas, regardez dans",
+ "Correo no deseado": "Courrier indésirable",
+ "Promociones": "Promotions",
+ "o": "ou",
+ ". Cuando lo hayas pulsado, vuelve aquí.": ". Une fois que vous l'avez touché, revenez ici.",
+ "Ya lo he confirmado": "Je l'ai confirmé",
+ "Reenviar el correo": "Renvoyer l'e-mail",
+ "Me he equivocado de correo": "Je me suis trompé d'e-mail",
+ "¿Quieres cerrar la sesión?": "Voulez-vous vous déconnecter ?",
+ "Con dos dedos sobre un adorno lo agrandas y lo giras": "Avec deux doigts sur une décoration, vous l'agrandissez et la tournez",
+ "Montaje": "Montage",
+ "Recortar": "Recadrer",
+ "🤖 ¿Qué pez es? Reconócelo por la foto": "🤖 Quel poisson est-ce ? Reconnaissez-le sur la photo",
+ "📋 ¿Declaras en PescaREC?": "📋 Déclarez-vous dans PescaREC ? (Espagne)",
+ "Te preparamos el resumen": "Nous vous préparons le résumé",
+ "Cebo o señuelo (ej. gusana, vinilo)": "Appât ou leurre (ex. ver, leurre souple)",
+ "Recortar y girar": "Recadrer et pivoter",
+ "Listo": "OK",
+ "Girar": "Pivoter",
+ "Voltear": "Retourner",
+ "Deshacer": "Annuler",
+ "No se pudo comprobar. Revisa la conexión e inténtalo otra vez.": "Vérification impossible. Vérifiez votre connexion et réessayez.",
+ "¡Correo confirmado! Bienvenido a El Picadón 🎣": "E-mail confirmé ! Bienvenue sur El Picadón 🎣",
+ "Todavía no nos consta. Pulsa el enlace del correo (mira también en Spam) y vuelve a tocar el botón.": "Nous ne le voyons pas encore. Touchez le lien de l'e-mail (regardez aussi dans les spams) et retouchez le bouton.",
+ "Te lo hemos vuelto a enviar. Mira también en Spam.": "Nous vous l'avons renvoyé. Regardez aussi dans les spams.",
+ "Confirma tu correo": "Confirmez votre e-mail",
+ "Así podremos ayudarte si olvidas la contraseña y sabremos que la cuenta es tuya. Te enviamos un enlace a": "Ainsi, nous pourrons vous aider si vous oubliez votre mot de passe et nous saurons que le compte est à vous. Nous envoyons un lien à",
+ "Enviarme el enlace": "M'envoyer le lien",
+ "Enlace enviado. Mira tu correo (y Spam).": "Lien envoyé. Regardez vos e-mails (et les spams).",
+ "Demasiados intentos. Espera unos minutos y pulsa «Reenviar el correo».": "Trop de tentatives. Attendez quelques minutes et touchez « Renvoyer l'e-mail ».",
+ "No pudimos enviar el correo. Pulsa «Reenviar el correo».": "Nous n'avons pas pu envoyer l'e-mail. Touchez « Renvoyer l'e-mail ».",
+ "Ese correo ya tiene cuenta. Pulsa «Entrar» (o «¿Olvidaste tu contraseña?»).": "Cet e-mail a déjà un compte. Touchez « Se connecter » (ou « Mot de passe oublié ? »).",
+ "La contraseña es muy débil: usa 6 caracteres o más.": "Le mot de passe est trop faible : utilisez 6 caractères ou plus.",
+ "Correo o contraseña incorrectos.": "E-mail ou mot de passe incorrect.",
+ "Sin conexión. Inténtalo otra vez.": "Pas de connexion. Réessayez.",
+ "Primero añade la foto del pez 📷": "Ajoutez d'abord la photo du poisson 📷",
+ "Preparando…": "Préparation…",
+ "Para reconocer el pez, El Picadón se descarga una sola vez su «cerebro» (93 MB) y lo guarda en tu móvil. Después funciona sin cobertura y gratis.\n\nMejor con wifi. ¿Lo descargo ahora?": "Pour reconnaître le poisson, El Picadón télécharge une seule fois son « cerveau » (93 Mo) et le garde sur votre mobile. Ensuite, il fonctionne sans réseau et gratuitement.\n\nMieux en wifi. Le télécharger maintenant ?",
+ "🤖 Preparando el reconocimiento…": "🤖 Préparation de la reconnaissance…",
+ "🤖 Mirando tu foto… (tarda unos segundos)": "🤖 Analyse de votre photo… (quelques secondes)",
+ "Creo que es… toca la buena:": "Je pense que c'est… touchez le bon :",
+ "No lo tengo claro. ¿Es alguna de estas?": "Je ne suis pas sûr. Est-ce l'un de ceux-ci ?",
+ "✏️ Otra": "✏️ Autre",
+ "la escribo yo": "je l'écris moi-même",
+ "Con la especie que publicas, la IA aprende para la próxima.": "Avec l'espèce que vous publiez, l'IA apprend pour la prochaine fois.",
+ "Premios del mes": "Prix du mois",
+ "Como mucho 12 adornos": "12 décorations maximum",
+ "☀️ Brillo": "☀️ Luminosité",
+ "🎨 Saturación": "🎨 Saturation",
+ "🌡️ Calidez": "🌡️ Chaleur",
+ "⚫ Viñeta": "⚫ Vignette",
+ "No puedo leer ese vídeo": "Impossible de lire cette vidéo",
+ "Como mucho 15 clips": "15 clips maximum",
+ "vídeo sin duración": "vidéo sans durée",
+ "No puedo leer esa foto": "Impossible de lire cette photo",
+ "No he podido añadir un archivo": "Impossible d'ajouter un fichier",
+ "Pon el vídeo en el punto donde quieres cortarlo (pausa y mueve la barra)": "Placez la vidéo à l'endroit où vous voulez la couper (pause et déplacez la barre)",
+ "Para cambiar el único clip usa «Cambiar»": "Pour changer le seul clip, utilisez « Changer »",
+ "Duración total": "Durée totale",
+ "· dura": "· durée",
+ "⏱️ Segundos": "⏱️ Secondes",
+ "▶️ Empieza": "▶️ Début",
+ "⏹️ Acaba": "⏹️ Fin",
+ "📐 Formato": "📐 Format",
+ "Llenar el marco (recorta los bordes)": "Remplir le cadre (recadre les bords)",
+ "🔊 Sonido del vídeo": "🔊 Son de la vidéo",
+ "🎵 Música de fondo": "🎵 Musique de fond",
+ "Añade más fotos o vídeos para hacer un vídeo con transiciones.": "Ajoutez d'autres photos ou vidéos pour faire une vidéo avec transitions.",
+ "Este móvil no puede montar vídeos. Publica los clips por separado.": "Ce mobile ne peut pas monter de vidéos. Publiez les clips séparément.",
+ "Has salido de la app mientras se montaba el vídeo. Vuelve a pulsar publicar y espera en esta pantalla.": "Vous avez quitté l'app pendant le montage de la vidéo. Touchez à nouveau publier et attendez sur cet écran.",
+ "Un clip tarda demasiado en cargar": "Un clip met trop de temps à charger",
+ "Montaje cancelado": "Montage annulé",
+ "No se ha podido montar el vídeo": "Impossible de monter la vidéo",
+ "Montando tu vídeo… no salgas de esta pantalla": "Montage de votre vidéo… ne quittez pas cet écran",
+ "El vídeo montado pesa más de 100 MB. Recorta algún clip.": "La vidéo montée dépasse 100 Mo. Raccourcissez un clip.",
+ "✅ ¡Publicado! Lo tienes en tu perfil (toca para verlo)": "✅ Publié ! Il est sur votre profil (touchez pour le voir)",
+ "Abrir en Google Play": "Ouvrir dans Google Play",
+ "sin datos del mar": "pas de données sur la mer",
+ "Pescador del año": "Pêcheur de l'année",
+ "Pieza del año": "Prise de l'année",
+ "Captura más picada del año": "Prise la plus aimée de l'année",
+ "Guardián del mar del año": "Gardien de la mer de l'année",
+ "Cuentan todas las capturas del año con las mismas normas que los premios del mes: foto hecha en los 3 días antes de subirla y como mucho 3 capturas al día. Los 3 primeros de cada categoría se llevan Pesca Pro gratis (1 año, 6 meses y 3 meses) y su medalla para siempre.": "Toutes les prises de l'année comptent, avec les mêmes règles que les prix du mois : photo prise dans les 3 jours avant de la publier et 3 prises par jour au maximum. Les 3 premiers de chaque catégorie gagnent Pesca Pro gratuit (1 an, 6 mois et 3 mois) et leur médaille pour toujours.",
+ "Solo cuentan las capturas con la foto hecha en los 3 días antes de subirla (o con la cámara de la app), y como mucho 3 capturas al día. Los me gusta cuentan si son de cuentas con más de una semana. El ganador lleva una insignia dorada todo el mes y una medalla para siempre en su perfil.": "Seules comptent les prises dont la photo a été prise dans les 3 jours avant la publication (ou avec l'appareil photo de l'app), et 3 prises par jour au maximum. Les j'aime comptent s'ils viennent de comptes de plus d'une semaine. Le gagnant porte un badge doré tout le mois et une médaille pour toujours sur son profil.",
+ "Aún no hay capturas que cuenten este mes. ¡Sube la tuya!": "Aucune prise ne compte encore ce mois-ci. Publiez la vôtre !",
+ "Aún no hay ganadores este año": "Pas encore de gagnants cette année",
+ "Aún no hay ganadores este mes": "Pas encore de gagnants ce mois-ci",
+ "📊 Cómo va este mes": "📊 Où en est ce mois-ci",
+ "Va ganando…": "En tête…",
+ "🥇 1 año de Pesca Pro gratis": "🥇 1 an de Pesca Pro gratuit",
+ "👑 Premios del año": "👑 Prix de l'année",
+ "📊 Cómo va el mes": "📊 Où en est le mois",
+ "🏆 Premios del mes": "🏆 Prix du mois",
+ "1 año": "1 an",
+ "6 meses": "6 mois",
+ "3 meses": "3 mois",
+ "Pesca Pro se contrata desde la app de El Picadón para Android, en Google Play: 7 días gratis y cancelas cuando quieras.": "Pesca Pro s'achète dans l'app El Picadón pour Android, sur Google Play : 7 jours gratuits et vous annulez quand vous voulez.",
+ "🎣 Mañana pica en tus sitios (Pesca Pro)": "🎣 Demain ça mord sur vos spots (Pesca Pro)",
+ "Hazte Pro en Google Play": "Passez Pro sur Google Play",
+ "Meteorología, mareas, ciclos lunares y los mejores días para pescar. Se contrata desde la app de El Picadón para Android (Google Play): 7 días gratis y cancelas cuando quieras.": "Météo, marées, cycles lunaires et les meilleurs jours pour pêcher. S'achète dans l'app El Picadón pour Android (Google Play) : 7 jours gratuits et vous annulez quand vous voulez.",
+ "🎣 Mira cómo está hoy tu zona": "🎣 Voyez comment est votre zone aujourd'hui",
+ "Tu playa, puerto o pueblo": "Votre plage, port ou ville",
+ "Ver": "Voir",
+ "✅ Hoy pinta bien para salir": "✅ Aujourd'hui, ça s'annonce bien pour sortir",
+ "🟡 Hoy se puede, con matices": "🟡 Aujourd'hui, c'est possible, avec des réserves",
+ "🔴 Hoy mejor esperar": "🔴 Aujourd'hui, mieux vaut attendre",
+ "🔒 Mañana y toda la semana": "🔒 Demain et toute la semaine",
+ "con Pesca Pro": "avec Pesca Pro",
+ "⭐ Ver toda la semana · 7 días gratis": "⭐ Voir toute la semaine · 7 jours gratuits",
+ "No encuentro ese lugar. Prueba con el nombre del pueblo.": "Je ne trouve pas ce lieu. Essayez avec le nom de la ville.",
+ "Junta tus límites de viento y ola, la luna, la luz y la marea. Es una guía: el mar manda.": "Combine vos limites de vent et de vagues, la lune, la lumière et la marée. C'est un guide : la mer commande.",
+ "¿Borrar la lista de fallos?": "Supprimer la liste des erreurs ?",
+ "🐞 Fallos": "🐞 Erreurs",
+ "tu punto": "votre point",
+ "Toca para ver el resumen del día · ahí puedes apagar estos avisos": "Touchez pour voir le résumé du jour · vous pouvez y désactiver ces alertes",
+ "Toca y te lo dejamos preparado · si no lo necesitas, dentro puedes apagar estos avisos": "Touchez et nous le préparons · si vous n'en avez pas besoin, vous pouvez désactiver ces alertes à l'intérieur",
+ "Toca para ver el resumen · ahí puedes apagar estos avisos": "Touchez pour voir le résumé · vous pouvez y désactiver ces alertes",
+ "Recuerda declararla en PescaREC": "N'oubliez pas de la déclarer dans PescaREC",
+ "¿Pescas en el mar?": "Vous pêchez en mer ?",
+ "Ahora hay que declarar cada día en PescaREC": "En Espagne, il faut désormais déclarer chaque jour dans PescaREC",
+ "captura": "prise",
+ "especie": "espèce",
+ "día de pesca": "jour de pêche",
+ "pieza suelta": "poisson relâché",
+ "sin dato": "pas de donnée",
+ "⚓ Fondo": "⚓ Fond",
+ "Profundidad del mar": "Profondeur de la mer",
+ "Profundidad quitada": "Profondeur masquée",
+ "Flojo": "Faible",
+ "Suave": "Doux",
+ "Moderado": "Modéré",
+ "Fresco": "Frais",
+ "Fuerte": "Fort",
+ "Muy fuerte": "Très fort",
+ "Viene del": "Vient du",
+ "Olas m": "Vagues m",
+ "Gusana de sangre": "Ver de sang",
+ "Mosca seca": "Mouche sèche",
+ "🎣 Qué pica cerca · últimos 30 días": "🎣 Ce qui mord près d'ici · 30 derniers jours",
+ "Mirando lo que saca la comunidad…": "On regarde ce que pêche la communauté…",
+ "No se pudo cargar. Revisa tu conexión.": "Chargement impossible. Vérifiez votre connexion.",
+ "Solo se ve la zona que cada uno escribe al publicar, nunca su sitio exacto.": "On ne voit que la zone que chacun indique en publiant, jamais son spot exact.",
+ "Corte": "Coupe",
+ "Fundido": "Fondu",
+ "A negro": "Au noir",
+ "Deslizar": "Glisser",
+ "Barrido": "Balayage",
+ "Pescador del mes": "Pêcheur du mois",
+ "Pieza del mes": "Prise du mois",
+ "La captura más picada": "Prise la plus aimée",
+ "La captura más grande": "La plus grosse prise",
+ "La que más me gusta recibió": "Celle qui a reçu le plus de j'aime",
+ "Más kilos de basura recogidos": "Le plus de kilos de déchets ramassés",
+ "ayer": "hier",
+ "mañana": "demain",
+ "hoy": "aujourd'hui"
 }
