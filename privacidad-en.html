@@ -27,7 +27,7 @@ th{background:var(--card)}
 <main>
 <p><a href="./">← Back to El Picadón</a></p>
 <h1>Privacy policy</h1>
-<p class="mu">El Picadón · Last updated: 14 December 2026 · <a href="privacidad.html">Español</a> · <a href="privacidad-fr.html">Français</a> · <a href="privacidad-it.html">Italiano</a></p>
+<p class="mu">El Picadón · Last updated: 23 December 2026 · <a href="privacidad.html">Español</a> · <a href="privacidad-fr.html">Français</a> · <a href="privacidad-it.html">Italiano</a></p>
 
 <h2>1. Who is responsible</h2>
 <div class="card">
@@ -50,6 +50,7 @@ th{background:var(--card)}
 <tr><td>Pesca Pro subscription: chosen plan, paid-until date and the purchase receipt given by Google Play. <b>We do not see or store your card or payment details</b>: payment is made and managed by Google Play.</td><td>If you subscribe to Pesca Pro</td></tr>
 <tr><td>Notification identifier (token) and device type</td><td>If you turn on phone notifications</td></tr>
 <tr><td>Approximate location (coordinates of the fishing spot you choose, or your position if you tap “my location”)</td><td>Only when you use the weather map. The fishing spots you save (with your notes) are stored in your account and only you can see them.</td></tr>
+<tr><td>If something fails in the app: the error message, the screen, the app version, the device model or browser and your account identifier</td><td>When an error happens while you are logged in. Only the administrator can see it, to fix it.</td></tr>
 </table>
 <p class="mu">We do not use advertising, we do not sell your data and we do not track you with third-party cookies. The app stores settings such as night mode, units or language on your device.</p>
 
@@ -60,6 +61,8 @@ th{background:var(--card)}
 <li><b>Showing you weather and tides</b> for the spots you choose: performance of the service and your consent when you use “my location”.</li>
 <li><b>Sending you phone notifications</b>: your consent, which you can withdraw at any time from the menu ☰ → Notifications.</li>
 <li><b>Safety and moderation</b> (reports, blocks, preventing abuse): legitimate interest in keeping the community safe.</li>
+<li><b>Improving species recognition</b>: the administrator may use photos of published catches to teach the app to tell fish apart. They are analysed on the administrator's own device, are not sent to other companies, and only numerical values for each species are stored. Legitimate interest in improving the app; you can object by writing to us.</li>
+<li><b>Fixing errors</b>: legitimate interest in the app working properly.</li>
 </ul>
 
 <h2>4. Who we share your data with</h2>
@@ -68,11 +71,15 @@ th{background:var(--card)}
 <tr><th>Provider</th><th>Purpose</th></tr>
 <tr><td>Google (Firebase: Authentication, Firestore and Cloud Messaging)</td><td>Accounts, database and notifications</td></tr>
 <tr><td>Google Play (payments) and Google Cloud (Cloud Functions)</td><td>Charging the Pesca Pro subscription and checking the payment is valid</td></tr>
-<tr><td>Cloudinary</td><td>Storing and serving photos and videos</td></tr>
+<tr><td>Cloudinary</td><td>Storing and serving videos</td></tr>
 <tr><td>Cloudflare</td><td>Sending phone notifications</td></tr>
 <tr><td>MET Norway, Copernicus Marine Service, NOAA and NASA POWER (through our server on Cloudflare); Open-Meteo if its paid plan is enabled</td><td>Weather and sea data (they receive the coordinates of the spot you check, not who you are)</td></tr>
 <tr><td>Google Fonts (fonts) and Windy (wind and wave map, if you open it)</td><td>Loading fonts and showing the map (they receive your IP address when loading)</td></tr>
 <tr><td>OpenStreetMap, Esri and Wikipedia</td><td>Maps and species cards (they receive your IP address when loading)</td></tr>
+<tr><td>Google Places, Nominatim (OpenStreetMap) and Photon (Komoot)</td><td>Searching for places on the map (they receive the text you search for, the map area and your IP address)</td></tr>
+<tr><td>EMODnet and Windy Webcams</td><td>Sea depth and coastal cameras (they receive the spot or area you check and your IP address)</td></tr>
+<tr><td>Jamendo</td><td>Music for videos and posts, if you use it (it receives your search and your IP address)</td></tr>
+<tr><td>cdnjs and jsDelivr</td><td>Loading technical components of the app (they receive your IP address when loading)</td></tr>
 <tr><td>GitHub Pages</td><td>Hosting the app's website</td></tr>
 </table>
 <p class="mu">Some of these providers are outside the EU (for example in the United States) and rely on the safeguards provided by the GDPR, such as standard contractual clauses or the EU-US Data Privacy Framework.</p>
@@ -90,7 +97,7 @@ th{background:var(--card)}
 <p><b>From the app:</b> menu ☰ → Account → “Delete my account”. This deletes your profile, posts, stories, calendar, followers, saved items, notifications, game progress, ranking position and the messages you sent.</p>
 <p><b>By email:</b> write to <a href="mailto:Leno4795@gmail.com">Leno4795@gmail.com</a> from your account's email address and we will delete it for you.</p>
 </div>
-<p class="mu">Providers' backups may take some time to disappear completely. If you also want photos and videos removed from image storage, say so in your email and we will handle it. Comments you left on other people's posts may remain until you ask us to remove them.</p>
+<p class="mu">Providers' backups may take some time to disappear completely. If you also want photos and videos removed from image storage, say so in your email and we will handle it. Comments you left on other people's posts are deleted too.</p>
 
 <h2>8. Minors</h2>
 <p>El Picadón is intended for people aged <b>14 and over</b>. If you are under that age, you cannot create an account. If we find out that an account belongs to someone under 14, we will delete it.</p>

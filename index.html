@@ -2120,7 +2120,7 @@ function gestionarSub(){ window.open("https://play.google.com/store/account/subs
 const PLAY_URL = "https://play.google.com/store/apps/details?id=app.casther.picadon";
 function abrePlay(){ mostrar('<h3>⭐ Pesca Pro</h3><p>' + tr("Pesca Pro se contrata desde la app de El Picadón para Android, en Google Play. Si ya la tienes, actualízala a la última versión y ábrela desde allí. En el iPhone y en el ordenador todavía no se puede contratar.") + '</p><button class="btn" style="margin-top:12px;width:100%" onclick="window.open(PLAY_URL,\'_blank\')">' + tr("Abrir en Google Play") + '</button><button class="btn s" style="margin-top:8px;width:100%" onclick="cerrar()">' + tr("Cerrar") + '</button>'); }
 function activar(){ if (!usaFB) { ls.set("if_premium", true); pintarPro(); } else pedirPro(); }
-const COBRO = false; // pasar a true cuando la compra de prueba salga bien (entonces lo verá todo el mundo)
+const COBRO = true; // compras con Google Play para todo el mundo (false = solo las ve el administrador)
 // ===== Tiempo: interruptor entre fuentes gratis y Open-Meteo de pago
 // OM_KEY vacía (ahora) = fuentes GRATIS también para uso comercial: la app sigue pidiendo «a lo Open-Meteo», pero las peticiones
 //   van a nuestro worker (PUSH_URL/tiempo/…), que contesta en el mismo formato con MET Norway (viento, lluvia, temperatura),
@@ -5350,7 +5350,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-23-a";
+const BUILD = "2026-12-23-b";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
