@@ -1,4 +1,8 @@
 {
+ "Pesca Pro se contrata desde la app de El Picadón para Android, en Google Play. Si ya la tienes, actualízala a la última versión y ábrela desde allí. En el iPhone y en el ordenador todavía no se puede contratar.": "Pesca Pro is bought in the El Picadón Android app, on Google Play. If you already have it, update it to the latest version and open it from there. It can't be bought on iPhone or on a computer yet.",
+ "Ver en Google Play": "View on Google Play",
+ "¡Listo!": "All set!",
+ "✕ Ahora no": "✕ Not now",
  "El Picadón · La red de los que pescan": "El Picadón · The network for anglers",
  "La red de los que pescan": "The network for anglers",
  "Entrar": "Log in",
@@ -1090,6 +1094,9 @@
   "Si recoges basura del agua o la orilla, súbelo como <b>#pesquerolimpio</b> y se publica con el sello verde.": "If you pick up litter from the water or the shore, upload it as <b>#pesquerolimpio</b> and it's posted with the green seal."
  },
  "_re": [
+  ["Los 7 primeros días son gratis \\(solo en tu primera suscripción\\)\\. Después se cobran (.+) cada año \\(IVA incluido\\) y se renueva sola hasta que la canceles\\. Puedes cancelar cuando quieras, también durante la prueba, en Google Play → Pagos y suscripciones → Suscripciones\\. Si cancelas antes de que acaben los 7 días, no se cobra nada\\.", "The first 7 days are free (only on your first subscription). After that, $1 is charged every year (VAT included) and it renews automatically until you cancel. You can cancel anytime, also during the trial, in Google Play → Payments & subscriptions → Subscriptions. If you cancel before the 7 days end, you won't be charged."],
+  ["Los 7 primeros días son gratis \\(solo en tu primera suscripción\\)\\. Después se cobran (.+) cada mes \\(IVA incluido\\) y se renueva sola hasta que la canceles\\. Puedes cancelar cuando quieras, también durante la prueba, en Google Play → Pagos y suscripciones → Suscripciones\\. Si cancelas antes de que acaben los 7 días, no se cobra nada\\.", "The first 7 days are free (only on your first subscription). After that, $1 is charged every month (VAT included) and it renews automatically until you cancel. You can cancel anytime, also during the trial, in Google Play → Payments & subscriptions → Subscriptions. If you cancel before the 7 days end, you won't be charged."],
+  ["(\\S*\\d\\S*(?: \\S+)?) al mes", "$1 a month"],
   [
    "Añadiendo (\\d+) clips…",
    "Adding $1 clips…"

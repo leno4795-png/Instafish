@@ -1,4 +1,8 @@
 {
+ "Pesca Pro se contrata desde la app de El Picadón para Android, en Google Play. Si ya la tienes, actualízala a la última versión y ábrela desde allí. En el iPhone y en el ordenador todavía no se puede contratar.": "Pesca Pro s'achète dans l'app El Picadón pour Android, sur Google Play. Si vous l'avez déjà, mettez-la à jour vers la dernière version et ouvrez-la depuis là. L'achat n'est pas encore possible sur iPhone ni sur ordinateur.",
+ "Ver en Google Play": "Voir sur Google Play",
+ "¡Listo!": "C'est fait !",
+ "✕ Ahora no": "✕ Pas maintenant",
  "El Picadón · La red de los que pescan": "El Picadón · Le réseau des pêcheurs",
  "La red de los que pescan": "Le réseau des pêcheurs",
  "Entrar": "Se connecter",
@@ -1092,6 +1096,9 @@
   "Si recoges basura del agua o la orilla, súbelo como <b>#pesquerolimpio</b> y se publica con el sello verde.": "Si vous ramassez des déchets dans l'eau ou sur la rive, publiez-les avec <b>#pesquerolimpio</b> et ce sera publié avec le sceau vert."
  },
  "_re": [
+  ["Los 7 primeros días son gratis \\(solo en tu primera suscripción\\)\\. Después se cobran (.+) cada año \\(IVA incluido\\) y se renueva sola hasta que la canceles\\. Puedes cancelar cuando quieras, también durante la prueba, en Google Play → Pagos y suscripciones → Suscripciones\\. Si cancelas antes de que acaben los 7 días, no se cobra nada\\.", "Les 7 premiers jours sont gratuits (uniquement pour votre premier abonnement). Ensuite, $1 sont facturés chaque année (TVA comprise) et l'abonnement se renouvelle automatiquement jusqu'à ce que vous l'annuliez. Vous pouvez annuler à tout moment, même pendant l'essai, dans Google Play → Paiements et abonnements → Abonnements. Si vous annulez avant la fin des 7 jours, rien n'est facturé."],
+  ["Los 7 primeros días son gratis \\(solo en tu primera suscripción\\)\\. Después se cobran (.+) cada mes \\(IVA incluido\\) y se renueva sola hasta que la canceles\\. Puedes cancelar cuando quieras, también durante la prueba, en Google Play → Pagos y suscripciones → Suscripciones\\. Si cancelas antes de que acaben los 7 días, no se cobra nada\\.", "Les 7 premiers jours sont gratuits (uniquement pour votre premier abonnement). Ensuite, $1 sont facturés chaque mois (TVA comprise) et l'abonnement se renouvelle automatiquement jusqu'à ce que vous l'annuliez. Vous pouvez annuler à tout moment, même pendant l'essai, dans Google Play → Paiements et abonnements → Abonnements. Si vous annulez avant la fin des 7 jours, rien n'est facturé."],
+  ["(\\S*\\d\\S*(?: \\S+)?) al mes", "$1 par mois"],
   [
    "Añadiendo (\\d+) clips…",
    "Ajout de $1 clips…"
