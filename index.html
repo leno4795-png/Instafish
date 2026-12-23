@@ -766,7 +766,7 @@ html.tg .soloOM,html:not(.tg) .soloGratis{display:none!important}
   <p style="text-align:center;margin-top:14px"><a href="#" onclick="recuperar();return false" style="color:var(--ac);font-weight:600">¿Olvidaste tu contraseña?</a></p>
   <p class="mu" id="modo" style="margin-top:14px"></p>
   <p class="mu" style="text-align:center;margin-top:16px;font-size:13px;line-height:1.5">El Picadón es la red social para pescadores: comparte tus capturas reales, consulta mareas, tiempo y fases lunares, y compite en retos semanales con otros pescadores.</p>
-  <p class="mu" style="text-align:center;margin-top:12px">Al crear tu cuenta aceptas la <a href="privacidad.html" target="_blank" style="color:var(--pr)">Política de privacidad</a> y las normas de la comunidad: nada de contenido ofensivo, violento o ilegal, respeta a los demás y no publiques fotos de otras personas sin permiso. Podemos retirar contenido y suspender cuentas que no las cumplan. Debes tener 14 años o más.</p>
+  <p class="mu" style="text-align:center;margin-top:12px">Al crear tu cuenta aceptas la <a href="privacidad.html" target="_blank" style="color:var(--pr)">Política de privacidad</a> y las normas de la comunidad: nada de contenido ofensivo, violento o ilegal, respeta a los demás y no publiques fotos de otras personas sin permiso. Podemos retirar contenido y suspender cuentas que no las cumplan. <span id="edadmin">Debes tener 14 años o más.</span></p>
 </section>
 
 <section id="verif" class="box hidden" style="text-align:center">
@@ -1275,9 +1275,19 @@ function geoPhoton(url){
   if (Date.now() < GEOPHOOFF) return Promise.reject(new Error("photon off"));
   return geoFetch(url, 3500).catch(e => { GEOPHOOFF = Date.now() + 600000; throw e; });
 }
+// País del usuario (buscador del mapa y edad mínima): por la zona horaria del móvil y, si no, por su idioma («de-DE»).
+const PAIS_TZ = {Madrid: "ES", Canary: "ES", Ceuta: "ES", Lisbon: "PT", Madeira: "PT", Azores: "PT", Paris: "FR", Berlin: "DE", Busingen: "DE", Rome: "IT", London: "GB", Dublin: "IE", Amsterdam: "NL", Brussels: "BE", Luxembourg: "LU", Vienna: "AT", Zurich: "CH", Vaduz: "LI", Warsaw: "PL", Prague: "CZ", Bratislava: "SK", Budapest: "HU", Bucharest: "RO", Sofia: "BG", Athens: "GR", Zagreb: "HR", Ljubljana: "SI", Copenhagen: "DK", Stockholm: "SE", Oslo: "NO", Helsinki: "FI", Tallinn: "EE", Riga: "LV", Vilnius: "LT", Malta: "MT", Nicosia: "CY", Famagusta: "CY", Andorra: "AD", Gibraltar: "GI", Reykjavik: "IS", Monaco: "MC", San_Marino: "SM", Vatican: "VA"};
+const PAIS = (() => { try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "", c = PAIS_TZ[tz.split("/").pop()]; if (c) return c; } catch(e){}
+  const m = /-([A-Z]{2})$/.exec(navigator.language || ""); return m ? m[1] : "ES"; })();
+// Países europeos donde busca el mapa
+const EUROPA = "es,pt,ad,gi,fr,mc,it,sm,va,mt,gb,ie,nl,be,lu,de,at,ch,li,dk,se,no,fi,is,ee,lv,lt,pl,cz,sk,hu,si,hr,ba,me,al,mk,rs,ro,bg,gr,cy,tr,ma", enEuropa = c => EUROPA.split(",").includes(String(c || "").toLowerCase());
+// Edad mínima para tener cuenta: 14 (decisión de Oscar) o más si la ley de protección de datos del país pide más (art. 8 RGPD)
+const EDAD_MIN = ({CZ: 15, FR: 15, GR: 15, SI: 15, DE: 16, HR: 16, HU: 16, IE: 16, LU: 16, NL: 16, PL: 16, RO: 16, SK: 16, LI: 16, CH: 16})[PAIS] || (enEuropa(PAIS) ? 14 : 16);
+{ const e = document.getElementById("edadmin"); if (e) e.textContent = "Debes tener " + EDAD_MIN + " años o más."; }
+const PAIS_CENTRO = {ES: [40.2, -3.7], PT: [39.6, -8], FR: [46.6, 2.4], IT: [42.8, 12.5], DE: [51.1, 10.4], GB: [54, -2.5], IE: [53.2, -8], NL: [52.2, 5.3], BE: [50.6, 4.6], GR: [39, 22], HR: [45, 16], PL: [52, 19], AT: [47.5, 14.5], CH: [46.8, 8.2], SE: [62, 15], NO: [61, 9], DK: [56, 10], FI: [62, 26], MT: [35.9, 14.4], CY: [35, 33.2]};
 function geoCentro(){
   try { if (typeof SPMAP !== "undefined" && SPMAP) { const c = SPMAP.getCenter(); return {lat: c.lat, lon: c.lng}; } } catch(e){}
-  const z = ls.get("if_zona", null); return z && z.lat != null ? {lat: +z.lat, lon: +z.lon} : {lat: 40.2, lon: -3.7};
+  const z = ls.get("if_zona", null); if (z && z.lat != null) return {lat: +z.lat, lon: +z.lon}; const c = PAIS_CENTRO[PAIS] || PAIS_CENTRO.ES; return {lat: c[0], lon: c[1]};
 }
 function geoCand(f, x, extra){
   let z;
@@ -1319,13 +1329,13 @@ async function geoBuscar(q, n){
   if (GEOC.has(ck)) return GEOC.get(ck).slice(0, n);
   const zona = geoZona(q), qz = q; if (zona) q = zona.nom;
   const tp = geoTipo(q), core = tp ? tp.core : geoNorm(q), cs = core.split(/[\s\/'()-]+/).filter(w => w.length > 1 && !/^(de|del|la|las|el|los|les|lo|da|do|dos|das)$/.test(w));
-  const NOM = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&accept-language=es&countrycodes=es,pt,ad,gi&`;
-  const PHO = `https://photon.komoot.io/api/?lang=default&bbox=-18.5,27.4,4.6,44.2&lat=${c0.lat.toFixed(3)}&lon=${c0.lon.toFixed(3)}&`;
+  const NOM = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&accept-language=${LANG}&countrycodes=${EUROPA}&`;
+  const PHO = `https://photon.komoot.io/api/?lang=default&bbox=-31.5,27.4,45,71.5&lat=${c0.lat.toFixed(3)}&lon=${c0.lon.toFixed(3)}&`;
   const lst = (p, f, extra) => p.then(r => (f === "p" ? r.features : f === "o" ? r.results : r) || []).then(r => r.map(x => geoCand(f, x, extra))).catch(() => []);
   const pedidos = [
     lst(geoFetch(NOM + "limit=15&q=" + encodeURIComponent(zona ? q + ", " + zona.z[0] : q), 6000), "n"),
     lst(geoPhoton(PHO + "limit=12&osm_tag=!highway&osm_tag=!building&osm_tag=!shop&osm_tag=!office&osm_tag=!railway&osm_tag=!amenity&q=" + encodeURIComponent(zona ? q + " " + zona.z[0] : q)), "p"),
-    TIEMPO_GRATIS ? Promise.resolve([]) : lst(geoFetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language=es&name=" + encodeURIComponent(core), 3500), "o")]; // Open-Meteo gratis no vale para uso comercial
+    TIEMPO_GRATIS ? Promise.resolve([]) : lst(geoFetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language=" + LANG + "&name=" + encodeURIComponent(core), 3500), "o")]; // Open-Meteo gratis no vale para uso comercial
   // con tipo («embalse de X»): busca también X solo entre los sitios de ese tipo
   if (tp) pedidos.push(lst(geoPhoton(PHO + "limit=8&" + tp.cats.map(c => "osm_tag=" + c.replace(/\/$/, "").replace("/", ":")).join("&") + "&q=" + encodeURIComponent(core)), "p", {nucleo: 1}));
   let cand = (await Promise.all(pedidos)).flat();
@@ -1342,7 +1352,7 @@ async function geoBuscar(q, n){
     if (!z.name || !isFinite(z.lat) || !isFinite(z.lon)) continue;
     const nn = geoNorm(z.name), pal = nn.split(/[\s\/'()-]+/), esTipo = tp && geoTiene(tp.cats, z.cat);
     if (geoTiene(GEOMALOS, z.cat) && !esTipo) continue;
-    const m = cs.map(w => Math.max(0, ...pal.map(p => geoPal(w, p)))), ib = ["ES", "PT", "AD", "GI"].includes(z.cc);
+    const m = cs.map(w => Math.max(0, ...pal.map(p => geoPal(w, p)))), ib = z.cc === PAIS || (PAIS === "ES" && ["PT", "AD", "GI"].includes(z.cc));
     if (cs.length && m.every(v => !v)) continue; // el nombre no se parece en nada a lo escrito
     let s = z.base + (m.every(v => v === 2) ? 0.5 : m.every(v => v) ? 0.35 : 0.05);
     if (nn.split(" / ").some(x => x === geoNorm(q) || x === core)) s += 0.25;
@@ -1352,23 +1362,23 @@ async function geoBuscar(q, n){
     const todas = m.every(v => v);
     if (tp) s += esTipo ? 1.3 : z.pueblo && todas && tp.t === "puerto" ? 0.35 : z.pueblo && todas ? 0 : -0.3; // en «puerto de X», el pueblo X vale si no hay puerto
     else s += z.pueblo ? 0.15 : geoTiene(GEOAGUA, z.cat) ? 0.15 : 0;
-    s += z.cc === "ES" ? 0.35 : ib ? 0.15 : -0.5;
+    s += z.cc === PAIS ? 0.35 : ib ? 0.15 : enEuropa(z.cc) ? 0 : -0.5;
     const d = geoDist(c0.lat, c0.lon, z.lat, z.lon); s += 0.3 * Math.max(0, 1 - d / 600);
     if (z.cat.startsWith("waterway/") && d < 80) s += 0.25; // en un río, el tramo que tienes cerca
     z.s = s; z.n = nn; pt.push(z);
   }
   pt.sort((a, b) => b.s - a.s);
-  const out = [], hayIb = pt.some(z => ["ES", "PT", "AD", "GI"].includes(z.cc));
+  const out = [], hayIb = pt.some(z => z.cc === PAIS);
   for (const z of pt) {
     if (z.s < pt[0].s - 1.1) break;
-    if (hayIb && !["ES", "PT", "AD", "GI"].includes(z.cc) && z.s < pt[0].s - 0.6) continue; // lo de otros países, solo si encaja muy bien (París, Marrakech…)
+    if (hayIb && z.cc !== PAIS && z.s < pt[0].s - 0.6) continue; // lo de otros países, solo si encaja muy bien (París, Marrakech…)
     // quita repetidos: mismo nombre cerca (o el mismo río en varios tramos)
     if (out.some(o => (o.n.includes(z.n) || z.n.includes(o.n) || geoMismo(o.n, z.n)) && geoDist(o.lat, o.lon, z.lat, z.lon) < (z.cat.startsWith("waterway/") ? 400 : geoTiene(GEOAGUA, z.cat) ? 40 : 15))) continue;
     out.push(z); if (out.length >= Math.max(n, 6)) break;
   }
   const res = out.map(z => {
     const et = (GEOETQ.find(e => geoTiene([e[0]], z.cat)) || [])[1];
-    return {name: z.name, sub: [et, z.lugar, z.reg, z.cc === "ES" ? "" : z.pais].filter((v, i, a) => v && v !== z.name && a.indexOf(v) === i).join(", "), lat: z.lat, lon: z.lon, bb: z.bb};
+    return {name: z.name, sub: [et, z.lugar, z.reg, z.cc === PAIS ? "" : z.pais].filter((v, i, a) => v && v !== z.name && a.indexOf(v) === i).join(", "), lat: z.lat, lon: z.lon, bb: z.bb};
   });
   q = qz;
   if (res.length) { GEOC.set(ck, res); if (GEOC.size > 60) GEOC.delete(GEOC.keys().next().value); }
@@ -2561,8 +2571,8 @@ function premIr(i){ if (!PRM || i < 0 || i > PRM.G.length) return; PRM.i = i; pi
 function premFin(){ const a = PRM && PRM.auto; PRM = null; const e = $("pin"); e.classList.add("hidden"); e.classList.remove("anual"); e.innerHTML = ""; e.dataset.m = ""; if (a) setTimeout(premiosAuto, 900); }
 function pintaPrem(){
   const {d, G, i} = PRM, n = G.length, an = premAnual(d), mes = an ? d.id : mesNom(d.id), cats = d.cats, ult = i === n;
-  const vivo = !!d.vivo, hora = vivo && d.c && d.c.toDate ? d.c.toDate().toLocaleString("es-ES", {day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"}) : "";
-  const fPro = d.pro && d.pro.toDate ? d.pro.toDate().toLocaleDateString("es-ES", {day: "numeric", month: "long"}) : "";
+  const vivo = !!d.vivo, hora = vivo && d.c && d.c.toDate ? d.c.toDate().toLocaleString(LOC(), {day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"}) : "";
+  const fPro = d.pro && d.pro.toDate ? d.pro.toDate().toLocaleDateString(LOC(), {day: "numeric", month: "long"}) : "";
   const av = (u, z) => `<div class="av pav" data-u="${esc(u)}" style="width:${z}px;height:${z}px;font-size:${Math.round(z * .42)}px">🎣</div>`;
   let h;
   if (!i) h = `<div class="prm"><div class="cop">${an ? "👑" : vivo ? "📊" : "🏆"}</div><h2>${an ? "Premios del año" : vivo ? "Cómo va" : "Premios de"} <em>${esc(mes)}</em></h2><p class="sub">${vivo ? `Así va la carrera este mes${hora ? " (actualizado el " + esc(hora) + ")" : ""}. Se actualiza cada mañana y los ganadores salen el día 1. ¡Aún estás a tiempo! 🎣` : d.prueba ? `VISTA PREVIA: así va ${an ? "el año" : "el mes"} hasta hoy (no se guarda).` : an ? "Los mejores pescadores de El Picadón de todo el año. Podio en cada categoría con Pesca Pro gratis: 🥇 1 año, 🥈 6 meses y 🥉 3 meses. ⭐" : "Los mejores pescadores de El Picadón el mes pasado."}</p>
@@ -3160,16 +3170,18 @@ function menuPerfil(id){
 const IDIOMAS = [["es", "Español", "🇪🇸"], ["en", "English", "🇬🇧"], ["fr", "Français", "🇫🇷"], ["it", "Italiano", "🇮🇹"]];
 const TRAD = {};
 // Si nunca se ha elegido: con IDIOMA_AUTO se usa el idioma del móvil (si lo tenemos); si no, español.
-// IDIOMA_AUTO apagado hasta abrir Europa: en España todo sigue en español salvo que se elija otro idioma en Ajustes.
-const IDIOMA_AUTO = false;
+// IDIOMA_AUTO encendido (23-dic, salida en Europa): si nunca se ha elegido idioma, se usa el del móvil cuando lo tenemos.
+const IDIOMA_AUTO = true;
 const hayIdioma = c => IDIOMAS.some(x => x[0] === c);
-let LANG = hayIdioma(ls.get("if_lang", "")) ? ls.get("if_lang", "") : IDIOMA_AUTO && hayIdioma((navigator.language || "").slice(0, 2)) ? navigator.language.slice(0, 2) : "es";
+// (móvil en un idioma que aún no tenemos: inglés, salvo catalán, gallego y euskera, que van en español)
+const idiomaMovil = () => { const c = (navigator.language || "es").slice(0, 2).toLowerCase(); return hayIdioma(c) ? c : ["ca", "gl", "eu"].includes(c) ? "es" : "en"; };
+let LANG = hayIdioma(ls.get("if_lang", "")) ? ls.get("if_lang", "") : IDIOMA_AUTO ? idiomaMovil() : "es";
 // Diccionario: texto exacto → traducción. Además "_re" (frases con números o nombres: [patrón, traducción con $1…])
 // y "_html" (párrafos con negritas o enlaces: HTML exacto → HTML traducido).
 let TRX = [], TRXH = [];
 const trRe = (L, k) => { for (const [r, b] of L) { const m = r.exec(k); if (m) return b.replace(/\$(t?)(\d)/g, (x, t, i) => t ? tr(m[i] || "") : (m[i] || "")); } return null; };
 const LOC = () => ({en: "en-GB", fr: "fr-FR", it: "it-IT"})[LANG] || "es-ES";
-const trT = k => { const D = TRAD[LANG]; if (!D || !k) return null; if (typeof D[k] === "string" && k[0] !== "_") return D[k]; const r = trRe(TRX, k); if (r != null) return r;
+const trT = k => { const D = TRAD[LANG]; if (!D || !k) return null; if (typeof D[k] === "string" && k[0] !== "_") return D[k]; const r = trRe(TRX, k); if (r != null && r !== k) return r;
   // trozos de frases que se montan con datos (nombres, números): se cambian dentro del texto
   // (con un espacio a cada lado, para que también valgan los trozos que empiezan o acaban el texto)
   let v = " " + k + " "; for (const [a, b] of (D._sub || [])) if (v.includes(a)) v = v.split(a).join(b); v = v.slice(1, -1); return v !== k ? v : null; };
@@ -4663,7 +4675,7 @@ async function gpBuscar(q){
   const c = geoCentro();
   try {
     const r = await fetch("https://places.googleapis.com/v1/places:autocomplete", {method: "POST", headers: {"Content-Type": "application/json", "X-Goog-Api-Key": GPLACES},
-      body: JSON.stringify({input: q, languageCode: "es", regionCode: "es", sessionToken: gpSes(), locationBias: {circle: {center: {latitude: c.lat, longitude: c.lon}, radius: 50000}}})});
+      body: JSON.stringify({input: q, languageCode: LANG, regionCode: PAIS.toLowerCase(), sessionToken: gpSes(), locationBias: {circle: {center: {latitude: c.lat, longitude: c.lon}, radius: 50000}}})});
     if (!r.ok) throw new Error("google " + r.status);
     const j = await r.json();
     // fuera calles, restaurantes, hoteles y tiendas (si queda algo más): al pescador le interesan pueblos, puertos, playas, embalses…
@@ -4720,7 +4732,7 @@ async function nombreLugar(p){
   const k = p.lat.toFixed(3) + "," + p.lon.toFixed(3); if (SPNOMC[k] !== undefined) return SPNOMC[k];
   SPNOMC[k] = "";
   try {
-    const r = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=es&lat=${p.lat}&lon=${p.lon}`)).json();
+    const r = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=${LANG}&lat=${p.lat}&lon=${p.lon}`)).json();
     const a = r.address || {}; const c = a.city || a.town || a.village || a.municipality || a.county; SPNOMC[k] = c ? c + (a.state ? " (" + a.state + ")" : "") : (a.state || "");
   } catch(e){}
   return SPNOMC[k];
@@ -4912,7 +4924,7 @@ function camarasHTML(p){
 async function cargaCamaras(p, k){
   CAMS[k] = Object.assign(CAMS[k] || {l: [], t: 0}, {cargando: true});
   try {
-    const r = await fetch(`https://api.windy.com/webcams/api/v3/webcams?nearby=${p.lat.toFixed(4)},${p.lon.toFixed(4)},40&limit=50&lang=es&include=images,urls,location,categories`, {headers: {"x-windy-api-key": WINDY}});
+    const r = await fetch(`https://api.windy.com/webcams/api/v3/webcams?nearby=${p.lat.toFixed(4)},${p.lon.toFixed(4)},40&limit=50&lang=${LANG}&include=images,urls,location,categories`, {headers: {"x-windy-api-key": WINDY}});
     if (!r.ok) throw r.status;
     const j = await r.json();
     const l = (j.webcams || []).filter(w => (!w.status || w.status === "active") && w.images && w.images.current && w.urls && w.location)
@@ -5161,10 +5173,10 @@ async function qpCoord(n){
   if (k in C) return C[k];
   let v = 0;
   try { const q = n.split(/[,(]/)[0].trim();
-    if (TIEMPO_GRATIS) { // Photon (OpenStreetMap), solo España
-      const r = await (await fetch(`https://photon.komoot.io/api/?limit=1&lang=default&bbox=-18.5,27.4,4.6,44.2&osm_tag=place&q=${encodeURIComponent(q)}`)).json(), f = r.features && r.features[0];
-      if (f && f.properties && f.properties.countrycode === "ES") v = [Math.round(f.geometry.coordinates[1] * 1000) / 1000, Math.round(f.geometry.coordinates[0] * 1000) / 1000];
-    } else { const r = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=es&countryCode=ES`)).json();
+    if (TIEMPO_GRATIS) { // Photon (OpenStreetMap), Europa; prefiere el país del usuario
+      const r = await (await fetch(`https://photon.komoot.io/api/?limit=5&lang=default&bbox=-31.5,27.4,45,71.5&osm_tag=place&q=${encodeURIComponent(q)}`)).json(), fs = (r.features || []).filter(x => x.properties && enEuropa(x.properties.countrycode)), f = fs.find(x => x.properties.countrycode === PAIS) || fs[0];
+      if (f) v = [Math.round(f.geometry.coordinates[1] * 1000) / 1000, Math.round(f.geometry.coordinates[0] * 1000) / 1000];
+    } else { const r = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=${LANG}&countryCode=${PAIS}`)).json();
     if (r.results && r.results[0]) v = [Math.round(r.results[0].latitude * 1000) / 1000, Math.round(r.results[0].longitude * 1000) / 1000]; } } catch(e){ return 0; }
   const C2 = ls.get("if_qpz", {}); C2[k] = v; const ks = Object.keys(C2); if (ks.length > 400) ks.slice(0, ks.length - 400).forEach(x => delete C2[x]); ls.set("if_qpz", C2);
   return v;
@@ -5350,7 +5362,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-23-a";
+const BUILD = "2026-12-23-b";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)

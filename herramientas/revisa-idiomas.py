@@ -17,7 +17,7 @@ def load(L):
         if not k: return None
         if isinstance(D.get(k),str) and k[0]!='_': return D[k]
         r=trRe(k)
-        if r is not None: return r
+        if r is not None and r!=k: return r
         v=' '+k+' '
         for a,b in SUB:
             if a in v: v=v.replace(a,b)
@@ -45,5 +45,12 @@ for fich in ['index.html','juego.js']:
                     if not re.search(r'[ÁÉÍÓÚÑ¡¿]|\b[A-Z]{4,}\b',f): continue
                 if tr(f)!=f: continue
                 out.setdefault(f,ln+1)
+    # textos sueltos del HTML (fuera de <script> y <style>)
+    if fich.endswith('.html'):
+        sin=re.sub(r'<(script|style)\b.*?</\1>',lambda m:re.sub(r'[^\n]','',m.group(0)),s,flags=re.S)
+        for m in re.finditer(r'>([^<>]+)<',sin):
+            f=html.unescape(m.group(1)).strip()
+            if not re.search(r'[a-záéíóúñ]{3,}',f) or tr(f)!=f: continue
+            out.setdefault(f,sin.count('\n',0,m.start())+1)
     for k,v in sorted(out.items(),key=lambda x:x[1]): print(v,'|',k.replace('\n','\\n')[:170])
     print(len(out),'textos')

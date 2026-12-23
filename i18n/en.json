@@ -7,7 +7,6 @@
  "El Picadón es la red social para pescadores: comparte tus capturas reales, consulta mareas, tiempo y fases lunares, y compite en retos semanales con otros pescadores.": "El Picadón is the social network for anglers: share your real catches, check tides, weather and moon phases, and compete in weekly challenges with other anglers.",
  "Al crear tu cuenta aceptas la": "By creating your account you accept the",
  "Política de privacidad": "Privacy policy",
- "y las normas de la comunidad: nada de contenido ofensivo, violento o ilegal, respeta a los demás y no publiques fotos de otras personas sin permiso. Podemos retirar contenido y suspender cuentas que no las cumplan. Debes tener 14 años o más.": "and the community rules: no offensive, violent or illegal content, respect others and do not post photos of other people without permission. We may remove content and suspend accounts that break them. You must be 14 or older.",
  "Salir": "Log out",
  "Perfil": "Profile",
  "Amigos": "Friends",
@@ -1092,6 +1091,150 @@
  },
  "_re": [
   [
+   "Añadiendo (\\d+) clips…",
+   "Adding $1 clips…"
+  ],
+  [
+   "Añadiendo clip…",
+   "Adding clip…"
+  ],
+  [
+   "· máximo 30 s en historias",
+   "· max 30 s in stories"
+  ],
+  [
+   "· máximo 3 min",
+   "· max 3 min"
+  ],
+  [
+   "· demasiado largo, recorta algún clip",
+   "· too long, trim a clip"
+  ],
+  [
+   "demasiado largo, recorta algún clip",
+   "too long, trim a clip"
+  ],
+  [
+   "Transición entre el clip (\\d+) y el (\\d+)",
+   "Transition between clip $1 and $2"
+  ],
+  [
+   "Clip (\\d+) de (\\d+)",
+   "Clip $1 of $2"
+  ],
+  [
+   "🔍 Solo lo ves tú\\. El Pro gratis se activa solo el (.+) a las 8:00\\. Si ves trampa, quita al ganador antes\\.",
+   "🔍 Only you see this. Free Pro turns on by itself on $1 at 8:00. If you see cheating, remove the winner before then."
+  ],
+  [
+   "👑 Ver los premios del año (\\d+)",
+   "👑 See the prizes of $1"
+  ],
+  [
+   "⭐ (.+) de Pro",
+   "⭐ $t1 of Pro"
+  ],
+  [
+   "Mirando el mar en (.+)…",
+   "Checking the sea at $t1…"
+  ],
+  [
+   "Hoy en 📍 (.+) · (.+)",
+   "Today at 📍 $t1 · $t2"
+  ],
+  [
+   "⏰ Tu mejor hora de hoy:",
+   "⏰ Your best time today:"
+  ],
+  [
+   "⏰ Tu mejor hora (hoy|mañana)",
+   "⏰ Your best time $t1"
+  ],
+  [
+   "El viento o la ola pasan de lo recomendado para (.+) el resto del día\\.",
+   "Wind or waves are above the recommended limit for $t1 for the rest of the day."
+  ],
+  [
+   "Horas fuertes de la luna (hoy|mañana): (.+)",
+   "Strong moon hours $t1: $t2"
+  ],
+  [
+   "🌕 Luna en lo alto (\\d\\d:\\d\\d)",
+   "🌕 Moon overhead $1"
+  ],
+  [
+   "🌑 Luna por debajo (\\d\\d:\\d\\d)",
+   "🌑 Moon underfoot $1"
+  ],
+  [
+   "🌙 Luna en lo alto (\\d\\d:\\d\\d)",
+   "🌙 Moon overhead $1"
+  ],
+  [
+   "🌙 Luna por debajo (\\d\\d:\\d\\d)",
+   "🌙 Moon underfoot $1"
+  ],
+  [
+   "🌙 Sale la luna (\\d\\d:\\d\\d)",
+   "🌙 Moonrise $1"
+  ],
+  [
+   "🌙 Se pone la luna (\\d\\d:\\d\\d)",
+   "🌙 Moonset $1"
+  ],
+  [
+   "🌅 Amanecer (\\d\\d:\\d\\d)",
+   "🌅 Sunrise $1"
+  ],
+  [
+   "🌇 Atardecer (\\d\\d:\\d\\d)",
+   "🌇 Sunset $1"
+  ],
+  [
+   "Tienes capturas de (ayer|hoy) sin declarar en PescaREC",
+   "You have catches from $t1 not yet reported in PescaREC"
+  ],
+  [
+   "Rachas de (.+) (nudos|km/h|m/s)",
+   "Gusts of $1 $t2"
+  ],
+  [
+   "a menos de 1 km del punto elegido",
+   "less than 1 km from the chosen spot"
+  ],
+  [
+   "a (\\d+) km del punto elegido",
+   "$1 km from the chosen spot"
+  ],
+  [
+   "🪱 Cebos que más funcionan para (.+)",
+   "🪱 Best baits for $t1"
+  ],
+  [
+   "🪱 Cebos que más funcionan",
+   "🪱 Best baits"
+  ],
+  [
+   "(.+) · (\\d+) capturas",
+   "$t1 · $2 catches"
+  ],
+  [
+   "(.+) · 1 captura",
+   "$t1 · 1 catch"
+  ],
+  [
+   "No se pudo: (.*)",
+   "Couldn't do it: $t1"
+  ],
+  [
+   "No se pudo calcular: (.*)",
+   "Couldn't calculate: $t1"
+  ],
+  [
+   "Debes tener (\\d+) años o más\\.",
+   "You must be $1 or older."
+  ],
+  [
    "(\\d) de 4 completados · termina en (.+)",
    "$1 of 4 completed · ends in $2"
   ],
@@ -1566,6 +1709,10 @@
   [
    "Anual \\((.+)\\)",
    "Yearly ($1)"
+  ],
+  [
+   "(.+) · (.+)",
+   "$t1 · $t2"
   ]
  ],
  "_reh": [
@@ -1576,6 +1723,14 @@
   [
    "Te falta <b>1 captura</b> para ser (.+)\\.",
    "You need <b>1 more catch</b> to become $t1."
+  ],
+  [
+   "🏆 Foto reciente: esta publicación cuenta para los <b>Premios del mes</b>\\.",
+   "🏆 Recent photo: this post counts for the <b>Monthly prizes</b>."
+  ],
+  [
+   "📅 Esta foto es antigua o no tiene fecha: se publica igual, pero <b>no cuenta para los Premios del mes</b>\\.",
+   "📅 This photo is old or has no date: it's posted anyway, but <b>it doesn't count for the Monthly prizes</b>."
   ]
  ],
  "domingo": "Sunday",
@@ -1968,5 +2123,165 @@
  "Marea, olas y temperatura del agua": "Tide, waves and water temperature",
  "en tu punto": "at your spot",
  "hora a hora en tu punto.": "hour by hour at your spot.",
- "Datos: MET Norway (viento y lluvia) y E.U. Copernicus Marine Service (olas, marea y agua). Las rachas y la probabilidad de lluvia son estimadas. El índice es orientativo (viento, oleaje, lluvia y luna según tu tipo de pesca): ninguna fuente es 100% exacta.": "Data: MET Norway (wind and rain) and E.U. Copernicus Marine Service (waves, tide and water). Gusts and chance of rain are estimated. The index is a guide (wind, waves, rain and moon for your type of fishing): no source is 100% accurate."
+ "Datos: MET Norway (viento y lluvia) y E.U. Copernicus Marine Service (olas, marea y agua). Las rachas y la probabilidad de lluvia son estimadas. El índice es orientativo (viento, oleaje, lluvia y luna según tu tipo de pesca): ninguna fuente es 100% exacta.": "Data: MET Norway (wind and rain) and E.U. Copernicus Marine Service (waves, tide and water). Gusts and chance of rain are estimated. The index is a guide (wind, waves, rain and moon for your type of fishing): no source is 100% accurate.",
+ "y las normas de la comunidad: nada de contenido ofensivo, violento o ilegal, respeta a los demás y no publiques fotos de otras personas sin permiso. Podemos retirar contenido y suspender cuentas que no las cumplan.": "and the community rules: no offensive, violent or illegal content, respect others and do not post photos of other people without permission. We may remove content and suspend accounts that break them.",
+ "Revisa tu correo": "Check your email",
+ "Te hemos enviado un enlace a": "We've sent a link to",
+ "Ábrelo y pulsa el enlace para confirmar que el correo es tuyo. Puede tardar unos minutos. Si no lo ves, mira en": "Open it and tap the link to confirm the email is yours. It may take a few minutes. If you can't see it, check",
+ "Correo no deseado": "Junk",
+ "Promociones": "Promotions",
+ "o": "or",
+ ". Cuando lo hayas pulsado, vuelve aquí.": ". Once you've tapped it, come back here.",
+ "Ya lo he confirmado": "I've confirmed it",
+ "Reenviar el correo": "Resend the email",
+ "Me he equivocado de correo": "I used the wrong email",
+ "¿Quieres cerrar la sesión?": "Do you want to log out?",
+ "Con dos dedos sobre un adorno lo agrandas y lo giras": "Use two fingers on a sticker to resize and rotate it",
+ "Montaje": "Edit",
+ "Recortar": "Crop",
+ "🤖 ¿Qué pez es? Reconócelo por la foto": "🤖 What fish is it? Identify it from the photo",
+ "📋 ¿Declaras en PescaREC?": "📋 Do you report in PescaREC? (Spain)",
+ "Te preparamos el resumen": "We'll prepare the summary for you",
+ "Cebo o señuelo (ej. gusana, vinilo)": "Bait or lure (e.g. ragworm, soft plastic)",
+ "Recortar y girar": "Crop and rotate",
+ "Listo": "Done",
+ "Girar": "Rotate",
+ "Voltear": "Flip",
+ "Deshacer": "Undo",
+ "No se pudo comprobar. Revisa la conexión e inténtalo otra vez.": "Couldn't check. Check your connection and try again.",
+ "¡Correo confirmado! Bienvenido a El Picadón 🎣": "Email confirmed! Welcome to El Picadón 🎣",
+ "Todavía no nos consta. Pulsa el enlace del correo (mira también en Spam) y vuelve a tocar el botón.": "We don't see it yet. Tap the link in the email (check Spam too) and tap the button again.",
+ "Te lo hemos vuelto a enviar. Mira también en Spam.": "We've sent it again. Check Spam too.",
+ "Confirma tu correo": "Confirm your email",
+ "Así podremos ayudarte si olvidas la contraseña y sabremos que la cuenta es tuya. Te enviamos un enlace a": "That way we can help you if you forget your password and we'll know the account is yours. We'll send a link to",
+ "Enviarme el enlace": "Send me the link",
+ "Enlace enviado. Mira tu correo (y Spam).": "Link sent. Check your email (and Spam).",
+ "Demasiados intentos. Espera unos minutos y pulsa «Reenviar el correo».": "Too many attempts. Wait a few minutes and tap “Resend the email”.",
+ "No pudimos enviar el correo. Pulsa «Reenviar el correo».": "We couldn't send the email. Tap “Resend the email”.",
+ "Ese correo ya tiene cuenta. Pulsa «Entrar» (o «¿Olvidaste tu contraseña?»).": "That email already has an account. Tap “Log in” (or “Forgot your password?”).",
+ "La contraseña es muy débil: usa 6 caracteres o más.": "The password is too weak: use 6 characters or more.",
+ "Correo o contraseña incorrectos.": "Wrong email or password.",
+ "Sin conexión. Inténtalo otra vez.": "No connection. Try again.",
+ "Primero añade la foto del pez 📷": "First add the photo of the fish 📷",
+ "Preparando…": "Preparing…",
+ "Para reconocer el pez, El Picadón se descarga una sola vez su «cerebro» (93 MB) y lo guarda en tu móvil. Después funciona sin cobertura y gratis.\n\nMejor con wifi. ¿Lo descargo ahora?": "To recognise the fish, El Picadón downloads its “brain” (93 MB) once and keeps it on your phone. After that it works offline and for free.\n\nBetter on wifi. Download it now?",
+ "🤖 Preparando el reconocimiento…": "🤖 Getting recognition ready…",
+ "🤖 Mirando tu foto… (tarda unos segundos)": "🤖 Looking at your photo… (takes a few seconds)",
+ "Creo que es… toca la buena:": "I think it's… tap the right one:",
+ "No lo tengo claro. ¿Es alguna de estas?": "I'm not sure. Is it one of these?",
+ "✏️ Otra": "✏️ Other",
+ "la escribo yo": "I'll type it",
+ "Con la especie que publicas, la IA aprende para la próxima.": "The AI learns from the species you post for next time.",
+ "Premios del mes": "Monthly prizes",
+ "Como mucho 12 adornos": "12 stickers at most",
+ "☀️ Brillo": "☀️ Brightness",
+ "◐ Contraste": "◐ Contrast",
+ "🎨 Saturación": "🎨 Saturation",
+ "🌡️ Calidez": "🌡️ Warmth",
+ "⚫ Viñeta": "⚫ Vignette",
+ "No puedo leer ese vídeo": "I can't read that video",
+ "Como mucho 15 clips": "15 clips at most",
+ "vídeo sin duración": "video with no length",
+ "No puedo leer esa foto": "I can't read that photo",
+ "No he podido añadir un archivo": "I couldn't add a file",
+ "Pon el vídeo en el punto donde quieres cortarlo (pausa y mueve la barra)": "Move the video to where you want to cut it (pause and drag the bar)",
+ "Para cambiar el único clip usa «Cambiar»": "To change the only clip, use “Change”",
+ "Duración total": "Total length",
+ "· dura": "· length",
+ "⏱️ Segundos": "⏱️ Seconds",
+ "▶️ Empieza": "▶️ Start",
+ "⏹️ Acaba": "⏹️ End",
+ "📐 Formato": "📐 Format",
+ "Llenar el marco (recorta los bordes)": "Fill the frame (crops the edges)",
+ "🔊 Sonido del vídeo": "🔊 Video sound",
+ "🎵 Música de fondo": "🎵 Background music",
+ "Añade más fotos o vídeos para hacer un vídeo con transiciones.": "Add more photos or videos to make a video with transitions.",
+ "Este móvil no puede montar vídeos. Publica los clips por separado.": "This phone can't put videos together. Post the clips separately.",
+ "Has salido de la app mientras se montaba el vídeo. Vuelve a pulsar publicar y espera en esta pantalla.": "You left the app while the video was being made. Tap post again and wait on this screen.",
+ "Un clip tarda demasiado en cargar": "A clip is taking too long to load",
+ "Montaje cancelado": "Editing cancelled",
+ "No se ha podido montar el vídeo": "The video couldn't be made",
+ "Montando tu vídeo… no salgas de esta pantalla": "Making your video… don't leave this screen",
+ "El vídeo montado pesa más de 100 MB. Recorta algún clip.": "The finished video is over 100 MB. Trim a clip.",
+ "✅ ¡Publicado! Lo tienes en tu perfil (toca para verlo)": "✅ Posted! It's on your profile (tap to see it)",
+ "Abrir en Google Play": "Open in Google Play",
+ "sin datos del mar": "no sea data",
+ "Pescador del año": "Angler of the year",
+ "Pieza del año": "Fish of the year",
+ "Captura más picada del año": "Most liked catch of the year",
+ "Guardián del mar del año": "Sea guardian of the year",
+ "Cuentan todas las capturas del año con las mismas normas que los premios del mes: foto hecha en los 3 días antes de subirla y como mucho 3 capturas al día. Los 3 primeros de cada categoría se llevan Pesca Pro gratis (1 año, 6 meses y 3 meses) y su medalla para siempre.": "All catches of the year count, with the same rules as the monthly prizes: photo taken within 3 days before uploading and at most 3 catches a day. The top 3 in each category win free Pesca Pro (1 year, 6 months and 3 months) and their medal forever.",
+ "Solo cuentan las capturas con la foto hecha en los 3 días antes de subirla (o con la cámara de la app), y como mucho 3 capturas al día. Los me gusta cuentan si son de cuentas con más de una semana. El ganador lleva una insignia dorada todo el mes y una medalla para siempre en su perfil.": "Only catches with a photo taken within 3 days before uploading (or with the app's camera) count, and at most 3 catches a day. Likes count if they come from accounts older than a week. The winner gets a gold badge for the whole month and a medal on their profile forever.",
+ "Aún no hay capturas que cuenten este mes. ¡Sube la tuya!": "No catches count this month yet. Upload yours!",
+ "Aún no hay ganadores este año": "No winners this year yet",
+ "Aún no hay ganadores este mes": "No winners this month yet",
+ "📊 Cómo va este mes": "📊 How this month is going",
+ "Va ganando…": "Currently winning…",
+ "🥇 1 año de Pesca Pro gratis": "🥇 1 year of free Pesca Pro",
+ "👑 Premios del año": "👑 Prizes of the year",
+ "📊 Cómo va el mes": "📊 How the month is going",
+ "🏆 Premios del mes": "🏆 Monthly prizes",
+ "1 año": "1 year",
+ "6 meses": "6 months",
+ "3 meses": "3 months",
+ "Pesca Pro se contrata desde la app de El Picadón para Android, en Google Play: 7 días gratis y cancelas cuando quieras.": "Pesca Pro is bought in the El Picadón Android app, on Google Play: 7 days free and cancel anytime.",
+ "🎣 Mañana pica en tus sitios (Pesca Pro)": "🎣 Tomorrow they bite at your spots (Pesca Pro)",
+ "Hazte Pro en Google Play": "Go Pro on Google Play",
+ "Meteorología, mareas, ciclos lunares y los mejores días para pescar. Se contrata desde la app de El Picadón para Android (Google Play): 7 días gratis y cancelas cuando quieras.": "Weather, tides, moon cycles and the best days to fish. Bought in the El Picadón Android app (Google Play): 7 days free and cancel anytime.",
+ "🎣 Mira cómo está hoy tu zona": "🎣 See how your area looks today",
+ "Tu playa, puerto o pueblo": "Your beach, harbour or town",
+ "Ver": "See",
+ "✅ Hoy pinta bien para salir": "✅ Today looks good to go out",
+ "🟡 Hoy se puede, con matices": "🟡 Today is OK, with caveats",
+ "🔴 Hoy mejor esperar": "🔴 Better wait today",
+ "🔒 Mañana y toda la semana": "🔒 Tomorrow and the whole week",
+ "con Pesca Pro": "with Pesca Pro",
+ "⭐ Ver toda la semana · 7 días gratis": "⭐ See the whole week · 7 days free",
+ "No encuentro ese lugar. Prueba con el nombre del pueblo.": "I can't find that place. Try the name of the town.",
+ "Junta tus límites de viento y ola, la luna, la luz y la marea. Es una guía: el mar manda.": "Combines your wind and wave limits, the moon, daylight and the tide. It's a guide: the sea is the boss.",
+ "¿Borrar la lista de fallos?": "Delete the error list?",
+ "🐞 Fallos": "🐞 Errors",
+ "tu punto": "your spot",
+ "Toca para ver el resumen del día · ahí puedes apagar estos avisos": "Tap to see the day's summary · you can turn off these alerts there",
+ "Toca y te lo dejamos preparado · si no lo necesitas, dentro puedes apagar estos avisos": "Tap and we'll get it ready · if you don't need it, you can turn off these alerts inside",
+ "Toca para ver el resumen · ahí puedes apagar estos avisos": "Tap to see the summary · you can turn off these alerts there",
+ "Recuerda declararla en PescaREC": "Remember to report it in PescaREC",
+ "¿Pescas en el mar?": "Do you fish at sea?",
+ "Ahora hay que declarar cada día en PescaREC": "In Spain you now have to report each day in PescaREC",
+ "captura": "catch",
+ "especie": "species",
+ "día de pesca": "fishing day",
+ "pieza suelta": "fish released",
+ "sin dato": "no data",
+ "⚓ Fondo": "⚓ Seabed",
+ "Profundidad del mar": "Sea depth",
+ "Profundidad quitada": "Depth hidden",
+ "Flojo": "Light",
+ "Suave": "Gentle",
+ "Moderado": "Moderate",
+ "Fresco": "Fresh",
+ "Fuerte": "Strong",
+ "Muy fuerte": "Very strong",
+ "Viene del": "Coming from the",
+ "Olas m": "Waves m",
+ "Gusana de sangre": "Bloodworm",
+ "Mosca seca": "Dry fly",
+ "🎣 Qué pica cerca · últimos 30 días": "🎣 What's biting nearby · last 30 days",
+ "Mirando lo que saca la comunidad…": "Looking at what the community is catching…",
+ "No se pudo cargar. Revisa tu conexión.": "Couldn't load. Check your connection.",
+ "Solo se ve la zona que cada uno escribe al publicar, nunca su sitio exacto.": "Only the area each person writes when posting is shown, never their exact spot.",
+ "Corte": "Cut",
+ "Fundido": "Fade",
+ "A negro": "To black",
+ "Deslizar": "Slide",
+ "Barrido": "Wipe",
+ "Pescador del mes": "Angler of the month",
+ "Pieza del mes": "Fish of the month",
+ "La captura más picada": "Most liked catch",
+ "La captura más grande": "Biggest catch",
+ "La que más me gusta recibió": "The one with the most likes",
+ "Más kilos de basura recogidos": "Most kilos of litter collected",
+ "ayer": "yesterday",
+ "hoy": "today",
+ "mañana": "tomorrow"
 }
