@@ -62,3 +62,10 @@ users, reports (tipo post/user/contacto/pro), pro (id = uid, `hasta` opcional), 
 - Prueba con fotos de Oscar: calamar 81 % y 69 % (bien); pulpo "no lo tengo claro" (bien); sepia → calamar 48 % (no la conoce).
 - 21-dic (tarde): Oscar dio el sí a usar fotos de capturas publicadas para enseñarle especies nuevas. Menú → Administración → «Enseñar especies nuevas a la IA» (solo admin): mira hasta 40 capturas por especie que el modelo no trae (mín. 3 fotos), calcula su centro y lo guarda en Firestore `ia/extra`; todos los móviles lo leen (caché 24 h). Necesita la regla `match /ia/{d}` de `firestore.rules` PUBLICADA. Prueba: sepia pasó de «calamar 48 %» a «sepia 62 %».
 - 21-dic (tarde, 2): Oscar pidió entrenarla a fondo pensando en Europa, ríos y embalses → cambiado al modelo grande Fishial v10.2 (DINOv2+ViT, 866 especies, 93 MB, `ia/peces10-q8.onnx`). Trae sepia, brema, tímalo, lota, bacalao… La app reconoce 82 de sus 114 especies + 33 europeas con nombre en español (`es` en peces10.json) + parecidos (`alias`: barbos ibéricos → barbo europeo, black bass → M. nigricans…). Tarda ~1-3 s en PC (más en móvil). `ia/extra` y lo aprendido en el móvil llevan `v` del modelo: lo del modelo viejo se ignora.
+
+## Fotos ligeras — 23-dic-2026
+- La publicación (`posts/{id}`) lleva solo una miniatura WebP de 400 px en `f` y `fg: 1`; la foto grande (WebP, 900 px) va en `fotos/{id}` = `{uid, f}`. Se escriben juntas (batch). Las listas usan `pFoto(p)` (miniatura); el feed pide la grande al acercarse a la pantalla (`data-fg` → `fgCarga`), y la ficha y los premios con `pFotoAsync`.
+- Publicaciones anteriores: sin `fg`, con la foto entera en `f`; se ven igual. No se han convertido.
+- Reglas: `match /fotos/{p}`. Si no están publicadas, la app guarda como antes (foto dentro de la publicación).
+- Al borrar una publicación hay que borrar también `fotos/{id}`.
+- Ojo con los `//` en medio de una línea larga: del 18 al 23-dic uno se comió el código que guarda medida (cm), nombre científico, «lo suelto», agua, cebo, fecha de la foto y música.
