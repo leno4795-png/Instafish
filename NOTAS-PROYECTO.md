@@ -69,3 +69,9 @@ users, reports (tipo post/user/contacto/pro), pro (id = uid, `hasta` opcional), 
 - Reglas: `match /fotos/{p}`. Si no están publicadas, la app guarda como antes (foto dentro de la publicación).
 - Al borrar una publicación hay que borrar también `fotos/{id}`.
 - Ojo con los `//` en medio de una línea larga: del 18 al 23-dic uno se comió el código que guarda medida (cm), nombre científico, «lo suelto», agua, cebo, fecha de la foto y música.
+
+## Encuesta para los probadores — 25-dic-2026
+- Google rechazó la primera solicitud de producción (25-dic): pide 14 días más de prueba, con uso real y opiniones recogidas. De ahí la encuesta (`encuesta()`, Menú → Encuesta de un minuto).
+- Se guarda en `reports` con `tipo: "contacto"` y `motivo: "Encuesta"`: se lee en Administración → Quejas. No necesita reglas nuevas.
+- Sale sola desde el segundo día de uso, dos veces como mucho y con 3 días entre ellas; nunca al administrador ni a quien ya contestó.
+- Al pasar a producción: `ENCUESTA = false`.
