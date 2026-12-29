@@ -82,3 +82,4 @@ users, reports (tipo post/user/contacto/pro), pro (id = uid, `hasta` opcional), 
 - Arreglo: **«Para ti» se pide una vez (`get`, primero lo guardado) y NO debe volver a `onSnapshot`**. `ponFeed` pone al día sin mover la pantalla; la lista se refresca al abrirla, al tirar hacia abajo o al volver tras 5 min. Fotos y vídeos solo cargados cerca de la pantalla (`vpCarga`/`vpSuelta`, `cercaIO`); los comentarios se cuentan al acercarse.
 - Resultado en la misma prueba (24 publicaciones, CPU 4 veces más lenta): pico 396 MB, ningún bloqueo de más de 0,1 s.
 - En `.vp` las fotos se pintan sin `src`; los datos de cada publicación están en `VPP` (WeakMap elemento → publicación).
+- 29-dic (tarde): al cambiar de pestaña la lista empieza siempre arriba (`ARRIBA`). Regla de Oscar: en «Para ti» solo gente a la que no sigues; a quien sigues, solo en «Siguiendo» (`paraTi`). Si quedan menos de 10, `traeParaTi` busca hasta 180 publicaciones atrás.

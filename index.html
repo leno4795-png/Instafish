@@ -1165,9 +1165,10 @@ function variado(ps){
 }
 // Fotos horizontales o cuadradas: se ven enteras, con la misma foto difuminada de fondo. Las verticales siguen a pantalla completa.
 function fotoAnc(im){ const v = im.parentNode; if (v && im.naturalWidth) { const a = im.naturalWidth / im.naturalHeight > .8, bg = v.querySelector(".vpbg"); v.classList.toggle("anc", a); if (a && bg && !bg.getAttribute("src")) bg.src = pFoto(VPP.get(v)) || im.src; } }
+let ARRIBA = false; // al cambiar de pestaña, la lista nueva empieza por la primera publicación
 function dibujar(todos, vacio){
   todos = todos.filter(p => !p.uid || !bloq.has(p.uid));
-  const st = $("feed").scrollTop; vpVacia();
+  const st = ARRIBA ? 0 : $("feed").scrollTop; ARRIBA = false; vpVacia();
   if (!todos.length) {
     if (usaFB && (vacio === VACIO.amigos || vacio === VACIO.sig)) {
       $("feed").innerHTML = '<div class="box" style="padding:' + (vacio === VACIO.amigos ? 140 : 80) + 'px 18px 110px;text-align:center"><div style="font-size:46px">🎣</div><h3 style="margin:6px 0">' + (vacio === VACIO.amigos ? "Aquí verás a tus amigos" : "Aquí verás a quien sigues") + '</h3><p class="mu" style="font-size:14px;line-height:1.5">' + vacio + '</p><button class="btn" style="margin-top:12px" onclick="modo(\'todas\')">Ver capturas de todos</button><div id="sugs" style="text-align:left;margin-top:18px"></div></div>';
@@ -1223,8 +1224,19 @@ function vpSuelta(el){
 // Se pide una sola vez, SIN onSnapshot: con él, cada vista o me gusta (de cualquiera) volvía a bajar la publicación con su
 // foto y Firestore gastaba cientos de MB en procesarlo. Era lo que cerraba la página.
 let FTK = 0, FTT = 0; // FTK: cambia en cada carga de la lista, para descartar respuestas de una carga anterior
+// Regla de Oscar: en «Para ti» solo sale gente a la que NO sigues (ni tú); a quien sigues, solo en «Siguiendo».
+const paraTi = p => !p.uid || (p.uid !== uid() && !misSig.has(p.uid) && !bloq.has(p.uid));
+// Si entre las últimas 60 casi todo es de gente a la que sigues, busca más atrás (hasta 180) para que no se quede vacío
+async function traeParaTi(o){
+  const q = db.collection("posts").orderBy("c", "desc").limit(60), docs = [];
+  for (let i = 0, sn; i < 3; i++) {
+    sn = await (i ? q.startAfter(docs[docs.length - 1]) : q).get(o); docs.push(...sn.docs);
+    if (sn.size < 60 || docs.filter(d => paraTi(d.data())).length >= 10) break;
+  }
+  return {docs, size: docs.length};
+}
 function ponFeed(sn, primera){
-  const f = $("feed"), ps = variado(sn.docs.map(d => ({id: d.id, ...d.data()})).filter(p => !p.uid || (p.uid !== uid() && !misSig.has(p.uid) && !bloq.has(p.uid))));
+  const f = $("feed"), ps = variado(sn.docs.map(d => ({id: d.id, ...d.data()})).filter(paraTi));
   const V = {}, L = [...f.querySelectorAll(":scope > .vp")]; L.forEach(el => V[el.dataset.id] = el);
   const i = f.clientHeight ? Math.floor(f.scrollTop / f.clientHeight + .02) : 0, igual = L.length === ps.length && ps.every((p, k) => L[k].dataset.id === p.id);
   if (primera || !L.length || (!igual && f.scrollTop < 8)) { dibujar(ps, VACIO.todas); return; }
@@ -2501,6 +2513,7 @@ function modo(m){
   if (m === "amigos" || m === "sig") { VIS[m] = Date.now(); ls.set("if_vis", VIS); ponPuntos(); }
   document.querySelectorAll("#ftop span[id]").forEach(x => x.classList.toggle("on", x.id === "t-" + m));
   if ($("v-feed").classList.contains("hidden")) ir("feed"); else { navOn("feed"); pintarFeed(); }
+  ARRIBA = true; $("feed").scrollTop = 0;
 }
 // puntito rojo cuando alguien sube algo nuevo
 let ULTIMO = {amigos: 0, sig: 0}, avTm = null;
@@ -2879,9 +2892,9 @@ async function pintarFeed(){
     misSeg = new Set((await me.collection("followers").get()).docs.map(d => d.id));
     await cargarBloqueos(); if (!vale()) return; if (modoFeed === "amigos") cargarHistorias(); avisos();
     if (modoFeed === "todas") {
-      const q = db.collection("posts").orderBy("c", "desc").limit(60); let ya = false;
-      try { const c = await q.get({source: "cache"}); if (!vale()) return; if (c.size > 5) { ponFeed(c, true); ya = true; } } catch(e){}
-      try { const sn = await q.get(); if (!vale()) return; FTT = Date.now(); ponFeed(sn, !ya); } catch(e){ if (!ya) throw e; }
+      let ya = false;
+      try { const c = await traeParaTi({source: "cache"}); if (!vale()) return; if (c.size > 5) { ponFeed(c, true); ya = true; } } catch(e){}
+      try { const sn = await traeParaTi({}); if (!vale()) return; FTT = Date.now(); ponFeed(sn, !ya); } catch(e){ if (!ya) throw e; }
     } else if (modoFeed === "guard") {
       const ps = await Promise.all([...misGuard].map(id => db.collection("posts").doc(id).get())); if (!vale()) return;
       dibujar(ps.filter(d => d.exists).map(d => ({id: d.id, ...d.data()})));
@@ -5490,7 +5503,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-29-a";
+const BUILD = "2026-12-29-b";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
