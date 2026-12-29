@@ -29,7 +29,7 @@ Complementa a `CLAUDE.md`. Aquí está lo hablado con el dueño y los errores ya
 - Idea futura (tras producción): promocionar publicaciones (compra suelta, Play Billing obligatorio en Android, 15 %), con etiqueta "Promocionado" y moderación.
 
 ## Modelo de datos (Firestore)
-users, reports (tipo post/user/contacto/pro), pro (id = uid, `hasta` opcional), bans, posts (array `likes`), stories, catches, spots. Feed: "Para ti" con onSnapshot; "Amigos"/"Siguiendo" con consulta única (postsDe/postsRecientes, límite 200, caché BQP) y SIN listener.
+users, reports (tipo post/user/contacto/pro), pro (id = uid, `hasta` opcional), bans, posts (array `likes`), stories, catches, spots. Feed: todas las pestañas con consulta única y SIN listener ("Amigos"/"Siguiendo": postsDe/postsRecientes, límite 200, caché BQP).
 
 ## Diseño (hecho el 10–11 dic)
 - Estilo: naranja (`--ac`) sobre azul marino/teal, fondo de mar (`img/fondo.jpg`). Menú inferior con ola naranja, pestaña activa con subrayado, botón + central en aro grande. Botones laterales del feed (`.rc`) circulares oscuros con aro naranja. Barra de historias bajada para no tapar "Perfil".
@@ -75,3 +75,10 @@ users, reports (tipo post/user/contacto/pro), pro (id = uid, `hasta` opcional), 
 - Se guarda en `reports` con `tipo: "contacto"` y `motivo: "Encuesta"`: se lee en Administración → Quejas. No necesita reglas nuevas.
 - Sale sola desde el segundo día de uso, dos veces como mucho y con 3 días entre ellas; nunca al administrador ni a quien ya contestó.
 - Al pasar a producción: `ENCUESTA = false`.
+
+## Caídas de la página al pasar publicaciones — 29-dic-2026
+- Síntoma (Samsung de Oscar): «La pestaña se ha bloqueado» y parones de ~2 s al pasar publicaciones y al dar me gusta.
+- Causa: «Para ti» usaba `onSnapshot`. Cada vista (`vw`) o me gusta, de cualquiera, volvía a bajar la publicación con su foto dentro y se redibujaban las 60, con sus comentarios. El SDK de Firestore junta todo lo recibido en un solo texto y lo vuelve a procesar en cada trozo: medido con el SDK real y emuladores, 1.300 MB de pico y bloqueos de medio segundo.
+- Arreglo: **«Para ti» se pide una vez (`get`, primero lo guardado) y NO debe volver a `onSnapshot`**. `ponFeed` pone al día sin mover la pantalla; la lista se refresca al abrirla, al tirar hacia abajo o al volver tras 5 min. Fotos y vídeos solo cargados cerca de la pantalla (`vpCarga`/`vpSuelta`, `cercaIO`); los comentarios se cuentan al acercarse.
+- Resultado en la misma prueba (24 publicaciones, CPU 4 veces más lenta): pico 396 MB, ningún bloqueo de más de 0,1 s.
+- En `.vp` las fotos se pintan sin `src`; los datos de cada publicación están en `VPP` (WeakMap elemento → publicación).
