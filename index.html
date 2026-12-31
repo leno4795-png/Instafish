@@ -3079,14 +3079,14 @@ async function nombres(){
   document.querySelectorAll(".av[data-u]").forEach(e => { const a = avCache[e.dataset.u]; if (a && e._av !== a) e.innerHTML = '<img src="' + esc(a) + '" style="width:100%;height:100%;object-fit:cover">'; e._av = a; e.classList.toggle("pp", !!ppCache[e.dataset.u]); });
 }
 function ovPon(h){ const k = (h.match(/>([^<>]{2,60})</) || [])[1] || h.slice(0, 60);
-  if (ovAbierto()) { if (!unChat && k !== OVK) { OVS.push({h: $("ovc").innerHTML, hoja: $("ov").classList.contains("hoja"), k: OVK}); if (OVS.length > 12) OVS.shift(); } }
+  if (ovAbierto()) { if (!unChat && k !== OVK) { OVS.push({h: $("ovc").innerHTML, hoja: $("ov").classList.contains("hoja"), caj: $("ov").classList.contains("cajon"), k: OVK}); if (OVS.length > 12) OVS.shift(); } }
   else { OVS = []; capaAbre(); }
   OVK = k; }
 const ovBtn = () => { $("ovat").style.display = OVS.length && !$("ov").classList.contains("hoja") ? "" : "none"; };
 const mostrar = h => { ovPon(h); $("ov").classList.remove("hoja", "chatmode", "cajon"); $("ovc").innerHTML = h; $("ov").classList.remove("hidden"); ovBtn(); };
 const hoja = h => { h = '<div class="hd"></div>' + h; ovPon(h); $("ovc").innerHTML = h; $("ov").classList.remove("chatmode", "cajon"); $("ov").classList.add("hoja"); $("ov").classList.remove("hidden"); ovBtn(); };
 const cerrar = () => { if (unChat) { unChat(); unChat = null; } $("ov").classList.add("hidden"); $("ov").classList.remove("hoja", "chatmode", "cajon"); OVS = []; OVK = ""; ovBtn(); };
-function ovAtras(){ const x = OVS.pop(); if (!x) { cerrar(); return; } $("ovc").innerHTML = x.h; $("ov").classList.remove("chatmode", "cajon"); $("ov").classList.toggle("hoja", x.hoja); OVK = x.k; ovBtn(); }
+function ovAtras(){ const x = OVS.pop(); if (!x) { cerrar(); return; } $("ovc").innerHTML = x.h; $("ov").classList.remove("chatmode"); $("ov").classList.toggle("hoja", x.hoja); $("ov").classList.toggle("cajon", !!x.caj); OVK = x.k; ovBtn(); }
 $("ov").addEventListener("click", e => { if (e.target === $("ov") && $("ov").classList.contains("hoja")) ovAtras(); });
 // Tu nombre para avisos, ligas y el menú. Nunca la parte del correo (antes salía «juan.perez» en los avisos si aún no se había cargado tu ficha).
 let MINOM = "";
@@ -5503,7 +5503,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-29-b";
+const BUILD = "2026-12-31-a";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
