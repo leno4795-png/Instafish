@@ -1,4 +1,24 @@
 {
+ "cuenta": "account",
+ "¿Todavía no tienes cuenta?": "Non hai ancora un account?",
+ "Es gratis y se tarda un minuto.": "È gratis e ci vuole un minuto.",
+ "✉️ Correo electrónico": "✉️ Email",
+ "tucorreo@ejemplo.com": "tuaemail@esempio.com",
+ "Te enviaremos un enlace para confirmarlo.": "Ti invieremo un link per confermarla.",
+ "🔒 Contraseña": "🔒 Password",
+ "Mínimo 6 caracteres": "Minimo 6 caratteri",
+ "Ocultar": "Nascondi",
+ "Acepto la": "Accetto l'",
+ "y las": "e le",
+ "normas de la comunidad": "regole della comunità",
+ "Crear mi cuenta": "Crea il mio account",
+ "Creando tu cuenta…": "Creazione del tuo account…",
+ "¿Ya tienes cuenta?": "Hai già un account?",
+ "Corrige el correo, pon la contraseña y vuelve a crear la cuenta.": "Correggi l'email, inserisci la password e crea di nuovo l'account.",
+ "El nombre necesita al menos 3 letras o números.": "Il nome deve avere almeno 3 lettere o numeri.",
+ "Marca la casilla de la edad y las normas para continuar.": "Spunta la casella su età e regole per continuare.",
+ "Completa tu": "Completa il tuo",
+ "Todo esto es opcional. Lo puedes cambiar cuando quieras.": "È tutto facoltativo. Puoi cambiarlo quando vuoi.",
  "Pesca Pro se contrata desde la app de El Picadón para Android, en Google Play. Si ya la tienes, actualízala a la última versión y ábrela desde allí. En el iPhone y en el ordenador todavía no se puede contratar.": "Pesca Pro si attiva dall'app El Picadón per Android, su Google Play. Se ce l'hai già, aggiornala all'ultima versione e aprila da lì. Su iPhone e computer non è ancora possibile attivarlo.",
  "Ver en Google Play": "Vedi su Google Play",
  "¡Listo!": "Fatto!",
@@ -1221,8 +1241,8 @@
    "Impossibile calcolare: $t1"
   ],
   [
-   "Debes tener (\\d+) años o más\\.",
-   "Devi avere almeno $1 anni."
+   "Tengo (\\d+) años o más\\.",
+   "Ho almeno $1 anni."
   ],
   [
    "(\\d) de 4 completados · termina en (.+)",

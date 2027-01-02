@@ -83,3 +83,9 @@ users, reports (tipo post/user/contacto/pro), pro (id = uid, `hasta` opcional), 
 - Resultado en la misma prueba (24 publicaciones, CPU 4 veces más lenta): pico 396 MB, ningún bloqueo de más de 0,1 s.
 - En `.vp` las fotos se pintan sin `src`; los datos de cada publicación están en `VPP` (WeakMap elemento → publicación).
 - 29-dic (tarde): al cambiar de pestaña la lista empieza siempre arriba (`ARRIBA`). Regla de Oscar: en «Para ti» solo gente a la que no sigues; a quien sigues, solo en «Siguiendo» (`paraTi`). Si quedan menos de 10, `traeParaTi` busca hasta 180 publicaciones atrás.
+
+## Página propia de registro (2-ene-2027)
+- La pantalla de entrada solo sirve para entrar; «Crear cuenta» abre `#alta` (nombre, correo, contraseña, casilla de edad y normas). La edad sale de `EDAD_MIN`.
+- El nombre se guarda en `displayName` de Firebase Auth y NO en `users/` hasta confirmar el correo (así nadie ocupa nombres ni sale en el buscador sin confirmar). Lo pasa a `users/` `perfilInicio()`, que después solo pide lo opcional (foto, zona, modalidades, descripción).
+- Sin sesión las reglas no dejan consultar nombres: `crearCuenta()` crea la cuenta, mira si el nombre está cogido y, si lo está, la borra y avisa. `ALTB` evita que `onAuthStateChanged` cambie de pantalla a mitad.
+- Cuando llegue «Entrar con Google»: no usar su `displayName` como nombre público (es el nombre real); por eso se exige `conCorreo`.

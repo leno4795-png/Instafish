@@ -746,6 +746,13 @@ body.vmsg #hbn{display:inline-flex!important;align-items:center}
 .asm-lk{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:700;font-size:15px;text-shadow:0 1px 4px #000}
 .asm-h{margin:8px 0 4px;font-size:15px}.asm-h i{font-style:normal;white-space:nowrap;filter:blur(4px);user-select:none}
 .mh-r{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mh-r span{background:rgba(240,138,36,.15);border:1px solid rgba(240,138,36,.5);border-radius:10px;padding:3px 9px;font-size:13px}
+#alta{background:rgba(5,22,32,.74);min-height:100vh;box-sizing:border-box}body:has(#alta:not(.hidden)){padding-bottom:0}#alta h2{font-family:'Fredoka',sans-serif;font-size:31px;line-height:1.15;margin:22px 0 4px}#alta h2 em{font-style:normal;color:var(--ac)}
+#alta .sub{font-size:15px;margin:14px 0 4px}#alta form>label{display:block;font-weight:700;font-size:15px;margin:16px 0 0}
+#alta input:not([type=checkbox]){padding:13px;font-size:16px}#alta input:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px rgba(240,138,36,.2)}
+#alta .nt{margin:0 2px;font-size:14px}#alta .cl{position:relative}#alta .cl input{padding-right:92px}
+#alta .cl button{position:absolute;right:4px;top:10px;bottom:10px;padding:0 12px;background:none;border:0;color:var(--ac);font:600 15px Barlow,sans-serif;cursor:pointer}
+#alta form>label.ac{display:flex;gap:12px;align-items:flex-start;font-weight:400;line-height:1.45;margin-top:20px;cursor:pointer}#alta .ac input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--ac)}
+#alta a{display:inline;padding:0;margin:0;min-height:0;color:var(--ac);font-weight:600}#al_m{color:#ff8a8a;font-size:15px;line-height:1.4;min-height:1.4em;margin:12px 0 6px}#al_b{width:100%;padding:15px;font-size:17px}#al_b:disabled{opacity:.6}#alta .ya{text-align:center;font-size:15px;margin-top:20px}
 html.tg .soloOM,html:not(.tg) .soloGratis{display:none!important}
 </style>
 </head>
@@ -761,12 +768,32 @@ html.tg .soloOM,html:not(.tg) .soloGratis{display:none!important}
   <input id="em" type="email" placeholder="Correo electrónico">
   <input id="pw" type="password" placeholder="Contraseña (mín. 6 caracteres)">
   <p id="msg" class="mu" style="color:#d33"></p>
-  <button class="btn" style="width:100%;margin-top:8px" onclick="auth(false)">Entrar</button>
-  <button class="btn s" style="width:100%;margin-top:8px" onclick="auth(true)">Crear cuenta</button>
+  <button class="btn" style="width:100%;margin-top:8px" onclick="auth()">Entrar</button>
   <p style="text-align:center;margin-top:14px"><a href="#" onclick="recuperar();return false" style="color:var(--ac);font-weight:600">¿Olvidaste tu contraseña?</a></p>
+  <p class="mu" style="text-align:center;margin-top:20px;font-size:15px">¿Todavía no tienes cuenta?</p>
+  <button class="btn s" style="width:100%;margin-top:8px" onclick="abreAlta()">Crear cuenta</button>
   <p class="mu" id="modo" style="margin-top:14px"></p>
   <p class="mu" style="text-align:center;margin-top:16px;font-size:13px;line-height:1.5">El Picadón es la red social para pescadores: comparte tus capturas reales, consulta mareas, tiempo y fases lunares, y compite en retos semanales con otros pescadores.</p>
-  <p class="mu" style="text-align:center;margin-top:12px">Al crear tu cuenta aceptas la <a href="privacidad.html" target="_blank" style="color:var(--pr)">Política de privacidad</a> y las normas de la comunidad: nada de contenido ofensivo, violento o ilegal, respeta a los demás y no publiques fotos de otras personas sin permiso. Podemos retirar contenido y suspender cuentas que no las cumplan. <span id="edadmin">Debes tener 14 años o más.</span></p>
+</section>
+
+<!-- CREAR CUENTA -->
+<section id="alta" class="box hidden">
+  <button class="btn s" type="button" onclick="cierraAlta()">‹ Atrás</button>
+  <h2>Crea tu <em>cuenta</em></h2>
+  <p class="mu sub">Es gratis y se tarda un minuto.</p>
+  <form onsubmit="crearCuenta();return false" novalidate>
+    <label for="al_n">👤 Nombre de usuario</label>
+    <input id="al_n" maxlength="30" autocomplete="nickname" placeholder="Cómo te verán los demás">
+    <label for="al_e">✉️ Correo electrónico</label>
+    <input id="al_e" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com">
+    <p class="mu nt">Te enviaremos un enlace para confirmarlo.</p>
+    <label for="al_p">🔒 Contraseña</label>
+    <div class="cl"><input id="al_p" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"><button type="button" id="al_v" onclick="verClave()">Ver</button></div>
+    <label class="ac"><input type="checkbox" id="al_ok"><span><span id="edadmin">Tengo 14 años o más.</span> <span>Acepto la</span> <a href="privacidad.html" target="_blank">Política de privacidad</a> <span>y las</span> <a href="#" onclick="normas();return false">normas de la comunidad</a>.</span></label>
+    <p id="al_m" role="alert"></p>
+    <button class="btn" id="al_b" type="submit">Crear mi cuenta</button>
+  </form>
+  <p class="mu ya"><span>¿Ya tienes cuenta?</span> <a href="#" onclick="cierraAlta();return false">Entrar</a></p>
 </section>
 
 <section id="verif" class="box hidden" style="text-align:center">
@@ -958,7 +985,7 @@ async function mandaVerif(u){
   catch(e){ if (/continue-uri|unauthorized-domain/.test(e.code || "")) await u.sendEmailVerification(); else throw e; }
 }
 function pantallaVerif(u){
-  $("login").classList.add("hidden"); $("app").classList.add("hidden"); $("verif").classList.remove("hidden");
+  $("login").classList.add("hidden"); $("alta").classList.add("hidden"); $("app").classList.add("hidden"); $("verif").classList.remove("hidden");
   $("vf_em").textContent = u.email || ""; $("vf_msg").textContent = "";
   clearInterval(VFI); VFI = setInterval(() => { if (!document.hidden) yaVerif(true); }, 6000);
 }
@@ -979,11 +1006,11 @@ async function reenviaVerif(){
 }
 // Correo mal escrito: se borra la cuenta recién creada (aún no tiene nada) y se vuelve al inicio para crearla bien.
 async function cambiaCorreoVerif(){
-  const u = firebase.auth().currentUser, em = u && u.email;
+  const u = firebase.auth().currentUser, em = u && u.email, n = u && u.displayName;
   if (u && faltaVerif(u)) { try { await u.delete(); } catch(e){} }
   finVerif(); try { await firebase.auth().signOut(); } catch(e){}
-  user = null; ls.set("if_user", null); $("app").classList.add("hidden"); $("login").classList.remove("hidden");
-  $("em").value = em || ""; $("pw").value = ""; $("msg").style.color = "#d33"; $("msg").textContent = tr("Corrige el correo y vuelve a pulsar «Crear cuenta»."); $("em").focus();
+  user = null; ls.set("if_user", null); $("app").classList.add("hidden"); abreAlta();
+  $("al_n").value = n || ""; $("al_e").value = em || ""; $("al_p").value = ""; $("al_m").textContent = tr("Corrige el correo, pon la contraseña y vuelve a crear la cuenta."); $("al_e").focus();
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && usaFB && !$("verif").classList.contains("hidden")) yaVerif(true); });
 // Cuentas antiguas sin confirmar: un recordatorio suave como mucho cada 5 días (no se les cierra nada).
@@ -999,39 +1026,81 @@ async function recVerifManda(){
   try { await mandaVerif(u); cerrar(); toast(tr("Enlace enviado. Mira tu correo (y Spam).")); }
   catch(e){ cerrar(); toast(e.code === "auth/too-many-requests" ? tr("Demasiados intentos. Espera unos minutos.") : tr("No se pudo enviar el correo. Inténtalo otra vez.")); }
 }
-async function auth(nuevo){
+// ===== Crear cuenta (página propia) =====
+// El nombre se guarda en la cuenta (displayName) y no en users/ hasta confirmar el correo: así quien no lo confirma
+// ni sale en el buscador ni se queda con un nombre. Lo pasa al perfil perfilInicio().
+let ALTB = false; // creando la cuenta: que onAuthStateChanged no cambie de pantalla a mitad
+const altaAb = () => !$("alta").classList.contains("hidden");
+function abreAlta(){
+  $("msg").textContent = ""; $("al_m").textContent = "";
+  if (!$("al_e").value) $("al_e").value = $("em").value.trim();
+  $("login").classList.add("hidden"); $("alta").classList.remove("hidden"); scrollTo(0, 0); capaAbre();
+}
+function cierraAlta(){
+  if (ALTB) return;
+  if (!$("em").value) $("em").value = $("al_e").value.trim();
+  $("al_p").value = ""; $("alta").classList.add("hidden"); $("login").classList.remove("hidden"); scrollTo(0, 0);
+}
+function verClave(){ const i = $("al_p"), v = i.type === "password"; i.type = v ? "text" : "password"; $("al_v").textContent = v ? "Ocultar" : "Ver"; }
+async function nombreOcupado(n){ const q = await db.collection("users").where("nh", "==", hn(n)).limit(2).get(); return q.docs.some(x => x.id !== uid()); }
+async function crearCuenta(){
+  if (ALTB) return;
+  const n = $("al_n").value.trim(), em = $("al_e").value.trim(), pw = $("al_p").value, m = $("al_m"), b = $("al_b");
+  const mal = (t, id) => { m.textContent = tr(t); if (id) $(id).focus(); };
+  m.textContent = "";
+  if (!n) return mal("Pon un nombre de usuario.", "al_n");
+  if (hn(n).length < 3) return mal("El nombre necesita al menos 3 letras o números.", "al_n");
+  if (!/^\S+@\S+\.\S+$/.test(em)) return mal("Ese correo no parece válido.", "al_e");
+  if (pw.length < 6) return mal("La contraseña es muy débil: usa 6 caracteres o más.", "al_p");
+  if (!$("al_ok").checked) return mal("Marca la casilla de la edad y las normas para continuar.");
+  ALTB = true; b.disabled = true; b.textContent = "Creando tu cuenta…";
+  try {
+    if (usaFB) {
+      const u = (await firebase.auth().createUserWithEmailAndPassword(em, pw)).user;
+      // Sin cuenta no se pueden consultar los nombres: se mira ahora y, si está cogido, se deshace la cuenta recién creada
+      let oc = false; try { oc = await nombreOcupado(n); } catch(e){}
+      if (oc) { await u.delete(); return mal("Ese nombre ya lo usa otra persona. Prueba con otro.", "al_n"); }
+      try { await u.updateProfile({displayName: n}); } catch(e){}
+      user = u.email;
+      // Cuenta nueva: los avisos de primera vez se guardan en el móvil, así que se borran para que salgan otra vez
+      // (perfil → bienvenida → carteles de Pesca Pro), aunque en este móvil ya se hubieran visto con otra cuenta.
+      ["if_pfi", "if_bien", "if_proin", "if_beta1"].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
+      if (ADMIN_UID) setTimeout(() => { try { notif(ADMIN_UID, "nuevo", ""); } catch(e){} }, 2500);
+      let ve = ""; try { await mandaVerif(u); VFT = Date.now(); } catch(e){ ve = e.code || e.message || "?"; apuntaError("verif-correo: " + ve, ""); }
+      if (faltaVerif(u)) { pantallaVerif(u); if (ve) { $("vf_msg").style.color = "#d33"; $("vf_msg").textContent = ve === "auth/too-many-requests" ? tr("Demasiados intentos. Espera unos minutos y pulsa «Reenviar el correo».") : tr("No pudimos enviar el correo. Pulsa «Reenviar el correo»."); } return; }
+    } else {
+      const us = ls.get("if_users", {}); if (us[em]) throw new Error("Ese correo ya existe");
+      us[em] = pw; ls.set("if_users", us); user = em;
+    }
+    ls.set("if_user", user); entrar();
+  } catch(e){ m.textContent = errCuenta(e); }
+  finally { ALTB = false; b.disabled = false; b.textContent = "Crear mi cuenta"; if (!altaAb()) $("al_p").value = ""; }
+}
+const errCuenta = e => { const c = e.code || "";
+  return c === "auth/email-already-in-use" ? tr("Ese correo ya tiene cuenta. Pulsa «Entrar» (o «¿Olvidaste tu contraseña?»).")
+    : c === "auth/invalid-email" ? tr("Ese correo no parece válido.")
+    : c === "auth/weak-password" ? tr("La contraseña es muy débil: usa 6 caracteres o más.")
+    : /invalid-credential|wrong-password|user-not-found|invalid-login/.test(c) ? tr("Correo o contraseña incorrectos.")
+    : c === "auth/too-many-requests" ? tr("Demasiados intentos. Espera unos minutos.")
+    : c === "auth/network-request-failed" ? tr("Sin conexión. Inténtalo otra vez.") : e.message; };
+async function auth(){
   const em = $("em").value.trim(), pw = $("pw").value;
   $("msg").textContent = "";
   if (!em || pw.length < 6) { $("msg").textContent = "Escribe un correo y una contraseña de 6+ caracteres."; return; }
   try {
     if (usaFB) {
-      const r = nuevo ? await firebase.auth().createUserWithEmailAndPassword(em, pw)
-                      : await firebase.auth().signInWithEmailAndPassword(em, pw);
+      const r = await firebase.auth().signInWithEmailAndPassword(em, pw);
       user = r.user.email;
-      // Cuenta nueva: los avisos de primera vez se guardan en el móvil, así que se borran para que salgan otra vez
-      // (perfil → bienvenida → carteles de Pesca Pro), aunque en este móvil ya se hubieran visto con otra cuenta.
-      if (nuevo) ["if_pfi", "if_bien", "if_proin", "if_beta1"].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
-      if (nuevo && ADMIN_UID) setTimeout(() => { try { notif(ADMIN_UID, "nuevo", ""); } catch(e){} }, 2500);
-      let ve = "";
-      if (nuevo) { try { await mandaVerif(r.user); VFT = Date.now(); } catch(e){ ve = e.code || e.message || "?"; apuntaError("verif-correo: " + ve, ""); } }
-      if (faltaVerif(r.user)) { pantallaVerif(r.user); if (ve) { $("vf_msg").style.color = "#d33"; $("vf_msg").textContent = ve === "auth/too-many-requests" ? tr("Demasiados intentos. Espera unos minutos y pulsa «Reenviar el correo».") : tr("No pudimos enviar el correo. Pulsa «Reenviar el correo»."); } return; }
+      if (faltaVerif(r.user)) { pantallaVerif(r.user); return; }
     } else {
-      const us = ls.get("if_users", {});
-      if (nuevo) { if (us[em]) throw new Error("Ese correo ya existe"); us[em] = pw; ls.set("if_users", us); }
-      else if (us[em] !== pw) throw new Error("Correo o contraseña incorrectos");
+      if (ls.get("if_users", {})[em] !== pw) throw new Error("Correo o contraseña incorrectos");
       user = em;
     }
     ls.set("if_user", user); entrar();
-  } catch(e){ const c = e.code || "";
-    $("msg").textContent = c === "auth/email-already-in-use" ? tr("Ese correo ya tiene cuenta. Pulsa «Entrar» (o «¿Olvidaste tu contraseña?»).")
-      : c === "auth/invalid-email" ? tr("Ese correo no parece válido.")
-      : c === "auth/weak-password" ? tr("La contraseña es muy débil: usa 6 caracteres o más.")
-      : /invalid-credential|wrong-password|user-not-found|invalid-login/.test(c) ? tr("Correo o contraseña incorrectos.")
-      : c === "auth/too-many-requests" ? tr("Demasiados intentos. Espera unos minutos.")
-      : c === "auth/network-request-failed" ? tr("Sin conexión. Inténtalo otra vez.") : e.message; }
+  } catch(e){ $("msg").textContent = errCuenta(e); }
 }
 async function salir(){ try { await quitarPush(); } catch(e){} if (unN) { unN(); unN = null; } if (unC) { unC(); unC = null; } FTK++; if (usaFB) firebase.auth().signOut(); ls.set("if_user", null); user = null; MINOM = ""; clearInterval(avTm); clearInterval(ulTm); bloq = new Set(); bloqMio = new Set(); BM = new Set(); STG = []; STMIAS = []; if ($("hbar")) $("hbar").innerHTML = ""; finVerif(); $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
-function entrar(){ $("login").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { cargaMiNombre(); setTimeout(hoyAuto, 5000); setTimeout(revisaLogros, 7000); setTimeout(memoriaPesca, 9000); setTimeout(premiosAuto, 6000); setTimeout(recuerdaVerif, 45000); setTimeout(picaManana, 20000); setTimeout(precPendiente, 15000); comprobarBan(); cargaPro(); latido(); clearInterval(ulTm); ulTm = setInterval(latido, 300000); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else { ir("feed", true); modo("todas"); if (usaFB) { setTimeout(bienvenida, 1200); setTimeout(avisoIphone, 25000); setTimeout(ofrecerAvisos, 2500); } } }
+function entrar(){ $("login").classList.add("hidden"); $("alta").classList.add("hidden"); $("app").classList.remove("hidden"); if (usaFB) { cargaMiNombre(); setTimeout(hoyAuto, 5000); setTimeout(revisaLogros, 7000); setTimeout(memoriaPesca, 9000); setTimeout(premiosAuto, 6000); setTimeout(recuerdaVerif, 45000); setTimeout(picaManana, 20000); setTimeout(precPendiente, 15000); comprobarBan(); cargaPro(); latido(); clearInterval(ulTm); ulTm = setInterval(latido, 300000); cargarBloqueos(); escucharNotifs(); refrescarPush(); iniAvisos(); } if (pid && !pidHecho && usaFB) { pidHecho = true; ir("feed", true); abrirPost(pid); } else { ir("feed", true); modo("todas"); if (usaFB) { setTimeout(bienvenida, 1200); setTimeout(avisoIphone, 25000); setTimeout(ofrecerAvisos, 2500); } } }
 
 document.addEventListener("gesturestart", e => e.preventDefault(), {passive:false});
 document.addEventListener("gesturechange", e => e.preventDefault(), {passive:false});
@@ -1077,10 +1146,10 @@ function ir(v, quieto){ const ant = vistaAct();
 
 window.addEventListener("popstate", () => {
   GUARD = false;
-  const t = !$("pin").classList.contains("hidden") ? "pin" : window.LPG && LPG.isOpen() ? "jg" : camAbierta() ? "cam" : $("zm") ? "zm" : !$("sv").classList.contains("hidden") ? "sv" : ovAbierto() ? "ov" : vistaAct() !== "feed" ? "v" : "";
+  const t = !$("pin").classList.contains("hidden") ? "pin" : window.LPG && LPG.isOpen() ? "jg" : camAbierta() ? "cam" : $("zm") ? "zm" : !$("sv").classList.contains("hidden") ? "sv" : ovAbierto() ? "ov" : altaAb() ? "alta" : vistaAct() !== "feed" ? "v" : "";
   if (!t) { if (Date.now() < SALIR) { history.back(); return; } SALIR = Date.now() + 2200; toast("Pulsa atrás otra vez para salir"); capaAbre(); return; }
-  if (t === "pin") { if ($("pin").dataset.m === "pr") premFin(); else pinFin(); } else if (t === "jg") LPG.back(); else if (t === "cam") cerrarCam(); else if (t === "zm") $("zm").remove(); else if (t === "sv") cierraSV(); else if (t === "ov") ovAtras(); else atrasVista();
-  if (!$("pin").classList.contains("hidden") || (window.LPG && LPG.isOpen()) || camAbierta() || $("zm") || !$("sv").classList.contains("hidden") || ovAbierto() || vistaAct() !== "feed") capaAbre();
+  if (t === "pin") { if ($("pin").dataset.m === "pr") premFin(); else pinFin(); } else if (t === "jg") LPG.back(); else if (t === "cam") cerrarCam(); else if (t === "zm") $("zm").remove(); else if (t === "sv") cierraSV(); else if (t === "ov") ovAtras(); else if (t === "alta") cierraAlta(); else atrasVista();
+  if (!$("pin").classList.contains("hidden") || (window.LPG && LPG.isOpen()) || camAbierta() || $("zm") || !$("sv").classList.contains("hidden") || ovAbierto() || altaAb() || vistaAct() !== "feed") capaAbre();
 });
 window.__jgBack = () => { if (GUARD) history.back(); else LPG.back(); };
 // ¿Qué pez es? El reconocimiento vive en ia.js (se carga solo al pulsar el botón) y funciona dentro del móvil
@@ -1368,7 +1437,7 @@ const PAIS = (() => { try { const tz = Intl.DateTimeFormat().resolvedOptions().t
 const EUROPA = "es,pt,ad,gi,fr,mc,it,sm,va,mt,gb,ie,nl,be,lu,de,at,ch,li,dk,se,no,fi,is,ee,lv,lt,pl,cz,sk,hu,si,hr,ba,me,al,mk,rs,ro,bg,gr,cy,tr,ma", enEuropa = c => EUROPA.split(",").includes(String(c || "").toLowerCase());
 // Edad mínima para tener cuenta: 14 (decisión de Oscar) o más si la ley de protección de datos del país pide más (art. 8 RGPD)
 const EDAD_MIN = ({CZ: 15, FR: 15, GR: 15, SI: 15, DE: 16, HR: 16, HU: 16, IE: 16, LU: 16, NL: 16, PL: 16, RO: 16, SK: 16, LI: 16, CH: 16})[PAIS] || (enEuropa(PAIS) ? 14 : 16);
-{ const e = document.getElementById("edadmin"); if (e) e.textContent = "Debes tener " + EDAD_MIN + " años o más."; }
+{ const e = document.getElementById("edadmin"); if (e) e.textContent = "Tengo " + EDAD_MIN + " años o más."; }
 const PAIS_CENTRO = {ES: [40.2, -3.7], PT: [39.6, -8], FR: [46.6, 2.4], IT: [42.8, 12.5], DE: [51.1, 10.4], GB: [54, -2.5], IE: [53.2, -8], NL: [52.2, 5.3], BE: [50.6, 4.6], GR: [39, 22], HR: [45, 16], PL: [52, 19], AT: [47.5, 14.5], CH: [46.8, 8.2], SE: [62, 15], NO: [61, 9], DK: [56, 10], FI: [62, 26], MT: [35.9, 14.4], CY: [35, 33.2]};
 function geoCentro(){
   try { if (typeof SPMAP !== "undefined" && SPMAP) { const c = SPMAP.getCenter(); return {lat: c.lat, lon: c.lng}; } } catch(e){}
@@ -2777,15 +2846,19 @@ async function perfilInicio(){
   let d = {};
   try { const u = await db.collection("users").doc(uid()).get(); d = u.exists ? u.data() : {}; } catch(e){ PF = null; return; }
   if (d.n) { PF = null; ls.set("if_pfi", true); bienvenida(); return; }
-  PF = {p: 0, n: "", z: "", b: "", av: d.av || "", mod: [], pub: true};
+  // El nombre ya se puso al crear la cuenta: se guarda y solo quedan los datos opcionales (foto, zona, modalidades…)
+  const U = firebase.auth().currentUser, n = conCorreo(U) && (U.displayName || "").trim().slice(0, 30); let ya = false, oc = false;
+  if (n) try { oc = await nombreOcupado(n); if (!oc) { await db.collection("users").doc(uid()).set({n, nl: n.toLowerCase(), nh: hn(n), pub: true}, {merge: true}); ya = true; MINOM = n; delete nomCache[uid()]; } } catch(e){}
+  PF = {p: 0, n: n || "", ya, z: "", b: "", av: d.av || "", mod: [], pub: true};
   const e = $("pin"); e.dataset.m = "pf"; e.classList.remove("hidden"); capaAbre(); pintaPf();
+  if (oc) $("pf_er").textContent = tr("Ese nombre ya lo usa otra persona. Prueba con otro.");
 }
 function pfLee(){ for (const k of ["n", "z", "b"]) { const i = $("pf_" + k); if (i) PF[k] = i.value.trim(); } const c = $("pf_pub"); if (c) PF.pub = c.checked; }
 function pfMod(k){ pfLee(); const i = PF.mod.indexOf(k); if (i < 0) PF.mod.push(k); else PF.mod.splice(i, 1); pintaPf(); }
 async function pfFoto(inp){ const f = inp.files[0]; if (!f) return; pfLee(); try { PF.av = await reducir(f, 200); PF.avN = true; } catch(e){} pintaPf(); }
 async function pfIr(p){
   pfLee(); const er = $("pf_er");
-  if (PF.p === 0 && p > 0) {
+  if (PF.p === 0 && p > 0 && !PF.ya) {
     if (!PF.n && !PF.ver) { er.textContent = tr("Pon un nombre de usuario."); $("pf_n").focus(); return; }
     const h = hn(PF.n);
     try { if (h && !PF.ver) { const q = await db.collection("users").where("nh", "==", h).limit(2).get(); if (q.docs.some(x => x.id !== uid())) { er.textContent = tr("Ese nombre ya lo usa otra persona. Prueba con otro."); return; } } } catch(e){}
@@ -2806,12 +2879,13 @@ async function pfGuardar(){
 function pfFin(){ if (PF && PF.ver) { const e = $("pin"); e.classList.add("hidden"); e.innerHTML = ""; e.dataset.m = ""; PF = null; return; } ls.set("if_pfi", true); const e = $("pin"); e.classList.add("hidden"); e.innerHTML = ""; e.dataset.m = ""; PF = null; setTimeout(bienvenida, 300); }
 function pintaPf(){
   const P = PF, S = [
-    `<h2>Crea tu <em>perfil de pescador</em></h2>
-     <p class="sub">Así te verán los demás. Lo puedes cambiar cuando quieras.</p>
+    `${P.ya ? `<h2>Completa tu <em>perfil de pescador</em></h2>
+     <p class="sub">Todo esto es opcional. Lo puedes cambiar cuando quieras.</p>` : `<h2>Crea tu <em>perfil de pescador</em></h2>
+     <p class="sub">Así te verán los demás. Lo puedes cambiar cuando quieras.</p>`}
      <div class="pf" style="display:grid;gap:14px">
        <div class="pfav" onclick="$('pf_f').click()"><div>${P.av ? `<img src="${esc(P.av)}" alt="">` : "🎣"}<span class="c">📷</span></div><span class="mu">Toca para poner tu foto</span></div>
        <input type="file" id="pf_f" accept="image/*" class="hidden" onchange="pfFoto(this)">
-       <div><label>👤 Nombre de usuario</label><input id="pf_n" maxlength="30" autocomplete="nickname" placeholder="Cómo te verán los demás" value="${esc(P.n)}"></div>
+       ${P.ya ? "" : `<div><label>👤 Nombre de usuario</label><input id="pf_n" maxlength="30" autocomplete="nickname" placeholder="Cómo te verán los demás" value="${esc(P.n)}"></div>`}
        <div><label>📍 Zona o localidad <span class="mu">· opcional</span></label><input id="pf_z" maxlength="40" placeholder="Ej. Tarifa, Cádiz" value="${esc(P.z)}"></div>
        <p id="pf_er" class="er"></p></div>`,
     `<h2>¿Qué tipo de <em>pesca practicas</em>?</h2>
@@ -5503,7 +5577,7 @@ $("hb1").innerHTML = LIN("search", 20); $("hbn").innerHTML = LIN("bell", 20) + '
 aplicaRojo();
 if ("serviceWorker" in navigator) addEventListener("load", () => { try { swReg().catch(() => {}); } catch(e){} });
 // Aviso de versión nueva: al volver a la app, comprueba si hay una más reciente y ofrece actualizar
-const BUILD = "2026-12-31-a";
+const BUILD = "2027-01-02-a";
 aplicaIdioma();
 let _vt = 0;
 // recarga trayendo la página nueva de verdad (sin esto el móvil podía seguir enseñando la anterior unos minutos)
@@ -5522,9 +5596,10 @@ setTimeout(buscaVersion, 4000);
 // Recordar sesión
 if (usaFB) {
   firebase.auth().onAuthStateChanged(u => {
+    if (ALTB) return;
     if (u && faltaVerif(u)) { user = null; pantallaVerif(u); }
     else if (u) { user = u.email; finVerif(); entrar(); }
-    else { user = null; FTK++; finVerif(); $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
+    else { user = null; FTK++; finVerif(); $("app").classList.add("hidden"); if (!altaAb()) $("login").classList.remove("hidden"); }
   });
 } else { user = ls.get("if_user", null); if (user) entrar(); }
 </script>
