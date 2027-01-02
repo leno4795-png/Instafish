@@ -1,4 +1,24 @@
 {
+ "cuenta": "compte",
+ "¿Todavía no tienes cuenta?": "Vous n'avez pas encore de compte ?",
+ "Es gratis y se tarda un minuto.": "C'est gratuit et ça prend une minute.",
+ "✉️ Correo electrónico": "✉️ E-mail",
+ "tucorreo@ejemplo.com": "vous@exemple.com",
+ "Te enviaremos un enlace para confirmarlo.": "Nous vous enverrons un lien pour la confirmer.",
+ "🔒 Contraseña": "🔒 Mot de passe",
+ "Mínimo 6 caracteres": "6 caractères minimum",
+ "Ocultar": "Masquer",
+ "Acepto la": "J'accepte la",
+ "y las": "et les",
+ "normas de la comunidad": "règles de la communauté",
+ "Crear mi cuenta": "Créer mon compte",
+ "Creando tu cuenta…": "Création de votre compte…",
+ "¿Ya tienes cuenta?": "Vous avez déjà un compte ?",
+ "Corrige el correo, pon la contraseña y vuelve a crear la cuenta.": "Corrigez l'e-mail, saisissez le mot de passe et recréez le compte.",
+ "El nombre necesita al menos 3 letras o números.": "Le nom doit contenir au moins 3 lettres ou chiffres.",
+ "Marca la casilla de la edad y las normas para continuar.": "Cochez la case sur l'âge et les règles pour continuer.",
+ "Completa tu": "Complétez votre",
+ "Todo esto es opcional. Lo puedes cambiar cuando quieras.": "Tout cela est facultatif. Vous pouvez le modifier quand vous voulez.",
  "Pesca Pro se contrata desde la app de El Picadón para Android, en Google Play. Si ya la tienes, actualízala a la última versión y ábrela desde allí. En el iPhone y en el ordenador todavía no se puede contratar.": "Pesca Pro s'achète dans l'app El Picadón pour Android, sur Google Play. Si vous l'avez déjà, mettez-la à jour vers la dernière version et ouvrez-la depuis là. L'achat n'est pas encore possible sur iPhone ni sur ordinateur.",
  "Ver en Google Play": "Voir sur Google Play",
  "¡Listo!": "C'est fait !",
@@ -1240,8 +1260,8 @@
    "Calcul impossible : $t1"
   ],
   [
-   "Debes tener (\\d+) años o más\\.",
-   "Vous devez avoir $1 ans ou plus."
+   "Tengo (\\d+) años o más\\.",
+   "J'ai $1 ans ou plus."
   ],
   [
    "(\\d) de 4 completados · termina en (.+)",

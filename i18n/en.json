@@ -1,4 +1,24 @@
 {
+ "cuenta": "account",
+ "¿Todavía no tienes cuenta?": "Don't have an account yet?",
+ "Es gratis y se tarda un minuto.": "It's free and takes a minute.",
+ "✉️ Correo electrónico": "✉️ Email",
+ "tucorreo@ejemplo.com": "you@example.com",
+ "Te enviaremos un enlace para confirmarlo.": "We'll send you a link to confirm it.",
+ "🔒 Contraseña": "🔒 Password",
+ "Mínimo 6 caracteres": "At least 6 characters",
+ "Ocultar": "Hide",
+ "Acepto la": "I accept the",
+ "y las": "and the",
+ "normas de la comunidad": "community rules",
+ "Crear mi cuenta": "Create my account",
+ "Creando tu cuenta…": "Creating your account…",
+ "¿Ya tienes cuenta?": "Already have an account?",
+ "Corrige el correo, pon la contraseña y vuelve a crear la cuenta.": "Correct the email, enter your password and create the account again.",
+ "El nombre necesita al menos 3 letras o números.": "The name needs at least 3 letters or numbers.",
+ "Marca la casilla de la edad y las normas para continuar.": "Tick the age and rules box to continue.",
+ "Completa tu": "Complete your",
+ "Todo esto es opcional. Lo puedes cambiar cuando quieras.": "All of this is optional. You can change it whenever you like.",
  "Pesca Pro se contrata desde la app de El Picadón para Android, en Google Play. Si ya la tienes, actualízala a la última versión y ábrela desde allí. En el iPhone y en el ordenador todavía no se puede contratar.": "Pesca Pro is bought in the El Picadón Android app, on Google Play. If you already have it, update it to the latest version and open it from there. It can't be bought on iPhone or on a computer yet.",
  "Ver en Google Play": "View on Google Play",
  "¡Listo!": "All set!",
@@ -1238,8 +1258,8 @@
    "Couldn't calculate: $t1"
   ],
   [
-   "Debes tener (\\d+) años o más\\.",
-   "You must be $1 or older."
+   "Tengo (\\d+) años o más\\.",
+   "I am $1 or older."
   ],
   [
    "(\\d) de 4 completados · termina en (.+)",
